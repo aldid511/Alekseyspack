@@ -29,13 +29,13 @@ mr productivebees
 mr powah
 cf functional-storage
 cf sophisticated-backpacks
-mr botania
+# Botania: no official 1.21.1 build (unofficial port: cf botania-revived)
 # Endgame
 cf draconic-evolution
 mr extended-crafting
 # Flight: Angel Ring early (XP drain), MekaSuit / Draconic chestpiece mid-late, Iron Jetpacks as backup
 cf angel-ring
 mr iron-jetpacks
-# Builder wands (slugs unverified, check the Sync mods output)
-cf building-gadgets-2
+# Builder wands (Building Gadgets 2 ships under the old "building-gadgets" project)
+cf building-gadgets
 mr reconstructed-wands
