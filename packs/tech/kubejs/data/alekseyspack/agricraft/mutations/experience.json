@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:experience",
+  "parent1": "mysticalagriculture:zombie",
+  "parent2": "mysticalagriculture:skeleton",
+  "chance": 0.15
+}

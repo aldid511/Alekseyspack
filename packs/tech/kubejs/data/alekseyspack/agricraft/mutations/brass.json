@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:brass",
+  "parent1": "mysticalagriculture:copper",
+  "parent2": "mysticalagriculture:zinc",
+  "chance": 0.2
+}

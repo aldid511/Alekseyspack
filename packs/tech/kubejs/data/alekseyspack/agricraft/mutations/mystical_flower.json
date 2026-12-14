@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:mystical_flower",
+  "parent1": "mysticalagriculture:nature",
+  "parent2": "mysticalagriculture:honey",
+  "chance": 0.3
+}

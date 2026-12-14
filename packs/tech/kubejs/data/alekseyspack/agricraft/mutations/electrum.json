@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:electrum",
+  "parent1": "mysticalagriculture:gold",
+  "parent2": "mysticalagriculture:silver",
+  "chance": 0.15
+}

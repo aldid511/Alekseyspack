@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:uraninite",
+  "parent1": "mysticalagriculture:uranium",
+  "parent2": "mysticalagriculture:niotic_crystal",
+  "chance": 0.1
+}

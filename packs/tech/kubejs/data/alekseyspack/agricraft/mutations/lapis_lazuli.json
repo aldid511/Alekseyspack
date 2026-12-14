@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:lapis_lazuli",
+  "parent1": "mysticalagriculture:iron",
+  "parent2": "mysticalagriculture:dye",
+  "chance": 0.15
+}

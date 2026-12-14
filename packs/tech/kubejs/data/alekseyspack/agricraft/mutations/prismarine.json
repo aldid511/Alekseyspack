@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:prismarine",
+  "parent1": "mysticalagriculture:coral",
+  "parent2": "mysticalagriculture:squid",
+  "chance": 0.2
+}

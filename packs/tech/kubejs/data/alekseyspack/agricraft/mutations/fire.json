@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:fire",
+  "parent1": "mysticalagriculture:inferium",
+  "parent2": "minecraft:beetroot",
+  "chance": 0.5
+}

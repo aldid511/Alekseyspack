@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:chicken",
+  "parent1": "mysticalagriculture:nature",
+  "parent2": "minecraft:wheat",
+  "chance": 0.3
+}

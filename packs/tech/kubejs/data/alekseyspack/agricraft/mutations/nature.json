@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:nature",
+  "parent1": "mysticalagriculture:wood",
+  "parent2": "mysticalagriculture:dirt",
+  "chance": 0.3
+}

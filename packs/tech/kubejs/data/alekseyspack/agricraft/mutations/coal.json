@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:coal",
+  "parent1": "mysticalagriculture:wood",
+  "parent2": "mysticalagriculture:fire",
+  "chance": 0.3
+}

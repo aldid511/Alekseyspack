@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:tin",
+  "parent1": "mysticalagriculture:copper",
+  "parent2": "mysticalagriculture:silicon",
+  "chance": 0.2
+}

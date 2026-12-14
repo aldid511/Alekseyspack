@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:ghast",
+  "parent1": "mysticalagriculture:skeleton",
+  "parent2": "mysticalagriculture:nether",
+  "chance": 0.15
+}

@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:netherite",
+  "parent1": "mysticalagriculture:diamond",
+  "parent2": "mysticalagriculture:blaze",
+  "chance": 0.1
+}
