@@ -1,0 +1,13 @@
+name = "Modern Chickens"
+filename = "ModernChickens-1.21.1-2.6.1-NeoForge.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/fQcPH7ab/versions/MbsdSXu0/ModernChickens-1.21.1-2.6.1-NeoForge.jar"
+hash-format = "sha512"
+hash = "1f22aab4de64772a1455ecb385c733f316dac0acaad1e9ba5b4ef9710e539f4c61b02d738187b556f4a331cbdb9584a60ea6d395ce1add78791941fba3db0fa4"
+
+[update]
+[update.modrinth]
+mod-id = "fQcPH7ab"
+version = "MbsdSXu0"
