@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:fluix",
+  "parent1": "mysticalagriculture:certus_quartz",
+  "parent2": "mysticalagriculture:redstone",
+  "chance": 0.15
+}

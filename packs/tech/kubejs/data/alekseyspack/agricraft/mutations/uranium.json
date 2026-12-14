@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:uranium",
+  "parent1": "mysticalagriculture:lead",
+  "parent2": "mysticalagriculture:redstone",
+  "chance": 0.15
+}

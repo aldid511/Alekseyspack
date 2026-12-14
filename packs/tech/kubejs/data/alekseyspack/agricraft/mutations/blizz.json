@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:blizz",
+  "parent1": "mysticalagriculture:ice",
+  "parent2": "mysticalagriculture:nether",
+  "chance": 0.2
+}

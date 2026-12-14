@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:enderman",
+  "parent1": "mysticalagriculture:end",
+  "parent2": "mysticalagriculture:zombie",
+  "chance": 0.15
+}

@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:emerald",
+  "parent1": "mysticalagriculture:diamond",
+  "parent2": "mysticalagriculture:lapis_lazuli",
+  "chance": 0.1
+}

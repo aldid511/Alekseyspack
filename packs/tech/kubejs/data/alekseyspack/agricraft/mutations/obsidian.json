@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:obsidian",
+  "parent1": "mysticalagriculture:deepslate",
+  "parent2": "mysticalagriculture:nether",
+  "chance": 0.2
+}

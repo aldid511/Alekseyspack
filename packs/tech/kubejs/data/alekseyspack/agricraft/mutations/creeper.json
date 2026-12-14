@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:creeper",
+  "parent1": "mysticalagriculture:nature",
+  "parent2": "mysticalagriculture:sulfur",
+  "chance": 0.2
+}

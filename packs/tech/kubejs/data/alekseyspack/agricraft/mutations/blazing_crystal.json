@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:blazing_crystal",
+  "parent1": "mysticalagriculture:blaze",
+  "parent2": "mysticalagriculture:nether_quartz",
+  "chance": 0.15
+}

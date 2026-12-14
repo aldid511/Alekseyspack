@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:certus_quartz",
+  "parent1": "mysticalagriculture:nether_quartz",
+  "parent2": "mysticalagriculture:silicon",
+  "chance": 0.2
+}

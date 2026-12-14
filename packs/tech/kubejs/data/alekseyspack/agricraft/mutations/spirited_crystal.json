@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:spirited_crystal",
+  "parent1": "mysticalagriculture:emerald",
+  "parent2": "mysticalagriculture:niotic_crystal",
+  "chance": 0.1
+}

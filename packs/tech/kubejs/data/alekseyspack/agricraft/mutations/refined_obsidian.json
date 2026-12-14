@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:refined_obsidian",
+  "parent1": "mysticalagriculture:obsidian",
+  "parent2": "mysticalagriculture:osmium",
+  "chance": 0.15
+}

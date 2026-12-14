@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:terrasteel",
+  "parent1": "mysticalagriculture:elementium",
+  "parent2": "mysticalagriculture:diamond",
+  "chance": 0.1
+}

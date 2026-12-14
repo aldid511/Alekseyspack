@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:sky_stone",
+  "parent1": "mysticalagriculture:silicon",
+  "parent2": "mysticalagriculture:air",
+  "chance": 0.2
+}

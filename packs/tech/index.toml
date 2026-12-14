@@ -1,5 +1,361 @@
 hash-format = "sha256"
 
 [[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/air.json"
+hash = "d1031876e37ad7c5f6953cff1414c1d9d74658afe4e6ae0fc89c374936d40ff0"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/aluminum.json"
+hash = "369c8d9677c1dc7b2b2b0669867b0885a026f1810f3f5e0f7c8c1c8f428242dc"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/amethyst.json"
+hash = "e1153f740db0b51879f447a56a40cbae0ea5b37e24e59c7c62cc691ae56263a7"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/apatite.json"
+hash = "113e3a350893eee9fc2814cc8bbb66db27acc01d8c5f59aca38b5c82f2c94c25"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/basalt.json"
+hash = "66d5ce487626eaa00d7f1d012eb9d2d7b21f893cb04f7f184971b1c6f2372b5e"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/basalz.json"
+hash = "dd9b9c7148db698c36f4a376f263e22f35a37ecbe7fe571f624e75aa644c5692"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/blaze.json"
+hash = "78881e7b10bdd9265c3ff807745bc6de2d4946edf2ea8712dab8021195074016"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/blazing_crystal.json"
+hash = "44a09aade5802ef2976ed0fc759453b13e070e3b9a3f178a0d37ca1e248b680e"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/blitz.json"
+hash = "a63c4abde2a74161b1c6d73f10502b14897892141bb3b2f2017a0f9cd745fe8d"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/blizz.json"
+hash = "fcd4325c5a659414c2b77849569c11533751c297e592463ce3db0dcf56a46242"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/brass.json"
+hash = "3e004464d9800c1e3370884d78ed9dc94e23df4f0ec9727d87dfa9526d511709"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/bronze.json"
+hash = "7dc768e9b0cf0e318ff897b97172f715d6344b437383a1e8e44a9eacef50865e"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/certus_quartz.json"
+hash = "a53278fe3fb8004ccce0e01ad1e04055bb647bc371c1287f7a013abc43f56af2"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/chicken.json"
+hash = "75ac7f0dafd616186fc5ab03417acc48ebf7d65d061610291e54ee8e80564a5e"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/coal.json"
+hash = "1fa3da1e79130da90f5cbcca9bcd2c6938b049b175b16a85c9c256c983bff16b"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/constantan.json"
+hash = "b39f78e09ea1848c4d695acac76b1d260e6ca2003db2841ba5cc2970f9091771"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/copper.json"
+hash = "5fa7e2747fa28f63006b110db36f3d4a44e84ea65353440332a3c8b054846567"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/coral.json"
+hash = "d95c27c11f34736ccff47a570b2e9b23563191321452db38d33e018a1e898aed"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/cow.json"
+hash = "698492f80ded15ac564475b4d882be7c4c242585bd3d44e0f87b61a17ea60058"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/creeper.json"
+hash = "6f10ef74620b636692ce0998cd89b72de9fd31fe6c5c425c03b75a86aa9a11a5"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/deepslate.json"
+hash = "86a8ca4d0a2e97a8c3ff822d771b4b6dbee39503d36be0791bae9f12080a6d4a"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/diamond.json"
+hash = "3d927634ff76b147e30b2a93586fa9ce900822512e6a746c03cd2013c9c83b31"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/dirt.json"
+hash = "1b03b59d1dd3c61c012bffc5ea92e1b1af3331067590432c655b6ec1eb496fac"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/draconium.json"
+hash = "3f117377b503827ef706402d953562070ecb0d4d7ebb52f90da26bea5751f04e"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/dye.json"
+hash = "2254e28165e90af2d7e4826d0b16e087b2a0e344c6a7a8bf0770bd12aea34571"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/earth.json"
+hash = "9e52dd929d9c7e6bc8865f9d1f4bb44008da44424ca1dfcf31b272919603cf6e"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/electrum.json"
+hash = "c893ac6ab1c8062d20a695cc5db4f95662dbd40992289006a994bdf426512032"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/elementium.json"
+hash = "3e8c146b3e1c7555f253c9bafba336c573d56f69df2f922de644ec2932e70b38"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/emerald.json"
+hash = "7644ed9833b49bbe6f05f28d03531ea224eec0b8afc7f4228ebe2be4849efb97"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/end.json"
+hash = "22e42354006c8774f1078d6f9d38e806b53e11abdd46ca66ff490ec71000e867"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/enderium.json"
+hash = "3e088cb38b2a0c946d6530bdbb2a612eab8618c2bbc4ec3708bd0714937eab95"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/enderman.json"
+hash = "cfc4c91d6e65fd7b9d6ce7526c975b2f5fbf96ea525fbaca14381a9bc0e6ca75"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/energized_steel.json"
+hash = "df46bc8cd1ec950ad8852bb854e71a9f1deef63abd8628541d427f246e0a2657"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/experience.json"
+hash = "0826dee9058232ebae9f15baa8e4daee91e8f9f3d0932c0b40037bd909c7e6a5"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/fire.json"
+hash = "abaea3021016948531ed6a771ebb9b841291bcdbd3408a5e4b167859b0097d1b"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/fish.json"
+hash = "01d2faa84c464865dd224152141e13639c9ccad95cfb8d972241731fb748fb4e"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/fluix.json"
+hash = "7bc73940d59f02e34d037342b79cdf5a45e3dc47cf504589416ddd709f96b689"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/fluorite.json"
+hash = "27224a591b632c24334e5034342631cdc6fb0795d6f84b8e0d0dece803494e8b"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/ghast.json"
+hash = "7fbaf9d2fc66dbb50737b75b49ed4b6742f7f6e743607b3f3631febee4a57e4f"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/glowstone.json"
+hash = "111f298d5d5d8c0b27f1296d1d633a8b68d9c467bb320134ea5635801ed40cb9"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/gold.json"
+hash = "09f66227ebd94b9b2a3b5fee20e3a0fe54ca5d649d189ccb1a81944d2a11c03f"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/honey.json"
+hash = "3d742627930079317c98d9dc1aa72d3c55077c59fb8e20b6977bc54b57c07dc7"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/ice.json"
+hash = "9c822cc6a1cbb75cd0230906c4fef26a3dc2313c13d00f4f21b9d587d53eea02"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/invar.json"
+hash = "bf5f36c3011072800c9a6f188a90ec596e15a6b192348882d1a87600f31f843f"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/iron.json"
+hash = "b375f46bc24bf7659a7a892ba48205dd791702988d1506785caa5c6b4d6fc618"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/lapis_lazuli.json"
+hash = "d3b0f793cc7d3a04f9e3118148f9d6d0890396ce56f06057ebaa8e718febf0ab"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/lead.json"
+hash = "503117317df508213b5e8ee23850c71250991881b864a6b9b5eeaffaebbcb172"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/lumium.json"
+hash = "9ee908b326489f5f57e58daf991c5b2328603f6ad3bc2fdcf5a6ac65c83ceaeb"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/manasteel.json"
+hash = "290751e72329aace79fbda1d396408334df3feb1acf9e0c0c3ab50072fb898e0"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/mystical_flower.json"
+hash = "ee13cdd58dffee58ccd986eed9afcc53151dc366bf606fd5dc0e51bf5e234b02"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/nature.json"
+hash = "88b268884c1eae677fc1b5742c4ca54fecea3a2d4945fe7a186f585e655c1138"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/nether.json"
+hash = "c455cd82aaf389df4613c96aa53174157d078a31bc352fdbc09854f85eee6d66"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/nether_quartz.json"
+hash = "0518d45b9e44a8b789b39c36464721d4d0f096f4cdfe2eb4eabc0c49b980ed3e"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/netherite.json"
+hash = "4e8453b07d55ec344ad31b32ba98c4f5500bd8cec2b00909182f8a3135d2c785"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/nickel.json"
+hash = "dcae3300e520aa228e0e677c088f8f0ec303ea75add7dac292ccf36a4dedb7a0"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/niotic_crystal.json"
+hash = "e73eeee9e188f7818f2b6583e68f4baa0a446021a26db10153082bf5c339af6b"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/obsidian.json"
+hash = "80866f5b62430e7b2cc981ad962890e390583c439a7dbea365de26b87e94754b"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/osmium.json"
+hash = "cc7a7a41581f7403d7a7e25b308ded92f45d8695a6dbcd9be8de4593d783377b"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/pig.json"
+hash = "b986c9d0be6af60aa160c2491139e8d0405bc6a48490ace8b064fe0e65e37d85"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/prismarine.json"
+hash = "6e0b4b08a67ea3b4eaf500ec3cfe64ea2140c353637d37c4eb8f3e9f664238b4"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/rabbit.json"
+hash = "f48e8179871129b0f7d32896c7c0a3f2eaf875c9f0791b454594ffe8437b0057"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/redstone.json"
+hash = "42179a7c8998bb2599409d737cebf88b1208e2c042d1f9599f33be15a55f98e6"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/refined_glowstone.json"
+hash = "59a38787a97a755933a3f69d645fa9cb6583c064143a8f22b88511d88d436921"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/refined_obsidian.json"
+hash = "1701d2c9c7acc5c15322fe649b83538b1bce540b38f2b4e4095f5913fec79475"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/rubber.json"
+hash = "9226513ba4a85aefc267eb0e1bf726f4acc21409cfc1d2cb38d5e85e14fcbf27"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/saltpeter.json"
+hash = "5179855d82c87694d2548e31e53dcf270f5d1ec15cf0a8fa7c4ac46f1db4d273"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/sheep.json"
+hash = "613f068be4695d641120d8799df77aa56093604a14a3bbc4e1221782d18a03bd"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/signalum.json"
+hash = "427b5ce7679eefcc0c61cd4764004ef8dd44e33d4c0c615d99204314e28dd8f9"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/silicon.json"
+hash = "92d32b29c5bff4602b7be0436c324fd65ed326fa5770e1b826668ea36710d11f"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/silver.json"
+hash = "1c2415c4fee18a538f43b3b85be230de0fd72055295d7e496c1cddc7f13cd356"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/skeleton.json"
+hash = "b8f8cf7ba597492bcc35e67ba5b02a95ea1249514faf1690cb3cb34cccaab1ba"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/sky_stone.json"
+hash = "ab85b78dec2f2cb8295216d7f57278d1756a555e3256963399ed05eca9fc1881"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/slime.json"
+hash = "1613c88408304313eeb3b27ac10b35e3c8299d296f22fc6a1020c925ef4e348c"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/spider.json"
+hash = "4ae842626283b54ee292249e79a65ad2cc2b875e4ccc7e0f020c3ed4a83987b5"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/spirited_crystal.json"
+hash = "85f986106aeed2be171b2a4b82a5e76e91712bfbf27f365fa9700c91da826f53"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/squid.json"
+hash = "1d1190a255ebdb7dc6a554221cbb09201abbd027d08fba12e32a8e531cf265da"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/steel.json"
+hash = "568c70e27b28989e79464e03e27404f713f085a3144ca0b887196356a1efa4c3"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/stone.json"
+hash = "5d185844956c425e521200518609b86ec7b34d65f94c51b353cfd1cdedbc92e6"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/sulfur.json"
+hash = "dccd3d4a26bcb1d839f50990889f47450fca508f82cf009b203862a88522dae6"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/terrasteel.json"
+hash = "6d49d5bbd1cfa537823cc03c93ec20dadceab070e9612f3680b8f19f48917cd0"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/tin.json"
+hash = "6bcdd1080a0f1cd7d3f534939c7980e0be5e551d7bb31139217e02cbf41f793b"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/turtle.json"
+hash = "6b9d1438afecf07054065fa60cfe2565170f3f7cf30564b7ca064a364f698eb0"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/uraninite.json"
+hash = "fc5b620c5f95c20acf57203078f475a8abb76ac8907d92e2043774d22be0e5c3"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/uranium.json"
+hash = "272c0332930efde92dbbe1d2b0f0715db32281421bc8dc00e491fca9ecde7cc6"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/water.json"
+hash = "b60f224bf49d6ef2774369aeed5ca03dedb489a37607ffd5fc30f6dd46233d3c"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/wither_skeleton.json"
+hash = "ff016d8edd7aefd2ac7da949ff3ab2d51ac8410ec0072ff94783d09f90766bfa"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/wood.json"
+hash = "6bd29fc26ec2001384a91059d94cd2128aa459fb9ef3154981412a520fcf9395"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/zinc.json"
+hash = "8778493807a881d647398aebe449af4fe6e7c6720112fb12de53eb11693f77b8"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/zombie.json"
+hash = "45b1b97d7a98cac00abbde9cc8daecf1967a26c49e1421a66cba43aef3a3769a"
+
+[[files]]
 file = "kubejs/server_scripts/recipes.js"
-hash = "e3cd2f29ddf9177d8c1fbf1e11fe8a70ae84d06ad17d249b5a64efa0f56e2f64"
+hash = "5f7334acd361aa2cdd654a701948f9d11a28f13ce80685d5c1c6f1d08fa403ff"

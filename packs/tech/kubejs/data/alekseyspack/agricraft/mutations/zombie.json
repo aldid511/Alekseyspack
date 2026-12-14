@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:zombie",
+  "parent1": "mysticalagriculture:pig",
+  "parent2": "mysticalagriculture:nether",
+  "chance": 0.2
+}

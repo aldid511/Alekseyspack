@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:amethyst",
+  "parent1": "mysticalagriculture:stone",
+  "parent2": "mysticalagriculture:water",
+  "chance": 0.3
+}

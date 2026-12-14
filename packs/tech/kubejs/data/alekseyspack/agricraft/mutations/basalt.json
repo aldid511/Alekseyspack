@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:basalt",
+  "parent1": "mysticalagriculture:nether",
+  "parent2": "mysticalagriculture:stone",
+  "chance": 0.3
+}

@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:deepslate",
+  "parent1": "mysticalagriculture:stone",
+  "parent2": "mysticalagriculture:earth",
+  "chance": 0.4
+}

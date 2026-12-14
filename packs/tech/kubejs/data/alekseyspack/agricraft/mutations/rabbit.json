@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:rabbit",
+  "parent1": "mysticalagriculture:pig",
+  "parent2": "mysticalagriculture:chicken",
+  "chance": 0.2
+}

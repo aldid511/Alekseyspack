@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:osmium",
+  "parent1": "mysticalagriculture:iron",
+  "parent2": "mysticalagriculture:tin",
+  "chance": 0.15
+}

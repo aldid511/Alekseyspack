@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:draconium",
+  "parent1": "mysticalagriculture:end",
+  "parent2": "mysticalagriculture:diamond",
+  "chance": 0.1
+}

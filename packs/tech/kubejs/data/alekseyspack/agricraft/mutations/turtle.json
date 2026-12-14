@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:turtle",
+  "parent1": "mysticalagriculture:fish",
+  "parent2": "mysticalagriculture:earth",
+  "chance": 0.3
+}

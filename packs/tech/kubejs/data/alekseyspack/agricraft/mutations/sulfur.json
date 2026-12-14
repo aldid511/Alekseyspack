@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:sulfur",
+  "parent1": "mysticalagriculture:nether",
+  "parent2": "mysticalagriculture:fire",
+  "chance": 0.3
+}

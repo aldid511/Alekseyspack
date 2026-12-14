@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:water",
+  "parent1": "mysticalagriculture:inferium",
+  "parent2": "minecraft:sugar_cane",
+  "chance": 0.5
+}

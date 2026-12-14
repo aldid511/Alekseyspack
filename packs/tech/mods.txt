@@ -19,3 +19,23 @@ cf rftools-power
 cf rftools-dimensions
 cf rftools-builder
 cf rftools-utility
+# Resource generation
+mr mystical-agriculture
+mr mystical-agradditions
+cf agricraft-rereloaded
+mr modern-chickens
+mr productivebees
+# Power, storage, utility
+mr powah
+cf functional-storage
+cf sophisticated-backpacks
+mr botania
+# Endgame
+cf draconic-evolution
+mr extended-crafting
+# Flight: Angel Ring early (XP drain), MekaSuit / Draconic chestpiece mid-late, Iron Jetpacks as backup
+cf angel-ring
+mr iron-jetpacks
+# Builder wands (slugs unverified, check the Sync mods output)
+cf building-gadgets-2
+mr reconstructed-wands
