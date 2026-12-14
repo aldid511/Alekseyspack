@@ -1,0 +1,13 @@
+name = "Alekseyspack: Horde"
+author = "Aleksey"
+version = "0.1.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "b477680d8d535b26638af0bcf6a8bfd22f07e2f7b673fb20447b3b3a9d3a044d"
+
+[versions]
+minecraft = "1.21.1"
+neoforge = "21.1.209"

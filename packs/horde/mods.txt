@@ -1,0 +1,11 @@
+# Horde pack mods (plus everything in ../shared-mods.txt). <source> <slug>
+# Hordes (verify 1.21.1 builds; a custom KubeJS blood moon is the fallback)
+cf the-hordes
+cf enhanced-celestials
+# Defense and military tech
+mr create
+cf immersive-engineering
+cf electrodynamics
+cf ballistix
+mr create-big-cannons
+mr security-craft

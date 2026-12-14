@@ -1,0 +1,5 @@
+hash-format = "sha256"
+
+[[files]]
+file = "kubejs/server_scripts/recipes.js"
+hash = "e3cd2f29ddf9177d8c1fbf1e11fe8a70ae84d06ad17d249b5a64efa0f56e2f64"

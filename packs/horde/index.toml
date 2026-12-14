@@ -1,0 +1,5 @@
+hash-format = "sha256"
+
+[[files]]
+file = "kubejs/server_scripts/hordes.js"
+hash = "37dec2db575a15570b9c12aefd30bd0b547f494cfc0c2dde2b16ac4796c0fa12"

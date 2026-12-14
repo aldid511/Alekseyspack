@@ -1,0 +1,21 @@
+# Tech pack mods (plus everything in ../shared-mods.txt). <source> <slug>
+# Skyblock start
+cf skyblock-builder
+mr ex-deorum
+# Progression gating
+cf astages
+# Automation
+mr create
+cf immersive-engineering
+mr mekanism
+mr mekanism-generators
+mr mekanism-tools
+mr ae2
+mr pipez
+cf industrial-foregoing
+# Endgame: custom dimensions
+cf rftools-base
+cf rftools-power
+cf rftools-dimensions
+cf rftools-builder
+cf rftools-utility
