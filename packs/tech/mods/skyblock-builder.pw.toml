@@ -1,0 +1,13 @@
+name = "Skyblock Builder"
+filename = "SkyblockBuilder-21.1.39.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "f636b522566327aff2836a542a973d93a46abee6"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9908304
+project-id = 446691

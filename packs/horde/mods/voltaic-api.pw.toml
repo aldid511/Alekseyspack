@@ -1,0 +1,13 @@
+name = "Voltaic API"
+filename = "voltaic-1.21.1-1.2.4.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "ad43980c04d0f1589722ea4ffdaf094072785f2b"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 10202650
+project-id = 1237904
