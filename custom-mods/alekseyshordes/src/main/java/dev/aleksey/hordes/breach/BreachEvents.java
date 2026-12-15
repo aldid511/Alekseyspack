@@ -30,7 +30,7 @@ public final class BreachEvents {
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
-        if (event.getEntity() instanceof PathfinderMob mob && mob.getType().is(BREACHERS)) {
+        if (event.getEntity() instanceof PathfinderMob mob && mob.getType().is(BREACHERS) && !FarmMobs.isFarmMob(mob)) {
             mob.goalSelector.addGoal(PRIORITY, new BreachGoal(mob));
         }
         // Skeleton horsemen: shoot turrets when no player is a target. Foot skeletons only shoot players.

@@ -1,5 +1,5 @@
 {
-  "_comment": "Horde hit points per block. Keys are block ids or #block tags; later entries win. Unlisted blocks get hardness x 100. One step of walking costs as much as 10 HP.",
+  "_comment": "Horde hit points per block. Keys are block ids or #block tags; later entries win. Unlisted blocks get hardness x 100. One step of walking costs as much as 10 HP. Spikes are deliberately weak so they can't be used as walls (unknown ids are ignored).",
   "values": {
     "#minecraft:leaves": 20,
     "#c:glass_blocks": 30,
@@ -28,6 +28,10 @@
     "minecraft:iron_block": 1600,
     "minecraft:obsidian": 3200,
     "minecraft:crying_obsidian": 3200,
-    "minecraft:netherite_block": 6400
+    "minecraft:netherite_block": 6400,
+    "mob_grinding_utils:spikes": 40,
+    "mob_grinding_utils:iron_spikes": 40,
+    "mob_grinding_utils:gold_spikes": 40,
+    "mob_grinding_utils:diamond_spikes": 40
   }
 }
