@@ -312,3 +312,23 @@ metafile = true
 file = "mods/zombie-variants.pw.toml"
 hash = "1b9ca450bb76e0c6e7188c311c2ed2b038485df7f9ee2e38156ffb2df3441d6a"
 metafile = true
+
+[[files]]
+file = "saves/HordeTest/datapacks/test_world/data/test_world/advancement/welcome.json"
+hash = "3aa14ddd4effbfc93c559ff112ef11a305aa0e18e0398f21cd747c2df0edc7d4"
+
+[[files]]
+file = "saves/HordeTest/datapacks/test_world/data/test_world/function/rules.mcfunction"
+hash = "968d3e27fd0685fe1dc00ef0b1a9c5d823615c0e6678990ea1353417e66c22fb"
+
+[[files]]
+file = "saves/HordeTest/datapacks/test_world/data/test_world/function/setup.mcfunction"
+hash = "4517aa1c8efe03936716e6ffa3836a6f88f09fd3882c026c2ee84c4ef50478ce"
+
+[[files]]
+file = "saves/HordeTest/datapacks/test_world/data/test_world/function/welcome.mcfunction"
+hash = "ac53f3b0716e34ea5f70e82de9b34a70e20115b36a6bf212097505f0f0e7be32"
+
+[[files]]
+file = "saves/HordeTest/datapacks/test_world/pack.mcmeta"
+hash = "cacd371d5dfa2fe9b5be046a46231a5a549ef50ce5762b5882403530bbb950c1"

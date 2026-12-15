@@ -901,3 +901,23 @@ metafile = true
 file = "mods/xaeros-world-map.pw.toml"
 hash = "3a8e91aecdb602039ba1f7445bbf6b64cc5a46344339a3ffaf3b2e3eb2f5bcbc"
 metafile = true
+
+[[files]]
+file = "saves/TechTest/datapacks/test_world/data/test_world/advancement/welcome.json"
+hash = "3aa14ddd4effbfc93c559ff112ef11a305aa0e18e0398f21cd747c2df0edc7d4"
+
+[[files]]
+file = "saves/TechTest/datapacks/test_world/data/test_world/function/rules.mcfunction"
+hash = "968d3e27fd0685fe1dc00ef0b1a9c5d823615c0e6678990ea1353417e66c22fb"
+
+[[files]]
+file = "saves/TechTest/datapacks/test_world/data/test_world/function/setup.mcfunction"
+hash = "3efbcee659b798e98c9eb6f317566422bf155ed2c1712a65f78bb257b6ec8fdf"
+
+[[files]]
+file = "saves/TechTest/datapacks/test_world/data/test_world/function/welcome.mcfunction"
+hash = "96b2b1144be62121f416bbf459d43f719d68df8057246b9b7df070ba95103ad5"
+
+[[files]]
+file = "saves/TechTest/datapacks/test_world/pack.mcmeta"
+hash = "cacd371d5dfa2fe9b5be046a46231a5a549ef50ce5762b5882403530bbb950c1"
