@@ -1,1 +1,1 @@
-{"parent":"minecraft:block/cube_all","textures":{"all":"minecraft:block/crying_obsidian"}}
+{"parent":"minecraft:block/cube_column","textures":{"side":"alekseyshordes:block/refractory_r7_side","end":"alekseyshordes:block/refractory_r7_top"}}

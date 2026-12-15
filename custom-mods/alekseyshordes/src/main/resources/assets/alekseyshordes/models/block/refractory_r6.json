@@ -1,1 +1,1 @@
-{"parent":"minecraft:block/cube_all","textures":{"all":"minecraft:block/netherite_block"}}
+{"parent":"minecraft:block/cube_column","textures":{"side":"alekseyshordes:block/refractory_r6_side","end":"alekseyshordes:block/refractory_r6_top"}}
