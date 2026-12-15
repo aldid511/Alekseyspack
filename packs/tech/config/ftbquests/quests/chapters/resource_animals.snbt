@@ -7,6 +7,35 @@
 		id: "minecraft:egg"
 	}
 	id: "940D6D56B9922BE6"
+	images: [
+		{
+			height: 2.4d
+			image: "alekseyspack:textures/quests/resource_animals_banner.png"
+			order: 1
+			rotation: 0.0d
+			width: 10.25d
+			x: 1.0d
+			y: -5.3d
+		}
+		{
+			height: 0.75d
+			image: "alekseyspack:textures/quests/resource_animals_label0.png"
+			order: 1
+			rotation: 0.0d
+			width: 3.2d
+			x: 1.0d
+			y: -3.0d
+		}
+		{
+			height: 0.75d
+			image: "alekseyspack:textures/quests/resource_animals_label1.png"
+			order: 1
+			rotation: 0.0d
+			width: 1.7d
+			x: 1.0d
+			y: 3.0d
+		}
+	]
 	order_index: 4
 	quest_links: [ ]
 	quests: [
@@ -23,7 +52,7 @@
 				}
 			]
 			x: 0.0d
-			y: -0.875d
+			y: -1.5d
 		}
 		{
 			dependencies: [
@@ -37,7 +66,7 @@
 				}
 			]
 			x: 2.0d
-			y: -0.875d
+			y: -1.5d
 		}
 		{
 			dependencies: [
@@ -52,7 +81,7 @@
 				}
 			]
 			x: 0.0d
-			y: 0.875d
+			y: 1.5d
 		}
 		{
 			dependencies: [
@@ -67,7 +96,7 @@
 				}
 			]
 			x: 2.0d
-			y: 0.875d
+			y: 1.5d
 		}
 	]
 }

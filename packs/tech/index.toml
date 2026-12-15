@@ -6,103 +6,199 @@ hash = "e57d8311aec9f524911ed1313cabf138bb7fa5a2d3ba985a00a2a267ff35ef78"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/beyond_the_wither.snbt"
-hash = "2646bf4187ed428b8a458b71296de882c03811a39da2ab450391048a4d4558f7"
+hash = "85ebd6b0daecae409f215f3c10b9930f3408d7781cb7f7385927e559be3e7a3e"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/create.snbt"
-hash = "ec06a4bc088c5f1d1fe7b31d8dadee12fb1819b4cab1891563a7eaec0e48dbd5"
+hash = "27379eaabcbfda15c8cf2f3f15ee73310641aeb1e46f4cdb3d7a676cbd12af05"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/gear.snbt"
-hash = "e4b01d4fd63053d3dad05feccccf82fcf3e62fed51ea7ea8f7646c81948b6f53"
+hash = "7608d13fcdd964a207f9adebaf57a6c32d931196622cc27969f7c30685883294"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/immersive_engineering.snbt"
-hash = "a997e025e46eff31024e1f5a596987f5ac6ba7eb6c784d19884ccc727cdac698"
+hash = "764eb66bdbdbca01236028ae9e6428bee829dd45742b6223b853c71789640edd"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/island_life.snbt"
-hash = "2d2f99f9a295a7d4117a7fdf70c0596201e7a7f16318025e2e5f1e7aad46bde4"
+hash = "b3202fc5928ce5f6fb94fe775b24c6859a96905537810bb311882d830b82b0f6"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/mekanism.snbt"
-hash = "8d7258068b232821a3478cedb45cbb6b97f84072e5773bc87086d8a496e33e84"
+hash = "c6335ab6bb65b8a65eddfe840aff3b6c0c5c325460a88aa0d6d313b0f8b49888"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/mystical_breeding.snbt"
-hash = "c934f8b9bd406a2f444a63a9ffba83f1ddfaecfcc8e9e9f544c8adbe1a152f4c"
+hash = "512322ff4f897bd2519765ee0bee726c49f812a2abcf1a8a48f0e0ed1beacc3d"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/new_worlds.snbt"
-hash = "45aee8630a9e45d4e052eb45ccdc6f3b0dd0ab0c94c0e0630043ce17b679467b"
+hash = "411a856c1212928550e110584e87a722957c8f313252e244be46cd57ab6a28df"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/ores_from_dust.snbt"
-hash = "b8f7788c66450ede4a946d0d36ceb26e52c09ecd373e83cc226b9689c50e5c5c"
+hash = "03f5de76c8c26cec75ed165f4644e99423bac91dbf7bf38396d1e3b14fb0e5e3"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/resource_animals.snbt"
-hash = "e43971e9a4a9b7876360a9531a7c446408ceb38c2c53d4fc88588900b49c621b"
+hash = "3f41d4493dcff923b07e45666ab475ef0b00e4506c68dc70cb2aac3fe6cdd12d"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/storage.snbt"
-hash = "91a90f7702b326a8e3fb1740f50365e88ea6d6ae6beac04e239b15ee71331a12"
+hash = "a5c15acde1dc3abcea2ab02ff09c5331ba1bb36b3f44e996f58f5f5dc82d1813"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"
 hash = "0db2a6cd0563819f78a52b384454626b134370b4e1e41a06bccca961a276118c"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapter.snbt"
-hash = "87aca9e26174c5b34053cfc1b7620db0efea2c76dc5c72797a7f32ba356033c5"
+file = "config/ftbquests/quests/lang/en_us.snbt"
+hash = "a713fb29bf1ab884b973aae729a85090fd46e40a4c88d716a408dfb4503b4276"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/beyond_the_wither.snbt"
-hash = "c1cfc9f09cfa21916f236f6ffef351105ebb8928f365044f42a4d86559790172"
+file = "config/skyblockbuilder/templates.json5"
+hash = "1266da1653da69bb0a78041df0865f0fcb0ea0775e21b1923f4ab3a0cccf5cae"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/create.snbt"
-hash = "65683b097ad97a5a72162b3003927445e83ac7e5fd0fb4ef61aa4bd573c7c7f9"
+file = "config/skyblockbuilder/templates/islands/classic.nbt"
+hash = "c166672f53682fb6b28eb13638f9cfd59331497ada49f68a459bc1eb12397183"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/gear.snbt"
-hash = "ca6b2ec11284ccc8fec1763e982d5eb508d0b3ee2027e5ad859257c327041831"
+file = "config/skyblockbuilder/templates/islands/lone_tree.nbt"
+hash = "342fb7c2a3859d684d70dd54db03608f90c03e9a4d3116e81a2c940369d7be05"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/immersive_engineering.snbt"
-hash = "0f741e51524400748650172b51f057bb07d89beee62e251045d031339b60ea77"
+file = "config/skyblockbuilder/templates/islands/old_school.nbt"
+hash = "52f372f750ed54029ab4fb29535c2c04264a9e852f466a42880ab4eea7c2557e"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/island_life.snbt"
-hash = "c3108c2e3d7559b59b64e5e0ce5bed9d8c8fe6beff94fe97ff4cf37dd5f398cd"
+file = "config/skyblockbuilder/templates/islands/pond.nbt"
+hash = "4035eeed4ae4151f51b25202db9d1cdacc0df914d6cc200e1ae06d57f03e72ce"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/mekanism.snbt"
-hash = "d691c3729a2a7a80e54e912dc48e75cf3d5e3ac16448f72177abfcb1f008f79a"
+file = "config/skyblockbuilder/templates/islands/sapling.nbt"
+hash = "fc23476120e3dd2c2332fe8fab89b90457040663b1d97898128d1b384d5cad46"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/mystical_breeding.snbt"
-hash = "3faebe2e808244a07c408965610bb1a2ed4fabe52556b5ea4c5ed9cbfe23ce79"
+file = "kubejs/assets/alekseyspack/textures/quests/beyond_the_wither_banner.png"
+hash = "4c55b9ff651d6338680d20917019e2a5e09df6b1c0d263331d45537c45b01c44"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/new_worlds.snbt"
-hash = "f3060fa87f5186ac2c6627576832ea05c09c5ee6e1c481f5b5dbd22c15f46279"
+file = "kubejs/assets/alekseyspack/textures/quests/beyond_the_wither_label0.png"
+hash = "fef70b9d596d499e1241be0a9f2a05522fccabf9296b8a2f317579e30aeb44a2"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/ores_from_dust.snbt"
-hash = "33493e1b75bc00c1cb0b5f16f4a10f9ffe643b810d92aa1545fb9a3c7250d30f"
+file = "kubejs/assets/alekseyspack/textures/quests/create_banner.png"
+hash = "1a2e1ee4d4f83a745eb2379bcba5092e3605c60c892f716ff839585399f4a9a8"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/resource_animals.snbt"
-hash = "dd1e24fc4fc475b58833e99d143d28a6e6a70b533690ae22bc4d36130e43ed19"
+file = "kubejs/assets/alekseyspack/textures/quests/create_label0.png"
+hash = "b037b0f5183d617b9a92a415681a5421ff6a21359c11e778ce80d8940e2de60e"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/storage.snbt"
-hash = "bed75d933c47c19840f48fe285503a3eaad9345a2a44b49a924340cd8db94bea"
+file = "kubejs/assets/alekseyspack/textures/quests/create_label1.png"
+hash = "77395b1cfb96871c44b2569ef6a35ffc096a2531466effd0c095f84996731cd7"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/file.snbt"
-hash = "216151a38d8e5390eca4713cd37ff72081287541b769e765e3d8789064bea923"
+file = "kubejs/assets/alekseyspack/textures/quests/gear_banner.png"
+hash = "72bc71adaaf436c47baff32e86eccc515fa57a9360e39ced605409b942394f1b"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/gear_label0.png"
+hash = "cb5870697ed174d0269c1adad7f0dbd4621259e3bcf10c5420ab23a724ab8279"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/gear_label1.png"
+hash = "a4023df500401e2c445c41fb9e79360ec96513e330bb9d80366f1f101a091ddd"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/immersive_engineering_banner.png"
+hash = "8bd923c5c723d1d35d0a768fbc494fef244fbbdb5abaefb94e437256b61f219e"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/immersive_engineering_label0.png"
+hash = "019f7c7ae4823f91ffcb74ae7ba3fe26f29e06ccf2ca0191d66d90ae129f1b79"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/immersive_engineering_label1.png"
+hash = "44f5fe5cace2d1e4bf2b1d2fcfc5ffb17154353c84b1aa8c383f1b0749738b75"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/island_life_banner.png"
+hash = "6fa037e31f742d4a29557fe9b78481f84f7904bfb90e5856ea251ff58b498cdd"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/island_life_label0.png"
+hash = "4979d3908544751835d992a1a7ac09f9553bf032d14b68cc5679cb20666babf9"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/island_life_label1.png"
+hash = "2700e118c62d87b1bb96445d42d7240b08d1fc83a2a5ebafd769a4838dd6ec37"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/mekanism_banner.png"
+hash = "59620ec8932c05b3e72261842790c15823584a35af029c63ac1fc2f53063b428"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/mekanism_label0.png"
+hash = "79bc01e75016687b6ce96b947c84311df76730b942457b0adf228da7a8be7877"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/mekanism_label1.png"
+hash = "4886e2f07ac0f72653cd5da3a21722623319a1069eada4d5f1e82c134b7e505a"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/mystical_breeding_banner.png"
+hash = "280db928db35529e53097b38db94057b2ae1e654a5eb62d7f90016f65460e31c"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/mystical_breeding_label0.png"
+hash = "9e73df84f104bfe9ff16448ba45dc5885dc2733ada7059712c31f916515ad052"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/mystical_breeding_label1.png"
+hash = "488b554c371f9fe138a0e830d94c3c39797748fadf1945d90c23ad49379733e1"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/new_worlds_banner.png"
+hash = "b9bb279780d8c1ee768dc452ba6be4d39636963485bf544fc9fd34b4c55c7052"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/new_worlds_label0.png"
+hash = "6acdef6b989a9833802cfb1708ca5383f9a638183f11e605dc7c1eb86074d8a3"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/new_worlds_label1.png"
+hash = "dce0d4390b7a5798eec37e7b8611d1df2f87a577b38db8691dd21c91a9df6b6f"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/ores_from_dust_banner.png"
+hash = "085ad740d02a3df93deef2eeef80a69bc526ede80e1f62eeecf707c7a223adad"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/ores_from_dust_label0.png"
+hash = "3d3f6b804740a070b17547fe32ae45fc4ad6bfdfa7b05eaf1704453a81ff88b7"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/resource_animals_banner.png"
+hash = "d2b6162fcaec0d3c9542b3362b090676c564f2f01c36d19f4a9134318d0c08e9"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/resource_animals_label0.png"
+hash = "b69dd53e4c0a90fbdb5f3ca07cbfd2083d4d99369d705e5ca504306ff37b6ad4"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/resource_animals_label1.png"
+hash = "fe17125db4a512bc9458ece2bbf7ac09bd685ce70a65093232841a6a8b8cc71a"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/storage_banner.png"
+hash = "bc41018a5a1cfb190558fc49c1d4cfeac9475a5104a86e360466a546d6b45db0"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/storage_label0.png"
+hash = "a4d882445b12c2463a7ce48d90750f6d93fb46c60b0551e81231b23b552dd24d"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/air.json"

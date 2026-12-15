@@ -7,6 +7,35 @@
 		id: "mekanism:steel_casing"
 	}
 	id: "90138904D2605D92"
+	images: [
+		{
+			height: 2.4d
+			image: "alekseyspack:textures/quests/mekanism_banner.png"
+			order: 1
+			rotation: 0.0d
+			width: 9.69d
+			x: 6.0d
+			y: -5.5d
+		}
+		{
+			height: 0.75d
+			image: "alekseyspack:textures/quests/mekanism_label0.png"
+			order: 1
+			rotation: 0.0d
+			width: 5.52d
+			x: 7.0d
+			y: -3.2d
+		}
+		{
+			height: 0.75d
+			image: "alekseyspack:textures/quests/mekanism_label1.png"
+			order: 1
+			rotation: 0.0d
+			width: 2.11d
+			x: 6.0d
+			y: 4.4d
+		}
+	]
 	order_index: 6
 	quest_links: [ ]
 	quests: [
@@ -64,7 +93,7 @@
 				}
 			]
 			x: 4.0d
-			y: -1.75d
+			y: -1.5d
 		}
 		{
 			dependencies: [
@@ -82,7 +111,7 @@
 				}
 			]
 			x: 6.0d
-			y: -1.75d
+			y: -1.5d
 		}
 		{
 			dependencies: [
@@ -100,7 +129,7 @@
 				}
 			]
 			x: 8.0d
-			y: -0.875d
+			y: -1.5d
 		}
 		{
 			dependencies: [
@@ -143,7 +172,7 @@
 				}
 			]
 			x: 10.0d
-			y: 0.0d
+			y: -1.5d
 		}
 		{
 			dependencies: [
@@ -161,7 +190,7 @@
 				}
 			]
 			x: 4.0d
-			y: 0.0d
+			y: 0.5d
 		}
 		{
 			dependencies: [
@@ -180,7 +209,7 @@
 				}
 			]
 			x: 6.0d
-			y: 0.0d
+			y: 0.5d
 		}
 		{
 			dependencies: [
@@ -206,7 +235,7 @@
 				}
 			]
 			x: 4.0d
-			y: 1.75d
+			y: 3.0d
 		}
 		{
 			dependencies: [
@@ -232,7 +261,7 @@
 				}
 			]
 			x: 6.0d
-			y: 1.75d
+			y: 3.0d
 		}
 		{
 			dependencies: [
@@ -252,7 +281,7 @@
 				}
 			]
 			x: 8.0d
-			y: 0.875d
+			y: 3.0d
 		}
 		{
 			dependencies: [
@@ -272,7 +301,7 @@
 				}
 			]
 			x: 12.0d
-			y: 0.0d
+			y: -1.5d
 		}
 	]
 }

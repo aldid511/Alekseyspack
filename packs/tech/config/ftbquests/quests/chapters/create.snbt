@@ -7,6 +7,35 @@
 		id: "create:cogwheel"
 	}
 	id: "A2342087C3E31DF2"
+	images: [
+		{
+			height: 2.4d
+			image: "alekseyspack:textures/quests/create_banner.png"
+			order: 1
+			rotation: 0.0d
+			width: 7.29d
+			x: 6.0d
+			y: -5.7d
+		}
+		{
+			height: 0.75d
+			image: "alekseyspack:textures/quests/create_label0.png"
+			order: 1
+			rotation: 0.0d
+			width: 4.02d
+			x: 4.0d
+			y: -3.4d
+		}
+		{
+			height: 0.75d
+			image: "alekseyspack:textures/quests/create_label1.png"
+			order: 1
+			rotation: 0.0d
+			width: 2.11d
+			x: 9.0d
+			y: -3.4d
+		}
+	]
 	order_index: 3
 	quest_links: [ ]
 	quests: [
@@ -82,8 +111,8 @@
 					type: "item"
 				}
 			]
-			x: 4.0d
-			y: -2.625d
+			x: 2.0d
+			y: -2.0d
 		}
 		{
 			dependencies: [
@@ -101,7 +130,7 @@
 				}
 			]
 			x: 4.0d
-			y: -0.875d
+			y: -1.5d
 		}
 		{
 			dependencies: [
@@ -119,7 +148,7 @@
 				}
 			]
 			x: 4.0d
-			y: 0.875d
+			y: 0.0d
 		}
 		{
 			dependencies: [
@@ -137,7 +166,7 @@
 				}
 			]
 			x: 4.0d
-			y: 2.625d
+			y: 1.5d
 		}
 		{
 			dependencies: [
@@ -163,7 +192,7 @@
 				}
 			]
 			x: 6.0d
-			y: -0.875d
+			y: -1.5d
 		}
 		{
 			dependencies: [
@@ -191,7 +220,7 @@
 				}
 			]
 			x: 8.0d
-			y: 0.0d
+			y: -1.5d
 		}
 		{
 			dependencies: [
@@ -215,7 +244,7 @@
 				}
 			]
 			x: 6.0d
-			y: 0.875d
+			y: 1.0d
 		}
 		{
 			dependencies: [
@@ -233,7 +262,7 @@
 				}
 			]
 			x: 10.0d
-			y: 0.0d
+			y: -1.5d
 		}
 		{
 			dependencies: [
@@ -253,7 +282,7 @@
 				}
 			]
 			x: 12.0d
-			y: -0.875d
+			y: -3.0d
 		}
 		{
 			dependencies: [
@@ -279,7 +308,7 @@
 				}
 			]
 			x: 12.0d
-			y: 0.875d
+			y: 0.0d
 		}
 	]
 }
