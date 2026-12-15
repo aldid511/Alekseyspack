@@ -1,0 +1,389 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "mystical_breeding"
+	group: ""
+	icon: {
+		id: "mysticalagriculture:inferium_essence"
+	}
+	id: "892D47EA7BBF4EA1"
+	order_index: 2
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"8A146985289B8F56"
+			]
+			id: "E46ECEEB0B7B8EBC"
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{
+					count: 16L
+					id: "4C007FA4D4B89833"
+					item: {
+						count: 1
+						id: "mysticalagriculture:inferium_essence"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"E46ECEEB0B7B8EBC"
+			]
+			id: "626BCEE867A9BFB4"
+			tasks: [
+				{
+					count: 2L
+					id: "C00F9A4014257B54"
+					item: {
+						count: 1
+						id: "mysticalagriculture:inferium_seeds"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"E46ECEEB0B7B8EBC"
+			]
+			id: "84CABDCDF8372ACF"
+			tasks: [
+				{
+					count: 16L
+					id: "464DA4E282EFE8B3"
+					item: {
+						count: 1
+						id: "agricraft:wooden_crop_sticks"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"84CABDCDF8372ACF"
+			]
+			id: "D8FEDA376A383F68"
+			tasks: [
+				{
+					id: "A7DAC52EA687B2E6"
+					item: {
+						count: 1
+						id: "agricraft:seed_analyzer"
+					}
+					type: "item"
+				}
+				{
+					id: "902726B9042E8F56"
+					item: {
+						count: 1
+						id: "agricraft:journal"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"626BCEE867A9BFB4"
+				"D8FEDA376A383F68"
+			]
+			id: "6EA49059B20398E8"
+			rewards: [
+				{
+					id: "4CD0ABD9E2B43EF9"
+					type: "xp_levels"
+					xp_levels: 5
+				}
+			]
+			shape: "diamond"
+			size: 1.5d
+			tasks: [
+				{
+					id: "BE0BB7BA938B9FA4"
+					item: {
+						count: 1
+						id: "mysticalagriculture:air_essence"
+					}
+					type: "item"
+				}
+				{
+					id: "2100135FBEA5ABB1"
+					item: {
+						count: 1
+						id: "mysticalagriculture:earth_essence"
+					}
+					type: "item"
+				}
+				{
+					id: "61F280669633EC9A"
+					item: {
+						count: 1
+						id: "mysticalagriculture:water_essence"
+					}
+					type: "item"
+				}
+				{
+					id: "D410EDC3CCD8809E"
+					item: {
+						count: 1
+						id: "mysticalagriculture:fire_essence"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"6EA49059B20398E8"
+			]
+			id: "E61E313AF13F27D0"
+			tasks: [
+				{
+					count: 8L
+					id: "B538E3B8E8D07B8E"
+					item: {
+						count: 1
+						id: "mysticalagriculture:inferium_farmland"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"6EA49059B20398E8"
+			]
+			id: "57D3D121543C3EB3"
+			tasks: [
+				{
+					id: "4F132E1C6D9EF9FA"
+					item: {
+						count: 1
+						id: "mysticalagriculture:stone_essence"
+					}
+					type: "item"
+				}
+				{
+					id: "FAF3DF480EF1F12F"
+					item: {
+						count: 1
+						id: "mysticalagriculture:dirt_essence"
+					}
+					type: "item"
+				}
+				{
+					id: "9892181338E7E120"
+					item: {
+						count: 1
+						id: "mysticalagriculture:wood_essence"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"57D3D121543C3EB3"
+				"5D98E4F8A6EEA310"
+				"C6C7849D3C241F65"
+			]
+			id: "EEFC1F8B234A8281"
+			tasks: [
+				{
+					id: "8CB4BC033E69C98C"
+					item: {
+						count: 1
+						id: "mysticalagriculture:infusion_crystal"
+					}
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"EEFC1F8B234A8281"
+				"E61E313AF13F27D0"
+			]
+			id: "E00BCFCF026C422D"
+			tasks: [
+				{
+					count: 16L
+					id: "95C25B69A5EF0ECD"
+					item: {
+						count: 1
+						id: "mysticalagriculture:prudentium_essence"
+					}
+					type: "item"
+				}
+				{
+					count: 4L
+					id: "A1FB21EFCC74C4A8"
+					item: {
+						count: 1
+						id: "mysticalagriculture:prudentium_farmland"
+					}
+					type: "item"
+				}
+			]
+			x: 12.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"E00BCFCF026C422D"
+			]
+			id: "6CBD453C3486F3D1"
+			tasks: [
+				{
+					id: "9BABE8A5884CB2C0"
+					item: {
+						count: 1
+						id: "mysticalagriculture:coal_essence"
+					}
+					type: "item"
+				}
+				{
+					id: "AC329720269A2DB7"
+					item: {
+						count: 1
+						id: "mysticalagriculture:nature_essence"
+					}
+					type: "item"
+				}
+			]
+			x: 14.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"6CBD453C3486F3D1"
+			]
+			id: "AC678BDE14BDA99A"
+			rewards: [
+				{
+					id: "A7C44D84EE2B1793"
+					type: "xp_levels"
+					xp_levels: 10
+				}
+			]
+			shape: "diamond"
+			size: 1.5d
+			tasks: [
+				{
+					count: 8L
+					id: "BB4F6D213090C963"
+					item: {
+						count: 1
+						id: "mysticalagriculture:iron_essence"
+					}
+					type: "item"
+				}
+			]
+			x: 16.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"D8FEDA376A383F68"
+				"AC678BDE14BDA99A"
+			]
+			id: "CF9B565ACD5EF9A4"
+			optional: true
+			tasks: [
+				{
+					id: "CB08FC310BAAC0C7"
+					type: "checkmark"
+				}
+			]
+			x: 18.0d
+			y: -1.75d
+		}
+		{
+			dependencies: [
+				"AC678BDE14BDA99A"
+			]
+			id: "2D7F67DFEBEDFFE4"
+			tasks: [
+				{
+					count: 8L
+					id: "D308958C3188C303"
+					item: {
+						count: 1
+						id: "mysticalagriculture:gold_essence"
+					}
+					type: "item"
+				}
+			]
+			x: 18.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"2D7F67DFEBEDFFE4"
+			]
+			id: "3DCBDB08B90C2321"
+			rewards: [
+				{
+					id: "2981142319DA20BE"
+					type: "xp_levels"
+					xp_levels: 20
+				}
+			]
+			shape: "diamond"
+			size: 1.5d
+			tasks: [
+				{
+					count: 8L
+					id: "A102DC672E95B31B"
+					item: {
+						count: 1
+						id: "mysticalagriculture:diamond_essence"
+					}
+					type: "item"
+				}
+			]
+			x: 20.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"AC678BDE14BDA99A"
+			]
+			id: "BAF4E21E7A622029"
+			optional: true
+			tasks: [
+				{
+					id: "A9CD887C0CB31AED"
+					item: {
+						count: 1
+						id: "mysticalagriculture:harvester"
+					}
+					type: "item"
+				}
+			]
+			x: 18.0d
+			y: 1.75d
+		}
+	]
+}

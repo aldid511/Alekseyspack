@@ -1,0 +1,24 @@
+{
+	quest.0A749D52605A3662.quest_desc: [
+		"Creative flight, paid for with XP while you fly. Your first real flight."
+	]
+	quest.0A749D52605A3662.title: "Angel Ring"
+	quest.4C63A7C2F89BCCB7.title: "Exchanging Gadget"
+	quest.5C83CFB66FBDC49E.title: "Copy Paste Gadget"
+	quest.956CDB4BC3C6BA80.quest_desc: [
+		"Places rows, walls and floors from blocks in your inventory."
+	]
+	quest.956CDB4BC3C6BA80.title: "Building Gadget"
+	quest.BBED08094D020C6F.quest_desc: [
+		"Iron Jetpacks get you around the island early on."
+	]
+	quest.BBED08094D020C6F.title: "Jetpack"
+	quest.BFA6A182C2B40E3B.quest_desc: [
+		"RE:Constructed Wands extends walls and floors with one click."
+	]
+	quest.BFA6A182C2B40E3B.title: "Construction Wands"
+	quest.FF0309598260C9A1.quest_desc: [
+		"Add a Gravitational Modulating Unit to the MekaSuit for flight that doesn't cost XP."
+	]
+	quest.FF0309598260C9A1.title: "MekaSuit Flight"
+}

@@ -1,0 +1,278 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "mekanism"
+	group: ""
+	icon: {
+		id: "mekanism:steel_casing"
+	}
+	id: "90138904D2605D92"
+	order_index: 6
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"CB3357330892FEBF"
+			]
+			id: "2FFB22C0A92AC872"
+			shape: "hexagon"
+			tasks: [
+				{
+					count: 16L
+					id: "4262A3223C4E2506"
+					item: {
+						count: 1
+						id: "mekanism:ingot_osmium"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"2FFB22C0A92AC872"
+			]
+			id: "B054E52D93CA7854"
+			tasks: [
+				{
+					id: "D93AF6B4A07905F1"
+					item: {
+						count: 1
+						id: "mekanism:steel_casing"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"B054E52D93CA7854"
+			]
+			id: "2AED3FB9C4DAE8A5"
+			tasks: [
+				{
+					id: "BEE847F1C8A9D15F"
+					item: {
+						count: 1
+						id: "mekanism:enrichment_chamber"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -1.75d
+		}
+		{
+			dependencies: [
+				"2AED3FB9C4DAE8A5"
+			]
+			id: "2161E4BA59946777"
+			tasks: [
+				{
+					id: "54C4A541D0F975E0"
+					item: {
+						count: 1
+						id: "mekanism:purification_chamber"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -1.75d
+		}
+		{
+			dependencies: [
+				"2161E4BA59946777"
+			]
+			id: "CA1D7E04A792CF08"
+			tasks: [
+				{
+					id: "F3B990B9FB6F250C"
+					item: {
+						count: 1
+						id: "mekanism:chemical_injection_chamber"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"CA1D7E04A792CF08"
+			]
+			id: "9395D414C52007AE"
+			rewards: [
+				{
+					id: "C037B3FEB65F90F6"
+					type: "xp_levels"
+					xp_levels: 20
+				}
+			]
+			shape: "diamond"
+			size: 1.5d
+			tasks: [
+				{
+					id: "F42EBF088A72D9EE"
+					item: {
+						count: 1
+						id: "mekanism:chemical_dissolution_chamber"
+					}
+					type: "item"
+				}
+				{
+					id: "BCF57DAD6EB59F6E"
+					item: {
+						count: 1
+						id: "mekanism:chemical_washer"
+					}
+					type: "item"
+				}
+				{
+					id: "A55FEA66BAF8EB69"
+					item: {
+						count: 1
+						id: "mekanism:chemical_crystallizer"
+					}
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"B054E52D93CA7854"
+			]
+			id: "5CFE979B8D29AEC3"
+			tasks: [
+				{
+					id: "E23566183D54DB54"
+					item: {
+						count: 1
+						id: "mekanism:basic_energy_cube"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"5CFE979B8D29AEC3"
+			]
+			id: "4B6536CECB611480"
+			optional: true
+			tasks: [
+				{
+					id: "F35087AD0B0DAE6A"
+					item: {
+						count: 1
+						id: "mekanismgenerators:gas_burning_generator"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"B054E52D93CA7854"
+			]
+			id: "CD1AF2931BD6E782"
+			tasks: [
+				{
+					id: "7551D39B8DDFBA40"
+					item: {
+						count: 1
+						id: "powah:energizing_orb"
+					}
+					type: "item"
+				}
+				{
+					id: "4317826D73044F2A"
+					item: {
+						count: 1
+						id: "powah:energizing_rod_basic"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 1.75d
+		}
+		{
+			dependencies: [
+				"CD1AF2931BD6E782"
+			]
+			id: "8D6C8704C4AA6E2D"
+			tasks: [
+				{
+					id: "326F182995A840EB"
+					item: {
+						count: 1
+						id: "powah:crystal_blazing"
+					}
+					type: "item"
+				}
+				{
+					id: "B0E0710C73AA21E1"
+					item: {
+						count: 1
+						id: "powah:crystal_niotic"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 1.75d
+		}
+		{
+			dependencies: [
+				"8D6C8704C4AA6E2D"
+			]
+			id: "30638276005CB286"
+			optional: true
+			tasks: [
+				{
+					count: 36L
+					id: "71962BEA1AC500B7"
+					item: {
+						count: 1
+						id: "powah:reactor_basic"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"9395D414C52007AE"
+			]
+			id: "450FD4F2B4192C24"
+			optional: true
+			tasks: [
+				{
+					count: 16L
+					id: "BA175005F80EEF31"
+					item: {
+						count: 1
+						id: "mekanismgenerators:fission_reactor_casing"
+					}
+					type: "item"
+				}
+			]
+			x: 12.0d
+			y: 0.0d
+		}
+	]
+}
