@@ -34,7 +34,7 @@ hash = "29e0164fd0f4d8b4cdaa83180e25528bade55333260c1b8cf0a18e5053be0739"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/new_worlds.snbt"
-hash = "f6ebdef5b0d8168f5271163bf27e40440e43db3abced6bac5dd607219bf31768"
+hash = "ec018f9099a5338f59fecd22c884e8091e731fdc55fae66f9daba85082ea49c4"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/ores_from_dust.snbt"

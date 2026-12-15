@@ -126,6 +126,7 @@
 		{
 			dependencies: [
 				"4F3C75DD6E1D3124"
+				"65F67254FB37FF12"
 			]
 			id: "5FE477F1F1098F1D"
 			tasks: [
