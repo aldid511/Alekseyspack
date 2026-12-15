@@ -1,24 +1,27 @@
 {
 	quest.0A749D52605A3662.quest_desc: [
-		"Creative flight, paid for with XP while you fly. Your first real flight."
+		"Creative flight. It eats your XP while you fly, so keep a mob farm going."
 	]
 	quest.0A749D52605A3662.title: "Angel Ring"
+	quest.4C63A7C2F89BCCB7.quest_desc: [
+		"Swap a whole wall of cobble for something nicer in one go."
+	]
 	quest.4C63A7C2F89BCCB7.title: "Exchanging Gadget"
-	quest.5C83CFB66FBDC49E.title: "Copy Paste Gadget"
+	quest.5C83CFB66FBDC49E.title: "Copy Paste"
 	quest.956CDB4BC3C6BA80.quest_desc: [
-		"Places rows, walls and floors from blocks in your inventory."
+		"Walls, floors and pillars from whatever's in your inventory. Your island is about to get a lot bigger."
 	]
 	quest.956CDB4BC3C6BA80.title: "Building Gadget"
 	quest.BBED08094D020C6F.quest_desc: [
-		"Iron Jetpacks get you around the island early on."
+		"Falling into the void gets old. This helps."
 	]
 	quest.BBED08094D020C6F.title: "Jetpack"
 	quest.BFA6A182C2B40E3B.quest_desc: [
-		"RE:Constructed Wands extends walls and floors with one click."
+		"Simpler than gadgets. Click a wall, it gets longer."
 	]
-	quest.BFA6A182C2B40E3B.title: "Construction Wands"
+	quest.BFA6A182C2B40E3B.title: "Building Wands"
 	quest.FF0309598260C9A1.quest_desc: [
-		"Add a Gravitational Modulating Unit to the MekaSuit for flight that doesn't cost XP."
+		"Add a Gravitational Modulating Unit and you can fly on power instead of XP."
 	]
-	quest.FF0309598260C9A1.title: "MekaSuit Flight"
+	quest.FF0309598260C9A1.title: "MekaSuit"
 }

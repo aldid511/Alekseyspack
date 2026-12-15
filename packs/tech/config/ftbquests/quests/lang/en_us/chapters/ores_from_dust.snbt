@@ -1,27 +1,36 @@
 {
 	quest.29FE83B489869BBE.quest_desc: [
-		"Compressed blocks sift into many times the loot. Worth it once you have a cobble generator."
+		"Takes compressed blocks and gives a whole stack's worth of loot per sift. Saves your wrists."
 	]
-	quest.29FE83B489869BBE.title: "Compressed Sieving"
+	quest.29FE83B489869BBE.title: "Bigger Sieve"
+	quest.4C01183E8773242E.quest_desc: [
+		"Finally. Buckets."
+	]
 	quest.4C01183E8773242E.title: "Iron"
 	quest.523788D4C64FAF8A.title: "Gold"
-	quest.5D98E4F8A6EEA310.title: "First Diamond"
+	quest.5D98E4F8A6EEA310.quest_desc: [
+		"Your first diamond came out of a pile of gravel. Don't think about it too hard."
+	]
+	quest.5D98E4F8A6EEA310.title: "Shiny"
 	quest.A9100D3A78AACD69.quest_desc: [
-		"Iron mesh finds gems: Diamonds, Emeralds, Lapis and Redstone. It is also the first mesh that finds Prosperity Shards."
+		"Now gravel starts coughing up diamonds, lapis, redstone and emeralds. Also Prosperity Shards, which you'll need later for farming."
 	]
 	quest.A9100D3A78AACD69.title: "Iron Mesh"
 	quest.B4F5A843C1D23A0F.title: "Redstone"
-	quest.C3774C7332FA09A6.title: "Better Hammers"
+	quest.C3774C7332FA09A6.quest_desc: [
+		"Wooden hammers break if you look at them wrong."
+	]
+	quest.C3774C7332FA09A6.title: "A Hammer That Lasts"
 	quest.C6C7849D3C241F65.quest_desc: [
-		"Sifting Gravel with an Iron Mesh or better has a small chance to give Prosperity Shards. You need them for Infusion Crystals in the Mystical Agriculture chapter."
+		"Rare drop from gravel on an iron mesh or better. There's no prosperity ore out here, so this is the only way. Hang onto them, the farming chapter needs them for Infusion Crystals."
 	]
 	quest.C6C7849D3C241F65.title: "Prosperity Shards"
 	quest.E1C65D18BD7B9CA0.quest_desc: [
-		"Runs on FE. You will automate it properly in the Immersive Engineering and Mekanism chapters, but it is worth keeping in mind now."
+		"Runs on FE. You won't have proper power for a bit, but it's worth knowing this exists."
 	]
-	quest.E1C65D18BD7B9CA0.title: "Mechanical Sieve"
+	quest.E1C65D18BD7B9CA0.title: "Let a Machine Do It"
 	quest.E8EA18DAD19C4C69.quest_desc: [
-		"Flint mesh on gravel gives ore pieces. Combine 4 pieces into a chunk and smelt it."
+		"Swap the string mesh for this and run gravel through. You'll start getting little ore pieces. Four pieces make a chunk, smelt the chunk."
 	]
 	quest.E8EA18DAD19C4C69.title: "Flint Mesh"
 	quest.FE30537FAEAF8492.title: "Copper"

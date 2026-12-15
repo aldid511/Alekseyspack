@@ -1,37 +1,52 @@
 {
+	quest.0BB0928736512CBE.quest_desc: [
+		"A battery the size of a house."
+	]
 	quest.0BB0928736512CBE.title: "Energy Core"
 	quest.3025E0161DCE44A1.title: "Awakened Draconium"
 	quest.4CDD192F34DCE968.quest_desc: [
-		"Or breed the Wither Skeleton crop (Skeleton + Blaze)."
+		"Hunt them, or breed the Wither Skeleton crop (Skeleton and Blaze) and skip the fortress."
 	]
-	quest.4CDD192F34DCE968.title: "Wither Skulls"
+	quest.4CDD192F34DCE968.title: "Three Skulls"
 	quest.65F67254FB37FF12.title: "Wyvern Core"
-	quest.774AB65FFC3B9B1B.title: "Kill the Wither"
+	quest.774AB65FFC3B9B1B.quest_desc: [
+		"Don't fight it next to your base."
+	]
+	quest.774AB65FFC3B9B1B.title: "The Wither"
 	quest.78CFB78349AEA7B2.title: "Draconic Core"
 	quest.796511A11EE85F17.title: "The End"
 	quest.84AF2DEDCF10AD5B.quest_desc: [
-		"Draconic Evolution's top items are made in a Fusion Crafting setup with injectors around a core."
+		"A core in the middle, injectors around it. Most of Draconic gets made here."
 	]
 	quest.84AF2DEDCF10AD5B.title: "Fusion Crafting"
+	quest.888215DD3C16256C.quest_desc: [
+		"Bring a bucket of water. Oh wait."
+	]
 	quest.888215DD3C16256C.title: "The Nether"
-	quest.8F33ADE6B8C5ED5A.title: "Kill the Dragon"
+	quest.8F33ADE6B8C5ED5A.quest_desc: [
+		"You'll want the heart for later."
+	]
+	quest.8F33ADE6B8C5ED5A.title: "The Dragon"
 	quest.956136EC279BD56C.quest_desc: [
-		"The Chaos Guardian waits in the End. Its shards make the Chaotic tier."
+		"It's in the End, on its own island. It hits very hard. Bring the Draconic armor."
 	]
 	quest.956136EC279BD56C.title: "Chaos Guardian"
 	quest.A0A9985FCD542801.quest_desc: [
-		"Breed the Draconium crop (End + Diamond) for a steady supply."
+		"Breed the Draconium crop (End and Diamond) so you never have to go looking for it."
 	]
 	quest.A0A9985FCD542801.title: "Draconium"
-	quest.A2CA0B1A6DFF3725.title: "Blazes"
+	quest.A2CA0B1A6DFF3725.title: "Blaze Rods"
 	quest.AF6D276D36B4BF4E.title: "Draconium Core"
+	quest.DAA6D7750D177A7D.quest_desc: [
+		"Absurd power. It can also delete a good chunk of your base if you get it wrong. Build it far away."
+	]
 	quest.DAA6D7750D177A7D.title: "Draconic Reactor"
 	quest.DDDFADC84C2BCE64.quest_desc: [
-		"Creative flight, powered by RF."
+		"Flight on RF, and a shield that actually works."
 	]
 	quest.DDDFADC84C2BCE64.title: "Wyvern Chestpiece"
 	quest.DFCAC87B81E8A18F.quest_desc: [
-		"Mystical Agradditions crops sit above Supremium. They are crafted normally, not bred."
+		"Yes, you can farm nether stars. These crops are crafted normally, not bred."
 	]
 	quest.DFCAC87B81E8A18F.title: "Nether Star Crop"
 	quest.FC78618FDB6181BF.title: "Draconic Chestpiece"

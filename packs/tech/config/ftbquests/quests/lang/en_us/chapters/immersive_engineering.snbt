@@ -1,33 +1,42 @@
 {
 	quest.21925FF6DE9FB768.title: "Coal Coke"
 	quest.38539B6734AE64E9.title: "Engineering Blocks"
-	quest.3A1BFFDF85EB4FB7.title: "Engineer's Manual"
-	quest.4A6C1B9CB0C4A205.title: "Power Grid"
+	quest.3A1BFFDF85EB4FB7.quest_desc: [
+		"Seriously, it's a good manual. All the multiblock layouts are in there."
+	]
+	quest.3A1BFFDF85EB4FB7.title: "Read the Manual"
+	quest.4A6C1B9CB0C4A205.title: "Wiring It Up"
 	quest.814E2854DB5DD399.quest_desc: [
-		"Form the Metal Press. Plates, rods and gears."
+		"Plates, rods, gears. Everything wants plates."
 	]
 	quest.814E2854DB5DD399.title: "Metal Press"
 	quest.9F9A5D3CBBC46229.quest_desc: [
-		"Turns Create rotation into power. Your first real electricity."
+		"Bolt this onto a Create shaft and you've got electricity."
 	]
-	quest.9F9A5D3CBBC46229.title: "Kinetic Dynamo"
+	quest.9F9A5D3CBBC46229.title: "Spin to Power"
 	quest.A5E97BA07D473622.quest_desc: [
-		"Grows plants with power and water. A compact farm for your bred crops."
+		"Grows a plant in a box with power and water. Good for your best bred crops."
 	]
 	quest.A5E97BA07D473622.title: "Garden Cloche"
+	quest.B48E1A34C8F66CED.quest_desc: [
+		"Iron and coke, and a bit of patience."
+	]
 	quest.B48E1A34C8F66CED.title: "Steel"
 	quest.B4D21B3F4CD59637.quest_desc: [
-		"Build the 3x3x3 Coke Oven and form it with the Hammer. Coal becomes Coal Coke."
+		"3x3x3 of coke bricks. Coal goes in, coal coke and creosote come out."
 	]
 	quest.B4D21B3F4CD59637.title: "Coke Oven"
 	quest.CA69185969BDB2AE.quest_desc: [
-		"Form the Crusher multiblock. Ore doubling."
+		"Build and form it. Doubles your ore."
 	]
 	quest.CA69185969BDB2AE.title: "Crusher"
 	quest.CB3357330892FEBF.quest_desc: [
-		"Form the Arc Furnace. Alloys and better ore processing."
+		"The big one. Alloys and better ore processing. Uses a lot of power, so build your grid first."
 	]
 	quest.CB3357330892FEBF.title: "Arc Furnace"
 	quest.DEBD18A2C5A0C832.title: "Blast Furnace"
+	quest.E2B5B7CC58F091F7.quest_desc: [
+		"Build a multiblock, whack it with this, and it forms."
+	]
 	quest.E2B5B7CC58F091F7.title: "Engineer's Hammer"
 }

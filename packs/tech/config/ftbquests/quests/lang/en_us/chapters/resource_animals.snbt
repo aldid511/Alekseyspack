@@ -1,18 +1,18 @@
 {
 	quest.032C7DF9A960F086.quest_desc: [
-		"Bees breed and mutate too. Their genes control productivity and temper."
+		"They breed and mutate too. Some of them are grumpy, so wear a suit."
 	]
 	quest.032C7DF9A960F086.title: "Bee Genetics"
 	quest.519B0BE445D0FC9E.quest_desc: [
-		"Bees that make combs full of ore. Start with an Advanced Beehive and a Bee Nest from your island."
+		"Bees that make ore combs. Grab a nest, build an advanced hive, go from there."
 	]
-	quest.519B0BE445D0FC9E.title: "Productive Bees"
+	quest.519B0BE445D0FC9E.title: "Bees"
 	quest.9D519FA55521EA45.quest_desc: [
-		"Use the Breeder to cross two chickens. Higher tier chickens need higher tier parents."
+		"Put two chickens in the breeder and see what comes out. Better chickens need better parents."
 	]
-	quest.9D519FA55521EA45.title: "Breeding Chickens"
+	quest.9D519FA55521EA45.title: "Chicken Matchmaking"
 	quest.A81963B7CBFEDD3A.quest_desc: [
-		"Modern Chickens adds chickens that lay resources. Breed two chickens to get a new type, and check their Growth, Gain and Strength with the Analyzer, just like crops. Tick this when you have a Roost running."
+		"Some of these chickens lay iron. Don't ask. They have stats just like your crops, and you can check them the same way. Tick this when you've got a roost running."
 	]
-	quest.A81963B7CBFEDD3A.title: "Resource Chickens"
+	quest.A81963B7CBFEDD3A.title: "Chickens"
 }

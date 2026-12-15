@@ -13,7 +13,7 @@
 			image: "alekseyspack:textures/quests/beyond_the_wither_banner.png"
 			order: 1
 			rotation: 0.0d
-			width: 11.35d
+			width: 9.69d
 			x: 11.75d
 			y: -6.9d
 		}

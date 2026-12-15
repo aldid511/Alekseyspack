@@ -13,7 +13,7 @@
 			image: "alekseyspack:textures/quests/ores_from_dust_banner.png"
 			order: 1
 			rotation: 0.0d
-			width: 9.51d
+			width: 10.8d
 			x: 4.0d
 			y: -6.9d
 		}

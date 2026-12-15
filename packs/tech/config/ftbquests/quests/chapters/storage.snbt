@@ -13,7 +13,7 @@
 			image: "alekseyspack:textures/quests/storage_banner.png"
 			order: 1
 			rotation: 0.0d
-			width: 12.28d
+			width: 10.8d
 			x: 6.0d
 			y: -3.8d
 		}

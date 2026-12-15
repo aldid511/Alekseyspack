@@ -13,7 +13,7 @@
 			image: "alekseyspack:textures/quests/new_worlds_banner.png"
 			order: 1
 			rotation: 0.0d
-			width: 11.17d
+			width: 8.22d
 			x: 8.5d
 			y: -6.1d
 		}

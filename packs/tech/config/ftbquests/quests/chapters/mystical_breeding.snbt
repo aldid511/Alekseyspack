@@ -13,7 +13,7 @@
 			image: "alekseyspack:textures/quests/mystical_breeding_banner.png"
 			order: 1
 			rotation: 0.0d
-			width: 10.62d
+			width: 8.22d
 			x: 10.0d
 			y: -5.7d
 		}
@@ -22,7 +22,7 @@
 			image: "alekseyspack:textures/quests/mystical_breeding_label0.png"
 			order: 1
 			rotation: 0.0d
-			width: 5.93d
+			width: 4.3d
 			x: 2.0d
 			y: -3.0d
 		}

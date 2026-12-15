@@ -1,62 +1,62 @@
 {
 	quest.2D7F67DFEBEDFFE4.quest_desc: [
-		"Iron + Glowstone = Gold. Tier 4."
+		"Iron and Glowstone."
 	]
-	quest.2D7F67DFEBEDFFE4.title: "Gold Crop"
+	quest.2D7F67DFEBEDFFE4.title: "Gold"
 	quest.3DCBDB08B90C2321.quest_desc: [
-		"Gold + Obsidian = Diamond. Tier 5, needs Supremium Farmland."
+		"Gold and Obsidian, on Supremium farmland. Took a while, huh."
 	]
-	quest.3DCBDB08B90C2321.title: "Diamond Crop"
+	quest.3DCBDB08B90C2321.title: "Diamonds, Farmed"
 	quest.57D3D121543C3EB3.quest_desc: [
-		"Earth + Fire = Stone. Earth + Water = Dirt. Earth + Air = Wood."
+		"Earth and Fire make Stone. Earth and Water make Dirt. Earth and Air make Wood."
 	]
-	quest.57D3D121543C3EB3.title: "Stone, Dirt, Wood"
+	quest.57D3D121543C3EB3.title: "Stone, Dirt and Wood"
 	quest.626BCEE867A9BFB4.quest_desc: [
-		"8 Inferium Essence around Wheat Seeds. These are the only Mystical Agriculture seeds you can craft. Every other resource seed has to be bred."
+		"Eight essence around a wheat seed. Every other resource seed in this pack has to be bred. No shortcuts."
 	]
-	quest.626BCEE867A9BFB4.title: "Inferium Seeds"
+	quest.626BCEE867A9BFB4.title: "The Only Seed You Can Craft"
 	quest.6CBD453C3486F3D1.quest_desc: [
-		"Wood + Fire = Coal. Wood + Dirt = Nature."
+		"Wood and Fire make Coal. Wood and Dirt make Nature."
 	]
 	quest.6CBD453C3486F3D1.title: "Coal and Nature"
 	quest.6EA49059B20398E8.quest_desc: [
-		"Cross Inferium with vanilla crops:"
-		"- Inferium + Wheat = Air"
-		"- Inferium + Potato = Earth"
-		"- Inferium + Sugar Cane = Water"
-		"- Inferium + Beetroot = Fire"
+		"Cross inferium with normal crops:"
+		"- Wheat for Air"
+		"- Potato for Earth"
+		"- Sugar Cane for Water"
+		"- Beetroot for Fire"
 		""
-		"The full tree is in docs/ma-crop-tree.md and in EMI under AgriCraft mutations."
+		"Everything else comes from these. EMI shows every cross if you look up a seed."
 	]
 	quest.6EA49059B20398E8.title: "The Elements"
 	quest.84CABDCDF8372ACF.quest_desc: [
-		"Plant seeds on Crop Sticks. Right-click an empty stick with another stick to make Cross Sticks. When two mature plants touch Cross Sticks, they can breed a child there."
+		"Plant on sticks, not dirt. Click an empty stick with another stick to make a cross. Two grown plants next to a cross can make a baby there. Sometimes it's a new plant."
 	]
 	quest.84CABDCDF8372ACF.title: "Crop Sticks"
 	quest.AC678BDE14BDA99A.quest_desc: [
-		"Stone + Coal = Iron. Iron is tier 3 and needs Tertium Farmland."
+		"Well, on sticks. Stone and Coal. You'll need Tertium farmland for it."
 	]
-	quest.AC678BDE14BDA99A.title: "Iron Crop"
-	quest.BAF4E21E7A622029.title: "Automatic Harvest"
+	quest.AC678BDE14BDA99A.title: "Iron Grows on Trees Now"
+	quest.BAF4E21E7A622029.title: "Stop Clicking Crops"
 	quest.CF9B565ACD5EF9A4.quest_desc: [
-		"Breed any crop up to 10 Growth, 10 Gain and 10 Strength. Gain 10 gives four harvest rolls instead of one."
+		"Get any crop to 10 Growth, 10 Gain and 10 Strength. Max Gain roughly quadruples what you harvest. Worth the effort."
 	]
-	quest.CF9B565ACD5EF9A4.title: "Perfect Seeds"
+	quest.CF9B565ACD5EF9A4.title: "10/10/10"
 	quest.D8FEDA376A383F68.quest_desc: [
-		"The Analyzer shows a seed's six stats: Growth, Gain, Strength, Resistance, Fertility and Mutativity. Breed two good parents and the children can inherit better stats, up to 10."
+		"Shows the six stats on a seed. Growth, Gain and Strength are the ones you care about early. Cross good parents and the kids can come out better. 10 is the cap."
 	]
-	quest.D8FEDA376A383F68.title: "Seed Analyzer"
+	quest.D8FEDA376A383F68.title: "Know Your Seeds"
 	quest.E00BCFCF026C422D.title: "Prudentium"
 	quest.E46ECEEB0B7B8EBC.quest_desc: [
-		"Mobs have a 20% chance to drop Inferium Essence. Build a dark spawning platform, or sift Dirt with a String Mesh for a small chance at it."
+		"Mobs drop it sometimes, roughly one in five kills. You can also get the odd bit from sifting dirt, but a dark mob platform is a lot faster."
 	]
-	quest.E46ECEEB0B7B8EBC.title: "Inferium Essence"
+	quest.E46ECEEB0B7B8EBC.title: "Inferium"
 	quest.E61E313AF13F27D0.quest_desc: [
-		"Higher tier crops only grow on farmland of their tier."
+		"Better crops sulk on regular dirt. Each tier wants its own farmland."
 	]
-	quest.E61E313AF13F27D0.title: "Inferium Farmland"
+	quest.E61E313AF13F27D0.title: "Proper Farmland"
 	quest.EEFC1F8B234A8281.quest_desc: [
-		"Needs a Diamond and Prosperity Shards. Turns Inferium Essence into Prudentium, the next tier."
+		"Diamond in the middle, prosperity shards and inferium around it. Lets you upgrade essence to the next tier."
 	]
 	quest.EEFC1F8B234A8281.title: "Infusion Crystal"
 }

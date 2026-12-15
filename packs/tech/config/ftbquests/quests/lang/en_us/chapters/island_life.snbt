@@ -1,53 +1,61 @@
 {
 	quest.1E4113010C791CC5.quest_desc: [
-		"A Wooden Crucible melts leaves and saplings into Water. Put a torch or glowstone under it to speed it up."
+		"A wooden crucible melts leaves down into water. Stick a torch underneath and it goes faster."
 	]
-	quest.1E4113010C791CC5.title: "Water from Leaves"
+	quest.1E4113010C791CC5.title: "Leaf Soup"
 	quest.2A2983E5EA06A014.quest_desc: [
-		"Hammers break Cobblestone into Gravel, Gravel into Sand, and Sand into Dust."
+		"Cobble to gravel, gravel to sand, sand to dust. Everything you sift starts here."
 	]
-	quest.2A2983E5EA06A014.title: "Hammer Time"
+	quest.2A2983E5EA06A014.title: "Smash"
 	quest.3746D782BA97C332.quest_desc: [
-		"Use a Silkworm on leaves. They become Infested Leaves, which drop String when broken with a Crook."
+		"Put it on some leaves and let it spread. Crook the infested leaves for string."
 	]
-	quest.3746D782BA97C332.title: "Silkworms"
+	quest.3746D782BA97C332.title: "Worms!"
+	quest.436C40AF5061F071.quest_desc: [
+		"You'll want a lot more of this than you think. Mesh, wool, the works."
+	]
 	quest.436C40AF5061F071.title: "String"
 	quest.485846BE44FD5A44.quest_desc: [
-		"Break leaves with a Crook for a much better chance at saplings, and a chance at Silkworms."
+		"Hit leaves with this instead of your fist. Way more saplings, and every so often a Silkworm."
 	]
 	quest.485846BE44FD5A44.title: "Crook"
 	quest.6C245B34B62AE586.quest_desc: [
-		"Water from a Wooden Crucible full of leaves, plus Lava from a Porcelain Crucible, makes a cobble generator."
+		"Water on one side, lava on the other. Same trick as always, you just have to make both yourself first."
 	]
-	quest.6C245B34B62AE586.title: "Cobblestone"
+	quest.6C245B34B62AE586.title: "Cobble"
 	quest.8A146985289B8F56.quest_desc: [
-		"Sieves are your main source of everything. Put a mesh in, then sift Dirt, Gravel, Sand and Dust."
+		"This is going to be your best friend for a while. Dirt, gravel, sand and dust all have stuff hiding in them."
 		""
-		"String mesh is for dirt. Better meshes give better ores."
+		"String mesh for dirt to start. Better meshes find better loot."
 	]
 	quest.8A146985289B8F56.title: "The Sieve"
 	quest.A07368A731770CFB.quest_desc: [
-		"Fire an Unfired Porcelain Crucible in a furnace. It melts Cobblestone into Lava when it sits over a heat source."
+		"Bake the unfired one in a furnace. Fill it with cobble and set it over something hot (a torch works, lava works better)."
 	]
-	quest.A07368A731770CFB.title: "Lava Crucible"
+	quest.A07368A731770CFB.title: "Hot Pot"
 	quest.A23452A0AD8DA2F3.quest_desc: [
-		"Build a cobblestone generator. Tick this when it runs."
+		"Build a cobble generator and tick this once it's running. Congrats, you're no longer poor."
 	]
-	quest.A23452A0AD8DA2F3.title: "Cobble Generator"
+	quest.A23452A0AD8DA2F3.title: "Infinite Rocks"
 	quest.ACAC839704610473.quest_desc: [
-		"Mix Clay with Bone Meal to get Porcelain Clay. Clay comes from Dust in a Barrel of water."
+		"Clay plus bone meal. You get clay by dropping dust into a barrel of water."
 	]
 	quest.ACAC839704610473.title: "Porcelain"
 	quest.D589E42289DA6398.quest_desc: [
-		"Fill a Barrel with saplings, leaves and food. It slowly turns into Dirt. More dirt means a bigger island."
+		"Throw leaves, saplings and old food in here and wait. You get dirt. It's slow, so make a few."
 	]
-	quest.D589E42289DA6398.title: "Composting"
-	quest.D640B781181552D1.title: "Gravel and Sand"
+	quest.D589E42289DA6398.title: "Rot Barrel"
+	quest.D640B781181552D1.title: "A Pile of Rubble"
 	quest.FA992470E2A7ECC0.quest_desc: [
-		"You start with a tree, some dirt and nothing else. Everything in this pack is made from those."
+		"One tree. A bit of dirt. That's the whole world for now."
 		""
-		"Follow the book from left to right. Quests unlock when the ones before them are done, and later chapters open as you progress. Side quests are optional."
+		"Don't punch the tree yet. Seriously. Get some saplings out of it first, or you'll be starting over."
+		""
+		"The book goes left to right. Quests open up as you finish the ones before them, and the faded ones are optional."
 	]
-	quest.FA992470E2A7ECC0.title: "Welcome to the Island"
-	quest.FCF37A44000B9D83.title: "More Ground"
+	quest.FA992470E2A7ECC0.title: "Well, Here We Are"
+	quest.FCF37A44000B9D83.quest_desc: [
+		"Enough to stop worrying about falling off the edge."
+	]
+	quest.FCF37A44000B9D83.title: "Room to Breathe"
 }

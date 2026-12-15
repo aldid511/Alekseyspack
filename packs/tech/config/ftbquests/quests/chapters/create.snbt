@@ -13,7 +13,7 @@
 			image: "alekseyspack:textures/quests/create_banner.png"
 			order: 1
 			rotation: 0.0d
-			width: 12.46d
+			width: 7.29d
 			x: 6.0d
 			y: -5.7d
 		}

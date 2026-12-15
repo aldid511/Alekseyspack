@@ -13,17 +13,17 @@ Renaming a key or a chapter file name gives the quest a new id and players lose 
 `--ids <index.json>` checks every item id against a map of known ids and fails on unknown ones.
 
 ## Chapters
-1. Island Life: Ex Deorum basics, sieve, crucibles, cobble generator
-2. Ores from Dust: meshes, ore chunks, diamonds, prosperity shards
-3. Mystical Breeding: inferium, crop sticks, analyzer, the crop tree up to diamond
-4. Create: First Machines
+1. Stranded: Ex Deorum basics, sieve, crucibles, cobble generator
+2. Sifting: meshes, ore chunks, diamonds, prosperity shards
+3. Crop Sticks: inferium, crop sticks, analyzer, the crop tree up to diamond
+4. Create
 5. Chickens and Bees (side chapter)
 6. Immersive Engineering: steel, power grid, multiblocks
-7. Mekanism and Power: 5x ore processing, Powah
-8. Storage and Logistics: backpacks, drawers, pipes, AE2
-9. Flight and Building: jetpacks, Angel Ring, Building Gadgets, MekaSuit
-10. Beyond the Wither: Wither, Dragon, Draconic Evolution, Chaos Guardian
-11. New Worlds: RFTools Dimensions, Extended Crafting, creative power
+7. Mekanism: 5x ore processing, Powah
+8. Storage: backpacks, drawers, pipes, AE2
+9. Getting Around: jetpacks, Angel Ring, Building Gadgets, MekaSuit
+10. After the Wither: Wither, Dragon, Draconic Evolution, Chaos Guardian
+11. Making Worlds: RFTools Dimensions, Extended Crafting, creative power
 
 ## Not done yet
 - AStages gating (quests only guide for now; items are not locked).
