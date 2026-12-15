@@ -15,7 +15,7 @@ cf electrodynamics
 cf ballistix
 mr create-big-cannons
 mr security-craft
-cf k-turrets
+mr k-turrets
 # Power armor, jetpacks, logistics
 mr mekanism
 mr mekanism-generators
