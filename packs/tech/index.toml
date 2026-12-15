@@ -602,7 +602,7 @@ hash = "1b0e157ff4ca8dee9f3fac57018f43571f6c3b206afa231f5e5b1d9f317a375c"
 
 [[files]]
 file = "kubejs/server_scripts/end_teleport.js"
-hash = "2315843eb97b46d7211bd62599f421aea2e4c7eb02a77ac46a39f62d4fea2c47"
+hash = "60e0c580185ecd5579622261f3da72bd7d2b68f8d14b440cea953474b2abcdc3"
 
 [[files]]
 file = "kubejs/server_scripts/recipes.js"
