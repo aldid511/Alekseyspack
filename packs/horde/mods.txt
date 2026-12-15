@@ -4,7 +4,7 @@
 cf the-hordes
 cf enhanced-celestials
 cf enhanced-ai
-cf zombie-variants
+mr zombie-variants
 # Guns (TaCZ unofficial NeoForge 1.21.1 port) and gun turrets
 cf tacz-1-21-1
 cf tacz-turrets
