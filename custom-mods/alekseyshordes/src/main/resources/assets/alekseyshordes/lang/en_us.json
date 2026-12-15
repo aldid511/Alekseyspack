@@ -14,5 +14,6 @@
   "message.alekseyshordes.already_placed": "You already have a %s",
   "message.alekseyshordes.destroyed": "Your %s was destroyed! %s defense blocks left.",
   "message.alekseyshordes.lost": "%s has lost: every Home Block and refractory is destroyed.",
-  "message.alekseyshordes.spectator": "You lost. You are now a spectator."
+  "message.alekseyshordes.spectator": "You lost. You are now a spectator.",
+  "hud.alekseyshordes.under_attack": "Your %s is under attack!"
 }
