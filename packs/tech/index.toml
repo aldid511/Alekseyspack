@@ -860,6 +860,11 @@ hash = "7aa8bf129e51bda25386e18ebcd0db7eae278e95227406e8101a320cacf2f9b6"
 metafile = true
 
 [[files]]
+file = "mods/quest-shop.pw.toml"
+hash = "d14630719675db51eb4d04288b9cccbc35d04fab6def7dea89e769b19623c2c6"
+metafile = true
+
+[[files]]
 file = "mods/reconstructed-wands.pw.toml"
 hash = "2c3d9668a1cdf10804af038138d2b02478b877e764725c4a9c177e4b7d77f642"
 metafile = true
