@@ -1,0 +1,13 @@
+name = "K-Turrets"
+filename = "k_turrets-neoforge-1.21.1-4.0.16.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "a328e124f23ddbcfa89ac3d191868ab795f8d55a"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8631119
+project-id = 536437

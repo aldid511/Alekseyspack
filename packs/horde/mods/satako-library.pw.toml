@@ -1,0 +1,13 @@
+name = "Satako library"
+filename = "satako-neoforge-1.21.1-8.0.171.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "56d43188ffd3be1d2cf57c065259f6fb9641538a"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8979575
+project-id = 282037

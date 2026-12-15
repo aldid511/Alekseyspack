@@ -1,0 +1,13 @@
+name = "InsaneLib"
+filename = "insanelib-2.5.9.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "f53df26231820ea22c93ab0a8a9e495076f4999c"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 10240577
+project-id = 465109

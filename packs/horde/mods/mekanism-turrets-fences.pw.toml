@@ -1,0 +1,13 @@
+name = "Mekanism Turrets & Fences"
+filename = "mekanism_turrets-2.2.4.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "544a98bb890346cb66d4bda846fa70b5fbf76a01"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9251289
+project-id = 1031448

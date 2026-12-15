@@ -1,7 +1,13 @@
 # Horde pack mods (plus everything in ../shared-mods.txt). <source> <slug>
-# Hordes (verify 1.21.1 builds; a custom KubeJS blood moon is the fallback)
+# Design: https://claude.ai/artifact/FSq7mr2xyUGm6koN8kvndD
+# Hordes and mobs
 cf the-hordes
 cf enhanced-celestials
+cf enhanced-ai
+mr zombie-variants
+# Guns (TaCZ unofficial NeoForge 1.21.1 port) and gun turrets
+cf tacz-1-21-1
+cf tacz-turrets
 # Defense and military tech
 mr create
 cf immersive-engineering
@@ -9,3 +15,18 @@ cf electrodynamics
 cf ballistix
 mr create-big-cannons
 mr security-craft
+cf k-turrets
+# Power armor, jetpacks, logistics
+mr mekanism
+mr mekanism-generators
+mr mekanism-tools
+cf mekanism-turrets-fences
+mr iron-jetpacks
+mr tesseract
+# Mining, farming, food, medicine
+cf ftb-ultimine-forge
+mr farmers-delight
+cf agricraft-rereloaded
+cf triage-health-system
+# World: towns and den cities
+cf the-lost-cities
