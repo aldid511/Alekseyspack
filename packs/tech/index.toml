@@ -602,7 +602,7 @@ hash = "1b0e157ff4ca8dee9f3fac57018f43571f6c3b206afa231f5e5b1d9f317a375c"
 
 [[files]]
 file = "kubejs/server_scripts/end_teleport.js"
-hash = "e808adebacecd36b3a0d6944019c285b28f38c13660e8e4026caa61256108e97"
+hash = "5bdccc6fe631772e4b238ce2a210be8c3f6a2fdc21e3e53b7821606cad238923"
 
 [[files]]
 file = "kubejs/server_scripts/recipes.js"
@@ -610,7 +610,7 @@ hash = "5f7334acd361aa2cdd654a701948f9d11a28f13ce80685d5c1c6f1d08fa403ff"
 
 [[files]]
 file = "kubejs/server_scripts/twerk_growth.js"
-hash = "6e77755c277d367a2db5f0e16711f9a99946feeb54ac64485072615407ba623b"
+hash = "600a2074a0562f54df91bc944d6c1997d693a524f194093505fc4192423a1a8b"
 
 [[files]]
 file = "mods/ae2.pw.toml"
