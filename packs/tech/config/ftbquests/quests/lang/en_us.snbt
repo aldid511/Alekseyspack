@@ -89,12 +89,24 @@
 		"Use the Energizing Orb to make a Blazing Crystal and a Niotic Crystal. EMI shows what goes in."
 	]
 	quest.0D6C8704C4AA6E2D.title: "Crystals"
+	quest.0F2449BC511D0DEC.quest_desc: [
+		"The easy start. A pond, some sand, basically a resort."
+		""
+		"The 2x2 pond is an infinite water source, so you can skip Leaf Soup if you want. Don't dig the sand under the water or it drains. The sand on the side is free sifting material later. Click the checkmark."
+	]
+	quest.0F2449BC511D0DEC.title: "Pond: Free Water"
 	quest.0F33ADE6B8C5ED5A.quest_desc: [
 		"Big lizard. Very rude."
 		""
 		"Kill the Ender Dragon. Break the crystals first. Grab the dragon egg on your way out."
 	]
 	quest.0F33ADE6B8C5ED5A.title: "The Dragon"
+	quest.1166D4D863A54401.quest_desc: [
+		"The comfy start. A whole lawn, practically a mansion."
+		""
+		"Your grass spreads onto dirt you place next to it, which is handy for growing trees later. Plant a second tree as soon as you have saplings so one bad swing doesn't end the run. Click the checkmark when you've read this."
+	]
+	quest.1166D4D863A54401.title: "Classic: Lawn Care"
 	quest.1395D414C52007AE.quest_desc: [
 		"Five ingots per ore. You have become the factory."
 		""
@@ -140,7 +152,7 @@
 	quest.1E4113010C791CC5.quest_desc: [
 		"Leaf Soup: zero stars, would not drink."
 		""
-		"Craft a wooden crucible and fill it with leaves or saplings. They slowly melt into water. Right click it with a bucket to take the water out."
+		"Craft a wooden crucible and fill it with leaves or saplings. They slowly melt into water. Right click it with a bucket to take the water out. Pond islands already have water, so this one is optional for you."
 	]
 	quest.1E4113010C791CC5.title: "Leaf Soup"
 	quest.1F9A5D3CBBC46229.quest_desc: [
@@ -233,6 +245,12 @@
 		"Craft an Enrichment Chamber and put ore chunks in it. Smelt what comes out."
 	]
 	quest.2AED3FB9C4DAE8A5.title: "Enrichment Chamber"
+	quest.2B7019304DBDF1FA.quest_desc: [
+		"Hard mode. Two dirt blocks and a stick with leaves. Bold choice."
+		""
+		"Leave the sapling alone and wait. It needs light, so play in the daytime and don't build over it. When it's a tree, get 4 logs and save every sapling the leaves drop. Here's some bone meal for the next one."
+	]
+	quest.2B7019304DBDF1FA.title: "Sapling: Grow Up"
 	quest.2C678BDE14BDA99A.quest_desc: [
 		"Iron grows on sticks now. Physics has left the chat."
 		""
@@ -329,6 +347,12 @@
 		"Craft a Harvester. Give it power and it harvests and replants the crops around it."
 	]
 	quest.3AF4E21E7A622029.title: "Stop Clicking Crops"
+	quest.3B5CB5722A6FAEBA.quest_desc: [
+		"One block of grass and a tree. You're standing on the leaves. Don't look down."
+		""
+		"Break leaves from the edge inward, never the ones you're standing on. Use the first logs to build a platform, then take the rest of the tree. Get 2 saplings and 4 logs."
+	]
+	quest.3B5CB5722A6FAEBA.title: "Lone Tree: Down From the Leaves"
 	quest.3B7E9F0CBBFDC497.quest_desc: [
 		"Prints circuits. Very high tech."
 		""
@@ -407,6 +431,12 @@
 		"Craft a Crook from sticks (look it up in EMI). Break leaves with it for way more saplings, and now and then a Silkworm."
 	]
 	quest.485846BE44FD5A44.title: "Crook"
+	quest.48E57667234013C8.quest_desc: [
+		"The classic. A chest, a bucket of lava, two ice blocks, and your life in your hands."
+		""
+		"Dig a hole for the lava first so you don't pour it over the edge. Break an ice block next to it to get water and build a cobble generator right away. Mine 16 cobblestone. You can skip the pebble route for Cobble."
+	]
+	quest.48E57667234013C8.title: "Old School: Lava, Ice, Panic"
 	quest.4A1D7E04A792CF08.quest_desc: [
 		"Four ingots per ore. Things are getting chemical."
 		""
@@ -667,7 +697,9 @@
 	quest.6C245B34B62AE586.quest_desc: [
 		"Rocks. The most exciting thing you will own for the next hour."
 		""
-		"Water next to lava makes cobble, same as always. Water comes from the wooden crucible and lava from the porcelain one, so check those quests if you're stuck. Mine 64 cobble."
+		"No stone on this island, so you make it. Sift dirt with the string mesh to get Stone Pebbles, and craft 4 pebbles in a square into 1 cobblestone. Make 16. Later a cobble generator does this for you."
+		""
+		"Old School islands: your lava and ice start already unlocked this one."
 	]
 	quest.6C245B34B62AE586.title: "Cobble"
 	quest.6C6175AC0DB7A24C.quest_desc: [
@@ -751,7 +783,9 @@
 		""
 		"Before you punch that tree, get saplings out of its leaves. Lose the tree with no sapling and you're starting over."
 		""
-		"The book reads left to right. Finishing a quest opens the next ones. Faded quests are optional. Click the checkmark to claim some bread."
+		"The book reads left to right. Finishing a quest opens the next ones. Faded quests are optional."
+		""
+		"Click the checkmark to claim some bread, then do the little square quest for the island you picked on the left. Ignore the other four."
 	]
 	quest.7A992470E2A7ECC0.title: "Well, Here We Are"
 	quest.7C78618FDB6181BF.quest_desc: [

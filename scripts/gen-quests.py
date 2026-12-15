@@ -196,6 +196,8 @@ def build(known_ids):
                 quest["size"] = float(q.size)
             if q.optional:
                 quest["optional"] = True
+            if q.any_dep:
+                quest["dependency_requirement"] = "one_completed"
             if q.icon:
                 quest["icon"] = {"id": check_id(q.icon)}
             out_quests.append(quest)

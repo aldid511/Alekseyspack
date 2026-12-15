@@ -9,7 +9,23 @@ DESC = {
     # ------------------------------------------------------------ 1. Stranded
     "welcome": "One tree. A bit of dirt. That's the whole world, and you're in charge of it now. Good luck.\n\n"
                "Before you punch that tree, get saplings out of its leaves. Lose the tree with no sapling and you're starting over.\n\n"
-               "The book reads left to right. Finishing a quest opens the next ones. Faded quests are optional. Click the checkmark to claim some bread.",
+               "The book reads left to right. Finishing a quest opens the next ones. Faded quests are optional.\n\n"
+               "Click the checkmark to claim some bread, then do the little square quest for the island you picked on the left. Ignore the other four.",
+    "start_classic": "The comfy start. A whole lawn, practically a mansion.\n\n"
+                     "Your grass spreads onto dirt you place next to it, which is handy for growing trees later. "
+                     "Plant a second tree as soon as you have saplings so one bad swing doesn't end the run. Click the checkmark when you've read this.",
+    "start_lone_tree": "One block of grass and a tree. You're standing on the leaves. Don't look down.\n\n"
+                       "Break leaves from the edge inward, never the ones you're standing on. Use the first logs to build a platform, "
+                       "then take the rest of the tree. Get 2 saplings and 4 logs.",
+    "start_sapling": "Hard mode. Two dirt blocks and a stick with leaves. Bold choice.\n\n"
+                     "Leave the sapling alone and wait. It needs light, so play in the daytime and don't build over it. "
+                     "When it's a tree, get 4 logs and save every sapling the leaves drop. Here's some bone meal for the next one.",
+    "start_pond": "The easy start. A pond, some sand, basically a resort.\n\n"
+                  "The 2x2 pond is an infinite water source, so you can skip Leaf Soup if you want. "
+                  "Don't dig the sand under the water or it drains. The sand on the side is free sifting material later. Click the checkmark.",
+    "start_old_school": "The classic. A chest, a bucket of lava, two ice blocks, and your life in your hands.\n\n"
+                        "Dig a hole for the lava first so you don't pour it over the edge. Break an ice block next to it to get water "
+                        "and build a cobble generator right away. Mine 16 cobblestone. You can skip the pebble route for Cobble.",
     "crook": "Leaves have more to give than your fist lets on.\n\n"
              "Craft a Crook from sticks (look it up in EMI). Break leaves with it for way more saplings, and now and then a Silkworm.",
     "barrel": "A barrel full of garbage. Truly the start of every empire.\n\n"
@@ -22,11 +38,12 @@ DESC = {
     "string": "Silk, from worms, from leaves, from one tree. Very sustainable.\n\n"
               "Break fully infested leaves with your crook to get string. Grab 8. You'll need lots more later for meshes and the sieve.",
     "cobble": "Rocks. The most exciting thing you will own for the next hour.\n\n"
-              "Water next to lava makes cobble, same as always. Water comes from the wooden crucible and lava from the porcelain one, "
-              "so check those quests if you're stuck. Mine 64 cobble.",
+              "No stone on this island, so you make it. Sift dirt with the string mesh to get Stone Pebbles, "
+              "and craft 4 pebbles in a square into 1 cobblestone. Make 16. Later a cobble generator does this for you.\n\n"
+              "Old School islands: your lava and ice start already unlocked this one.",
     "water_crucible": "Leaf Soup: zero stars, would not drink.\n\n"
                       "Craft a wooden crucible and fill it with leaves or saplings. They slowly melt into water. "
-                      "Right click it with a bucket to take the water out.",
+                      "Right click it with a bucket to take the water out. Pond islands already have water, so this one is optional for you.",
     "hammer": "Smash things until they're smaller things. Very therapeutic.\n\n"
               "Craft a Wooden Hammer. Breaking cobble with it gives gravel, gravel gives sand, and sand gives dust.",
     "gravel": "You've made a lot of very small rocks. Your mother would be proud.\n\n"
