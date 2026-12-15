@@ -260,7 +260,7 @@ public class GravewardenEntity extends Monster implements GeoEntity {
     }
 
     private boolean inFront(Vec3 pos, double minDot) {
-        Vec3 look = Vec3.directionFromRotation(0, getYBodyRot());
+        Vec3 look = Vec3.directionFromRotation(0, this.yBodyRot);
         Vec3 to = pos.subtract(position()).multiply(1, 0, 1).normalize();
         return look.dot(to) > minDot;
     }
