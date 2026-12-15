@@ -15,5 +15,8 @@
   "message.alekseyshordes.destroyed": "Your %s was destroyed! %s defense blocks left.",
   "message.alekseyshordes.lost": "%s has lost: every Home Block and refractory is destroyed.",
   "message.alekseyshordes.spectator": "You lost. You are now a spectator.",
-  "hud.alekseyshordes.under_attack": "Your %s is under attack!"
+  "hud.alekseyshordes.under_attack": "Your %s is under attack!",
+  "entity.alekseyshordes.gravewarden": "The Gravewarden",
+  "item.alekseyshordes.gravewarden_spawn_egg": "Gravewarden Spawn Egg",
+  "item.alekseyshordes.gravewarden_heart": "Gravewarden's Blight Heart"
 }
