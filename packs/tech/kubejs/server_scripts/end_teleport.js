@@ -4,70 +4,43 @@
 // WARMUP_SECONDS with an on-screen countdown. You land on the vanilla obsidian spawn platform.
 // Next to the platform is a small shrine with a 2x1 End portal that takes you back home.
 
-var Level = Java.loadClass('net.minecraft.world.level.Level')
-var BlockPos = Java.loadClass('net.minecraft.core.BlockPos')
-var Blocks = Java.loadClass('net.minecraft.world.level.block.Blocks')
 
 var PEARL_COST = 4
 var PEARL = 'minecraft:ender_pearl'
 var WARMUP_SECONDS = 4
 
-function set(level, x, y, z, block) {
-  level.setBlockAndUpdate(new BlockPos(x, y, z), block.defaultBlockState())
-}
-
-function buildArrival(end) {
+// Everything in the End is done with vanilla commands (they proved reliable from KubeJS).
+var ARRIVAL_BUILD = [
   // Vanilla platform: 5x5 obsidian at y 48 around (100, 0), air above.
-  for (var x = 98; x <= 102; x++) {
-    for (var z = -2; z <= 2; z++) {
-      set(end, x, 48, z, Blocks.OBSIDIAN)
-      for (var y = 49; y <= 51; y++) set(end, x, y, z, Blocks.AIR)
-    }
-  }
-  // Return shrine on the east edge: x 103-105, z -1..2. Walk in from the platform side.
-  for (var x = 103; x <= 105; x++) {
-    for (var z = -1; z <= 2; z++) {
-      set(end, x, 47, z, Blocks.OBSIDIAN)
-      set(end, x, 48, z, Blocks.END_STONE_BRICKS)
-      for (var y = 49; y <= 51; y++) set(end, x, y, z, Blocks.AIR)
-      set(end, x, 52, z, Blocks.PURPUR_SLAB)
-    }
-  }
-  var corners = [[103, -1], [105, -1], [103, 2], [105, 2]]
-  for (var c = 0; c < corners.length; c++) {
-    var x = corners[c][0]
-    var z = corners[c][1]
-    for (var y = 49; y <= 51; y++) set(end, x, y, z, Blocks.PURPUR_PILLAR)
-    set(end, x, 52, z, Blocks.PURPUR_BLOCK)
-  }
-  // Back wall and side walls, open toward the platform (x = 103 side).
-  for (var y = 49; y <= 51; y++) {
-    for (var z = 0; z <= 1; z++) set(end, 105, y, z, Blocks.END_STONE_BRICK_WALL)
-    set(end, 104, y, -1, Blocks.END_STONE_BRICK_WALL)
-    set(end, 104, y, 2, Blocks.END_STONE_BRICK_WALL)
-  }
-  set(end, 104, 51, 0, Blocks.END_ROD)
-  set(end, 104, 51, 1, Blocks.END_ROD)
-  // The portal itself: two End portal blocks in the floor. In the End they send you to the Overworld.
-  set(end, 104, 48, 0, Blocks.END_PORTAL)
-  set(end, 104, 48, 1, Blocks.END_PORTAL)
+  'fill 98 48 -2 102 48 2 minecraft:obsidian',
+  'fill 98 49 -2 102 51 2 minecraft:air',
+  // Return shrine on the east edge (x 103-105, z -1..2), open toward the platform.
+  'fill 103 47 -1 105 47 2 minecraft:obsidian',
+  'fill 103 48 -1 105 48 2 minecraft:end_stone_bricks',
+  'fill 103 49 -1 105 51 2 minecraft:air',
+  'fill 103 52 -1 105 52 2 minecraft:purpur_slab',
+  'fill 103 49 -1 103 51 -1 minecraft:purpur_pillar',
+  'fill 105 49 -1 105 51 -1 minecraft:purpur_pillar',
+  'fill 103 49 2 103 51 2 minecraft:purpur_pillar',
+  'fill 105 49 2 105 51 2 minecraft:purpur_pillar',
+  'setblock 103 52 -1 minecraft:purpur_block',
+  'setblock 105 52 -1 minecraft:purpur_block',
+  'setblock 103 52 2 minecraft:purpur_block',
+  'setblock 105 52 2 minecraft:purpur_block',
+  'fill 105 49 0 105 51 1 minecraft:end_stone_brick_wall',
+  'fill 104 49 -1 104 51 -1 minecraft:end_stone_brick_wall',
+  'fill 104 49 2 104 51 2 minecraft:end_stone_brick_wall',
+  'fill 104 51 0 104 51 1 minecraft:end_rod[facing=down]',
+  // The portal: End portal blocks in the End send you to the Overworld.
+  'fill 104 48 0 104 48 1 minecraft:end_portal'
+]
+
+function inEnd(server, cmd) {
+  server.runCommandSilent('execute in minecraft:the_end run ' + cmd)
 }
 
 function pearlCount(player) {
   return player.inventory.countItem(Item.of(PEARL).item)
-}
-
-function takePearls(player) {
-  var left = PEARL_COST
-  var inv = player.inventory
-  for (var i = 0; i < inv.containerSize && left > 0; i++) {
-    var stack = inv.getItem(i)
-    if (!stack.isEmpty() && String(stack.id) == PEARL) {
-      var take = Math.min(left, stack.count)
-      stack.shrink(take)
-      left -= take
-    }
-  }
 }
 
 function canGo(player) {
@@ -132,28 +105,39 @@ function startTrip(ctx) {
       server.scheduleInTicks(i * 20 + 1, countdownTick(server, name, i))
     }
     server.scheduleInTicks(WARMUP_SECONDS * 20, () => {
-      try { arrive(server, name) } catch (e) { console.error('/end arrival failed: ' + e) }
+      try { arrive(server, name) } catch (e) { console.error('/end arrival failed: ' + e); server.runCommandSilent('tellraw ' + name + ' {"text":"/end arrival broke: ' + String(e).replace(/"/g, "'") + '","color":"red"}') }
     })
     return 1
 }
 
 function arrive(server, name) {
-      var p = server.playerList.getPlayerByName(name)
-      if (!p) return
-      p.persistentData.putBoolean('end_tp_pending', false)
-      var stillProblem = canGo(p)
-      if (stillProblem) {
-        title(server, name, 'clear')
-        p.tell(Text.red(stillProblem))
-        return
-      }
-      var end = server.getLevel(Level.END)
-      buildArrival(end)
-      if (!p.isCreative()) takePearls(p)
-      p.teleportTo(end, 100.5, 49, 0.5, -90, 0) // facing east, toward the shrine
+  var p = server.playerList.getPlayerByName(name)
+  if (!p) return
+  p.persistentData.putBoolean('end_tp_pending', false)
+  var stillProblem = canGo(p)
+  if (stillProblem) {
+    title(server, name, 'clear')
+    p.tell(Text.red(stillProblem))
+    return
+  }
+  // Load the landing chunks first, then build and teleport a few ticks later.
+  inEnd(server, 'forceload add 96 -4 108 4')
+  server.scheduleInTicks(5, function () {
+    try {
+      for (var i = 0; i < ARRIVAL_BUILD.length; i++) inEnd(server, ARRIVAL_BUILD[i])
+      var q = server.playerList.getPlayerByName(name)
+      if (!q) return
+      if (!q.isCreative()) server.runCommandSilent('clear ' + name + ' minecraft:ender_pearl ' + PEARL_COST)
+      server.runCommandSilent('execute in minecraft:the_end run tp ' + name + ' 100.5 49 0.5 -90 0')
       title(server, name, 'title {"text":"Welcome to the End","color":"dark_purple","bold":true}')
       title(server, name, 'subtitle {"text":"The shrine on the edge takes you home","color":"light_purple"}')
-      server.runCommandSilent('execute at ' + (name) + ' run playsound minecraft:block.end_portal.spawn master ' + (name) + ' ~ ~ ~ 0.5 1.2')
+      server.runCommandSilent('execute at ' + name + ' run playsound minecraft:block.end_portal.spawn master ' + name + ' ~ ~ ~ 0.5 1.2')
+    } catch (e) {
+      console.error('/end arrival failed: ' + e)
+      server.runCommandSilent('tellraw ' + name + ' {"text":"/end arrival broke: ' + String(e).replace(/"/g, "'") + '","color":"red"}')
+    }
+    server.scheduleInTicks(200, function () { inEnd(server, 'forceload remove 96 -4 108 4') })
+  })
 }
 
 // If someone logs out mid-countdown, don't leave them stuck as "pending".
