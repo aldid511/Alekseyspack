@@ -274,7 +274,7 @@ c += [
     Q("machine_frame", "Machine Frame", [item("rftoolsbase:machine_frame")], ["shards"]),
     Q("researcher", "Research", [item("rftoolsdim:researcher"), item("rftoolsdim:dimlet_workbench")], ["machine_frame"]),
     Q("dimlets", "Dimlets", [item("rftoolsdim:empty_dimlet", 16)], ["researcher"]),
-    Q("builder", "Dimension Builder", [item("rftoolsdim:dimension_builder")], ["dimlets"]),
+    Q("builder", "Dimension Builder", [item("rftoolsdim:dimension_builder")], ["dimlets", "wyvern_core"]),
     Q("power", "Feeding It", [item("rftoolspower:dimensionalcell_advanced")], ["builder"]),
     Q("first_dim", "A World of Your Own", [item("rftoolsdim:realized_dimension_tab")], ["power"], shape="diamond", size=2.0, rewards=[xp(30)]),
     Q("ec_tables", "Extended Crafting", [item("extendedcrafting:black_iron_ingot", 8)], ["wither"], shape="hexagon"),
