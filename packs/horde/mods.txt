@@ -11,6 +11,7 @@ cf tacz-turrets
 # Defense and military tech
 mr create
 mr createaddition
+cf generatorgalore
 cf immersive-engineering
 cf electrodynamics
 cf ballistix
