@@ -6,7 +6,7 @@ cf enhanced-celestials
 cf enhanced-ai
 mr zombie-variants
 # Guns (TaCZ unofficial NeoForge 1.21.1 port) and gun turrets
-cf tacz-1-21-1
+cf timeless-and-classics-zero
 cf tacz-turrets
 # Defense and military tech
 mr create

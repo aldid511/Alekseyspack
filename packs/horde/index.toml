@@ -254,11 +254,6 @@ hash = "82f1baf56347ea529f44fecc494d7814be75673e2fe140e27b9bbde7a8181a16"
 metafile = true
 
 [[files]]
-file = "mods/tacz-1-21-1.pw.toml"
-hash = "8c1a3b4ed3e14490c8c8e1cfe7f000d25727290cd1dd26ce41b029c396f4e885"
-metafile = true
-
-[[files]]
 file = "mods/tacz-turrets.pw.toml"
 hash = "853ea72d8598dce586cf5171e36b8bf9d0ea00edabc6811e4ce501b1ab930764"
 metafile = true
