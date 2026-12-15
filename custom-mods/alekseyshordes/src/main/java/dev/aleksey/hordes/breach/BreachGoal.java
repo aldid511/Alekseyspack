@@ -208,9 +208,23 @@ public class BreachGoal extends Goal {
         return mob.getRootVehicle();
     }
 
+    /**
+     * Walk toward a route step. Steps are usually the very next block, and vanilla navigation treats any
+     * target within 1 block as already reached, so for nearby steps we steer the move control directly
+     * (it also jumps up single blocks). Far targets still use real navigation, with exact accuracy.
+     */
     private void moveTo(double x, double y, double z) {
-        if (body() instanceof Mob mount && mount != mob) mount.getNavigation().moveTo(x, y, z, 1.0);
-        mob.getNavigation().moveTo(x, y, z, 1.0);
+        Mob walker = body() instanceof Mob mount ? mount : mob;
+        double dx = walker.getX() - x, dz = walker.getZ() - z;
+        if (dx * dx + dz * dz <= 3 * 3) {
+            walker.getNavigation().stop();
+            walker.getMoveControl().setWantedPosition(x, y, z, 1.0);
+        } else {
+            var nav = walker.getNavigation();
+            var route = nav.createPath(BlockPos.containing(x, y, z), 0);
+            if (route != null) nav.moveTo(route, 1.0);
+            else walker.getMoveControl().setWantedPosition(x, y, z, 1.0);
+        }
     }
 
     private void dismount() {
