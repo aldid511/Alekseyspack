@@ -43,5 +43,5 @@ FTB Quests 2101.1.x reads ids with `Long.parseLong(hex, 16)`, so an id starting 
 ## Progression gates
 
 `packs/tech/kubejs/server_scripts/progression.js` replaces the crafting recipe of each tier's first machine so it needs the tier before it:
-Create (andesite alloy, brass, precision mechanism) -> Immersive Engineering (hammer, engineering blocks) -> Mekanism / Powah (Metallurgic Infuser, Steel Casing, Energizing Orb) -> AE2 (Inscriber) -> Draconic (Fusion Crafting Core) -> RFTools Dimensions (Dimension Builder).
+Create (andesite alloy, brass, precision mechanism) -> Immersive Engineering (hammer, engineering blocks) -> Mekanism / Powah (Metallurgic Infuser, Steel Casing, Energizing Orb, Extended Crafting Crafting Core) -> AE2 (Inscriber) -> Draconic (Fusion Crafting Core) -> RFTools Dimensions (Dimension Builder).
 If you move a quest, check it still comes after the tier its recipe needs.

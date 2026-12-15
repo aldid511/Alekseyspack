@@ -582,7 +582,7 @@ hash = "60e0c580185ecd5579622261f3da72bd7d2b68f8d14b440cea953474b2abcdc3"
 
 [[files]]
 file = "kubejs/server_scripts/progression.js"
-hash = "1f9af785e26a1cbc66399b4c4756130652aeb2835c2b57f3e51714c11b4a9f58"
+hash = "74eda7bdb65046bcf64e57ad67795bc9abce30d71a08e639be3b4a448534ee5d"
 
 [[files]]
 file = "kubejs/server_scripts/recipes.js"
