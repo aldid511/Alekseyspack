@@ -1,5 +1,5 @@
 {
-  "itemGroup.alekseyshordes": "Aleksey's Hordes",
+  "itemGroup.alekseyshordes": "Hordes: Defense & Mobs",
   "block.alekseyshordes.home_block": "Home Block",
   "block.alekseyshordes.refractory_r1": "Refractory I",
   "block.alekseyshordes.refractory_r2": "Refractory II",
@@ -26,5 +26,15 @@
   "message.alekseyshordes.repair.missing": "Out of %s",
   "entity.alekseyshordes.gravewarden": "The Gravewarden",
   "item.alekseyshordes.gravewarden_spawn_egg": "Gravewarden Spawn Egg",
-  "item.alekseyshordes.gravewarden_heart": "Gravewarden's Blight Heart"
+  "item.alekseyshordes.gravewarden_heart": "Gravewarden's Blight Heart",
+  "itemGroup.alekseyshordes.kits": "Hordes: Dev Kits & Armor",
+  "itemGroup.alekseyshordes.meds": "Hordes: Meds",
+  "itemGroup.alekseyshordes.guns": "Hordes: Guns & Ammo",
+  "tooltip.alekseyshordes.kit": "Dev item. Right-click: equips tier %s armor and fills your inventory with a combat loadout.",
+  "message.alekseyshordes.kit_equipped": "Tier %s combat kit equipped",
+  "item.alekseyshordes.combat_kit_t1": "Combat Kit T1 (Rookie)",
+  "item.alekseyshordes.combat_kit_t2": "Combat Kit T2 (Scavenger)",
+  "item.alekseyshordes.combat_kit_t3": "Combat Kit T3 (Veteran)",
+  "item.alekseyshordes.combat_kit_t4": "Combat Kit T4 (Elite)",
+  "item.alekseyshordes.combat_kit_t5": "Combat Kit T5 (Warlord)"
 }
