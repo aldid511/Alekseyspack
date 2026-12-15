@@ -1,0 +1,13 @@
+name = "Tainted Dirt"
+filename = "tainted_dirt-1.0.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "944fa897d3a4576702dd85b5e97b0fb31eed2c51"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9283918
+project-id = 1758878

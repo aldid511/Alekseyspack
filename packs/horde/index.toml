@@ -53,8 +53,13 @@ hash = "a0e9ff95570cd9af3374ca8b44aa095447baf94e565f46ae99819d52a9b48dc1"
 metafile = true
 
 [[files]]
+file = "mods/create-mob-grinding.pw.toml"
+hash = "6bd60d486fbd2c564b66859b960dc4a1cbbbdd06afde80dfe69102f71a1d3bcb"
+metafile = true
+
+[[files]]
 file = "mods/create.pw.toml"
-hash = "dcaf5f2e28db0b9a127d0167456832341045ddc9aec058c3d9fcf53f618d2404"
+hash = "4b0ca63279620ec9ba4c63820a9d4f9ceea9b717227137ea19e5c420c820f858"
 metafile = true
 
 [[files]]
@@ -183,6 +188,11 @@ hash = "290b13afab94146d1159d821b73c8c98f5299b4df75fd28e826f9fd409e9bb40"
 metafile = true
 
 [[files]]
+file = "mods/mob-grinding-utils.pw.toml"
+hash = "ed334bd8ff25757d72ac569a854f0a846b786d7704c2c36ebd95c00b97c7a6fe"
+metafile = true
+
+[[files]]
 file = "mods/modernfix.pw.toml"
 hash = "8eab9f6fec8c18bea930589bb4f2c65406092f503bed2f96c5c1ad7885dfdebc"
 metafile = true
@@ -235,6 +245,11 @@ metafile = true
 [[files]]
 file = "mods/tacz-turrets.pw.toml"
 hash = "853ea72d8598dce586cf5171e36b8bf9d0ea00edabc6811e4ce501b1ab930764"
+metafile = true
+
+[[files]]
+file = "mods/tainted-dirt.pw.toml"
+hash = "f9db48be44863b2cb33ab14c444007a806cace632f9cd85d931917dbe64d7edb"
 metafile = true
 
 [[files]]
