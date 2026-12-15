@@ -72,7 +72,7 @@ function takePearls(player) {
 
 function canGo(player) {
   if (!player.getTags().contains('end_access')) return 'The End is locked. Finish the "Twelve Eyes" quest first.'
-  if (!player.level().dimension().equals(Level.OVERWORLD)) return 'This only works from the Overworld.'
+  if (String(player.level.dimension) != 'minecraft:overworld') return 'This only works from the Overworld.'
   if (!player.isCreative() && pearlCount(player) < PEARL_COST) return 'The trip costs ' + (PEARL_COST) + ' ender pearls.'
   return null
 }
@@ -99,6 +99,17 @@ function countdownTick(server, name, uuid, step) {
 ServerEvents.commandRegistry(event => {
   var Commands = event.commands
   event.register(Commands.literal('end').executes(ctx => {
+    try {
+      return startTrip(ctx)
+    } catch (e) {
+      console.error('/end failed: ' + e)
+      ctx.source.sendFailure(Text.red('/end broke: ' + e))
+      return 0
+    }
+  }))
+})
+
+function startTrip(ctx) {
     var player = ctx.source.playerOrException
     var server = ctx.source.server
     var name = player.username
@@ -120,6 +131,12 @@ ServerEvents.commandRegistry(event => {
       server.scheduleInTicks(i * 20 + 1, countdownTick(server, name, uuid, i))
     }
     server.scheduleInTicks(WARMUP_SECONDS * 20, () => {
+      try { arrive(server, name, uuid) } catch (e) { console.error('/end arrival failed: ' + e) }
+    })
+    return 1
+}
+
+function arrive(server, name, uuid) {
       var p = server.getPlayerList().getPlayer(uuid)
       if (!p) return
       p.persistentData.putBoolean('end_tp_pending', false)
@@ -136,10 +153,7 @@ ServerEvents.commandRegistry(event => {
       title(server, name, 'title {"text":"Welcome to the End","color":"dark_purple","bold":true}')
       title(server, name, 'subtitle {"text":"The shrine on the edge takes you home","color":"light_purple"}')
       server.runCommandSilent('execute at ' + (name) + ' run playsound minecraft:block.end_portal.spawn master ' + (name) + ' ~ ~ ~ 0.5 1.2')
-    })
-    return 1
-  }))
-})
+}
 
 // If someone logs out mid-countdown, don't leave them stuck as "pending".
 PlayerEvents.loggedIn(event => {
