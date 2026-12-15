@@ -148,11 +148,6 @@ hash = "0a63a47d6ca498aa5b8af8304d397f0a2a9d3d911d48e71a1b949ed9df5e14ab"
 metafile = true
 
 [[files]]
-file = "mods/k-turrets.pw.toml"
-hash = "41365db7ef45fc26474c4d0cbd80dc096fbee20792a43677e64e5190be264912"
-metafile = true
-
-[[files]]
 file = "mods/kubejs.pw.toml"
 hash = "be9f3f981dd69822b4a3e5ab6fd677ec69a4e01dcf66c62e239b6ef65f31f0fd"
 metafile = true
