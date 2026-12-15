@@ -1,0 +1,158 @@
+package dev.aleksey.hordes.breach;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+
+/**
+ * 7 Days to Die style route search. Walking one block costs 1; walking through a solid block
+ * costs its hit points divided by {@link #HP_PER_STEP}. So the horde walks around a wall when
+ * the detour is short, and otherwise breaks through wherever the wall is weakest.
+ */
+public final class BreachPathfinder {
+    /** Hit points that count as much as walking one block. */
+    public static final float HP_PER_STEP = 10f;
+    private static final int MAX_NODES = 6000;
+    private static final int MAX_FALL = 3;
+    private static final Direction[] HORIZONTAL = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
+
+    private BreachPathfinder() {}
+
+    private static final class Node {
+        final BlockPos pos;
+        final float g;
+        final float f;
+        final Node parent;
+        final List<BlockPos> breaks;
+
+        Node(BlockPos pos, float g, float h, Node parent, List<BlockPos> breaks) {
+            this.pos = pos;
+            this.g = g;
+            this.f = g + h;
+            this.parent = parent;
+            this.breaks = breaks;
+        }
+    }
+
+    /** Finds the cheapest route from start to a spot next to target. Partial if the search runs out. */
+    public static BreachPath find(ServerLevel level, BlockPos start, BlockPos target) {
+        PriorityQueue<Node> open = new PriorityQueue<>((a, b) -> Float.compare(a.f, b.f));
+        Map<Long, Float> best = new HashMap<>();
+        Node first = new Node(start, 0, h(start, target), null, List.of());
+        open.add(first);
+        best.put(start.asLong(), 0f);
+        Node closest = first;
+        float closestH = h(start, target);
+        int expanded = 0;
+
+        while (!open.isEmpty() && expanded < MAX_NODES) {
+            Node n = open.poll();
+            if (n.g > best.getOrDefault(n.pos.asLong(), Float.MAX_VALUE)) continue;
+            expanded++;
+            if (reached(n.pos, target)) return build(n, target, true);
+            float nh = h(n.pos, target);
+            if (nh < closestH) { closestH = nh; closest = n; }
+
+            for (Direction dir : HORIZONTAL) {
+                BlockPos m = n.pos.relative(dir);
+                // Walk (or break through) at the same height.
+                tryLevel(level, n, m, target, open, best);
+                // Step up onto the block in front.
+                tryStepUp(level, n, m, target, open, best);
+            }
+        }
+        return build(closest, target, false);
+    }
+
+    private static void tryLevel(ServerLevel level, Node n, BlockPos m, BlockPos target, PriorityQueue<Node> open, Map<Long, Float> best) {
+        List<BlockPos> breaks = new ArrayList<>(2);
+        float cost = 1;
+        for (BlockPos p : new BlockPos[] {m, m.above()}) {
+            float c = breakCost(level, p);
+            if (c < 0) return;
+            if (c > 0) { cost += c; breaks.add(p); }
+        }
+        if (solid(level, m.below())) {
+            push(n, m, cost, breaks, target, open, best);
+            return;
+        }
+        // Open floor: fall to the first solid block below, if the drop is short.
+        if (!breaks.isEmpty()) return;
+        BlockPos land = m;
+        for (int i = 0; i < MAX_FALL; i++) {
+            land = land.below();
+            if (!loadedOpen(level, land)) return;
+            if (solid(level, land.below())) {
+                push(n, land, cost + i + 1, breaks, target, open, best);
+                return;
+            }
+        }
+    }
+
+    private static void tryStepUp(ServerLevel level, Node n, BlockPos m, BlockPos target, PriorityQueue<Node> open, Map<Long, Float> best) {
+        if (!solid(level, m)) return;
+        BlockPos up = m.above();
+        List<BlockPos> breaks = new ArrayList<>(3);
+        float cost = 1.5f;
+        for (BlockPos p : new BlockPos[] {n.pos.above(2), up, up.above()}) {
+            float c = breakCost(level, p);
+            if (c < 0) return;
+            if (c > 0) { cost += c; breaks.add(p); }
+        }
+        push(n, up, cost, breaks, target, open, best);
+    }
+
+    private static void push(Node n, BlockPos to, float cost, List<BlockPos> breaks, BlockPos target, PriorityQueue<Node> open, Map<Long, Float> best) {
+        float g = n.g + cost;
+        long key = to.asLong();
+        if (g >= best.getOrDefault(key, Float.MAX_VALUE)) return;
+        best.put(key, g);
+        open.add(new Node(to, g, h(to, target), n, breaks.isEmpty() ? List.of() : List.copyOf(breaks)));
+    }
+
+    /** 0 if open, the break cost if solid and breakable, -1 if it can't be passed. */
+    static float breakCost(ServerLevel level, BlockPos p) {
+        if (!level.isLoaded(p)) return -1;
+        BlockState s = level.getBlockState(p);
+        if (s.getFluidState().is(Fluids.LAVA) || s.getFluidState().is(Fluids.FLOWING_LAVA)) return -1;
+        if (s.getCollisionShape(level, p).isEmpty()) return 0;
+        int hp = BlockHealth.INSTANCE.hp(s);
+        if (hp < 0) return -1;
+        return hp / HP_PER_STEP;
+    }
+
+    private static boolean loadedOpen(ServerLevel level, BlockPos p) {
+        return level.isLoaded(p) && breakCost(level, p) == 0 && breakCost(level, p.above()) == 0;
+    }
+
+    static boolean solid(ServerLevel level, BlockPos p) {
+        return level.isLoaded(p) && !level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+    }
+
+    /** Close enough to hit the target block. */
+    public static boolean reached(BlockPos feet, BlockPos target) {
+        int dx = Math.abs(feet.getX() - target.getX());
+        int dz = Math.abs(feet.getZ() - target.getZ());
+        int dy = target.getY() - feet.getY();
+        return dx <= 1 && dz <= 1 && dx + dz > 0 && dy >= -1 && dy <= 1;
+    }
+
+    private static float h(BlockPos a, BlockPos b) {
+        return (float) Math.sqrt(a.distSqr(b));
+    }
+
+    private static BreachPath build(Node end, BlockPos target, boolean complete) {
+        List<BreachPath.Step> steps = new ArrayList<>();
+        for (Node n = end; n != null && n.parent != null; n = n.parent) steps.add(new BreachPath.Step(n.pos, n.breaks));
+        Collections.reverse(steps);
+        return new BreachPath(steps, target, complete);
+    }
+}
