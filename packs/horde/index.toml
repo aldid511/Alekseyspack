@@ -1,6 +1,10 @@
 hash-format = "sha256"
 
 [[files]]
+file = "config/hordes-common.toml"
+hash = "3c93142da14d3e217b0a8b1bfde16da42ea7c2963638db780da754be32a3cdb7"
+
+[[files]]
 file = "config/lostcities/profiles/horde.json"
 hash = "ff7825a560c916b44e852770c0821d4c9e20cbfda8aefc6e4d1ca5bf47417cb4"
 
