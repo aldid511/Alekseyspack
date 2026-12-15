@@ -13,17 +13,33 @@ TIER = {
     "elemental": "air earth fire water",
     1: "inferium stone dirt wood ice deepslate",
     2: "nature dye nether coal coral honey amethyst pig chicken cow sheep squid fish slime turtle "
-       "rubber silicon sulfur aluminum saltpeter apatite mystical_flower basalt",
+       "rubber silicon sulfur aluminum saltpeter apatite mystical_flower basalt armadillo",
     3: "iron copper nether_quartz glowstone redstone obsidian prismarine zombie skeleton creeper spider "
-       "rabbit tin bronze zinc brass silver lead manasteel sky_stone certus_quartz blizz blitz basalz",
+       "rabbit sculk phantom tin bronze zinc brass silver lead manasteel sky_stone certus_quartz blizz blitz basalz",
     4: "gold lapis_lazuli end experience blaze ghast enderman steel nickel constantan electrum invar "
        "uranium signalum lumium osmium fluorite fluix energized_steel blazing_crystal refined_glowstone "
-       "refined_obsidian elementium",
+       "refined_obsidian elementium breeze soulium",
     5: "diamond emerald netherite wither_skeleton enderium terrasteel niotic_crystal spirited_crystal "
        "uraninite draconium",
 }
 CHANCE = {"elemental": 0.5, 1: 0.4, 2: 0.3, 3: 0.2, 4: 0.15, 5: 0.1}
 RANK = {"elemental": 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5}
+# Every crop Mystical Agriculture 1.21 registers (ModCrops). Seeds and essences of crops that
+# are not in TREE (and not inferium) can't be obtained here, so they are hidden from EMI.
+ALL_CROPS = """air aluminum amethyst amethyst_bronze apatite aquamarine armadillo basalt basalz blaze
+blazing_crystal blitz blizz brass breeze bronze certus_quartz chicken coal cobalt compressed_iron
+conductive_alloy constantan copper copper_alloy coral cow creeper cyanite dark_steel deepslate diamond
+dirt draconium dye earth electrum elementium emerald end end_steel enderium enderman energetic_alloy
+energized_steel experience fiery_ingot fire fish fluix fluorite flux_infused_gem flux_infused_ingot
+ghast glowstone gold grains_of_infinity graphite hepatizon honey hop_graphite ice inferium invar
+iridium iron ironwood knightmetal lapis_lazuli lead limestone lumium manasteel manyullyn marble menril
+mystical_flower nature nether nether_quartz netherite nickel niotic_crystal obsidian osmium peridot
+phantom pig pig_iron platinum prismarine pulsating_alloy quartz_enriched_iron queens_slime rabbit
+redstone redstone_alloy refined_glowstone refined_obsidian rock_crystal rose_gold rubber ruby
+saltpeter sapphire sculk sheep signalum silicon silver skeleton sky_stone slime slimesteel soularium
+soulium spider spirited_crystal squid starmetal steel steeleaf stone sulfur terrasteel tin turtle
+uraninite uranium vibrant_alloy water wither_skeleton wood yellorium zinc zombie""".split()
+
 VANILLA = {"wheat", "potato", "carrot", "beetroot", "sugar_cane", "pumpkin", "melon", "cactus", "nether_wart"}
 
 # child: (parent1, parent2). Bare names are MA crops unless in VANILLA.
@@ -60,10 +76,10 @@ TREE = {
     "silicon": ("stone", "air"),
     "sulfur": ("nether", "fire"),
     "saltpeter": ("stone", "dirt"),
-    "apatite": ("stone", "nature"),
     "mystical_flower": ("nature", "honey"),
     "basalt": ("nether", "stone"),
     "aluminum": ("stone", "ice"),
+    "armadillo": ("turtle", "earth"),
     # Tier 3
     "iron": ("stone", "coal"),
     "copper": ("earth", "coal"),
@@ -77,18 +93,16 @@ TREE = {
     "creeper": ("nature", "sulfur"),
     "spider": ("slime", "nature"),
     "rabbit": ("pig", "chicken"),
+    "sculk": ("deepslate", "squid"),
+    "phantom": ("skeleton", "air"),
     "tin": ("copper", "silicon"),
     "bronze": ("copper", "tin"),
     "zinc": ("copper", "dirt"),
     "brass": ("copper", "zinc"),
     "silver": ("iron", "ice"),
     "lead": ("iron", "earth"),
-    "manasteel": ("iron", "mystical_flower"),
     "sky_stone": ("silicon", "air"),
     "certus_quartz": ("nether_quartz", "silicon"),
-    "blizz": ("ice", "nether"),
-    "blitz": ("air", "nether"),
-    "basalz": ("basalt", "earth"),
     # Tier 4
     "gold": ("iron", "glowstone"),
     "lapis_lazuli": ("iron", "dye"),
@@ -101,25 +115,21 @@ TREE = {
     "nickel": ("iron", "silver"),
     "constantan": ("copper", "nickel"),
     "electrum": ("gold", "silver"),
-    "invar": ("iron", "nickel"),
     "uranium": ("lead", "redstone"),
-    "signalum": ("silver", "redstone"),
-    "lumium": ("tin", "glowstone"),
     "osmium": ("iron", "tin"),
+    "breeze": ("blaze", "air"),
+    "soulium": ("zombie", "nether"),
     "fluorite": ("certus_quartz", "water"),
     "fluix": ("certus_quartz", "redstone"),
     "energized_steel": ("iron", "gold"),
     "blazing_crystal": ("blaze", "nether_quartz"),
     "refined_glowstone": ("glowstone", "osmium"),
     "refined_obsidian": ("obsidian", "osmium"),
-    "elementium": ("manasteel", "end"),
     # Tier 5
     "diamond": ("gold", "obsidian"),
     "emerald": ("diamond", "lapis_lazuli"),
     "netherite": ("diamond", "blaze"),
     "wither_skeleton": ("skeleton", "blaze"),
-    "enderium": ("end", "lead"),
-    "terrasteel": ("elementium", "diamond"),
     "niotic_crystal": ("diamond", "blazing_crystal"),
     "spirited_crystal": ("emerald", "niotic_crystal"),
     "uraninite": ("uranium", "niotic_crystal"),
@@ -171,6 +181,19 @@ def main():
     for child, (a, b) in TREE.items():
         t = tier_of[child]
         lines.append(f"| {t} | {child} | {a} | {b} | {int(CHANCE[t]*100)}% |")
+    hidden = [c for c in ALL_CROPS if c not in TREE and c != "inferium"]
+    ids = [f"mysticalagriculture:{c}_{kind}" for c in hidden for kind in ("seeds", "essence")]
+    js = ["// GENERATED by scripts/gen-ma-mutations.py: do not edit by hand.",
+          "// Hides Mystical Agriculture seeds/essences that have no breeding route in this pack.",
+          "RecipeViewerEvents.removeEntries('item', function (event) {",
+          "  var ids = " + json.dumps(ids, indent=4).replace("\n]", "\n  ]") + ";",
+          "  for (var i = 0; i < ids.length; i++) {",
+          "    event.remove(ids[i]);",
+          "  }",
+          "});", ""]
+    cs = root / "packs/tech/kubejs/client_scripts"
+    cs.mkdir(exist_ok=True)
+    (cs / "hide_ma_crops.js").write_text("\n".join(js))
     (root / "docs/ma-crop-tree.md").write_text("\n".join(lines) + "\n")
     print(f"wrote {len(TREE)} mutations to {out.relative_to(root)} and docs/ma-crop-tree.md")
 

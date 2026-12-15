@@ -6,47 +6,47 @@ hash = "e57d8311aec9f524911ed1313cabf138bb7fa5a2d3ba985a00a2a267ff35ef78"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/beyond_the_wither.snbt"
-hash = "af61bd31f1dae6356aad6a7b4c951aa729960ad902d58bebad7e4ddc3a56dad5"
+hash = "7df679b187bd886591acb5202d4c626f734f51bb751fd5e5ae45234952cacf67"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/create.snbt"
-hash = "c77152e4f20074876fdfb1a40b4373b34906f6dd44263568a7c7222b842d0d34"
+hash = "7bfbf0f5a382409c818f9e224359054d43d008997287f67f35dd66b4e92a0974"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/gear.snbt"
-hash = "e87808b3f22c3fa3f228b1d78103c8595cb49f504937d46b9c8d71402faf3a40"
+hash = "f021d4ee139da2d37cb5d2c5b4ccb0bfcdd83ec8d2fba88a9731501709ea0557"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/immersive_engineering.snbt"
-hash = "3cfb2fbfe6045a70c451aeb7da6269c3d238ed7f68bc674b4fa8b624820267d9"
+hash = "7b8f792ecf2d343792638b513229d17817a3c59ae830765dd6e1af4f5e87c743"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/island_life.snbt"
-hash = "3481b2ed65f684d47b8ae9cb3302038a8a13637ad7383108a36ab175c9cbed27"
+hash = "51e5eaf39b417dbac86a1aa0e5be1f7ff05ad2e2d5b1983c06ded70dbde8f499"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/mekanism.snbt"
-hash = "5c03d6cb7be62b1b91ef91134a34aec5b671562ee6a51546d30fc79ce2f55bbf"
+hash = "53427f7c81de46ca196c1d3f84370b000c309afbed578616428e8cf9e546f5e2"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/mystical_breeding.snbt"
-hash = "29e0164fd0f4d8b4cdaa83180e25528bade55333260c1b8cf0a18e5053be0739"
+hash = "dda215e165c7efc3f300c7eb8264d317816b6c9957ff15bf6d786e1915a5c7d5"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/new_worlds.snbt"
-hash = "ec018f9099a5338f59fecd22c884e8091e731fdc55fae66f9daba85082ea49c4"
+hash = "6969166438563785a7d222010cf42be05856ceba6211e6aa7452ad9aa3fd0213"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/ores_from_dust.snbt"
-hash = "048fd6f47b2efddfd8eb1017cca9369667ddd36e8f272b03ecccd44e192a5561"
+hash = "adb11f322168e556ececbe5bed02aa8f276c22a880cbdfe97c2a30983e3da860"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/resource_animals.snbt"
-hash = "059ea67137c8e8a4ea0cebb78930664b6b6631f5fe8c2403621f937740bf2020"
+hash = "cacdeffee0056c09847845a2fef711b7695904804835f3b1c65eb1556583186c"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/storage.snbt"
-hash = "f66a4fa265fdf4080a30ebb0209523e7439b2ab9e5c0b743ce9d26c87ea39947"
+hash = "6a8e9c8987baa9ae319eda6ea8f65d037e70c1c5911117d263b6a41fc84806b0"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"
@@ -54,7 +54,11 @@ hash = "0db2a6cd0563819f78a52b384454626b134370b4e1e41a06bccca961a276118c"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "964855457a02a6f7835ab4ece44650eb68dac23dbd344f7e28862932d8f08e16"
+hash = "4af57e2e6ebeb5682c623c40d33fe0693e8a71a2f79d50ced28d544183914743"
+
+[[files]]
+file = "config/questshop-common.toml"
+hash = "e3242e6488644ee3eca1b4d205a6596a527a166b858e3aff925de6caaa686765"
 
 [[files]]
 file = "config/skyblockbuilder/structures.json5"
@@ -209,6 +213,10 @@ file = "kubejs/assets/alekseyspack/textures/quests/storage_label0.png"
 hash = "a4d882445b12c2463a7ce48d90750f6d93fb46c60b0551e81231b23b552dd24d"
 
 [[files]]
+file = "kubejs/client_scripts/hide_ma_crops.js"
+hash = "12b179c92e1ced929ebcd1a6b5e705761d026841158d82e69870c24dbb7be412"
+
+[[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/air.json"
 hash = "d1031876e37ad7c5f6953cff1414c1d9d74658afe4e6ae0fc89c374936d40ff0"
 
@@ -221,16 +229,12 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/amethyst.json"
 hash = "e1153f740db0b51879f447a56a40cbae0ea5b37e24e59c7c62cc691ae56263a7"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/apatite.json"
-hash = "113e3a350893eee9fc2814cc8bbb66db27acc01d8c5f59aca38b5c82f2c94c25"
+file = "kubejs/data/alekseyspack/agricraft/mutations/armadillo.json"
+hash = "35ae17da889a433699e8e80808fa92f806cfa3aed6a87705f871c608c07c1c61"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/basalt.json"
 hash = "66d5ce487626eaa00d7f1d012eb9d2d7b21f893cb04f7f184971b1c6f2372b5e"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/basalz.json"
-hash = "dd9b9c7148db698c36f4a376f263e22f35a37ecbe7fe571f624e75aa644c5692"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/blaze.json"
@@ -241,16 +245,12 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/blazing_crystal.json"
 hash = "44a09aade5802ef2976ed0fc759453b13e070e3b9a3f178a0d37ca1e248b680e"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/blitz.json"
-hash = "a63c4abde2a74161b1c6d73f10502b14897892141bb3b2f2017a0f9cd745fe8d"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/blizz.json"
-hash = "fcd4325c5a659414c2b77849569c11533751c297e592463ce3db0dcf56a46242"
-
-[[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/brass.json"
 hash = "3e004464d9800c1e3370884d78ed9dc94e23df4f0ec9727d87dfa9526d511709"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/breeze.json"
+hash = "2101d75ef84caf08f6c9feb9f362f16ec8a32ff1b34e59213728143b4b2e5c2f"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/bronze.json"
@@ -317,20 +317,12 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/electrum.json"
 hash = "c893ac6ab1c8062d20a695cc5db4f95662dbd40992289006a994bdf426512032"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/elementium.json"
-hash = "3e8c146b3e1c7555f253c9bafba336c573d56f69df2f922de644ec2932e70b38"
-
-[[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/emerald.json"
 hash = "7644ed9833b49bbe6f05f28d03531ea224eec0b8afc7f4228ebe2be4849efb97"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/end.json"
 hash = "22e42354006c8774f1078d6f9d38e806b53e11abdd46ca66ff490ec71000e867"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/enderium.json"
-hash = "3e088cb38b2a0c946d6530bdbb2a612eab8618c2bbc4ec3708bd0714937eab95"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/enderman.json"
@@ -381,10 +373,6 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/ice.json"
 hash = "9c822cc6a1cbb75cd0230906c4fef26a3dc2313c13d00f4f21b9d587d53eea02"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/invar.json"
-hash = "bf5f36c3011072800c9a6f188a90ec596e15a6b192348882d1a87600f31f843f"
-
-[[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/iron.json"
 hash = "b375f46bc24bf7659a7a892ba48205dd791702988d1506785caa5c6b4d6fc618"
 
@@ -395,14 +383,6 @@ hash = "d3b0f793cc7d3a04f9e3118148f9d6d0890396ce56f06057ebaa8e718febf0ab"
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/lead.json"
 hash = "503117317df508213b5e8ee23850c71250991881b864a6b9b5eeaffaebbcb172"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/lumium.json"
-hash = "9ee908b326489f5f57e58daf991c5b2328603f6ad3bc2fdcf5a6ac65c83ceaeb"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/manasteel.json"
-hash = "290751e72329aace79fbda1d396408334df3feb1acf9e0c0c3ab50072fb898e0"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/mystical_flower.json"
@@ -441,6 +421,10 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/osmium.json"
 hash = "cc7a7a41581f7403d7a7e25b308ded92f45d8695a6dbcd9be8de4593d783377b"
 
 [[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/phantom.json"
+hash = "8b3d6c2d11555e05fb0aaa07c31d52a84c40ea83b9fecd4c32375d5efe87a8b9"
+
+[[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/pig.json"
 hash = "b986c9d0be6af60aa160c2491139e8d0405bc6a48490ace8b064fe0e65e37d85"
 
@@ -473,12 +457,12 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/saltpeter.json"
 hash = "5179855d82c87694d2548e31e53dcf270f5d1ec15cf0a8fa7c4ac46f1db4d273"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/sheep.json"
-hash = "613f068be4695d641120d8799df77aa56093604a14a3bbc4e1221782d18a03bd"
+file = "kubejs/data/alekseyspack/agricraft/mutations/sculk.json"
+hash = "27e75961ad9227ecfc5a054c50ef9f0c7ee872923ab0ed38a70f87d2309450b2"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/signalum.json"
-hash = "427b5ce7679eefcc0c61cd4764004ef8dd44e33d4c0c615d99204314e28dd8f9"
+file = "kubejs/data/alekseyspack/agricraft/mutations/sheep.json"
+hash = "613f068be4695d641120d8799df77aa56093604a14a3bbc4e1221782d18a03bd"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/silicon.json"
@@ -499,6 +483,10 @@ hash = "ab85b78dec2f2cb8295216d7f57278d1756a555e3256963399ed05eca9fc1881"
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/slime.json"
 hash = "1613c88408304313eeb3b27ac10b35e3c8299d296f22fc6a1020c925ef4e348c"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/soulium.json"
+hash = "38af0a00f72dd8599c3c9af4db71725fe11b40fb2bf8d4bdd3e7fd8b17f1c95f"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/spider.json"
@@ -523,10 +511,6 @@ hash = "5d185844956c425e521200518609b86ec7b34d65f94c51b353cfd1cdedbc92e6"
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/sulfur.json"
 hash = "dccd3d4a26bcb1d839f50990889f47450fca508f82cf009b203862a88522dae6"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/terrasteel.json"
-hash = "6d49d5bbd1cfa537823cc03c93ec20dadceab070e9612f3680b8f19f48917cd0"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/tin.json"
@@ -563,6 +547,54 @@ hash = "8778493807a881d647398aebe449af4fe6e7c6720112fb12de53eb11693f77b8"
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/zombie.json"
 hash = "45b1b97d7a98cac00abbde9cc8daecf1967a26c49e1421a66cba43aef3a3769a"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_categories/boss_drops.json"
+hash = "5d3c4eed474f48657f1ee7fc643f654125509743a07702da724750234ec0fe46"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_categories/metals.json"
+hash = "d294349687664ba7f0156a1f0809e2640feb6a65c6c4b0ca8cc6905f7f31d790"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_categories/mob_drops.json"
+hash = "be676dc7d4665b0bce26ec1d170dfed827f66e397b1ec659efd6e2bad1582f32"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_categories/nether.json"
+hash = "f5c43b55ba5635d93dd897f9785a439f906c39a9b497d6d19be72cd30f15d699"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_categories/survival.json"
+hash = "daf0de8cc1b36d0310a9df6d1e2bca38e709972372dd61dd528b4504e87c9f59"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_categories/the_end.json"
+hash = "0f1aafdee579a6dc2fb50940cf573595c1c2f2a09979bbd2ce6015efd7519da7"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_entries/boss_drops.json"
+hash = "2c47ff4d3ef755ac42006434b5c1351e53d696b768fa6809013e6a15b98d44d8"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_entries/metals.json"
+hash = "da8210b050161ed19b0a3c5bf51fa8f5ae2a89b42bb5998fedb8c7f476aa36f2"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_entries/mob_drops.json"
+hash = "b1325f7f353fd81b1d20be809c09b8cf840919a4f89a4a90538690e36407df17"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_entries/nether.json"
+hash = "f50a09971df9b0feb9b1aa5a3f5d8c0ffd49188e47425608a1b081be64aab80c"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_entries/survival.json"
+hash = "f58001a42c13bf8881dbe50bd1e8bb5b0dc7f8b56f175bf982c3ad6f2a4ea2c1"
+
+[[files]]
+file = "kubejs/data/alekseyspack/questshop/shop_entries/the_end.json"
+hash = "59c163b7dc656b52538264da8f57d037c41a26d20faf83e7a273f7e2b4d31730"
 
 [[files]]
 file = "kubejs/data/alekseyspack/recipe/sieve/crushed_end_stone_diamond_dimensional_shard.json"
@@ -602,7 +634,7 @@ hash = "60e0c580185ecd5579622261f3da72bd7d2b68f8d14b440cea953474b2abcdc3"
 
 [[files]]
 file = "kubejs/server_scripts/progression.js"
-hash = "1f9af785e26a1cbc66399b4c4756130652aeb2835c2b57f3e51714c11b4a9f58"
+hash = "74eda7bdb65046bcf64e57ad67795bc9abce30d71a08e639be3b4a448534ee5d"
 
 [[files]]
 file = "kubejs/server_scripts/recipes.js"
@@ -825,6 +857,11 @@ metafile = true
 [[files]]
 file = "mods/productivebees.pw.toml"
 hash = "7aa8bf129e51bda25386e18ebcd0db7eae278e95227406e8101a320cacf2f9b6"
+metafile = true
+
+[[files]]
+file = "mods/quest-shop.pw.toml"
+hash = "d14630719675db51eb4d04288b9cccbc35d04fab6def7dea89e769b19623c2c6"
 metafile = true
 
 [[files]]

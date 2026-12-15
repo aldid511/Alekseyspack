@@ -43,5 +43,21 @@ FTB Quests 2101.1.x reads ids with `Long.parseLong(hex, 16)`, so an id starting 
 ## Progression gates
 
 `packs/tech/kubejs/server_scripts/progression.js` replaces the crafting recipe of each tier's first machine so it needs the tier before it:
-Create (andesite alloy, brass, precision mechanism) -> Immersive Engineering (hammer, engineering blocks) -> Mekanism / Powah (Metallurgic Infuser, Steel Casing, Energizing Orb) -> AE2 (Inscriber) -> Draconic (Fusion Crafting Core) -> RFTools Dimensions (Dimension Builder).
+Create (andesite alloy, brass, precision mechanism) -> Immersive Engineering (hammer, engineering blocks) -> Mekanism / Powah (Metallurgic Infuser, Steel Casing, Energizing Orb, Extended Crafting Crafting Core) -> AE2 (Inscriber) -> Draconic (Fusion Crafting Core) -> RFTools Dimensions (Dimension Builder).
 If you move a quest, check it still comes after the tier its recipe needs.
+
+## Coins and the shop (QuestShop)
+
+Every quest pays QuestShop coins automatically: a base per chapter (`CHAPTER_COINS` in `scripts/quests/book.py`) times a shape bonus (diamond x3, gear x4, +1 for size 2+). Start quests and the welcome quest pay nothing. Give a quest `coins(n)` in its rewards to set the amount by hand.
+
+Shop shelves live in `packs/tech/kubejs/data/alekseyspack/questshop/` (`shop_categories/*.json`, `shop_entries/*.json`). Only "Survival Basics" is open from the start. The others open via `unlock("<category>")` quest rewards:
+
+| Shelf | Opened by |
+|---|---|
+| mob_drops | Infinite Rocks (cobblegen) |
+| metals | Steel |
+| nether | The Nether |
+| the_end | The End |
+| boss_drops | The Dragon |
+
+Players open the shop with the sidebar button or `/hqs shop`. Mob coin drops are off (`config/questshop-common.toml`).

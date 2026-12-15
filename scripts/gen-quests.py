@@ -177,7 +177,8 @@ def build(known_ids):
                     task["dimension"] = t["dimension"]
                 tasks.append(task)
             rewards = []
-            for n, r in enumerate(q.rewards):
+            auto = book.coin_reward(order, q)
+            for n, r in enumerate(q.rewards + ([{"type": "coins", "amount": auto}] if auto else [])):
                 rew = {"id": qid(filename, q.key, "reward", str(n)), "type": r["type"]}
                 if r["type"] == "item":
                     rew["item"] = item_stack(check_id(r["id"]))
@@ -189,10 +190,12 @@ def build(known_ids):
                     rew["command"] = r["command"]
                     rew["permission_level"] = 2
                     rew["silent"] = True
-                elif r["type"] == "command":
-                    rew["command"] = r["command"]
-                    rew["permission_level"] = 2
-                    rew["silent"] = True
+                elif r["type"] == "coins":
+                    rew["type"] = "questshop:coins"
+                    rew["amount"] = r["amount"]
+                elif r["type"] == "shop_unlock":
+                    rew["type"] = "questshop:category"
+                    rew["category"] = "alekseyspack:" + r["category"]
                 rewards.append(rew)
             x, y = pos[q.key]
             quest = {"id": id, "tasks": tasks, "x": float(x), "y": float(y)}

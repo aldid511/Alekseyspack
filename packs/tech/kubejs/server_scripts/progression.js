@@ -54,6 +54,13 @@ ServerEvents.recipes(function (event) {
     D: 'draconicevolution:draconium_ingot', P: 'ae2:engineering_processor', N: 'minecraft:nether_star'
   })
 
+  // ---- Extended Crafting combination crafting needs Mekanism ----
+  gate('extendedcrafting:crafting_core', 1, ['CAC', 'BIB', 'CSC'], {
+    C: 'extendedcrafting:black_iron_ingot', A: 'extendedcrafting:elite_catalyst',
+    B: 'extendedcrafting:elite_component', I: 'mekanism:steel_casing',
+    S: 'mekanism:advanced_control_circuit'
+  })
+
   // ---- Making worlds needs Draconic ----
   gate('rftoolsdim:dimension_builder', 1, ['SES', 'CMC', 'SWS'], {
     S: 'rftoolsbase:dimensionalshard', E: 'minecraft:ender_eye', C: 'ae2:engineering_processor',
