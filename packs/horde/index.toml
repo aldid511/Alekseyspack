@@ -5,6 +5,11 @@ file = "kubejs/server_scripts/hordes.js"
 hash = "37dec2db575a15570b9c12aefd30bd0b547f494cfc0c2dde2b16ac4796c0fa12"
 
 [[files]]
+file = "mods/agricraft-rereloaded.pw.toml"
+hash = "c0ffb9a1e3b6aac6a891a8b9002936c01796692f2a64a51253829030b4fed54a"
+metafile = true
+
+[[files]]
 file = "mods/architectury-api.pw.toml"
 hash = "9412ae80a3b8633c4b8507402610c4d8ad3e27809a27a9a76263d16fa7347b2e"
 metafile = true
@@ -40,6 +45,11 @@ hash = "dcaf5f2e28db0b9a127d0167456832341045ddc9aec058c3d9fcf53f618d2404"
 metafile = true
 
 [[files]]
+file = "mods/cucumber.pw.toml"
+hash = "b2059d79bf6e41281a26b5b75a8f0cb20804079fe49a22042a26aa5ce28ba7f5"
+metafile = true
+
+[[files]]
 file = "mods/data-anchor.pw.toml"
 hash = "eee6f55018c45210b919902d7d2433e19e03805a99968b9da30181b53ecb2063"
 metafile = true
@@ -55,8 +65,18 @@ hash = "67bb77eae0b644960be3b1074178ceb5d54facbb42f326981b9d94625238a54a"
 metafile = true
 
 [[files]]
+file = "mods/enhanced-ai.pw.toml"
+hash = "ebf74d26e6671f552bcf1702b0cc063c8ab5a7d934bd40f5dbc3fcbf17a29636"
+metafile = true
+
+[[files]]
 file = "mods/enhanced-celestials.pw.toml"
 hash = "f113b102932b3c13497a59652d61a2baa5d004313f2c4a2e44f37fd44398e957"
+metafile = true
+
+[[files]]
+file = "mods/farmers-delight.pw.toml"
+hash = "97347efd9e808841d72fe3599da8a11add8422e97f89ae1c85cdfc0acfa18f96"
 metafile = true
 
 [[files]]
@@ -85,8 +105,28 @@ hash = "d1665d3000a0857df2d4ea5d3b3a6c5e2b0a60b0c83f8c0f30f05b5305b1878f"
 metafile = true
 
 [[files]]
+file = "mods/ftb-ultimine-forge.pw.toml"
+hash = "50002e4863112fe8eca89cf23247453639dc1f5d4d237aeaa37253a22e6f4c8b"
+metafile = true
+
+[[files]]
+file = "mods/geckolib.pw.toml"
+hash = "196cf656ac9680b747d4059ac3d5124800088a6e2bcbc2c5118b22d41e7d21fd"
+metafile = true
+
+[[files]]
 file = "mods/immersive-engineering.pw.toml"
 hash = "901106fc6fcb4dcb86c13dd8c1dfb0d26e048387fec5bd610d06082242bd786a"
+metafile = true
+
+[[files]]
+file = "mods/insanelib.pw.toml"
+hash = "fbe5cfcf78b5babe68317ff94b33319bf0219d42b9f0fdd0c97521f0a3d6caa2"
+metafile = true
+
+[[files]]
+file = "mods/iron-jetpacks.pw.toml"
+hash = "58cddb3182d3d893550c75d9fb43864177d3a57ddd851f6f19f805e76c46b02a"
 metafile = true
 
 [[files]]
@@ -95,13 +135,43 @@ hash = "0a63a47d6ca498aa5b8af8304d397f0a2a9d3d911d48e71a1b949ed9df5e14ab"
 metafile = true
 
 [[files]]
+file = "mods/k-turrets.pw.toml"
+hash = "41365db7ef45fc26474c4d0cbd80dc096fbee20792a43677e64e5190be264912"
+metafile = true
+
+[[files]]
 file = "mods/kubejs.pw.toml"
 hash = "be9f3f981dd69822b4a3e5ab6fd677ec69a4e01dcf66c62e239b6ef65f31f0fd"
 metafile = true
 
 [[files]]
+file = "mods/mekanism-generators.pw.toml"
+hash = "0ec2ceb5602df266d2e07bdc0bc409cdd3d325a6b5136554787779cdf8057a27"
+metafile = true
+
+[[files]]
+file = "mods/mekanism-tools.pw.toml"
+hash = "efafea92ef966ffe7c3c31209b643a9bbcccb3a8a5a02347b49ff50e015980fe"
+metafile = true
+
+[[files]]
+file = "mods/mekanism-turrets-fences.pw.toml"
+hash = "9de2fa0b2edeff4b18032b8d0d54a3edeec6f363ea6e3ec48dd36662f5589336"
+metafile = true
+
+[[files]]
+file = "mods/mekanism.pw.toml"
+hash = "290b13afab94146d1159d821b73c8c98f5299b4df75fd28e826f9fd409e9bb40"
+metafile = true
+
+[[files]]
 file = "mods/modernfix.pw.toml"
 hash = "8eab9f6fec8c18bea930589bb4f2c65406092f503bed2f96c5c1ad7885dfdebc"
+metafile = true
+
+[[files]]
+file = "mods/resourceful-config.pw.toml"
+hash = "89d21f5da7fea8b1197c6e8e5215d45f7400844560e0f7c179d3c6145bd36a95"
 metafile = true
 
 [[files]]
@@ -115,6 +185,11 @@ hash = "7815e5a589de0c02a62ae83590e1f75f4d0c269e48f2435ce2ac448976ddf49f"
 metafile = true
 
 [[files]]
+file = "mods/satako-library.pw.toml"
+hash = "8f4d6711553c5a7344ab85fe4049eb0bc9e35ec112d7d9129e73eee6c6c0a709"
+metafile = true
+
+[[files]]
 file = "mods/security-craft.pw.toml"
 hash = "98ac007465eca5728fdcfda196966022ea8ca288e631b631861b5208b9a94562"
 metafile = true
@@ -125,8 +200,48 @@ hash = "6bc897a30555022634678322b8b27e3405005767c6f30175e27520d276ec9c5d"
 metafile = true
 
 [[files]]
+file = "mods/supermartijn642s-config-lib.pw.toml"
+hash = "62bd7012826fdcccf17a089055be67f87fb7335c88e73efc52bc9e51a1bf3188"
+metafile = true
+
+[[files]]
+file = "mods/supermartijn642s-core-lib.pw.toml"
+hash = "82f1baf56347ea529f44fecc494d7814be75673e2fe140e27b9bbde7a8181a16"
+metafile = true
+
+[[files]]
+file = "mods/tacz-1-21-1.pw.toml"
+hash = "8c1a3b4ed3e14490c8c8e1cfe7f000d25727290cd1dd26ce41b029c396f4e885"
+metafile = true
+
+[[files]]
+file = "mods/tacz-turrets.pw.toml"
+hash = "853ea72d8598dce586cf5171e36b8bf9d0ea00edabc6811e4ce501b1ab930764"
+metafile = true
+
+[[files]]
+file = "mods/tesseract.pw.toml"
+hash = "d98654cc5c06fb035f3abef15fa1cf7008366c4c9aaeca473f38b129d6d77cf6"
+metafile = true
+
+[[files]]
 file = "mods/the-hordes.pw.toml"
 hash = "b2947b9feb3b9ab38c39989da5da5ebeb09e2d31becf486f7279543ad1a838f8"
+metafile = true
+
+[[files]]
+file = "mods/the-lost-cities.pw.toml"
+hash = "feb3653c9595fb7f768a03d792296e3386025da131b1ad82be3cb4539e15c3a8"
+metafile = true
+
+[[files]]
+file = "mods/timeless-and-classics-zero.pw.toml"
+hash = "9cfd074b84fea269a5305160012a7ab8ddaae3bae4d8fb97719ee273edc7e1c2"
+metafile = true
+
+[[files]]
+file = "mods/triage-health-system.pw.toml"
+hash = "681f577bdd5c165bbc256b3a4937f913f1f5de5646a6ba192a07b3fb60805324"
 metafile = true
 
 [[files]]

@@ -1,0 +1,13 @@
+name = "The Lost Cities"
+filename = "lostcities-1.21-8.4.9.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "ec06745903a35213bc030a3550dbf3654133bf5f"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 10059958
+project-id = 269024
