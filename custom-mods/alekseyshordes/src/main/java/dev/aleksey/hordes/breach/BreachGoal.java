@@ -46,8 +46,9 @@ public class BreachGoal extends Goal {
     @Override
     public boolean canUse() {
         if (mob.getTarget() != null || !(mob.level() instanceof ServerLevel level)) return false;
-        // Look for a target about once a second, spread across mobs. (A tickCount % 20 == id % 20 check
-        // never passed for odd ids: vanilla only calls canUse on even ticks, so half the horde never breached.)
+        // Look for a target about once a second, spread across mobs. (The old tickCount % 20 == id % 20 check
+        // never passed for about half of all mobs: vanilla only calls canUse every other tick, on a parity that
+        // doesn't line up with tickCount for those mobs.)
         if (--checkIn > 0) return false;
         checkIn = 10 + mob.getRandom().nextInt(10);
         target = nearestTarget(level);
