@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -38,12 +39,17 @@ public final class FarmMobs {
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
         Mob mob = event.getEntity();
         MobSpawnType type = event.getSpawnType();
+        // Mobs placed during world generation (village zombies etc.) are never farm mobs. Checking blocks for
+        // them through the ServerLevel waits on the chunk that is still being generated and freezes world gen.
+        if (type == MobSpawnType.CHUNK_GENERATION || type == MobSpawnType.STRUCTURE) return;
         boolean farm = type == MobSpawnType.SPAWNER || type == MobSpawnType.TRIAL_SPAWNER
-                || type == MobSpawnType.SPAWN_EGG || onTaintedDirt(event.getLevel().getLevel(), mob);
+                || type == MobSpawnType.SPAWN_EGG || onTaintedDirt(event.getLevel(), mob);
         if (farm) mob.getPersistentData().putBoolean(FARM_TAG, true);
     }
 
-    private static boolean onTaintedDirt(Level level, Mob mob) {
+    private static boolean onTaintedDirt(LevelReader level, Mob mob) {
+        BlockPos at = mob.blockPosition();
+        if (!level.hasChunk(at.getX() >> 4, at.getZ() >> 4)) return false;
         BlockPos below = BlockPos.containing(mob.getX(), mob.getY() - 0.5, mob.getZ());
         return BuiltInRegistries.BLOCK.getKey(level.getBlockState(below).getBlock()).getPath().contains("tainted");
     }
