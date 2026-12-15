@@ -150,7 +150,7 @@ DESC = {
     "manual": "RTFM. Seriously.\n\n"
               "Every machine in this chapter is in the Engineer's Manual, with pictures. It's a good book.",
     "hammer_ie": "Hit things until they turn into machines. Engineering!\n\n"
-                 "Build it the way the manual shows, then give it a whack.",
+                 "The handle's made of something you've been making a lot of lately. Build machines the way the manual shows, then give them a whack.",
     "coke_oven": "A big brick cube. It does not make cookies.\n\n"
                  "The manual has the layout. You'll need a lot of bricks.",
     "coke": "Coal, but cooked. It's an upgrade, trust me.\n\n"
@@ -164,7 +164,7 @@ DESC = {
     "wires": "Wires everywhere. Very professional.\n\n"
              "Connectors go on the machines, wire goes between them. The manual covers which wire is which.",
     "engineering": "The building blocks of serious machines.\n\n"
-                   "Most of the big multiblocks need both kinds. Make a pile.",
+                   "Most of the big multiblocks need both kinds. Make a pile. Your Create workshop is about to pay off.",
     "crusher": "Doubles your ore. Also crushes your spirit if you build it wrong.\n\n"
                "Manual, layout, hammer, power. Click the checkmark when it runs.",
     "metal_press": "Plates, rods, gears. Everything wants plates.\n\n"
@@ -179,7 +179,7 @@ DESC = {
               "Rocks change the deeper you go. A cobble generator below the bottom of the world makes something darker, and that's worth sifting. "
               "Breeding it means you never have to again.",
     "casing": "The box every Mekanism machine lives in.\n\n"
-              "Steel, glass, and your new favorite metal.",
+              "Steel from your blast furnace, glass, your new favorite metal, and a chunk of serious engineering.",
     "enrichment": "Two ingots per ore. The first rung on the ladder.\n\n"
                   "Ore goes in, something better comes out. Put the result in a furnace.",
     "purification": "Three ingots per ore. Smells like oxygen.\n\n"
@@ -211,7 +211,7 @@ DESC = {
     "certus": "Rocks that glow. Science says they're useful.\n\n"
               "It's a crop, of course. One parent comes from the Nether side of things, the other from the sand.",
     "inscriber": "Prints circuits. Very high tech.\n\n"
-                 "Press the AE2 Guide key while hovering over anything AE2 and it'll tell you more than you wanted to know.",
+                 "It's built around a Mekanism casing, so no skipping ahead. Press the AE2 Guide key while hovering over anything AE2 and it'll tell you more than you wanted to know.",
     "processors": "Tiny brains for your big computer.\n\n"
                   "The Inscriber needs the right presses. The Guide explains where those come from.",
     "me_network": "One terminal, everything you own. Feels good.\n\n"

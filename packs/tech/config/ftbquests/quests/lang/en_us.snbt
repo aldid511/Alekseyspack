@@ -308,7 +308,7 @@
 	quest.3054E52D93CA7854.quest_desc: [
 		"The box every Mekanism machine lives in."
 		""
-		"Steel, glass, and your new favorite metal."
+		"Steel from your blast furnace, glass, your new favorite metal, and a chunk of serious engineering."
 	]
 	quest.3054E52D93CA7854.title: "Steel Casing"
 	quest.30638276005CB286.quest_desc: [
@@ -344,7 +344,7 @@
 	quest.38539B6734AE64E9.quest_desc: [
 		"The building blocks of serious machines."
 		""
-		"Most of the big multiblocks need both kinds. Make a pile."
+		"Most of the big multiblocks need both kinds. Make a pile. Your Create workshop is about to pay off."
 	]
 	quest.38539B6734AE64E9.title: "Engineering Blocks"
 	quest.3A1BFFDF85EB4FB7.quest_desc: [
@@ -368,7 +368,7 @@
 	quest.3B7E9F0CBBFDC497.quest_desc: [
 		"Prints circuits. Very high tech."
 		""
-		"Press the AE2 Guide key while hovering over anything AE2 and it'll tell you more than you wanted to know."
+		"It's built around a Mekanism casing, so no skipping ahead. Press the AE2 Guide key while hovering over anything AE2 and it'll tell you more than you wanted to know."
 	]
 	quest.3B7E9F0CBBFDC497.title: "Inscriber"
 	quest.3BED08094D020C6F.quest_desc: [
@@ -668,7 +668,7 @@
 	quest.62B5B7CC58F091F7.quest_desc: [
 		"Hit things until they turn into machines. Engineering!"
 		""
-		"Build it the way the manual shows, then give it a whack."
+		"The handle's made of something you've been making a lot of lately. Build machines the way the manual shows, then give them a whack."
 	]
 	quest.62B5B7CC58F091F7.title: "Engineer's Hammer"
 	quest.6366965A242C88A5.quest_desc: [
