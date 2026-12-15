@@ -22,7 +22,7 @@ hash = "3cfb2fbfe6045a70c451aeb7da6269c3d238ed7f68bc674b4fa8b624820267d9"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/island_life.snbt"
-hash = "f3b28f36ed92818cb75b31b0bc10d805b60f009c8e100ab8e6884e8b20741758"
+hash = "3481b2ed65f684d47b8ae9cb3302038a8a13637ad7383108a36ab175c9cbed27"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/mekanism.snbt"
@@ -54,7 +54,7 @@ hash = "0db2a6cd0563819f78a52b384454626b134370b4e1e41a06bccca961a276118c"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "fe5ec771e8a15e4c1a2af9e8490a111f59eb48322064c343a4ea6e60acaf470f"
+hash = "dc129c21be9fcb7c295f1aac5a979324b3184b8acc57fc1f4f627664cb11f3be"
 
 [[files]]
 file = "config/skyblockbuilder/templates.json5"
@@ -130,10 +130,14 @@ hash = "6fa037e31f742d4a29557fe9b78481f84f7904bfb90e5856ea251ff58b498cdd"
 
 [[files]]
 file = "kubejs/assets/alekseyspack/textures/quests/island_life_label0.png"
-hash = "4979d3908544751835d992a1a7ac09f9553bf032d14b68cc5679cb20666babf9"
+hash = "463dfed48efefc04ea0ad6e71297b8e1af5853a4ac0f289c140fb7b34531bdcb"
 
 [[files]]
 file = "kubejs/assets/alekseyspack/textures/quests/island_life_label1.png"
+hash = "4979d3908544751835d992a1a7ac09f9553bf032d14b68cc5679cb20666babf9"
+
+[[files]]
+file = "kubejs/assets/alekseyspack/textures/quests/island_life_label2.png"
 hash = "2700e118c62d87b1bb96445d42d7240b08d1fc83a2a5ebafd769a4838dd6ec37"
 
 [[files]]

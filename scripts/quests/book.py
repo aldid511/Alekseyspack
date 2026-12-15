@@ -22,6 +22,7 @@ class Q:
     shape: str = ""
     size: float = 0.0
     optional: bool = False
+    any_dep: bool = False  # True: any one dependency unlocks it (default: all of them)
 
 
 def item(id, count=1):
@@ -69,13 +70,23 @@ c = chapter("island_life", "1. Stranded", f"{ED}:crook")
 c += [
     Q("welcome", "Well, Here We Are", [check()], shape="gear", size=2.0,
       rewards=[give("minecraft:bread", 8)]),
+    # Which island did you pick? Optional, so the ones you didn't pick don't block the chapter.
+    Q("start_classic", "Classic: Lawn Care", [check()], ["welcome"], optional=True, shape="square",
+      rewards=[give("minecraft:oak_sapling", 2)]),
+    Q("start_lone_tree", "Lone Tree: Down From the Leaves", [item("minecraft:oak_sapling", 2), item("minecraft:oak_log", 4)],
+      ["welcome"], optional=True, shape="square"),
+    Q("start_sapling", "Sapling: Grow Up", [item("minecraft:oak_log", 4)], ["welcome"], optional=True, shape="square",
+      rewards=[give("minecraft:bone_meal", 2)]),
+    Q("start_pond", "Pond: Free Water", [check()], ["welcome"], optional=True, shape="square"),
+    Q("start_old_school", "Old School: Lava, Ice, Panic", [item("minecraft:cobblestone", 16)], ["welcome"],
+      optional=True, shape="square"),
     Q("crook", "Crook", [item(f"{ED}:crook")], ["welcome"]),
     Q("barrel", "Rot Barrel", [item(f"{ED}:oak_barrel")], ["welcome"]),
     Q("dirt", "Room to Breathe", [item("minecraft:dirt", 32)], ["barrel"],
       rewards=[xp(2)]),
     Q("silkworm", "Worms!", [item(f"{ED}:silkworm")], ["crook"]),
     Q("string", "String", [item("minecraft:string", 8)], ["silkworm"]),
-    Q("cobble", "Cobble", [item("minecraft:cobblestone", 16)], ["sieve"]),
+    Q("cobble", "Cobble", [item("minecraft:cobblestone", 16)], ["sieve", "start_old_school"], any_dep=True),
     Q("water_crucible", "Leaf Soup", [item(f"{ED}:oak_crucible")], ["crook"]),
     Q("hammer", "Smash", [item(f"{ED}:wooden_hammer")], ["cobble"]),
     Q("gravel", "A Pile of Rubble", [item("minecraft:gravel", 32), item("minecraft:sand", 32), item(f"{ED}:dust", 16)], ["hammer"],
