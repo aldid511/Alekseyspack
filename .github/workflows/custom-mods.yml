@@ -1,12 +1,17 @@
 name: Build custom mods
 
 # Compiles the pack's own NeoForge mods in custom-mods/ and uploads the jars as artifacts.
+# On main, a new mod_version (gradle.properties) is published as a GitHub release and added
+# to the horde pack with packwiz. Bump mod_version to ship a change to players.
 on:
   push:
     paths: ['custom-mods/**', '.github/workflows/custom-mods.yml']
   pull_request:
     paths: ['custom-mods/**', '.github/workflows/custom-mods.yml']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -30,3 +35,60 @@ jobs:
         with:
           name: ${{ matrix.mod }}
           path: custom-mods/${{ matrix.mod }}/build/libs/*.jar
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 1
+      matrix:
+        include:
+          - mod: alekseyshordes
+            name: "Aleksey's Hordes"
+            pack: horde
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: v
+        run: |
+          ver=$(grep '^mod_version=' custom-mods/${{ matrix.mod }}/gradle.properties | cut -d= -f2)
+          echo "tag=${{ matrix.mod }}-v$ver" >> "$GITHUB_OUTPUT"
+          if gh release view "${{ matrix.mod }}-v$ver" >/dev/null 2>&1; then
+            echo "Release ${{ matrix.mod }}-v$ver already exists; bump mod_version to publish."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.v.outputs.skip != 'true'
+        with:
+          name: ${{ matrix.mod }}
+          path: dist
+      - name: Publish release
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          jar=$(ls dist/*.jar | grep -v -- '-sources' | head -1)
+          gh release create "${{ steps.v.outputs.tag }}" "$jar" --target "$GITHUB_SHA" \
+            --title "${{ matrix.name }} ${{ steps.v.outputs.tag }}" --notes "Built from $GITHUB_SHA."
+          echo "JAR_URL=https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}/$(basename "$jar")" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@v5
+        if: steps.v.outputs.skip != 'true'
+        with:
+          go-version: stable
+      - name: Add to pack
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          go install github.com/packwiz/packwiz@latest
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          cd packs/${{ matrix.pack }}
+          packwiz -y url add "${{ matrix.name }}" "$JAR_URL" --force --meta-folder mods
+          packwiz refresh
+          cd ../..
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git add packs
+          git diff --cached --quiet && exit 0
+          git commit -m "Add ${{ matrix.name }} ${{ steps.v.outputs.tag }} to the ${{ matrix.pack }} pack"
+          git push origin HEAD:main

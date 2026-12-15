@@ -2,6 +2,9 @@ package dev.aleksey.hordes.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import dev.aleksey.hordes.breach.BlockDamage;
+import dev.aleksey.hordes.breach.BlockHealth;
+import dev.aleksey.hordes.breach.BreachDebug;
 import dev.aleksey.hordes.defense.DefenseBlockEntity;
 import dev.aleksey.hordes.defense.DefenseRegistry;
 import net.minecraft.commands.CommandSourceStack;
@@ -19,6 +22,8 @@ import net.minecraft.world.level.GameType;
  *   /alekseyshordes defenses              list every Home Block and refractory
  *   /alekseyshordes damage &lt;pos&gt; &lt;amount&gt;  damage one, as the horde would
  *   /alekseyshordes revive &lt;player&gt;       clear a loss and return the player to survival
+ *   /alekseyshordes breach debug          show horde routes near you (toggle)
+ *   /alekseyshordes breach hp &lt;pos&gt;       hit points left on a block
  */
 public final class DefenseCommands {
     private DefenseCommands() {}
@@ -61,6 +66,22 @@ public final class DefenseCommands {
                             player.setGameMode(GameType.SURVIVAL);
                             ctx.getSource().sendSuccess(() -> Component.literal("Revived " + player.getScoreboardName()), true);
                             return 1;
-                        }))));
+                        })))
+                .then(Commands.literal("breach")
+                        .then(Commands.literal("debug").executes(ctx -> {
+                            boolean on = BreachDebug.toggle(ctx.getSource().getPlayerOrException());
+                            ctx.getSource().sendSuccess(() -> Component.literal("Horde route view " + (on ? "on" : "off")), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("hp")
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(ctx -> {
+                                    BlockPos pos = BlockPosArgument.getLoadedBlockPos(ctx, "pos");
+                                    ServerLevel level = ctx.getSource().getLevel();
+                                    int max = BlockHealth.INSTANCE.hp(level.getBlockState(pos));
+                                    int left = BlockDamage.remaining(level, pos);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(max < 0 ? "Unbreakable"
+                                            : "Hit points " + left + "/" + max), false);
+                                    return left;
+                                })))));
     }
 }

@@ -1,0 +1,48 @@
+package dev.aleksey.hordes.breach;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+
+/**
+ * Shows planned horde routes to players who turned it on: green sparks for the path,
+ * flames on blocks the mob plans to break.
+ */
+public final class BreachDebug {
+    private static final Set<UUID> WATCHERS = new HashSet<>();
+
+    private BreachDebug() {}
+
+    public static boolean toggle(ServerPlayer player) {
+        if (WATCHERS.remove(player.getUUID())) return false;
+        WATCHERS.add(player.getUUID());
+        return true;
+    }
+
+    static boolean anyWatching(ServerLevel level, Mob mob) {
+        if (WATCHERS.isEmpty() || mob.tickCount % 20 != 0) return false;
+        for (ServerPlayer p : level.players()) {
+            if (WATCHERS.contains(p.getUUID()) && p.distanceToSqr(mob) < 96 * 96) return true;
+        }
+        return false;
+    }
+
+    static void show(ServerLevel level, Mob mob, BreachPath path, int from) {
+        for (ServerPlayer p : level.players()) {
+            if (!WATCHERS.contains(p.getUUID()) || p.distanceToSqr(mob) >= 96 * 96) continue;
+            for (int i = from; i < path.steps().size(); i++) {
+                BreachPath.Step s = path.steps().get(i);
+                BlockPos f = s.feet();
+                level.sendParticles(p, ParticleTypes.HAPPY_VILLAGER, true, f.getX() + 0.5, f.getY() + 0.2, f.getZ() + 0.5, 1, 0, 0, 0, 0);
+                for (BlockPos b : s.breaks()) {
+                    level.sendParticles(p, ParticleTypes.FLAME, true, b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 0.5, 3, 0.3, 0.3, 0.3, 0);
+                }
+            }
+        }
+    }
+}
