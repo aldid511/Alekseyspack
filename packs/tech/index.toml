@@ -565,10 +565,6 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/zombie.json"
 hash = "45b1b97d7a98cac00abbde9cc8daecf1967a26c49e1421a66cba43aef3a3769a"
 
 [[files]]
-file = "kubejs/data/alekseyspack/recipe/extended/creative_energy_cell.json"
-hash = "d931379bbc7e5f70d63038827d36262b18f86e6ff9f6dcd3f93ce9c52312a247"
-
-[[files]]
 file = "kubejs/data/alekseyspack/recipe/sieve/crushed_end_stone_diamond_dimensional_shard.json"
 hash = "428c7737fa1ed953c8bf9e70f4eee80f98d9b570fee6eb1859e48bbc173be533"
 
@@ -606,7 +602,7 @@ hash = "60e0c580185ecd5579622261f3da72bd7d2b68f8d14b440cea953474b2abcdc3"
 
 [[files]]
 file = "kubejs/server_scripts/recipes.js"
-hash = "5f7334acd361aa2cdd654a701948f9d11a28f13ce80685d5c1c6f1d08fa403ff"
+hash = "ed3305416dab4a5362fc6f9e97ad89b8abd73b3b160cbf29a942aaa405abd06f"
 
 [[files]]
 file = "kubejs/server_scripts/twerk_growth.js"
