@@ -3,7 +3,7 @@
 The FTB Quests files in `packs/tech/config/ftbquests/quests/` are generated. Don't edit them by hand
 (or in-game) and commit, because the next generate overwrites them.
 
-1. Edit the chapters in `scripts/quests/book.py`, and the quest descriptions in `scripts/quests/text.py` (every quest needs one: a bit funny, but it must say how to finish the quest).
+1. Edit the chapters in `scripts/quests/book.py`, and the quest descriptions in `scripts/quests/text.py` (every quest needs one: a joke plus a hint, not step-by-step instructions; point to the mod's own guide for big builds).
 2. Run `python3 scripts/gen-quests.py`.
 3. Commit both (quest text lives in `lang/en_us.snbt`), then run `packwiz refresh` in `packs/tech` (the Sync mods action also does this).
 

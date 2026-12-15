@@ -54,7 +54,7 @@ hash = "0db2a6cd0563819f78a52b384454626b134370b4e1e41a06bccca961a276118c"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "dc129c21be9fcb7c295f1aac5a979324b3184b8acc57fc1f4f627664cb11f3be"
+hash = "9d955df7a85245d30c2ebecfa57487022fb4a6bb519a91cc85836d23337837cd"
 
 [[files]]
 file = "config/skyblockbuilder/templates.json5"
@@ -587,6 +587,10 @@ hash = "1b0e157ff4ca8dee9f3fac57018f43571f6c3b206afa231f5e5b1d9f317a375c"
 [[files]]
 file = "kubejs/server_scripts/recipes.js"
 hash = "5f7334acd361aa2cdd654a701948f9d11a28f13ce80685d5c1c6f1d08fa403ff"
+
+[[files]]
+file = "kubejs/server_scripts/twerk_growth.js"
+hash = "6e77755c277d367a2db5f0e16711f9a99946feeb54ac64485072615407ba623b"
 
 [[files]]
 file = "mods/ae2.pw.toml"
