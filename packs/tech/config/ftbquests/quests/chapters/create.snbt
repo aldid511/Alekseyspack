@@ -173,6 +173,16 @@
 				"43CDFE0D36955627"
 			]
 			id: "03FE9795096BB208"
+			rewards: [
+				{
+					id: "109470E923E60E64"
+					item: {
+						count: 1
+						id: "create:blaze_burner"
+					}
+					type: "item"
+				}
+			]
 			tasks: [
 				{
 					id: "4876685C5C8068ED"

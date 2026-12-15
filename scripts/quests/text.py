@@ -123,9 +123,10 @@ DESC = {
     "millstone": "Grind it to powder. Grind everything to powder.\n\n"
                  "Give it a spin and feed it something crunchy.",
     "mixer": "A whisk the size of a car.\n\n"
-             "It needs a bowl underneath. Ponder knows the rest.",
+             "It needs a bowl underneath. Ponder knows the rest.\n\n"
+             "Here's a little friend for later. Keep it somewhere safe and warm. Well, it's already warm.",
     "zinc": "Zinc is the friend nobody asked for, but brass needs it.\n\n"
-            "Brass wants its mixing bowl hot. Not campfire hot. Blaze hot.",
+            "Brass wants its mixing bowl hot. Not campfire hot. Blaze hot. Good thing you've got a roommate.",
     "auto_sieve": "You've officially stopped doing manual labor.\n\n"
                   "Rocks in one end, ore out the other, you nowhere near it. Click the checkmark when it works on its own.",
     "precision": "Very precise. Very fiddly. Very worth it.\n\n"
@@ -133,15 +134,15 @@ DESC = {
     "crafter": "A crafting table, but huge and slightly unhinged.\n\n"
                "Lots of crafters, one grid, one spinning shaft. Ponder has a scene for it.",
     "steam": "Steam power. Very Victorian.\n\n"
-             "The burner needs a tenant, and blazes don't live on islands. You'll be back after the Nether.",
+             "Your one blaze is busy with the brass. Its cousins live in the Nether, if you want more.",
 
     # ------------------------------------------------------------ 5. Chickens and Bees
     "chickens": "Some of these chickens lay iron. Don't ask how.\n\n"
-                "Find one that lays something useful and give it a home. Click the checkmark when it's laying.",
+                "Everyone has to start with a normal chicken. Here are two. Check EMI for how plain chickens become fancy ones. Click the checkmark once something useful is laying.",
     "chicken_breeder": "Chicken matchmaking. Romance is in the air. So are feathers.\n\n"
                        "Two parents, one new kind of chicken. They have stats too, just like your crops. Click the checkmark when you get a new one.",
     "bees": "Bees that make ore. Nature is weird out here.\n\n"
-            "Bees need a home before they'll make anything. Click the checkmark when you've got a comb.",
+            "Here are a couple of ordinary bees to get you started. They need a proper home before they'll make anything interesting. Click the checkmark when you've got a comb.",
     "bee_breeding": "Bees, but make it genetics.\n\n"
                     "Some pairs make new species. Some bees sting. Dress for the occasion. Click the checkmark when you breed a new one.",
 
@@ -175,7 +176,8 @@ DESC = {
 
     # ------------------------------------------------------------ 7. Mekanism
     "osmium": "A metal nobody had heard of before Mekanism.\n\n"
-              "You can sift for it, but breeding it means you never have to again. EMI knows the parents.",
+              "Rocks change the deeper you go. A cobble generator below the bottom of the world makes something darker, and that's worth sifting. "
+              "Breeding it means you never have to again.",
     "casing": "The box every Mekanism machine lives in.\n\n"
               "Steel, glass, and your new favorite metal.",
     "enrichment": "Two ingots per ore. The first rung on the ladder.\n\n"
@@ -235,7 +237,8 @@ DESC = {
 
     # ------------------------------------------------------------ 10. After the Wither
     "nether": "Bring a bucket of water. Oh wait.\n\n"
-              "You know how portals work. Obsidian isn't as hard to get as it used to be.",
+              "You know how portals work. Obsidian isn't as hard to get as it used to be.\n\n"
+              "The Nether here is mostly empty space, but fortresses still float out there somewhere.",
     "blaze": "Fire guys. Bring snowballs.\n\n"
              "Fortresses have them. So does your farm, if you breed the right crop.",
     "wither_skulls": "Three spooky heads. Collect them all.\n\n"
@@ -244,8 +247,12 @@ DESC = {
               "You know the shape. Bring armor, food, potions, and a backup plan.",
     "star_crop": "Yes, you can farm nether stars. No, it isn't fair.\n\n"
                  "This seed is crafted, not bred, and it wants a star to get started.",
+    "end_eyes": "Twelve eyes, all staring at you. Creepy.\n\n"
+                "There are no strongholds out here, so there's no portal to find. Give the eyes to the book and it'll open the way for you. "
+                "Pearls come from endermen, and endermen love dark places.",
     "end": "Into the void. Fitting, really.\n\n"
-           "You'll need eyes, and a portal frame. EMI might know where those come from out here.",
+           "Twelve eyes opened the way. From now on, type /end in the Overworld. Every trip costs 4 ender pearls.\n\n"
+           "There's a way home in the corner of the landing platform. Or you could just die. Your call.",
     "dragon": "Big lizard. Very rude.\n\n"
               "Deal with the crystals first. Don't forget your souvenirs.",
     "draconium": "Purple metal from the End.\n\n"
@@ -267,13 +274,14 @@ DESC = {
     "draconic_chest": "The best chestpiece around. You look great.\n\n"
                       "More fusion. More power. Totally worth it.",
     "chaos": "It lives on its own island in the End, and it hits very hard.\n\n"
+             "Chaos islands are very far out in the End. Fly far. Then a bit further.\n\n"
              "Wear your best armor. Bring more food than you think you need.",
     "reactor": "Absurd power. It can also delete a good chunk of your base.\n\n"
                "Read the Information Tablet twice. Build it far away. Then read it again.",
 
     # ------------------------------------------------------------ 11. Making Worlds
     "shards": "Shiny rocks from other worlds.\n\n"
-              "EMI knows where they come from out here.",
+              "There's no ore for these out here. Crushed rocks from other dimensions on your best mesh might have some.",
     "machine_frame": "The base of every RFTools machine.\n\n"
                      "The Technology Guide covers everything in this chapter.",
     "researcher": "Science time.\n\n"
@@ -295,5 +303,5 @@ DESC = {
     "chaos_link": "Chaos, in a box.\n\n"
                   "Bring back pieces of the Chaos Guardian. Fusion crafting takes it from there.",
     "creative": "That's the book. Infinite power, from one tree and some dirt.\n\n"
-                "Make the last thing. You did it. Nice work.",
+                "One last recipe on the biggest table. It wants a little of everything. You did it. Nice work.",
 }

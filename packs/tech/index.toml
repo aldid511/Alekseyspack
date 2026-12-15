@@ -6,11 +6,11 @@ hash = "e57d8311aec9f524911ed1313cabf138bb7fa5a2d3ba985a00a2a267ff35ef78"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/beyond_the_wither.snbt"
-hash = "acae25365738e9c2fde8ef160b50e26342c69ef85b2a3dff9980354de1df7be7"
+hash = "af61bd31f1dae6356aad6a7b4c951aa729960ad902d58bebad7e4ddc3a56dad5"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/create.snbt"
-hash = "2e26adcd86e41a8ff5b9effa458a7ae53c7a6f63ceee7c46375ba78715b39e93"
+hash = "c77152e4f20074876fdfb1a40b4373b34906f6dd44263568a7c7222b842d0d34"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/gear.snbt"
@@ -42,7 +42,7 @@ hash = "048fd6f47b2efddfd8eb1017cca9369667ddd36e8f272b03ecccd44e192a5561"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/resource_animals.snbt"
-hash = "ca4e50377b482ea0bbe7f96a8bb13b61296d0c41db5247fc74ef9990dc13f409"
+hash = "059ea67137c8e8a4ea0cebb78930664b6b6631f5fe8c2403621f937740bf2020"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/storage.snbt"
@@ -54,7 +54,11 @@ hash = "0db2a6cd0563819f78a52b384454626b134370b4e1e41a06bccca961a276118c"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "9d955df7a85245d30c2ebecfa57487022fb4a6bb519a91cc85836d23337837cd"
+hash = "db96dfa508dd6bb6f30950912e04bb2da75ba6640c2b37a2c01da21015190d23"
+
+[[files]]
+file = "config/skyblockbuilder/structures.json5"
+hash = "eec7cd312f6d4162b562341e37226ff524594cadda87626e9a5df18f9327b4ef"
 
 [[files]]
 file = "config/skyblockbuilder/templates.json5"
@@ -561,6 +565,18 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/zombie.json"
 hash = "45b1b97d7a98cac00abbde9cc8daecf1967a26c49e1421a66cba43aef3a3769a"
 
 [[files]]
+file = "kubejs/data/alekseyspack/recipe/extended/creative_energy_cell.json"
+hash = "d931379bbc7e5f70d63038827d36262b18f86e6ff9f6dcd3f93ce9c52312a247"
+
+[[files]]
+file = "kubejs/data/alekseyspack/recipe/sieve/crushed_end_stone_diamond_dimensional_shard.json"
+hash = "428c7737fa1ed953c8bf9e70f4eee80f98d9b570fee6eb1859e48bbc173be533"
+
+[[files]]
+file = "kubejs/data/alekseyspack/recipe/sieve/crushed_netherrack_diamond_dimensional_shard.json"
+hash = "a8023e34f71dd44cfd8d36448a8ed8a6c46a1da22c7d1206562dd8be81dd2343"
+
+[[files]]
 file = "kubejs/data/alekseyspack/recipe/sieve/dirt_flint_inferium.json"
 hash = "8b9e8ffbbdabbc440e484a1790b9b4d73587c8ff788172009b4a7f905284c5a8"
 
@@ -583,6 +599,10 @@ hash = "fc30eb1a084a1766889dae56f936693e9933c2a452e07ce8d240ff2e7dfb32e9"
 [[files]]
 file = "kubejs/data/alekseyspack/recipe/sieve/gravel_netherite_prosperity.json"
 hash = "1b0e157ff4ca8dee9f3fac57018f43571f6c3b206afa231f5e5b1d9f317a375c"
+
+[[files]]
+file = "kubejs/server_scripts/end_teleport.js"
+hash = "3c04d2e3b06d7152a78e72f3cfa92cb2b6e906d8bd984745b879a677ccc0d55c"
 
 [[files]]
 file = "kubejs/server_scripts/recipes.js"

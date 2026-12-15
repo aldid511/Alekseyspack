@@ -168,6 +168,8 @@ def build(known_ids):
                     task["item"] = item_stack(check_id(t["id"]))
                     if t["count"] > 1:
                         task["count"] = Long(t["count"])
+                    if t.get("consume"):
+                        task["consume_items"] = True
                 elif t["type"] == "kill":
                     task["entity"] = t["entity"]
                     task["value"] = Long(t["count"])
@@ -183,6 +185,14 @@ def build(known_ids):
                         rew["count"] = r["count"]
                 elif r["type"] == "xp_levels":
                     rew["xp_levels"] = r["levels"]
+                elif r["type"] == "command":
+                    rew["command"] = r["command"]
+                    rew["permission_level"] = 2
+                    rew["silent"] = True
+                elif r["type"] == "command":
+                    rew["command"] = r["command"]
+                    rew["permission_level"] = 2
+                    rew["silent"] = True
                 rewards.append(rew)
             x, y = pos[q.key]
             quest = {"id": id, "tasks": tasks, "x": float(x), "y": float(y)}
