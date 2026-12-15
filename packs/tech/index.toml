@@ -22,7 +22,7 @@ hash = "3cfb2fbfe6045a70c451aeb7da6269c3d238ed7f68bc674b4fa8b624820267d9"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/island_life.snbt"
-hash = "1e8f86f035072416ad5a3ccae366f76ebd56ca2dbf8825e90b59fb51b1cc1f8d"
+hash = "f3b28f36ed92818cb75b31b0bc10d805b60f009c8e100ab8e6884e8b20741758"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/mekanism.snbt"
@@ -54,7 +54,7 @@ hash = "0db2a6cd0563819f78a52b384454626b134370b4e1e41a06bccca961a276118c"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "d4f04323ca68296038cd4a8d411b78d53e890b9058551246978caa851b5af8c8"
+hash = "fe5ec771e8a15e4c1a2af9e8490a111f59eb48322064c343a4ea6e60acaf470f"
 
 [[files]]
 file = "config/skyblockbuilder/templates.json5"

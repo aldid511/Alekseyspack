@@ -22,8 +22,8 @@ DESC = {
     "string": "Silk, from worms, from leaves, from one tree. Very sustainable.\n\n"
               "Break fully infested leaves with your crook to get string. Grab 8. You'll need lots more later for meshes and the sieve.",
     "cobble": "Rocks. The most exciting thing you will own for the next hour.\n\n"
-              "Water next to lava makes cobble, same as always. Water comes from the wooden crucible and lava from the porcelain one, "
-              "so check those quests if you're stuck. Mine 64 cobble.",
+              "No stone on this island, so you make it. Sift dirt with the string mesh to get Stone Pebbles, "
+              "and craft 4 pebbles in a square into 1 cobblestone. Make 16. Later a cobble generator does this for you.",
     "water_crucible": "Leaf Soup: zero stars, would not drink.\n\n"
                       "Craft a wooden crucible and fill it with leaves or saplings. They slowly melt into water. "
                       "Right click it with a bucket to take the water out.",

@@ -14,7 +14,7 @@
 			order: 1
 			rotation: 0.0d
 			width: 12.46d
-			x: 6.5d
+			x: 9.0d
 			y: -6.9d
 		}
 		{
@@ -23,7 +23,7 @@
 			order: 1
 			rotation: 0.0d
 			width: 5.93d
-			x: 3.0d
+			x: 4.0d
 			y: -4.6d
 		}
 		{
@@ -32,8 +32,8 @@
 			order: 1
 			rotation: 0.0d
 			width: 2.11d
-			x: 3.0d
-			y: 3.6d
+			x: 12.0d
+			y: 3.1d
 		}
 	]
 	order_index: 0
@@ -79,7 +79,7 @@
 				}
 			]
 			x: 2.0d
-			y: -2.0d
+			y: -1.5d
 		}
 		{
 			dependencies: [
@@ -97,7 +97,7 @@
 				}
 			]
 			x: 2.0d
-			y: 0.0d
+			y: 1.5d
 		}
 		{
 			dependencies: [
@@ -123,7 +123,7 @@
 				}
 			]
 			x: 4.0d
-			y: 0.0d
+			y: 1.5d
 		}
 		{
 			dependencies: [
@@ -164,12 +164,12 @@
 		}
 		{
 			dependencies: [
-				"7A992470E2A7ECC0"
+				"0A146985289B8F56"
 			]
 			id: "6C245B34B62AE586"
 			tasks: [
 				{
-					count: 64L
+					count: 16L
 					id: "2083B908C7D56C43"
 					item: {
 						count: 1
@@ -178,8 +178,8 @@
 					type: "item"
 				}
 			]
-			x: 2.0d
-			y: 2.0d
+			x: 10.0d
+			y: 1.5d
 		}
 		{
 			dependencies: [
@@ -197,7 +197,7 @@
 				}
 			]
 			x: 4.0d
-			y: -1.5d
+			y: -0.5d
 		}
 		{
 			dependencies: [
@@ -214,8 +214,8 @@
 					type: "item"
 				}
 			]
-			x: 4.0d
-			y: 2.0d
+			x: 12.0d
+			y: 1.5d
 		}
 		{
 			dependencies: [
@@ -258,8 +258,8 @@
 					type: "item"
 				}
 			]
-			x: 6.0d
-			y: 2.0d
+			x: 14.0d
+			y: 1.5d
 		}
 		{
 			dependencies: [
@@ -288,7 +288,7 @@
 				}
 			]
 			x: 8.0d
-			y: -1.5d
+			y: 0.0d
 		}
 		{
 			dependencies: [
@@ -307,8 +307,8 @@
 					type: "item"
 				}
 			]
-			x: 9.5d
-			y: 0.5d
+			x: 14.0d
+			y: -0.5d
 		}
 		{
 			dependencies: [
@@ -325,8 +325,8 @@
 					type: "item"
 				}
 			]
-			x: 11.0d
-			y: 0.5d
+			x: 16.0d
+			y: -0.5d
 		}
 		{
 			dependencies: [
@@ -348,8 +348,8 @@
 					type: "checkmark"
 				}
 			]
-			x: 13.0d
-			y: -0.5d
+			x: 18.0d
+			y: -1.5d
 		}
 	]
 }
