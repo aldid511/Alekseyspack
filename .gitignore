@@ -2,3 +2,4 @@ dist/
 *.jar
 .idea/
 .vscode/
+!custom-mods/*/gradle/wrapper/gradle-wrapper.jar
