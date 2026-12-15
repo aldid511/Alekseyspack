@@ -1,0 +1,13 @@
+name = "Create: Mob Grinding"
+filename = "createmobgrinding-1.5.5.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/XwIkHYnz/versions/Sfe7KpvM/createmobgrinding-1.5.5.jar"
+hash-format = "sha512"
+hash = "74de6859c33046095b5751e26deb4bb4be20edd33f1313f08548711d5895a4a510d428b92bfa85130af2b7a22722ff50daf0ba218eddd2e846f62dc6183a1558"
+
+[update]
+[update.modrinth]
+mod-id = "XwIkHYnz"
+version = "Sfe7KpvM"
