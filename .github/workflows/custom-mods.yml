@@ -73,12 +73,11 @@ jobs:
             --title "${{ matrix.name }} ${{ steps.v.outputs.tag }}" --notes "Built from $GITHUB_SHA."
           echo "JAR_URL=https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}/$(basename "$jar")" >> "$GITHUB_ENV"
       - uses: actions/setup-go@v5
-        if: steps.v.outputs.skip != 'true'
         with:
           go-version: stable
       - name: Add to pack
-        if: steps.v.outputs.skip != 'true'
         run: |
+          JAR_URL="${JAR_URL:-https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}/$(gh release view "${{ steps.v.outputs.tag }}" --json assets --jq '.assets[0].name')}"
           go install github.com/packwiz/packwiz@latest
           export PATH="$PATH:$(go env GOPATH)/bin"
           cd packs/${{ matrix.pack }}
@@ -87,8 +86,8 @@ jobs:
           cd ../..
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main
           git add packs
-          git diff --cached --quiet && exit 0
+          git diff --cached --quiet && { echo "Pack already has this version."; exit 0; }
           git commit -m "Add ${{ matrix.name }} ${{ steps.v.outputs.tag }} to the ${{ matrix.pack }} pack"
+          git pull --rebase origin main
           git push origin HEAD:main
