@@ -60,7 +60,7 @@ function pearlCount(player) {
 function takePearls(player) {
   var left = PEARL_COST
   var inv = player.inventory
-  for (var i = 0; i < inv.getContainerSize() && left > 0; i++) {
+  for (var i = 0; i < inv.containerSize && left > 0; i++) {
     var stack = inv.getItem(i)
     if (!stack.isEmpty() && String(stack.id) == PEARL) {
       var take = Math.min(left, stack.count)
@@ -71,7 +71,7 @@ function takePearls(player) {
 }
 
 function canGo(player) {
-  if (!player.getTags().contains('end_access')) return 'The End is locked. Finish the "Twelve Eyes" quest first.'
+  if (!player.tags.contains('end_access')) return 'The End is locked. Finish the "Twelve Eyes" quest first.'
   if (String(player.level.dimension) != 'minecraft:overworld') return 'This only works from the Overworld.'
   if (!player.isCreative() && pearlCount(player) < PEARL_COST) return 'The trip costs ' + (PEARL_COST) + ' ender pearls.'
   return null
@@ -81,14 +81,16 @@ function title(server, name, json) {
   server.runCommandSilent('title ' + (name) + ' ' + (json))
 }
 
+// Use KubeJS bean properties (player.tags, server.playerList), not Java getters like getUUID():
+// KubeJS hides some getters, which fails at runtime with "Cannot find function".
 // Written in plain ES5 style (var, no destructuring or template strings): KubeJS's Rhino engine
 // is picky, and one unsupported bit of syntax stops the whole file from loading.
 
 // Built by a function so each tick keeps its own step number (var is function scoped).
-function countdownTick(server, name, uuid, step) {
+function countdownTick(server, name, step) {
   var left = WARMUP_SECONDS - step
   return function () {
-    if (!server.getPlayerList().getPlayer(uuid)) return
+    if (!server.playerList.getPlayerByName(name)) return
     title(server, name, 'subtitle {"text":"Stepping into the void in ' + left + '...","color":"light_purple"}')
     title(server, name, 'title {"text":"The End is calling","color":"dark_purple","bold":true}')
     server.runCommandSilent('execute at ' + name + ' run particle minecraft:reverse_portal ~ ~1 ~ 0.4 0.9 0.4 0.03 80')
@@ -113,7 +115,6 @@ function startTrip(ctx) {
     var player = ctx.source.playerOrException
     var server = ctx.source.server
     var name = player.username
-    var uuid = player.getUUID()
     var problem = canGo(player)
     if (problem) {
       player.tell(Text.red(problem))
@@ -128,16 +129,16 @@ function startTrip(ctx) {
     title(server, name, 'times 0 30 10')
     title(server, name, 'title {"text":"The End is calling","color":"dark_purple","bold":true}')
     for (var i = 0; i < WARMUP_SECONDS; i++) {
-      server.scheduleInTicks(i * 20 + 1, countdownTick(server, name, uuid, i))
+      server.scheduleInTicks(i * 20 + 1, countdownTick(server, name, i))
     }
     server.scheduleInTicks(WARMUP_SECONDS * 20, () => {
-      try { arrive(server, name, uuid) } catch (e) { console.error('/end arrival failed: ' + e) }
+      try { arrive(server, name) } catch (e) { console.error('/end arrival failed: ' + e) }
     })
     return 1
 }
 
-function arrive(server, name, uuid) {
-      var p = server.getPlayerList().getPlayer(uuid)
+function arrive(server, name) {
+      var p = server.playerList.getPlayerByName(name)
       if (!p) return
       p.persistentData.putBoolean('end_tp_pending', false)
       var stillProblem = canGo(p)
@@ -149,7 +150,7 @@ function arrive(server, name, uuid) {
       var end = server.getLevel(Level.END)
       buildArrival(end)
       if (!p.isCreative()) takePearls(p)
-      p.teleportTo(end, 100.5, 49, 0.5, p.getYRot(), p.getXRot())
+      p.teleportTo(end, 100.5, 49, 0.5, -90, 0) // facing east, toward the shrine
       title(server, name, 'title {"text":"Welcome to the End","color":"dark_purple","bold":true}')
       title(server, name, 'subtitle {"text":"The shrine on the edge takes you home","color":"light_purple"}')
       server.runCommandSilent('execute at ' + (name) + ' run playsound minecraft:block.end_portal.spawn master ' + (name) + ' ~ ~ ~ 0.5 1.2')
