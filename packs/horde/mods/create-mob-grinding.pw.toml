@@ -3,11 +3,11 @@ filename = "createmobgrinding-1.5.5.jar"
 side = "both"
 
 [download]
-hash-format = "sha1"
-hash = "1e5cb60ede1aabbe6630e33c286dc911dfa391ab"
-mode = "metadata:curseforge"
+url = "https://cdn.modrinth.com/data/XwIkHYnz/versions/Sfe7KpvM/createmobgrinding-1.5.5.jar"
+hash-format = "sha512"
+hash = "74de6859c33046095b5751e26deb4bb4be20edd33f1313f08548711d5895a4a510d428b92bfa85130af2b7a22722ff50daf0ba218eddd2e846f62dc6183a1558"
 
 [update]
-[update.curseforge]
-file-id = 10171489
-project-id = 1557641
+[update.modrinth]
+mod-id = "XwIkHYnz"
+version = "Sfe7KpvM"

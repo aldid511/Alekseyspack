@@ -70,7 +70,7 @@ metafile = true
 
 [[files]]
 file = "mods/create-mob-grinding.pw.toml"
-hash = "6bd60d486fbd2c564b66859b960dc4a1cbbbdd06afde80dfe69102f71a1d3bcb"
+hash = "b2d349d3ceb1d5ea8d5fddd8323b78fe020ead0b95d40505bdb2b6f42d3ce2c7"
 metafile = true
 
 [[files]]
