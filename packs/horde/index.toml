@@ -133,6 +133,11 @@ hash = "196cf656ac9680b747d4059ac3d5124800088a6e2bcbc2c5118b22d41e7d21fd"
 metafile = true
 
 [[files]]
+file = "mods/generatorgalore.pw.toml"
+hash = "38502a360abc2c530e0d94ca075e72fa5b8cd7157ac1018412f63609a6bba96d"
+metafile = true
+
+[[files]]
 file = "mods/immersive-engineering.pw.toml"
 hash = "901106fc6fcb4dcb86c13dd8c1dfb0d26e048387fec5bd610d06082242bd786a"
 metafile = true
