@@ -12,6 +12,10 @@ cf tacz-turrets
 mr create
 mr createaddition
 cf generatorgalore
+# Mob farms
+cf tainted-dirt
+cf mob-grinding-utils
+cf create-mob-grinding
 cf immersive-engineering
 cf electrodynamics
 cf ballistix
