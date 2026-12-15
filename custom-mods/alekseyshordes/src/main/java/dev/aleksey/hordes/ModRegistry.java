@@ -3,6 +3,8 @@ package dev.aleksey.hordes;
 import dev.aleksey.hordes.defense.DefenseBlock;
 import dev.aleksey.hordes.defense.DefenseBlockEntity;
 import dev.aleksey.hordes.defense.DefenseKind;
+import dev.aleksey.hordes.kit.KitItem;
+import dev.aleksey.hordes.kit.Kits;
 import dev.aleksey.hordes.repair.RepairKitItem;
 import dev.aleksey.hordes.repair.RepairTier;
 import java.util.EnumMap;
@@ -57,6 +59,18 @@ public final class ModRegistry {
         }
     }
 
+    /** Dev combat kits, tiers 1-5 (right-click to equip armor and fill the inventory). */
+    public static final java.util.List<DeferredItem<KitItem>> KITS = new java.util.ArrayList<>();
+
+    static {
+        for (int t = 1; t <= Kits.MAX_TIER; t++) {
+            final int tier = t;
+            KITS.add(ITEMS.register("combat_kit_t" + t,
+                    () -> new KitItem(tier, new net.minecraft.world.item.Item.Properties().stacksTo(1)
+                            .rarity(net.minecraft.world.item.Rarity.EPIC))));
+        }
+    }
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DefenseBlockEntity>> DEFENSE_BE =
             BLOCK_ENTITIES.register("defense", () -> BlockEntityType.Builder.of(DefenseBlockEntity::new,
                     DEFENSE_BLOCKS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
@@ -71,6 +85,49 @@ public final class ModRegistry {
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
                         out.accept(ModEntities.GRAVEWARDEN_HEART.get());
                     })
+                    .build());
+
+    private static void acceptSpecs(CreativeModeTab.ItemDisplayParameters params, CreativeModeTab.Output out,
+            java.util.List<String> specs) {
+        for (String spec : specs) {
+            net.minecraft.world.item.ItemStack st = Kits.parse(params.holders(), spec, 1);
+            if (!st.isEmpty()) out.accept(st);
+        }
+    }
+
+    /** Tab 2: kits and the armor each tier equips. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> KIT_TAB = TABS.register("kits",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.alekseyshordes.kits"))
+                    .icon(() -> KITS.get(Kits.MAX_TIER - 1).get().getDefaultInstance())
+                    .withTabsBefore(TAB.getKey())
+                    .displayItems((params, out) -> {
+                        KITS.forEach(i -> out.accept(i.get()));
+                        for (int t = 1; t <= Kits.MAX_TIER; t++) acceptSpecs(params, out, Kits.armor(t));
+                    })
+                    .build());
+
+    /** Tab 3: every Triage medical item. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MED_TAB = TABS.register("meds",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.alekseyshordes.meds"))
+                    .icon(() -> net.minecraft.core.registries.BuiltInRegistries.ITEM
+                            .get(net.minecraft.resources.ResourceLocation.parse("triage:medkit")).getDefaultInstance())
+                    .withTabsBefore(KIT_TAB.getKey())
+                    .displayItems((params, out) -> {
+                        java.util.List<String> l = new java.util.ArrayList<>();
+                        for (String m : Kits.MEDS) l.add("triage:" + m);
+                        acceptSpecs(params, out, l);
+                    })
+                    .build());
+
+    /** Tab 4: TaCZ guns (full mag), ammo and attachments. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_TAB = TABS.register("guns",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.alekseyshordes.guns"))
+                    .icon(() -> KITS.get(0).get().getDefaultInstance())
+                    .withTabsBefore(MED_TAB.getKey())
+                    .displayItems((params, out) -> acceptSpecs(params, out, Kits.gunSpecs()))
                     .build());
 
     private ModRegistry() {}

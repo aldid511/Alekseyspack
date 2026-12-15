@@ -1,0 +1,120 @@
+package dev.aleksey.hordes.kit;
+
+import com.mojang.brigadier.StringReader;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.commands.arguments.item.ItemParser;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.ItemStack;
+
+/** Dev combat kits, tiers 1-5. Stacks are written like /give arguments and skipped if a mod is missing. */
+public final class Kits {
+    public static final int MAX_TIER = 5;
+
+    private Kits() {}
+
+    private static final String ARMOR_ENCH_4 =
+            "[enchantments={levels:{\"minecraft:protection\":4,\"minecraft:unbreaking\":3}}]";
+    private static final String ARMOR_ENCH_2 = "[enchantments={levels:{\"minecraft:protection\":2}}]";
+
+    private static String gun(String id, String mode, int mag) {
+        return "tacz:modern_kinetic_gun[custom_data={GunId:\"tacz:" + id + "\",GunFireMode:\"" + mode
+                + "\",GunCurrentAmmoCount:" + mag + ",HasBulletInBarrel:1b}]";
+    }
+
+    private static String ammo(String id) { return "tacz:ammo[custom_data={AmmoId:\"tacz:" + id + "\"}]"; }
+
+    private static String attach(String id) {
+        return "tacz:attachment[custom_data={AttachmentId:\"tacz:" + id + "\"}]";
+    }
+
+    /** Armor, head to feet, as item ids plus component text. */
+    public static List<String> armor(int tier) {
+        String mat = tier <= 1 ? "iron" : tier == 2 ? "iron" : tier == 3 ? "diamond" : "netherite";
+        String ench = tier >= 5 ? ARMOR_ENCH_4 : tier >= 2 ? ARMOR_ENCH_2 : "";
+        return List.of("minecraft:" + mat + "_helmet" + ench, "minecraft:" + mat + "_chestplate" + ench,
+                "minecraft:" + mat + "_leggings" + ench, "minecraft:" + mat + "_boots" + ench);
+    }
+
+    /** Each entry is {item string, count}. Counts above 64 are split into stacks. */
+    public static List<Object[]> items(int tier) {
+        List<Object[]> l = new ArrayList<>();
+        l.add(new Object[] {tier >= 4 ? "minecraft:netherite_sword" : "minecraft:diamond_sword", 1});
+        l.add(new Object[] {"minecraft:shield", 1});
+        // Guns and ammo
+        l.add(new Object[] {gun("glock_17", "SEMI", 17), 1});
+        l.add(new Object[] {ammo("9mm"), 64 * Math.min(tier + 1, 4)});
+        if (tier >= 2) {
+            l.add(new Object[] {gun("ak47", "AUTO", 30), 1});
+            l.add(new Object[] {ammo("762x39"), 64 * (tier + 1)});
+        }
+        if (tier >= 3) {
+            l.add(new Object[] {gun("p90", "AUTO", 50), 1});
+            l.add(new Object[] {ammo("57x28"), 64 * tier});
+        }
+        if (tier >= 4) {
+            l.add(new Object[] {gun("m107", "SEMI", 10), 1});
+            l.add(new Object[] {ammo("50bmg"), tier == 4 ? 64 : 128});
+        }
+        if (tier >= 5) {
+            l.add(new Object[] {attach("extended_mag_3"), 1});
+            l.add(new Object[] {attach("light_extended_mag_3"), 1});
+            l.add(new Object[] {attach("sniper_extended_mag_3"), 1});
+        }
+        // Medical (Triage)
+        l.add(new Object[] {"triage:bandage", 4 * tier});
+        l.add(new Object[] {"triage:painkillers", 2 * tier});
+        l.add(new Object[] {"triage:splint", Math.max(2, tier + 1)});
+        l.add(new Object[] {"triage:antiseptic", tier + 1});
+        if (tier >= 2) {
+            l.add(new Object[] {"triage:tourniquet", tier});
+            l.add(new Object[] {"triage:antibiotics", 2 * tier});
+            l.add(new Object[] {"triage:medkit", tier - 1});
+        }
+        if (tier >= 3) {
+            l.add(new Object[] {"triage:morphine", tier - 1});
+            l.add(new Object[] {"triage:epinephrine", tier - 1});
+            l.add(new Object[] {"triage:burn_salve", tier});
+        }
+        if (tier >= 4) l.add(new Object[] {"triage:decompression_needle", 2});
+        l.add(new Object[] {"triage:water_flask", 2});
+        // Food, utility, repair
+        l.add(new Object[] {tier >= 3 ? "minecraft:golden_carrot" : "minecraft:cooked_beef", 64});
+        l.add(new Object[] {"minecraft:cobblestone", 64 * Math.min(tier, 3)});
+        l.add(new Object[] {"alekseyshordes:" + new String[] {"basic", "basic", "reinforced", "heavy",
+                "military"}[tier - 1] + "_repair_kit", tier >= 4 ? 2 : 1});
+        return l;
+    }
+
+    public static final String[] MEDS = {"bandage", "tourniquet", "splint", "medkit", "surgical_kit", "painkillers",
+            "antiseptic", "burn_salve", "antibiotics", "worming", "morphine", "epinephrine", "naloxone", "anaesthetic",
+            "saline", "blood_bag", "decompression_needle", "anticoagulant", "antipsychotic", "bracelet", "heat_pack",
+            "cooling_cloth", "rehydration_salts", "salts_flask", "water_flask", "thermometer", "stethoscope",
+            "triage_tag", "bandage_scissors", "forceps", "bone_saw"};
+    public static final String[] GUNS = {"glock_17", "cz75", "m1911", "deagle", "m9a4", "uzi", "ump45", "p90",
+            "hk_mp5a5", "hk_mp7a1", "vector45", "ak47", "ak74m", "m4a1", "hk416d", "scar_h", "scar_l", "aug", "g36k",
+            "mk14", "m249", "rpk", "pkm", "m870", "spas_12", "aa12", "m107", "m95", "m700", "svd", "kar98", "rpg7"};
+    public static final String[] AMMO = {"9mm", "45acp", "57x28", "46x30", "556x45", "762x39", "545x39", "308",
+            "762x54", "50bmg", "12g", "338", "357mag", "40mm", "rpg_rocket"};
+    public static final String[] MAGS = {"extended_mag_1", "extended_mag_2", "extended_mag_3", "light_extended_mag_3",
+            "sniper_extended_mag_3", "shotgun_extended_mag_3", "scope_acog_ta31", "scope_elcan_4x",
+            "scope_standard_8x", "sight_t2", "sight_rmr_dot", "muzzle_silencer_ursus", "grip_magpul_afg",
+            "laser_peq15", "ammo_mod_hp", "ammo_mod_fmj", "ammo_mod_he", "ammo_mod_i"};
+
+    public static List<String> gunSpecs() {
+        List<String> l = new ArrayList<>();
+        for (String g : GUNS) l.add(gun(g, "AUTO", 30));
+        for (String a : AMMO) l.add(ammo(a));
+        for (String a : MAGS) l.add(attach(a));
+        return l;
+    }
+
+    public static ItemStack parse(HolderLookup.Provider reg, String spec, int count) {
+        try {
+            ItemParser.ItemResult r = new ItemParser(reg).parse(new StringReader(spec));
+            return new ItemStack(r.item(), count, r.components());
+        } catch (Exception e) {
+            return ItemStack.EMPTY; // mod not installed or syntax changed
+        }
+    }
+}
