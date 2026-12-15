@@ -105,6 +105,30 @@ file = "config/ftbquests/quests/lang/en_us/file.snbt"
 hash = "216151a38d8e5390eca4713cd37ff72081287541b769e765e3d8789064bea923"
 
 [[files]]
+file = "config/skyblockbuilder/templates.json5"
+hash = "1266da1653da69bb0a78041df0865f0fcb0ea0775e21b1923f4ab3a0cccf5cae"
+
+[[files]]
+file = "config/skyblockbuilder/templates/islands/classic.nbt"
+hash = "c166672f53682fb6b28eb13638f9cfd59331497ada49f68a459bc1eb12397183"
+
+[[files]]
+file = "config/skyblockbuilder/templates/islands/lone_tree.nbt"
+hash = "342fb7c2a3859d684d70dd54db03608f90c03e9a4d3116e81a2c940369d7be05"
+
+[[files]]
+file = "config/skyblockbuilder/templates/islands/old_school.nbt"
+hash = "52f372f750ed54029ab4fb29535c2c04264a9e852f466a42880ab4eea7c2557e"
+
+[[files]]
+file = "config/skyblockbuilder/templates/islands/pond.nbt"
+hash = "4035eeed4ae4151f51b25202db9d1cdacc0df914d6cc200e1ae06d57f03e72ce"
+
+[[files]]
+file = "config/skyblockbuilder/templates/islands/sapling.nbt"
+hash = "fc23476120e3dd2c2332fe8fab89b90457040663b1d97898128d1b384d5cad46"
+
+[[files]]
 file = "kubejs/assets/alekseyspack/textures/quests/beyond_the_wither_banner.png"
 hash = "4c55b9ff651d6338680d20917019e2a5e09df6b1c0d263331d45537c45b01c44"
 
