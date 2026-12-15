@@ -39,3 +39,5 @@ mr iron-jetpacks
 # Builder wands (Building Gadgets 2 ships under the old "building-gadgets" project)
 cf building-gadgets
 mr reconstructed-wands
+# Crouch (twerk) near saplings and crops to grow them faster
+mr squat-grow
