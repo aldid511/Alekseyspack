@@ -1,0 +1,13 @@
+name = "Create: Mob Grinding"
+filename = "createmobgrinding-1.5.5.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "1e5cb60ede1aabbe6630e33c286dc911dfa391ab"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 10171489
+project-id = 1557641

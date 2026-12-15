@@ -1,6 +1,10 @@
 hash-format = "sha256"
 
 [[files]]
+file = "defaultconfigs/ftbchunks-world.snbt"
+hash = "2580eda4e8b117543c6ba9d91b5f85f124c20fece675a22e3171a893a004b17a"
+
+[[files]]
 file = "kubejs/client_scripts/ballistix_hide.js"
 hash = "dbde2f7f61538b02a943cc7f0008e642c8f9039e6e480c454df63c2f0684858a"
 
@@ -53,8 +57,18 @@ hash = "a0e9ff95570cd9af3374ca8b44aa095447baf94e565f46ae99819d52a9b48dc1"
 metafile = true
 
 [[files]]
+file = "mods/create-mob-grinding.pw.toml"
+hash = "6bd60d486fbd2c564b66859b960dc4a1cbbbdd06afde80dfe69102f71a1d3bcb"
+metafile = true
+
+[[files]]
 file = "mods/create.pw.toml"
-hash = "dcaf5f2e28db0b9a127d0167456832341045ddc9aec058c3d9fcf53f618d2404"
+hash = "4b0ca63279620ec9ba4c63820a9d4f9ceea9b717227137ea19e5c420c820f858"
+metafile = true
+
+[[files]]
+file = "mods/createaddition.pw.toml"
+hash = "e5052e0fcba9af1e3c6c0734829b441bc5a23012108bf203ca01825ca12ff6b1"
 metafile = true
 
 [[files]]
@@ -128,6 +142,11 @@ hash = "196cf656ac9680b747d4059ac3d5124800088a6e2bcbc2c5118b22d41e7d21fd"
 metafile = true
 
 [[files]]
+file = "mods/generatorgalore.pw.toml"
+hash = "38502a360abc2c530e0d94ca075e72fa5b8cd7157ac1018412f63609a6bba96d"
+metafile = true
+
+[[files]]
 file = "mods/immersive-engineering.pw.toml"
 hash = "901106fc6fcb4dcb86c13dd8c1dfb0d26e048387fec5bd610d06082242bd786a"
 metafile = true
@@ -170,6 +189,11 @@ metafile = true
 [[files]]
 file = "mods/mekanism.pw.toml"
 hash = "290b13afab94146d1159d821b73c8c98f5299b4df75fd28e826f9fd409e9bb40"
+metafile = true
+
+[[files]]
+file = "mods/mob-grinding-utils.pw.toml"
+hash = "ed334bd8ff25757d72ac569a854f0a846b786d7704c2c36ebd95c00b97c7a6fe"
 metafile = true
 
 [[files]]
@@ -225,6 +249,11 @@ metafile = true
 [[files]]
 file = "mods/tacz-turrets.pw.toml"
 hash = "853ea72d8598dce586cf5171e36b8bf9d0ea00edabc6811e4ce501b1ab930764"
+metafile = true
+
+[[files]]
+file = "mods/tainted-dirt.pw.toml"
+hash = "f9db48be44863b2cb33ab14c444007a806cace632f9cd85d931917dbe64d7edb"
 metafile = true
 
 [[files]]

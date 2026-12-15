@@ -1,0 +1,9 @@
+# Horde pack: claimed chunks must not protect a base from the horde.
+# Horde explosions (creepers, bloaters) and mob block-breaking still hit claimed land.
+{
+	protect_unknown_explosions: false
+	team_prop_defaults: {
+		def_allow_explosions: true
+		def_mob_griefing: true
+	}
+}

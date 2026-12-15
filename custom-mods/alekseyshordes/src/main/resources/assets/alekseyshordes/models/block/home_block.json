@@ -1,1 +1,1 @@
-{"parent":"minecraft:block/cube_column","textures":{"side":"minecraft:block/lodestone_side","end":"minecraft:block/lodestone_top"}}
+{"parent":"minecraft:block/cube_column","textures":{"side":"alekseyshordes:block/home_block_side","end":"alekseyshordes:block/home_block_top"}}
