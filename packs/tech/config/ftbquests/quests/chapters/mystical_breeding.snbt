@@ -44,6 +44,13 @@
 				"0A146985289B8F56"
 			]
 			id: "646ECEEB0B7B8EBC"
+			rewards: [
+				{
+					amount: 10
+					id: "06DC8706FE9D4BD6"
+					type: "questshop:coins"
+				}
+			]
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [
@@ -65,6 +72,13 @@
 				"646ECEEB0B7B8EBC"
 			]
 			id: "626BCEE867A9BFB4"
+			rewards: [
+				{
+					amount: 10
+					id: "2BDA7778E0137007"
+					type: "questshop:coins"
+				}
+			]
 			tasks: [
 				{
 					count: 2L
@@ -84,6 +98,13 @@
 				"646ECEEB0B7B8EBC"
 			]
 			id: "04CABDCDF8372ACF"
+			rewards: [
+				{
+					amount: 10
+					id: "60CDE8124766330C"
+					type: "questshop:coins"
+				}
+			]
 			tasks: [
 				{
 					count: 16L
@@ -103,6 +124,13 @@
 				"04CABDCDF8372ACF"
 			]
 			id: "58FEDA376A383F68"
+			rewards: [
+				{
+					amount: 10
+					id: "32F93D7E4D021CCD"
+					type: "questshop:coins"
+				}
+			]
 			tasks: [
 				{
 					id: "27DAC52EA687B2E6"
@@ -135,6 +163,11 @@
 					id: "4CD0ABD9E2B43EF9"
 					type: "xp_levels"
 					xp_levels: 5
+				}
+				{
+					amount: 30
+					id: "7E70C365062F8BE2"
+					type: "questshop:coins"
 				}
 			]
 			shape: "diamond"
@@ -181,6 +214,13 @@
 				"6EA49059B20398E8"
 			]
 			id: "661E313AF13F27D0"
+			rewards: [
+				{
+					amount: 10
+					id: "53870C6C546CBCD9"
+					type: "questshop:coins"
+				}
+			]
 			tasks: [
 				{
 					count: 8L
@@ -200,6 +240,13 @@
 				"6EA49059B20398E8"
 			]
 			id: "57D3D121543C3EB3"
+			rewards: [
+				{
+					amount: 10
+					id: "7A52A6D77BCAD237"
+					type: "questshop:coins"
+				}
+			]
 			tasks: [
 				{
 					id: "4F132E1C6D9EF9FA"
@@ -236,6 +283,13 @@
 				"46C7849D3C241F65"
 			]
 			id: "6EFC1F8B234A8281"
+			rewards: [
+				{
+					amount: 10
+					id: "6ACDCA6552B3A2BF"
+					type: "questshop:coins"
+				}
+			]
 			tasks: [
 				{
 					id: "0CB4BC033E69C98C"
@@ -255,6 +309,13 @@
 				"661E313AF13F27D0"
 			]
 			id: "600BCFCF026C422D"
+			rewards: [
+				{
+					amount: 10
+					id: "0DD91556B7A95229"
+					type: "questshop:coins"
+				}
+			]
 			tasks: [
 				{
 					count: 16L
@@ -283,6 +344,13 @@
 				"600BCFCF026C422D"
 			]
 			id: "6CBD453C3486F3D1"
+			rewards: [
+				{
+					amount: 10
+					id: "6346077A0ACDA1F7"
+					type: "questshop:coins"
+				}
+			]
 			tasks: [
 				{
 					id: "1BABE8A5884CB2C0"
@@ -315,6 +383,11 @@
 					type: "xp_levels"
 					xp_levels: 10
 				}
+				{
+					amount: 30
+					id: "3DF9936B486B0217"
+					type: "questshop:coins"
+				}
 			]
 			shape: "diamond"
 			size: 1.5d
@@ -339,6 +412,13 @@
 			]
 			id: "4F9B565ACD5EF9A4"
 			optional: true
+			rewards: [
+				{
+					amount: 10
+					id: "41E110FA2DCEB42A"
+					type: "questshop:coins"
+				}
+			]
 			tasks: [
 				{
 					id: "4B08FC310BAAC0C7"
@@ -353,6 +433,13 @@
 				"2C678BDE14BDA99A"
 			]
 			id: "2D7F67DFEBEDFFE4"
+			rewards: [
+				{
+					amount: 10
+					id: "72600DEABEA179D1"
+					type: "questshop:coins"
+				}
+			]
 			tasks: [
 				{
 					count: 8L
@@ -378,6 +465,11 @@
 					type: "xp_levels"
 					xp_levels: 20
 				}
+				{
+					amount: 30
+					id: "47718AD5672C8949"
+					type: "questshop:coins"
+				}
 			]
 			shape: "diamond"
 			size: 1.5d
@@ -401,6 +493,13 @@
 			]
 			id: "3AF4E21E7A622029"
 			optional: true
+			rewards: [
+				{
+					amount: 10
+					id: "7DE3AE09745BCEE9"
+					type: "questshop:coins"
+				}
+			]
 			tasks: [
 				{
 					id: "29CD887C0CB31AED"

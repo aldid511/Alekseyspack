@@ -1,0 +1,10 @@
+[
+  {"item": "minecraft:bone", "amount": 8, "cost": 8, "category": "alekseyspack:mob_drops"},
+  {"item": "minecraft:rotten_flesh", "amount": 8, "cost": 4, "category": "alekseyspack:mob_drops"},
+  {"item": "minecraft:gunpowder", "amount": 4, "cost": 10, "category": "alekseyspack:mob_drops"},
+  {"item": "minecraft:spider_eye", "amount": 4, "cost": 8, "category": "alekseyspack:mob_drops"},
+  {"item": "minecraft:slime_ball", "amount": 4, "cost": 12, "category": "alekseyspack:mob_drops"},
+  {"item": "minecraft:feather", "amount": 8, "cost": 6, "category": "alekseyspack:mob_drops"},
+  {"item": "minecraft:ink_sac", "amount": 4, "cost": 6, "category": "alekseyspack:mob_drops"},
+  {"item": "minecraft:ender_pearl", "amount": 1, "cost": 15, "category": "alekseyspack:mob_drops"}
+]

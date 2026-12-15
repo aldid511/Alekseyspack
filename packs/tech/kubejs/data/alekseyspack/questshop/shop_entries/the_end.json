@@ -1,0 +1,7 @@
+[
+  {"item": "minecraft:end_stone", "amount": 32, "cost": 15, "category": "alekseyspack:the_end"},
+  {"item": "minecraft:chorus_fruit", "amount": 8, "cost": 20, "category": "alekseyspack:the_end"},
+  {"item": "minecraft:ender_pearl", "amount": 4, "cost": 40, "category": "alekseyspack:the_end"},
+  {"item": "minecraft:dragon_breath", "amount": 1, "cost": 80, "category": "alekseyspack:the_end"},
+  {"item": "minecraft:shulker_shell", "amount": 1, "cost": 150, "category": "alekseyspack:the_end"}
+]

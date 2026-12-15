@@ -39,3 +39,4 @@ mr iron-jetpacks
 # Builder wands (Building Gadgets 2 ships under the old "building-gadgets" project)
 cf building-gadgets
 mr reconstructed-wands
+mr quest-shop
