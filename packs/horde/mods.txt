@@ -15,7 +15,7 @@ cf generatorgalore
 # Mob farms
 cf tainted-dirt
 cf mob-grinding-utils
-cf create-mob-grinding
+mr create-mob-grinding
 cf immersive-engineering
 cf electrodynamics
 cf ballistix

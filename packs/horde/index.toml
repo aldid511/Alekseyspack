@@ -69,11 +69,6 @@ hash = "a0e9ff95570cd9af3374ca8b44aa095447baf94e565f46ae99819d52a9b48dc1"
 metafile = true
 
 [[files]]
-file = "mods/create-mob-grinding.pw.toml"
-hash = "6bd60d486fbd2c564b66859b960dc4a1cbbbdd06afde80dfe69102f71a1d3bcb"
-metafile = true
-
-[[files]]
 file = "mods/create.pw.toml"
 hash = "4b0ca63279620ec9ba4c63820a9d4f9ceea9b717227137ea19e5c420c820f858"
 metafile = true
