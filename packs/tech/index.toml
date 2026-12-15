@@ -951,7 +951,7 @@ preserve = true
 
 [[files]]
 file = "saves/TechTest/DIM-1/data/raids.dat"
-hash = "6560bd6686adb57d873fed0fe4838155e787f903873a4e0a6cd803c5accf9af5"
+hash = "5f3af2cf05da8981afc2d5f02184cb4a9566fb48078834e6f9ece37c5b014c3f"
 preserve = true
 
 [[files]]
@@ -966,7 +966,7 @@ preserve = true
 
 [[files]]
 file = "saves/TechTest/DIM1/data/raids_end.dat"
-hash = "6560bd6686adb57d873fed0fe4838155e787f903873a4e0a6cd803c5accf9af5"
+hash = "5f3af2cf05da8981afc2d5f02184cb4a9566fb48078834e6f9ece37c5b014c3f"
 preserve = true
 
 [[files]]
@@ -986,17 +986,17 @@ preserve = true
 
 [[files]]
 file = "saves/TechTest/data/raids.dat"
-hash = "6560bd6686adb57d873fed0fe4838155e787f903873a4e0a6cd803c5accf9af5"
+hash = "5f3af2cf05da8981afc2d5f02184cb4a9566fb48078834e6f9ece37c5b014c3f"
 preserve = true
 
 [[files]]
 file = "saves/TechTest/data/rftoolsdim_block_knowledge.dat"
-hash = "39d37936f2981c8053404b4391ca9c057c1c8b410f7ee0f8b3122e723654d5b1"
+hash = "4f9bb8b75460af2b53f98b70fefffdd757d745e37dd2df310e2bea74f83077ce"
 preserve = true
 
 [[files]]
 file = "saves/TechTest/data/skyblockbuilder/main.dat"
-hash = "c7dee547bccea1057748fd8e726676ee3d364bf8f8f07a2eb9f8110f4c7bd230"
+hash = "5ba505c326c01c7e292644e8ea45a9e3baee3fda09c16dc8eb93871fd1c63323"
 preserve = true
 
 [[files]]
@@ -1036,7 +1036,7 @@ preserve = true
 
 [[files]]
 file = "saves/TechTest/dimensions/ae2/spatial_storage/data/raids.dat"
-hash = "6560bd6686adb57d873fed0fe4838155e787f903873a4e0a6cd803c5accf9af5"
+hash = "5f3af2cf05da8981afc2d5f02184cb4a9566fb48078834e6f9ece37c5b014c3f"
 preserve = true
 
 [[files]]
@@ -1061,27 +1061,27 @@ preserve = true
 
 [[files]]
 file = "saves/TechTest/level.dat"
-hash = "79611710cd8e99ba9c30c3f5521fbb36ed8d53cbd79c6ed62fcea750c7a7105a"
+hash = "f972a5ee740268b7d6a7666173d6e83d4c37a5732cc2dcb15adecfb5fc88bf0f"
 preserve = true
 
 [[files]]
 file = "saves/TechTest/region/r.-1.-1.mca"
-hash = "b05e60aa26002e3a987226051184fbebbbf34e82ba0ad9b54281c7db9b3cc75d"
+hash = "6efaf4244fddab5be7c873079e05b4ac4fe973571c1425cfdff3266b512759fb"
 preserve = true
 
 [[files]]
 file = "saves/TechTest/region/r.-1.0.mca"
-hash = "940da8f77ea24307225e3461282ebd35bdd37070003d6857de580d40c5cc2b3d"
+hash = "980b31f8b56e960cb917e3295be074fb9c0fbaf35bc4a923b05c9059c87e6458"
 preserve = true
 
 [[files]]
 file = "saves/TechTest/region/r.0.-1.mca"
-hash = "c1429c72b7a5e2e08ba509110a7c62a86a99523e0791df1c663ad55c2da10f5f"
+hash = "0401f25e425d73824c0fce0060e71b41fe1c43dc2f08da7a7e6e50bfa3d301b3"
 preserve = true
 
 [[files]]
 file = "saves/TechTest/region/r.0.0.mca"
-hash = "b4befe72aa5540f164eaf9bc0260ea66e9d9ef598c1d925198b2dae17286ff1d"
+hash = "f0ce3ae1793e5beca6400257ea777e99be0d7d538bea509528b165e97ff70526"
 preserve = true
 
 [[files]]
