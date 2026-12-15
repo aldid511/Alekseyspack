@@ -18,6 +18,11 @@ hash = "c0ffb9a1e3b6aac6a891a8b9002936c01796692f2a64a51253829030b4fed54a"
 metafile = true
 
 [[files]]
+file = "mods/aleksey-s-hordes.pw.toml"
+hash = "adb3480760401c91ae839592847df5677ee4124ec8b1b00ca2cf25be22f29658"
+metafile = true
+
+[[files]]
 file = "mods/architectury-api.pw.toml"
 hash = "21347d7f9c96cebacb7238dbef2670e2906a11572606016c8184e9485947dacc"
 metafile = true
