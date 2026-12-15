@@ -1,0 +1,10 @@
+[
+  {"item": "minecraft:coal", "amount": 16, "cost": 8, "category": "alekseyspack:metals"},
+  {"item": "minecraft:copper_ingot", "amount": 16, "cost": 15, "category": "alekseyspack:metals"},
+  {"item": "minecraft:iron_ingot", "amount": 8, "cost": 20, "category": "alekseyspack:metals"},
+  {"item": "minecraft:gold_ingot", "amount": 4, "cost": 25, "category": "alekseyspack:metals"},
+  {"item": "minecraft:redstone", "amount": 16, "cost": 15, "category": "alekseyspack:metals"},
+  {"item": "minecraft:lapis_lazuli", "amount": 16, "cost": 20, "category": "alekseyspack:metals"},
+  {"item": "minecraft:emerald", "amount": 1, "cost": 50, "category": "alekseyspack:metals"},
+  {"item": "minecraft:diamond", "amount": 1, "cost": 60, "category": "alekseyspack:metals"}
+]

@@ -2,7 +2,8 @@
 
 Each chapter is a list of quests. A quest is built with Q(key, title, tasks, deps, ...).
 Task helpers: item(id, count), check() (checkmark), kill(entity, count), dim(dimension).
-Reward helpers: xp(levels), give(id, count).
+Reward helpers: xp(levels), give(id, count), coins(n), unlock(shop_category).
+Every quest also gets a coin reward automatically (see coin_reward below); pass coins(n) to override it.
 Run scripts/gen-quests.py to turn this into FTB Quests files.
 """
 
@@ -59,6 +60,33 @@ def give(id, count=1):
     return {"type": "item", "id": id, "count": count}
 
 
+def coins(n):
+    """QuestShop coins. Overrides the automatic coin reward for this quest."""
+    return {"type": "coins", "amount": n}
+
+
+def unlock(category):
+    """Unlocks a QuestShop category (kubejs/data/alekseyspack/questshop/shop_categories)."""
+    return {"type": "shop_unlock", "category": category}
+
+
+# Automatic coin reward: base by chapter number (1-based), times a shape bonus.
+CHAPTER_COINS = [5, 8, 10, 12, 12, 15, 20, 20, 25, 30, 40]
+SHAPE_BONUS = {"diamond": 3, "gear": 4}
+
+
+def coin_reward(chapter_index, q):
+    if q.key.startswith("start_") or q.key == "welcome":
+        return 0
+    if any(r["type"] == "coins" for r in q.rewards):
+        return None  # set by hand
+    base = CHAPTER_COINS[min(chapter_index, len(CHAPTER_COINS) - 1)]
+    mult = SHAPE_BONUS.get(q.shape, 1)
+    if q.size >= 2.0:
+        mult += 1
+    return base * mult
+
+
 MA = "mysticalagriculture"
 ED = "exdeorum"
 CR = "create"
@@ -104,7 +132,7 @@ c += [
     Q("sieve", "The Sieve", [item(f"{ED}:oak_sieve"), item(f"{ED}:string_mesh")], ["string", "dirt"], shape="hexagon", size=1.5),
     Q("porcelain", "Porcelain", [item(f"{ED}:porcelain_clay_ball", 8)], ["sieve", "gravel"]),
     Q("lava_crucible", "Hot Pot", [item(f"{ED}:porcelain_crucible")], ["porcelain"]),
-    Q("cobblegen", "Infinite Rocks", [check()], ["lava_crucible", "water_crucible"], shape="diamond", rewards=[xp(5)]),
+    Q("cobblegen", "Infinite Rocks", [check()], ["lava_crucible", "water_crucible"], shape="diamond", rewards=[xp(5), unlock("mob_drops")]),
 ]
 
 # ---------------------------------------------------------------- 2
@@ -184,7 +212,8 @@ c += [
     Q("coke_oven", "Coke Oven", [item(f"{IE}:cokebrick", 27)], ["hammer_ie"]),
     Q("coke", "Coal Coke", [item(f"{IE}:coal_coke", 16)], ["coke_oven"]),
     Q("blast_furnace", "Blast Furnace", [item(f"{IE}:blastbrick", 27)], ["coke"]),
-    Q("steel", "Steel", [item(f"{IE}:ingot_steel", 16)], ["blast_furnace"], shape="diamond", size=1.5, rewards=[xp(10)]),
+    Q("steel", "Steel", [item(f"{IE}:ingot_steel", 16)], ["blast_furnace"], shape="diamond", size=1.5,
+      rewards=[xp(10), unlock("metals")]),
     Q("dynamo", "Spin to Power", [item(f"{IE}:dynamo")], ["steel"]),
     Q("wires", "Wiring It Up", [item(f"{IE}:connector_lv", 4), item(f"{IE}:capacitor_lv")], ["dynamo"]),
     Q("engineering", "Engineering Blocks", [item(f"{IE}:light_engineering", 8), item(f"{IE}:heavy_engineering", 8)], ["steel"]),
@@ -242,15 +271,17 @@ c += [
 # ---------------------------------------------------------------- 10
 c = chapter("beyond_the_wither", "10. After the Wither", "minecraft:nether_star")
 c += [
-    Q("nether", "The Nether", [dim("minecraft:the_nether")], ["me_network"], shape="hexagon"),
+    Q("nether", "The Nether", [dim("minecraft:the_nether")], ["me_network"], shape="hexagon",
+      rewards=[unlock("nether")]),
     Q("blaze", "Blaze Rods", [item("minecraft:blaze_rod", 8)], ["nether"]),
     Q("wither_skulls", "Three Skulls", [item("minecraft:wither_skeleton_skull", 3)], ["nether"]),
     Q("wither", "The Wither", [kill("minecraft:wither")], ["wither_skulls", "blaze"], shape="diamond", size=2.0, rewards=[xp(30)]),
     Q("star_crop", "Nether Star Crop", [item("mysticalagradditions:nether_star_shard")], ["wither"]),
     Q("end_eyes", "Twelve Eyes", [consume("minecraft:ender_eye", 12)], ["wither"], shape="hexagon",
       rewards=[command("/tag @s add end_access")]),
-    Q("end", "The End", [dim("minecraft:the_end")], ["end_eyes"]),
-    Q("dragon", "The Dragon", [kill("minecraft:ender_dragon")], ["end"], shape="diamond", size=2.0, rewards=[xp(30)]),
+    Q("end", "The End", [dim("minecraft:the_end")], ["end_eyes"], rewards=[unlock("the_end")]),
+    Q("dragon", "The Dragon", [kill("minecraft:ender_dragon")], ["end"], shape="diamond", size=2.0,
+      rewards=[xp(30), unlock("boss_drops")]),
     Q("draconium", "Draconium", [item("draconicevolution:draconium_ingot", 16)], ["end"]),
     Q("fusion", "Fusion Crafting", [item("draconicevolution:crafting_core")], ["draconium"]),
     Q("draconium_core", "Draconium Core", [item("draconicevolution:draconium_core", 4)], ["fusion"]),

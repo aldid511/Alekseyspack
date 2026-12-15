@@ -1,0 +1,11 @@
+[
+  {"item": "minecraft:netherrack", "amount": 32, "cost": 8, "category": "alekseyspack:nether"},
+  {"item": "minecraft:soul_sand", "amount": 16, "cost": 12, "category": "alekseyspack:nether"},
+  {"item": "minecraft:nether_wart", "amount": 4, "cost": 15, "category": "alekseyspack:nether"},
+  {"item": "minecraft:quartz", "amount": 16, "cost": 20, "category": "alekseyspack:nether"},
+  {"item": "minecraft:glowstone_dust", "amount": 16, "cost": 20, "category": "alekseyspack:nether"},
+  {"item": "minecraft:magma_cream", "amount": 4, "cost": 20, "category": "alekseyspack:nether"},
+  {"item": "minecraft:blaze_rod", "amount": 1, "cost": 30, "category": "alekseyspack:nether"},
+  {"item": "minecraft:ghast_tear", "amount": 1, "cost": 40, "category": "alekseyspack:nether"},
+  {"item": "minecraft:wither_skeleton_skull", "amount": 1, "cost": 250, "category": "alekseyspack:nether"}
+]

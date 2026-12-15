@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:sculk",
+  "parent1": "mysticalagriculture:deepslate",
+  "parent2": "mysticalagriculture:squid",
+  "chance": 0.2
+}

@@ -1,0 +1,5 @@
+[
+  {"item": "minecraft:totem_of_undying", "amount": 1, "cost": 200, "category": "alekseyspack:boss_drops"},
+  {"item": "minecraft:dragon_head", "amount": 1, "cost": 300, "category": "alekseyspack:boss_drops"},
+  {"item": "minecraft:nether_star", "amount": 1, "cost": 1500, "category": "alekseyspack:boss_drops"}
+]
