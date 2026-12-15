@@ -27,33 +27,10 @@ public class KitItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack self = player.getItemInHand(hand);
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.success(self);
-        var reg = level.registryAccess();
-        List<String> armor = Kits.armor(tier);
-        for (int i = 0; i < 4; i++) {
-            ItemStack a = Kits.parse(reg, armor.get(i), 1);
-            if (a.isEmpty()) continue;
-            ItemStack old = sp.getItemBySlot(SLOTS[i]).copy();
-            sp.setItemSlot(SLOTS[i], a);
-            if (!old.isEmpty()) give(sp, old);
-        }
-        for (Object[] e : Kits.items(tier)) {
-            int left = (Integer) e[1];
-            ItemStack proto = Kits.parse(reg, (String) e[0], 1);
-            if (proto.isEmpty()) continue;
-            int max = proto.getMaxStackSize();
-            while (left > 0) {
-                int n = Math.min(left, max);
-                give(sp, proto.copyWithCount(n));
-                left -= n;
-            }
-        }
+        Kits.apply(sp, tier, true);
         self.shrink(1);
         sp.displayClientMessage(Component.translatable("message.alekseyshordes.kit_equipped", tier), true);
         return InteractionResultHolder.consume(self);
-    }
-
-    private static void give(ServerPlayer sp, ItemStack s) {
-        if (!sp.getInventory().add(s)) sp.drop(s, false);
     }
 
     @Override

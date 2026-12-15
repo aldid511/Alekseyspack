@@ -117,4 +117,36 @@ public final class Kits {
             return ItemStack.EMPTY; // mod not installed or syntax changed
         }
     }
+
+    private static final net.minecraft.world.entity.EquipmentSlot[] SLOTS = {
+            net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+            net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+
+    private static void give(net.minecraft.server.level.ServerPlayer sp, ItemStack s) {
+        if (!sp.getInventory().add(s)) sp.drop(s, false);
+    }
+
+    /** Equips the tier's armor (old armor goes to the inventory) and, if asked, fills the inventory. */
+    public static void apply(net.minecraft.server.level.ServerPlayer sp, int tier, boolean everything) {
+        HolderLookup.Provider reg = sp.level().registryAccess();
+        List<String> armor = armor(tier);
+        for (int i = 0; i < 4; i++) {
+            ItemStack a = parse(reg, armor.get(i), 1);
+            if (a.isEmpty()) continue;
+            ItemStack old = sp.getItemBySlot(SLOTS[i]).copy();
+            sp.setItemSlot(SLOTS[i], a);
+            if (!old.isEmpty()) give(sp, old);
+        }
+        if (!everything) return;
+        for (Object[] e : items(tier)) {
+            int left = (Integer) e[1];
+            ItemStack proto = parse(reg, (String) e[0], 1);
+            if (proto.isEmpty()) continue;
+            while (left > 0) {
+                int n = Math.min(left, proto.getMaxStackSize());
+                give(sp, proto.copyWithCount(n));
+                left -= n;
+            }
+        }
+    }
 }
