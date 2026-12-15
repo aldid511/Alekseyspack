@@ -864,6 +864,11 @@ hash = "082d6240dde738b17d1d928400884455e3e5c04c2f67e25af131d89bcd871628"
 metafile = true
 
 [[files]]
+file = "mods/squat-grow.pw.toml"
+hash = "33f7395d4e7b429abf6d57899becf024149621a4e494c8b7ae5aa46aea18165d"
+metafile = true
+
+[[files]]
 file = "mods/titanium.pw.toml"
 hash = "fdf9bff65f31ef5756146b0043bddca021e62fa973e1db1d4e2b722d2e8c4b68"
 metafile = true
