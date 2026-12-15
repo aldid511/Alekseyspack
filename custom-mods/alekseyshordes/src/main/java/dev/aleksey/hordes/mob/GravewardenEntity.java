@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -267,21 +266,36 @@ public class GravewardenEntity extends Monster implements GeoEntity {
 
     // ---------------------------------------------------------------- damage
 
-    /** Weak point: projectiles hitting the chest heart from the front do double damage. */
+    /**
+     * Weak point: projectiles (arrows, TaCZ bullets, tridents) hitting the chest heart from the
+     * front do double damage. Fast projectiles deal damage before they move for the tick, so the
+     * hit point is where the projectile's path this tick crosses the hitbox, not where it is now.
+     */
     @Override
     public boolean hurt(DamageSource source, float amount) {
         Entity direct = source.getDirectEntity();
-        if (direct instanceof Projectile && !source.is(DamageTypeTags.BYPASSES_ARMOR)) {
-            double h = direct.getY() - getY();
-            if (h > 2.0 && h < 3.4 && inFront(direct.position(), 0.35)) {
+        if (direct instanceof Projectile) {
+            Vec3 hit = impactPoint(direct);
+            double h = hit.y - getY();
+            if (h > 2.0 && h < 3.4 && inFront(hit, 0.35)) {
                 amount *= 2f;
                 if (level() instanceof ServerLevel sl) {
-                    sl.sendParticles(ParticleTypes.CRIT, direct.getX(), direct.getY(), direct.getZ(), 10, 0.2, 0.2, 0.2, 0.3);
+                    sl.sendParticles(ParticleTypes.CRIT, hit.x, hit.y, hit.z, 10, 0.2, 0.2, 0.2, 0.3);
                     sl.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.5f, 0.6f);
                 }
             }
         }
         return super.hurt(source, amount);
+    }
+
+    private Vec3 impactPoint(Entity projectile) {
+        Vec3 from = projectile.position();
+        Vec3 motion = projectile.getDeltaMovement();
+        AABB box = getBoundingBox().inflate(0.3);
+        if (box.contains(from) || motion.lengthSqr() < 1.0E-6) return from;
+        // Look back one tick too, in case the projectile already moved past the front face.
+        Vec3 start = from.subtract(motion);
+        return box.clip(start, from.add(motion.scale(2))).orElse(from);
     }
 
     @Override
