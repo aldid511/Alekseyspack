@@ -7,6 +7,35 @@
 		id: "rftoolsdim:dimension_builder"
 	}
 	id: "714FF253FC6E3556"
+	images: [
+		{
+			height: 2.4d
+			image: "alekseyspack:textures/quests/new_worlds_banner.png"
+			order: 1
+			rotation: 0.0d
+			width: 11.17d
+			x: 8.5d
+			y: -6.1d
+		}
+		{
+			height: 0.75d
+			image: "alekseyspack:textures/quests/new_worlds_label0.png"
+			order: 1
+			rotation: 0.0d
+			width: 7.02d
+			x: 6.0d
+			y: -3.8d
+		}
+		{
+			height: 0.75d
+			image: "alekseyspack:textures/quests/new_worlds_label1.png"
+			order: 1
+			rotation: 0.0d
+			width: 6.75d
+			x: 1.5d
+			y: 4.2d
+		}
+	]
 	order_index: 10
 	quest_links: [ ]
 	quests: [
@@ -29,7 +58,7 @@
 				}
 			]
 			x: 0.0d
-			y: -0.875d
+			y: -2.0d
 		}
 		{
 			dependencies: [
@@ -47,7 +76,7 @@
 				}
 			]
 			x: 2.0d
-			y: -1.75d
+			y: -2.0d
 		}
 		{
 			dependencies: [
@@ -73,7 +102,7 @@
 				}
 			]
 			x: 4.0d
-			y: 0.0d
+			y: -2.0d
 		}
 		{
 			dependencies: [
@@ -92,7 +121,7 @@
 				}
 			]
 			x: 6.0d
-			y: 0.0d
+			y: -2.0d
 		}
 		{
 			dependencies: [
@@ -110,7 +139,7 @@
 				}
 			]
 			x: 8.0d
-			y: 0.0d
+			y: -2.0d
 		}
 		{
 			dependencies: [
@@ -128,7 +157,7 @@
 				}
 			]
 			x: 10.0d
-			y: 0.0d
+			y: -2.0d
 		}
 		{
 			dependencies: [
@@ -155,7 +184,7 @@
 				}
 			]
 			x: 12.0d
-			y: 0.0d
+			y: -2.0d
 		}
 		{
 			dependencies: [
@@ -175,7 +204,7 @@
 				}
 			]
 			x: 0.0d
-			y: 0.875d
+			y: 2.0d
 		}
 		{
 			dependencies: [
@@ -202,8 +231,8 @@
 					type: "item"
 				}
 			]
-			x: 2.0d
-			y: 0.0d
+			x: 3.0d
+			y: 1.25d
 		}
 		{
 			dependencies: [
@@ -243,8 +272,8 @@
 					type: "item"
 				}
 			]
-			x: 2.0d
-			y: 1.75d
+			x: 3.0d
+			y: 2.75d
 		}
 		{
 			dependencies: [
@@ -270,7 +299,7 @@
 					type: "item"
 				}
 			]
-			x: 16.0d
+			x: 17.0d
 			y: 0.0d
 		}
 	]

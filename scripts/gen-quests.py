@@ -13,8 +13,12 @@ import hashlib, json, pathlib, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts" / "quests"))
 import book  # noqa: E402
+import layout as hand_layout  # noqa: E402
+import pixelart  # noqa: E402
 
 OUT = ROOT / "packs/tech/config/ftbquests/quests"
+ART = ROOT / "packs/tech/kubejs/assets/alekseyspack/textures/quests"
+ART_NS = "alekseyspack:textures/quests"
 # Items registered at runtime (no lang key to check against).
 DYNAMIC_PREFIXES = ("minecraft:", "mysticalagriculture:")
 
@@ -88,6 +92,31 @@ def layout(quests):
     return pos
 
 
+def chapter_art(filename, title, spec, pos):
+    """Renders the banner and section labels for a chapter and returns FTB Quests image entries."""
+    color = spec.get("color", "777777")
+    name = title.split(". ", 1)[-1]
+    images = []
+    xs = [p[0] for p in pos.values()]
+    ys = [p[1] for p in pos.values()]
+    label_ys = [l[2] for l in spec.get("labels", [])]
+    top = min(ys + label_ys)
+
+    img = pixelart.banner(name, color, spec.get("subtitle", ""))
+    img.save(ART / f"{filename}_banner.png")
+    h = 2.4
+    w = h * img.width / img.height
+    images.append({"image": f"{ART_NS}/{filename}_banner.png", "x": (min(xs) + max(xs)) / 2, "y": round(top - 2.3, 2),
+                   "width": round(w, 2), "height": h, "rotation": 0.0, "order": 1})
+    for n, (text, x, y) in enumerate(spec.get("labels", [])):
+        img = pixelart.label(text, color)
+        img.save(ART / f"{filename}_label{n}.png")
+        h = 0.75
+        images.append({"image": f"{ART_NS}/{filename}_label{n}.png", "x": float(x), "y": float(y),
+                       "width": round(h * img.width / img.height, 2), "height": h, "rotation": 0.0, "order": 1})
+    return images
+
+
 def build(known_ids):
     unknown = set()
     all_keys = {}
@@ -101,8 +130,10 @@ def build(known_ids):
             unknown.add(id)
         return id
 
-    if OUT.exists():
-        shutil.rmtree(OUT)
+    for d in (OUT, ART):
+        if d.exists():
+            shutil.rmtree(d)
+    ART.mkdir(parents=True)
     (OUT / "chapters").mkdir(parents=True)
     (OUT / "lang/en_us/chapters").mkdir(parents=True)
 
@@ -111,6 +142,15 @@ def build(known_ids):
         cid = qid("chapter", filename)
         chapter_lang[f"chapter.{cid}.title"] = title
         pos = layout(quests)
+        spec = hand_layout.CHAPTERS.get(filename, {})
+        keys = {q.key for q in quests}
+        for k in spec.get("pos", {}):
+            assert k in keys, f"{filename}: layout names unknown quest {k}"
+        missing = keys - set(spec.get("pos", {}))
+        if spec and missing:
+            print(f"warning: {filename}: no hand position for {sorted(missing)}, using auto layout for them")
+        pos.update({k: (float(x), float(y)) for k, (x, y) in spec.get("pos", {}).items()})
+        images = chapter_art(filename, title, spec, pos) if spec else []
         lang = {}
         out_quests = []
         for q in quests:
@@ -170,6 +210,8 @@ def build(known_ids):
             "quest_links": [],
             "quests": out_quests,
         }
+        if images:
+            chapter["images"] = images
         (OUT / f"chapters/{filename}.snbt").write_text(dump(chapter) + "\n")
         (OUT / f"lang/en_us/chapters/{filename}.snbt").write_text(dump(lang) + "\n")
 

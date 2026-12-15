@@ -7,6 +7,35 @@
 		id: "mysticalagriculture:inferium_essence"
 	}
 	id: "892D47EA7BBF4EA1"
+	images: [
+		{
+			height: 2.4d
+			image: "alekseyspack:textures/quests/mystical_breeding_banner.png"
+			order: 1
+			rotation: 0.0d
+			width: 10.62d
+			x: 10.0d
+			y: -5.7d
+		}
+		{
+			height: 0.75d
+			image: "alekseyspack:textures/quests/mystical_breeding_label0.png"
+			order: 1
+			rotation: 0.0d
+			width: 5.93d
+			x: 2.0d
+			y: -3.0d
+		}
+		{
+			height: 0.75d
+			image: "alekseyspack:textures/quests/mystical_breeding_label1.png"
+			order: 1
+			rotation: 0.0d
+			width: 5.11d
+			x: 13.0d
+			y: -3.4d
+		}
+	]
 	order_index: 2
 	quest_links: [ ]
 	quests: [
@@ -48,7 +77,7 @@
 				}
 			]
 			x: 2.0d
-			y: -0.875d
+			y: -1.0d
 		}
 		{
 			dependencies: [
@@ -67,7 +96,7 @@
 				}
 			]
 			x: 2.0d
-			y: 0.875d
+			y: 1.0d
 		}
 		{
 			dependencies: [
@@ -93,7 +122,7 @@
 				}
 			]
 			x: 4.0d
-			y: 0.0d
+			y: 1.0d
 		}
 		{
 			dependencies: [
@@ -164,7 +193,7 @@
 				}
 			]
 			x: 8.0d
-			y: -0.875d
+			y: 1.5d
 		}
 		{
 			dependencies: [
@@ -198,7 +227,7 @@
 				}
 			]
 			x: 8.0d
-			y: 0.875d
+			y: -1.0d
 		}
 		{
 			dependencies: [
@@ -218,7 +247,7 @@
 				}
 			]
 			x: 10.0d
-			y: 0.0d
+			y: -1.0d
 		}
 		{
 			dependencies: [
@@ -316,8 +345,8 @@
 					type: "checkmark"
 				}
 			]
-			x: 18.0d
-			y: -1.75d
+			x: 16.0d
+			y: 2.0d
 		}
 		{
 			dependencies: [
@@ -382,8 +411,8 @@
 					type: "item"
 				}
 			]
-			x: 18.0d
-			y: 1.75d
+			x: 16.0d
+			y: -2.0d
 		}
 	]
 }

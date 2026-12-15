@@ -29,3 +29,9 @@ Renaming a key or a chapter file name gives the quest a new id and players lose 
 - AStages gating (quests only guide for now; items are not locked).
 - The recipe that makes the final Creative Energy Cell craftable (planned: Extended Crafting Ultimate table).
 - Chicken and bee quests use checkmarks until their item ids are confirmed.
+
+## Layout and art
+- `scripts/quests/layout.py` places every quest by hand and sets each chapter's colour, subtitle and section labels.
+- `scripts/quests/pixelart.py` draws the chapter banners and labels in a built-in 5x7 pixel font. The generator
+  writes them to `packs/tech/kubejs/assets/alekseyspack/textures/quests/`, which KubeJS loads as a resource pack.
+- To use your own picture instead, drop a PNG in that folder and add it to the chapter's images in the generator.
