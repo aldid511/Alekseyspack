@@ -1,419 +1,787 @@
 {
+	chapter.092D47EA7BBF4EA1.title: "3. Crop Sticks"
 	chapter.0E77E388D0A9F0D1.title: "8. Storage"
+	chapter.10138904D2605D92.title: "7. Mekanism"
+	chapter.140D6D56B9922BE6.title: "5. Chickens and Bees"
+	chapter.1E8B8B9F5C68C68A.title: "1. Stranded"
+	chapter.22342087C3E31DF2.title: "4. Create"
 	chapter.459194B83D1E22FC.title: "9. Getting Around"
 	chapter.46241502AD047BC9.title: "6. Immersive Engineering"
 	chapter.50BF388EADAD05A2.title: "10. After the Wither"
 	chapter.714FF253FC6E3556.title: "11. Making Worlds"
-	chapter.892D47EA7BBF4EA1.title: "3. Crop Sticks"
-	chapter.90138904D2605D92.title: "7. Mekanism"
-	chapter.940D6D56B9922BE6.title: "5. Chickens and Bees"
-	chapter.9E8B8B9F5C68C68A.title: "1. Stranded"
-	chapter.A2342087C3E31DF2.title: "4. Create"
-	chapter.FA368C212343BD20.title: "2. Sifting"
+	chapter.7A368C212343BD20.title: "2. Sifting"
 	file.0000000000000001.title: "Alekseyspack: Skyblock"
+	quest.014E2854DB5DD399.quest_desc: [
+		"Plates, rods, gears. Everything wants plates."
+		""
+		"Build the Metal Press from the manual, hammer it, and give it power. Put a mold in it and click the checkmark when it runs."
+	]
+	quest.014E2854DB5DD399.title: "Metal Press"
 	quest.032C7DF9A960F086.quest_desc: [
-		"They breed and mutate too. Some of them are grumpy, so wear a suit."
+		"Bees, but make it genetics."
+		""
+		"Bees breed and mutate like your crops. Check EMI for which pairs make which bee. Some of them sting, so wear a bee suit. Click the checkmark when you've bred a new species."
 	]
 	quest.032C7DF9A960F086.title: "Bee Genetics"
+	quest.03FE9795096BB208.quest_desc: [
+		"A whisk the size of a car."
+		""
+		"Craft a Mechanical Mixer and a Basin. Put the basin under the mixer, give it rotation, and drop ingredients in the basin."
+	]
+	quest.03FE9795096BB208.title: "Mixer"
+	quest.04AF2DEDCF10AD5B.quest_desc: [
+		"A crafting ring. Very sci-fi."
+		""
+		"Craft a Fusion Crafting Core and some injectors. Put the core in the middle and injectors around it. Most of Draconic gets made here."
+	]
+	quest.04AF2DEDCF10AD5B.title: "Fusion Crafting"
+	quest.04CABDCDF8372ACF.quest_desc: [
+		"Plants on a stick. Plant dating, basically."
+		""
+		"Craft 16 Wooden Crop Sticks. Place them on farmland and plant seeds on them. Right click an empty stick with another stick to make a cross. If two grown plants sit next to a cross, a baby plant can grow on it. Sometimes it's something new."
+	]
+	quest.04CABDCDF8372ACF.title: "Crop Sticks"
 	quest.061EF93321298488.quest_desc: [
-		"Chaos shards go in here. The last few recipes all need one."
+		"Chaos, in a box."
+		""
+		"Fusion craft a Chaotic Core from Chaos Shards. The last few recipes need it."
 	]
 	quest.061EF93321298488.title: "Chaotic Core"
 	quest.078495D9254D900B.quest_desc: [
-		"Andesite and diorite come from pebbles in the sieve. Mix with iron nuggets. You're going to need stacks of this."
+		"The duct tape of Create. You'll need stacks."
+		""
+		"Sift for andesite pebbles, craft them into andesite, and craft it with iron nuggets to get Andesite Alloy. Get 16."
 	]
 	quest.078495D9254D900B.title: "Andesite Alloy"
+	quest.088215DD3C16256C.quest_desc: [
+		"Bring a bucket of water. Oh wait."
+		""
+		"Build a Nether portal and go through it."
+	]
+	quest.088215DD3C16256C.title: "The Nether"
+	quest.0A146985289B8F56.quest_desc: [
+		"This is going to be your best friend for a while. Say hi."
+		""
+		"Craft an Oak Sieve and a String Mesh. Put the mesh in the sieve, then right click dirt, gravel, sand or dust into it and keep clicking until it's done. Dirt gives seeds, pebbles and more. Better meshes find better stuff."
+	]
+	quest.0A146985289B8F56.title: "The Sieve"
 	quest.0A749D52605A3662.quest_desc: [
-		"Creative flight. It eats your XP while you fly, so keep a mob farm going."
+		"You can fly now. Do not abuse this."
+		""
+		"Craft the Angel Ring. Creative flight, but it drains your XP while you fly, so keep a mob farm running."
 	]
 	quest.0A749D52605A3662.title: "Angel Ring"
 	quest.0BB0928736512CBE.quest_desc: [
 		"A battery the size of a house."
+		""
+		"Craft an Energy Core and 2 Energy Pylons. Build the core structure, then put pylons next to it to get power in and out."
 	]
 	quest.0BB0928736512CBE.title: "Energy Core"
+	quest.0CB32B2444BD6B27.quest_desc: [
+		"Shiny rocks from other worlds."
+		""
+		"Collect 16 Dimensional Shards. Look them up in EMI to see where they come from."
+	]
+	quest.0CB32B2444BD6B27.title: "Dimensional Shards"
+	quest.0D6C8704C4AA6E2D.quest_desc: [
+		"Crystals made of power. Or power made of crystals."
+		""
+		"Use the Energizing Orb to make a Blazing Crystal and a Niotic Crystal. EMI shows what goes in."
+	]
+	quest.0D6C8704C4AA6E2D.title: "Crystals"
+	quest.0F33ADE6B8C5ED5A.quest_desc: [
+		"Big lizard. Very rude."
+		""
+		"Kill the Ender Dragon. Break the crystals first. Grab the dragon egg on your way out."
+	]
+	quest.0F33ADE6B8C5ED5A.title: "The Dragon"
+	quest.1395D414C52007AE.quest_desc: [
+		"Five ingots per ore. You have become the factory."
+		""
+		"Craft a Chemical Dissolution Chamber, a Chemical Washer and a Chemical Crystallizer. EMI shows the whole chain. It's a lot of pipes."
+	]
+	quest.1395D414C52007AE.title: "Five"
 	quest.148D26D6A6418165.quest_desc: [
-		"Hook your cobble gen up to a crushing and sifting line. Tick this when ore shows up in a chest without you touching anything."
+		"You've officially stopped doing manual labor. Finally."
+		""
+		"Hook your cobble generator up to crushing, washing and sifting so ore lands in a chest without you touching anything. Click the checkmark when it works."
 	]
 	quest.148D26D6A6418165.title: "Hands Off"
+	quest.156136EC279BD56C.quest_desc: [
+		"It's on its own island in the End. It hits very hard."
+		""
+		"Find the Chaos Guardian's island and kill it. Bring your Draconic armor and a lot of food. Grab a Chaos Shard."
+	]
+	quest.156136EC279BD56C.title: "Chaos Guardian"
+	quest.156CDB4BC3C6BA80.quest_desc: [
+		"Walls, floors and pillars in one click. Your island just got a lot bigger."
+		""
+		"Craft a Building Gadget. It uses blocks from your inventory and needs power."
+	]
+	quest.156CDB4BC3C6BA80.title: "Building Gadget"
 	quest.1919BE58AF5DC635.quest_desc: [
-		"Breed it from Nether Quartz and Silicon."
+		"Rocks that glow. Science says they're useful."
+		""
+		"Breed the Certus Quartz crop (Nether Quartz + Silicon) and get 16 Certus Quartz Crystals."
 	]
 	quest.1919BE58AF5DC635.title: "Certus Quartz"
+	quest.1D519FA55521EA45.quest_desc: [
+		"Chicken matchmaking. Romance is in the air."
+		""
+		"Put two chickens in the breeder to get new kinds. Better chickens need better parents. They have stats too, so breed the good ones together. Click the checkmark when you've bred a new chicken."
+	]
+	quest.1D519FA55521EA45.title: "Chicken Matchmaking"
+	quest.1E310B523930CF1F.quest_desc: [
+		"Steam power. Very Victorian."
+		""
+		"Craft a Steam Engine and a Blaze Burner. The burner needs a live blaze inside, so this waits until you've been to the Nether."
+	]
+	quest.1E310B523930CF1F.title: "Steam"
 	quest.1E4113010C791CC5.quest_desc: [
-		"A wooden crucible melts leaves down into water. Stick a torch underneath and it goes faster."
+		"Leaf Soup: zero stars, would not drink."
+		""
+		"Craft a wooden crucible and fill it with leaves or saplings. They slowly melt into water. Right click it with a bucket to take the water out."
 	]
 	quest.1E4113010C791CC5.title: "Leaf Soup"
+	quest.1F9A5D3CBBC46229.quest_desc: [
+		"Turn spinning into electricity. Thank you, Create."
+		""
+		"Craft a Kinetic Dynamo and connect a Create shaft to it. It turns rotation into power."
+	]
+	quest.1F9A5D3CBBC46229.title: "Spin to Power"
+	quest.207368A731770CFB.quest_desc: [
+		"A pot that turns rocks into lava. What could go wrong."
+		""
+		"Craft an unfired porcelain crucible and smelt it in a furnace. Put it on top of a heat source (a torch works, lava works better) and fill it with cobble. Right click with a bucket to get lava out."
+	]
+	quest.207368A731770CFB.title: "Hot Pot"
+	quest.20A9985FCD542801.quest_desc: [
+		"Purple metal from the End."
+		""
+		"Breed the Draconium crop (End + Diamond) so you never have to go looking for ore. Get 16 Draconium Ingots."
+	]
+	quest.20A9985FCD542801.title: "Draconium"
 	quest.2161E4BA59946777.quest_desc: [
-		"Three."
+		"Three ingots per ore. Smells like oxygen."
+		""
+		"Craft a Purification Chamber. It needs oxygen, which you get by splitting water."
 	]
 	quest.2161E4BA59946777.title: "Purification Chamber"
+	quest.21925FF6DE9FB768.quest_desc: [
+		"Coal, but cooked. It's an upgrade, trust us."
+		""
+		"Put coal in the coke oven. It slowly makes Coal Coke and Creosote. Get 16 Coal Coke."
+	]
 	quest.21925FF6DE9FB768.title: "Coal Coke"
+	quest.223452A0AD8DA2F3.quest_desc: [
+		"Infinite rocks. You are now, technically, rich."
+		""
+		"Build a cobblestone generator with your water and lava. Click the checkmark once it's working."
+	]
+	quest.223452A0AD8DA2F3.title: "Infinite Rocks"
+	quest.22CA0B1A6DFF3725.quest_desc: [
+		"Fire guys. Bring snowballs."
+		""
+		"Kill blazes at a Nether fortress, or breed the Blaze crop. Get 8 Blaze Rods."
+	]
+	quest.22CA0B1A6DFF3725.title: "Blaze Rods"
+	quest.25E97BA07D473622.quest_desc: [
+		"A tiny garden in a jar."
+		""
+		"Craft a Garden Cloche. Plant your best bred crops inside, give it power and water, and it grows them forever."
+	]
+	quest.25E97BA07D473622.title: "Garden Cloche"
 	quest.26BC43AC28354B3D.quest_desc: [
-		"Teach it a recipe once, never craft it by hand again."
+		"Teach it once, never craft by hand again."
+		""
+		"Craft a Pattern Provider and a Crafting Unit. Write patterns, and your ME system crafts stuff for you."
 	]
 	quest.26BC43AC28354B3D.title: "Autocrafting"
 	quest.27E5A184C4AEE1DF.quest_desc: [
-		"Cheap bulk storage. Good for cobble, dirt, all the sieve junk."
+		"For when you have 47 stacks of cobblestone and nowhere to put them."
+		""
+		"Craft 4 Oak Drawers and a Storage Controller. Drawers hold a lot of one item. The controller lets you dump into all of them at once."
 	]
 	quest.27E5A184C4AEE1DF.title: "Drawers"
+	quest.281963B7CBFEDD3A.quest_desc: [
+		"Some of these chickens lay iron. Don't ask how."
+		""
+		"Look up chickens in EMI to see which lays what. Get one, put it in a roost, and click the checkmark once it's laying."
+	]
+	quest.281963B7CBFEDD3A.title: "Chickens"
+	quest.29100D3A78AACD69.quest_desc: [
+		"Now gravel starts coughing up the good stuff."
+		""
+		"Craft an Iron Mesh and put it in your sieve. Gravel now drops diamonds, lapis, redstone, emeralds, and Prosperity Shards."
+	]
+	quest.29100D3A78AACD69.title: "Iron Mesh"
 	quest.29FE83B489869BBE.quest_desc: [
-		"Takes compressed blocks and gives a whole stack's worth of loot per sift. Saves your wrists."
+		"One click, a whole stack. Your wrist says thank you."
+		""
+		"Craft a Compressed Sieve. It only takes compressed blocks (9 of a block crafted together) and gives a lot more per sift."
 	]
 	quest.29FE83B489869BBE.title: "Bigger Sieve"
 	quest.2A2983E5EA06A014.quest_desc: [
-		"Cobble to gravel, gravel to sand, sand to dust. Everything you sift starts here."
+		"Smash things until they're smaller things. Very therapeutic."
+		""
+		"Craft a Wooden Hammer. Breaking cobble with it gives gravel, gravel gives sand, and sand gives dust."
 	]
 	quest.2A2983E5EA06A014.title: "Smash"
 	quest.2AED3FB9C4DAE8A5.quest_desc: [
-		"Two ingots per ore."
+		"Two ingots per ore. The first step of the ore ladder."
+		""
+		"Craft an Enrichment Chamber and put ore chunks in it. Smelt what comes out."
 	]
 	quest.2AED3FB9C4DAE8A5.title: "Enrichment Chamber"
+	quest.2C678BDE14BDA99A.quest_desc: [
+		"Iron grows on sticks now. Physics has left the chat."
+		""
+		"Cross Stone + Coal for the Iron crop. It needs Tertium farmland, so upgrade Prudentium the same way you made it. Collect 8 Iron Essence."
+	]
+	quest.2C678BDE14BDA99A.title: "Iron Grows on Trees Now"
+	quest.2CAC839704610473.quest_desc: [
+		"Fancy clay for fancy people."
+		""
+		"Drop dust into a barrel of water to get clay. Then craft clay with bone meal to get Porcelain Clay. You need 8."
+	]
+	quest.2CAC839704610473.title: "Porcelain"
 	quest.2D7F67DFEBEDFFE4.quest_desc: [
-		"Iron and Glowstone."
+		"Literally farming gold. Your accountant is confused."
+		""
+		"Cross Iron + Glowstone. Grow it and collect 8 Gold Essence."
 	]
 	quest.2D7F67DFEBEDFFE4.title: "Gold"
+	quest.2DD790E495D5A273.quest_desc: [
+		"The base of every RFTools machine."
+		""
+		"Craft a Machine Frame."
+	]
 	quest.2DD790E495D5A273.title: "Machine Frame"
+	quest.2F6D276D36B4BF4E.quest_desc: [
+		"Tiny core, big future."
+		""
+		"Craft 4 Draconium Cores. EMI shows the recipe."
+	]
+	quest.2F6D276D36B4BF4E.title: "Draconium Core"
 	quest.2FFB22C0A92AC872.quest_desc: [
-		"Breed it (Iron and Tin) or sift for it. Breeding is less annoying long term."
+		"A metal nobody had heard of before Mekanism."
+		""
+		"Breed the Osmium crop (Iron + Tin) or sift gravel for osmium pieces. Get 16 Osmium Ingots."
 	]
 	quest.2FFB22C0A92AC872.title: "Osmium"
+	quest.3025E0161DCE44A1.quest_desc: [
+		"Draconium, but woke."
+		""
+		"Fusion craft 4 Awakened Draconium Ingots. It needs dragon hearts and a lot of power."
+	]
 	quest.3025E0161DCE44A1.title: "Awakened Draconium"
+	quest.3054E52D93CA7854.quest_desc: [
+		"The box every Mekanism machine lives in."
+		""
+		"Craft a Steel Casing from steel, glass and osmium."
+	]
+	quest.3054E52D93CA7854.title: "Steel Casing"
 	quest.30638276005CB286.quest_desc: [
-		"Uranium in, a silly amount of power out."
+		"A lot of power. A lot of uranium."
+		""
+		"Craft 36 Basic Reactor blocks, build the reactor, and put uranium in it."
 	]
 	quest.30638276005CB286.title: "Powah Reactor"
+	quest.348E1A34C8F66CED.quest_desc: [
+		"Iron and coke, plus a bit of patience."
+		""
+		"Put iron and Coal Coke in the blast furnace. It's slow, so feed it and go do something else. Get 16 Steel Ingots."
+	]
+	quest.348E1A34C8F66CED.title: "Steel"
+	quest.34D21B3F4CD59637.quest_desc: [
+		"A 3x3x3 oven. Does not make cookies."
+		""
+		"Craft 27 Coke Bricks from clay, brick and sandstone. Build a 3x3x3 cube and hit the middle of a side with the hammer."
+	]
+	quest.34D21B3F4CD59637.title: "Coke Oven"
+	quest.34F5A843C1D23A0F.quest_desc: [
+		"The magic red dust that makes everything work."
+		""
+		"Sift gravel and sand on an iron mesh until you have 32 redstone."
+	]
+	quest.34F5A843C1D23A0F.title: "Redstone"
 	quest.3746D782BA97C332.quest_desc: [
-		"Put it on some leaves and let it spread. Crook the infested leaves for string."
+		"You found a worm in a tree. Congratulations, you're a farmer now."
+		""
+		"Crook leaves until a Silkworm drops. Right click it onto a leaf block. The leaves slowly turn into webby infested leaves and the infestation spreads."
 	]
 	quest.3746D782BA97C332.title: "Worms!"
+	quest.38539B6734AE64E9.quest_desc: [
+		"The building blocks of serious machines."
+		""
+		"Craft 8 Light Engineering Blocks and 8 Heavy Engineering Blocks. Most big IE machines need both."
+	]
 	quest.38539B6734AE64E9.title: "Engineering Blocks"
 	quest.3A1BFFDF85EB4FB7.quest_desc: [
-		"Seriously, it's a good manual. All the multiblock layouts are in there."
+		"RTFM."
+		""
+		"Craft the Engineer's Manual (a book and a lever). Every multiblock layout in this chapter is in there."
 	]
 	quest.3A1BFFDF85EB4FB7.title: "Read the Manual"
+	quest.3AF4E21E7A622029.quest_desc: [
+		"Right clicking crops is not a hobby. Stop it."
+		""
+		"Craft a Harvester. Give it power and it harvests and replants the crops around it."
+	]
+	quest.3AF4E21E7A622029.title: "Stop Clicking Crops"
+	quest.3B7E9F0CBBFDC497.quest_desc: [
+		"Prints circuits. Very high tech."
+		""
+		"Craft an Inscriber. Put presses in it to make processors."
+	]
+	quest.3B7E9F0CBBFDC497.title: "Inscriber"
+	quest.3BED08094D020C6F.quest_desc: [
+		"Falling into the void gets old."
+		""
+		"Craft a Strap and a Basic Coil. EMI shows how they make a jetpack. Charge it before you jump."
+	]
+	quest.3BED08094D020C6F.title: "Jetpack"
 	quest.3DCBDB08B90C2321.quest_desc: [
-		"Gold and Obsidian, on Supremium farmland. Took a while, huh."
+		"Diamonds, farmed. Took a while, huh."
+		""
+		"Cross Gold + Obsidian and grow it on Supremium farmland. Collect 8 Diamond Essence."
 	]
 	quest.3DCBDB08B90C2321.title: "Diamonds, Farmed"
+	quest.3FA6A182C2B40E3B.quest_desc: [
+		"Simpler than gadgets. Still magic."
+		""
+		"Craft any Building Wand. Click a wall and it gets longer. Click the checkmark when you've made one."
+	]
+	quest.3FA6A182C2B40E3B.title: "Building Wands"
 	quest.40E2EF55C70C7B7E.quest_desc: [
-		"That's the book. Infinite power, and you made every bit of it from one tree and some dirt. Nice work."
+		"That's the book. Infinite power, from one tree and some dirt."
+		""
+		"Craft the Creative Energy Cell. You did it. Nice work."
 	]
 	quest.40E2EF55C70C7B7E.title: "Unlimited Power"
+	quest.41DDF6384AE8A872.quest_desc: [
+		"Look smart. Also see numbers."
+		""
+		"Craft Engineer's Goggles. Wear them to see the speed and stress of anything you look at."
+	]
+	quest.41DDF6384AE8A872.title: "Goggles"
 	quest.436C40AF5061F071.quest_desc: [
-		"You'll want a lot more of this than you think. Mesh, wool, the works."
+		"Silk, from worms, from leaves, from one tree. Very sustainable."
+		""
+		"Break fully infested leaves with your crook to get string. Grab 8. You'll need lots more later for meshes and the sieve."
 	]
 	quest.436C40AF5061F071.title: "String"
+	quest.43774C7332FA09A6.quest_desc: [
+		"Wooden hammers break if you look at them wrong."
+		""
+		"Craft an Iron Hammer. It lasts a lot longer and turns cobble into gravel just as fast."
+	]
+	quest.43774C7332FA09A6.title: "A Hammer That Lasts"
+	quest.43CDFE0D36955627.quest_desc: [
+		"Squish."
+		""
+		"Craft a Mechanical Press. Put it above a depot or belt, give it rotation, and it flattens ingots into plates."
+	]
+	quest.43CDFE0D36955627.title: "Press"
 	quest.450FD4F2B4192C24.quest_desc: [
-		"If you're feeling brave. Keep it cool."
+		"If you're feeling brave. Keep it cool. Seriously."
+		""
+		"Craft 16 Fission Reactor Casings. Build the reactor, put coolant in, and never let it overheat."
 	]
 	quest.450FD4F2B4192C24.title: "Fission"
+	quest.458B4CED9E8A57DB.quest_desc: [
+		"Fancy ingots for fancy recipes."
+		""
+		"Craft 8 Enhanced Ender Ingots and 8 Crystaltine Ingots."
+	]
+	quest.458B4CED9E8A57DB.title: "Ender and Crystaltine"
+	quest.46C7849D3C241F65.quest_desc: [
+		"Crunchy magic rocks."
+		""
+		"There's no prosperity ore out here, so sift gravel on an iron mesh or better until you get 4 Prosperity Shards. Save them, the farming chapter needs them for Infusion Crystals."
+	]
+	quest.46C7849D3C241F65.title: "Prosperity Shards"
 	quest.485846BE44FD5A44.quest_desc: [
-		"Hit leaves with this instead of your fist. Way more saplings, and every so often a Silkworm."
+		"Leaves have more to give than your fist lets on."
+		""
+		"Craft a Crook from sticks (look it up in EMI). Break leaves with it for way more saplings, and now and then a Silkworm."
 	]
 	quest.485846BE44FD5A44.title: "Crook"
+	quest.4A1D7E04A792CF08.quest_desc: [
+		"Four ingots per ore. Things are getting chemical."
+		""
+		"Craft a Chemical Injection Chamber. It runs on hydrogen chloride, which comes from mixing hydrogen and chlorine."
+	]
+	quest.4A1D7E04A792CF08.title: "Chemical Injection"
+	quest.4A558E349A316F4E.quest_desc: [
+		"Spinny thing go round."
+		""
+		"Craft a Water Wheel, 8 Shafts and 4 Cogwheels. Place the wheel next to flowing water and it'll start turning."
+	]
+	quest.4A558E349A316F4E.title: "Make It Spin"
+	quest.4A69185969BDB2AE.quest_desc: [
+		"Doubles your ore. Also crushes your spirit if you build it wrong."
+		""
+		"Build the Crusher from the manual, hammer it, and give it power. Click the checkmark when it runs."
+	]
+	quest.4A69185969BDB2AE.title: "Crusher"
+	quest.4A6C1B9CB0C4A205.quest_desc: [
+		"Wires everywhere. Very professional."
+		""
+		"Craft 4 LV Connectors and an LV Capacitor. Put connectors on machines and connect them with LV wire coils."
+	]
 	quest.4A6C1B9CB0C4A205.title: "Wiring It Up"
+	quest.4B3357330892FEBF.quest_desc: [
+		"The big one. Your power bill will notice."
+		""
+		"Build the Arc Furnace from the manual. It needs electrodes and lots of power. Click the checkmark when it makes its first ingot."
+	]
+	quest.4B3357330892FEBF.title: "Arc Furnace"
+	quest.4B6536CECB611480.quest_desc: [
+		"Burn gas, make power. Smells awful."
+		""
+		"Craft a Gas-Burning Generator. Hydrogen or ethylene goes in, power comes out."
+	]
 	quest.4B6536CECB611480.title: "Burning Gas"
 	quest.4C01183E8773242E.quest_desc: [
-		"Finally. Buckets."
+		"Finally, buckets."
+		""
+		"Sift gravel on the flint mesh for iron pieces, craft them into 4 Iron Ore Chunks, and smelt 8 Iron Ingots."
 	]
 	quest.4C01183E8773242E.title: "Iron"
 	quest.4C63A7C2F89BCCB7.quest_desc: [
-		"Swap a whole wall of cobble for something nicer in one go."
+		"Swap a whole wall of cobble for something pretty."
+		""
+		"Craft an Exchanging Gadget. Pick a block, then click the wall you want to swap."
 	]
 	quest.4C63A7C2F89BCCB7.title: "Exchanging Gadget"
+	quest.4CC4DD705132BF8A.quest_desc: [
+		"Science time."
+		""
+		"Craft a Researcher and a Dimlet Workbench. The researcher learns about the world. The workbench turns that into dimlets."
+	]
+	quest.4CC4DD705132BF8A.title: "Research"
 	quest.4CDD192F34DCE968.quest_desc: [
-		"Hunt them, or breed the Wither Skeleton crop (Skeleton and Blaze) and skip the fortress."
+		"Three spooky heads. Collect them all."
+		""
+		"Kill Wither Skeletons in a fortress, or breed the Wither Skeleton crop (Skeleton + Blaze). Get 3 skulls."
 	]
 	quest.4CDD192F34DCE968.title: "Three Skulls"
+	quest.4D1AF2931BD6E782.quest_desc: [
+		"A shiny orb that makes crystals. Very wizard."
+		""
+		"Craft an Energizing Orb and some Energizing Rods. Place the rods near the orb, power them, and put items on the orb."
+	]
+	quest.4D1AF2931BD6E782.title: "Energizing Orb"
+	quest.4D1D4E206C50F7C4.quest_desc: [
+		"One terminal, everything you own. Feels good."
+		""
+		"Craft an ME Controller, a Drive and a Terminal. Put storage cells in the drive and connect everything with cables."
+	]
+	quest.4D1D4E206C50F7C4.title: "ME System"
+	quest.4F3C75DD6E1D3124.quest_desc: [
+		"Little cards that make up a world."
+		""
+		"Craft 16 Empty Dimlets."
+	]
 	quest.4F3C75DD6E1D3124.title: "Dimlets"
+	quest.4F9B565ACD5EF9A4.quest_desc: [
+		"Perfect plant. Ten out of ten. No notes."
+		""
+		"Keep crossing your best plants until any crop hits 10 Growth, 10 Gain and 10 Strength, then click the checkmark. Max Gain means about four times the harvest."
+	]
+	quest.4F9B565ACD5EF9A4.title: "10/10/10"
 	quest.504F80DB7D216741.quest_desc: [
-		"Zinc comes from the sieve like everything else. Mix it with copper over heat."
+		"Zinc is the friend nobody asked for, but brass needs it."
+		""
+		"Sift for zinc and smelt 8 Zinc Ingots. Then mix copper and zinc in a heated basin for 8 Brass Ingots. Heated means a Blaze Burner with a blaze in it under the basin."
 	]
 	quest.504F80DB7D216741.title: "Brass"
 	quest.519B0BE445D0FC9E.quest_desc: [
-		"Bees that make ore combs. Grab a nest, build an advanced hive, go from there."
+		"Bees that make ore. Nature is weird out here."
+		""
+		"Find or craft a bee nest, get some bees into an Advanced Hive, and click the checkmark once it makes a comb."
 	]
 	quest.519B0BE445D0FC9E.title: "Bees"
+	quest.523788D4C64FAF8A.quest_desc: [
+		"Shiny, soft, and mostly used for things that aren't swords."
+		""
+		"Sift gravel (sand helps too) on a flint mesh, craft 4 Gold Ore Chunks and smelt 8 Gold Ingots."
+	]
 	quest.523788D4C64FAF8A.title: "Gold"
 	quest.54DE44FFAE0A9DDE.quest_desc: [
 		"Your inventory is already full, isn't it."
+		""
+		"Craft a Backpack from leather, string and a chest."
 	]
 	quest.54DE44FFAE0A9DDE.title: "Backpack"
+	quest.554F44C18BDBF896.quest_desc: [
+		"The last big ingredient."
+		""
+		"Craft The Ultimate Catalyst on the biggest table. You need a bit of everything from this pack."
+	]
 	quest.554F44C18BDBF896.title: "The Ultimate Catalyst"
+	quest.5589E42289DA6398.quest_desc: [
+		"A barrel full of garbage. Truly the start of every empire."
+		""
+		"Craft an Oak Barrel from planks and slabs. Right click leaves, saplings, rotten flesh or spare food into it. When it's full it slowly composts into a block of dirt. Click to take the dirt out. Make a few, it's slow."
+	]
+	quest.5589E42289DA6398.title: "Rot Barrel"
+	quest.5640B781181552D1.quest_desc: [
+		"You've made a lot of very small rocks. Your mother would be proud."
+		""
+		"Keep hammering. Collect 32 gravel, 32 sand and 16 dust. You'll be sifting all of it."
+	]
+	quest.5640B781181552D1.title: "A Pile of Rubble"
 	quest.57D3D121543C3EB3.quest_desc: [
-		"Earth and Fire make Stone. Earth and Water make Dirt. Earth and Air make Wood."
+		"Stone, dirt and wood. You already have these. Now you have them as a crop. Progress!"
+		""
+		"Cross:"
+		"- Earth + Fire for Stone"
+		"- Earth + Water for Dirt"
+		"- Earth + Air for Wood"
+		""
+		"Grow each one and get one of each essence."
 	]
 	quest.57D3D121543C3EB3.title: "Stone, Dirt and Wood"
+	quest.58E475D1AD14792D.quest_desc: [
+		"Grind it into powder. Grind everything into powder."
+		""
+		"Craft a Millstone, give it rotation, and right click things into it. It grinds gravel and ores into smaller stuff."
+	]
 	quest.58E475D1AD14792D.title: "Millstone"
+	quest.58FEDA376A383F68.quest_desc: [
+		"Nosy plant science."
+		""
+		"Craft a Seed Analyzer and a Journal. Put a seed in the analyzer to see its stats. Growth, Gain and Strength matter most early. Cross two good parents and the kids can come out better. 10 is the max."
+	]
+	quest.58FEDA376A383F68.title: "Know Your Seeds"
+	quest.5AA6D7750D177A7D.quest_desc: [
+		"Absurd power. Can also delete a good chunk of your base."
+		""
+		"Craft 4 Reactor Stabilizers and a Reactor Injector. Build it far from anything you care about."
+	]
+	quest.5AA6D7750D177A7D.title: "Draconic Reactor"
+	quest.5C83CFB66FBDC49E.quest_desc: [
+		"Ctrl C, Ctrl V. For houses."
+		""
+		"Craft a Copy-Paste Gadget. Copy a build, then paste it somewhere else."
+	]
 	quest.5C83CFB66FBDC49E.title: "Copy Paste"
+	quest.5CFE979B8D29AEC3.quest_desc: [
+		"A box full of power."
+		""
+		"Craft a Basic Energy Cube. Put it between your generator and your machines to store spare power."
+	]
 	quest.5CFE979B8D29AEC3.title: "Battery"
 	quest.5D98E4F8A6EEA310.quest_desc: [
 		"Your first diamond came out of a pile of gravel. Don't think about it too hard."
+		""
+		"Sift gravel on an iron mesh. You'll get one eventually."
 	]
 	quest.5D98E4F8A6EEA310.title: "Shiny"
+	quest.5DDFADC84C2BCE64.quest_desc: [
+		"Flight on RF, and a shield that actually works."
+		""
+		"Fusion craft a Wyvern Chestpiece."
+	]
+	quest.5DDFADC84C2BCE64.title: "Wyvern Chestpiece"
+	quest.5EBD18A2C5A0C832.quest_desc: [
+		"Like the coke oven but angrier."
+		""
+		"Craft 27 Blast Bricks (nether brick, brick, magma). Build a 3x3x3 cube and hammer it."
+	]
+	quest.5EBD18A2C5A0C832.title: "Blast Furnace"
+	quest.5FCAC87B81E8A18F.quest_desc: [
+		"Yes, you can farm nether stars. No, it isn't fair."
+		""
+		"The Nether Star seed is crafted, not bred (EMI has the recipe, and yes, it wants a star). Grow it and harvest a Nether Star Shard."
+	]
+	quest.5FCAC87B81E8A18F.title: "Nether Star Crop"
+	quest.5FE477F1F1098F1D.quest_desc: [
+		"The machine that makes planets."
+		""
+		"Craft a Dimension Builder."
+	]
+	quest.5FE477F1F1098F1D.title: "Dimension Builder"
+	quest.600BCFCF026C422D.quest_desc: [
+		"Inferium, but better and more green."
+		""
+		"Craft 4 Inferium Essence with the Infusion Crystal to make Prudentium Essence. Make 16, and craft 4 Prudentium Farmland."
+	]
+	quest.600BCFCF026C422D.title: "Prudentium"
+	quest.611DBEFFFE7B7245.quest_desc: [
+		"Crafting table, but huge and slightly unhinged."
+		""
+		"Craft 4 Mechanical Crafters. Put them in a grid, connect them, and give them rotation to craft big recipes automatically."
+	]
 	quest.611DBEFFFE7B7245.title: "Big Crafting"
+	quest.61C65D18BD7B9CA0.quest_desc: [
+		"Let a machine click for you. You've earned it."
+		""
+		"Craft a Mechanical Sieve. It runs on FE, so you'll need power from a later chapter to actually run it. Feed it with a hopper or pipe."
+	]
+	quest.61C65D18BD7B9CA0.title: "Let a Machine Do It"
 	quest.626BCEE867A9BFB4.quest_desc: [
-		"Eight essence around a wheat seed. Every other resource seed in this pack has to be bred. No shortcuts."
+		"The only seed in this pack you're allowed to craft. Enjoy it."
+		""
+		"Put 8 Inferium Essence around a Wheat Seed in a crafting table. Make 2. Every other resource seed has to be bred."
 	]
 	quest.626BCEE867A9BFB4.title: "The Only Seed You Can Craft"
+	quest.62B5B7CC58F091F7.quest_desc: [
+		"Hit things until they become machines. Engineering!"
+		""
+		"Craft an Engineer's Hammer. Build a multiblock from the manual and hit it with the hammer to form it."
+	]
+	quest.62B5B7CC58F091F7.title: "Engineer's Hammer"
+	quest.6366965A242C88A5.quest_desc: [
+		"A world costs power every second, forever."
+		""
+		"Craft an Advanced Dimensional Cell. If your power runs out, the dimension dies."
+	]
+	quest.6366965A242C88A5.title: "Feeding It"
+	quest.646ECEEB0B7B8EBC.quest_desc: [
+		"Green goo that falls out of monsters. Lovely."
+		""
+		"Mobs sometimes drop Inferium Essence, about one in five kills. Build a dark spot for mobs to spawn and get 16. You can also get a little from sifting dirt."
+	]
+	quest.646ECEEB0B7B8EBC.title: "Inferium"
+	quest.65F67254FB37FF12.quest_desc: [
+		"Getting serious now."
+		""
+		"Use fusion crafting to make a Wyvern Core. It needs Draconium Cores and a Dragon Heart."
+	]
 	quest.65F67254FB37FF12.title: "Wyvern Core"
+	quest.661E313AF13F27D0.quest_desc: [
+		"Fancy crops want fancy dirt."
+		""
+		"Craft 8 Inferium Farmland (farmland with inferium essence). Higher tier crops grow faster on their own tier of farmland."
+	]
+	quest.661E313AF13F27D0.title: "Proper Farmland"
+	quest.68EA18DAD19C4C69.quest_desc: [
+		"Upgrade time. String was cute."
+		""
+		"Craft a Flint Mesh and swap it into your sieve. Sift gravel to get ore pieces. Four pieces make an ore chunk, and the chunk smelts into an ingot."
+	]
+	quest.68EA18DAD19C4C69.title: "Flint Mesh"
 	quest.6C245B34B62AE586.quest_desc: [
-		"Water on one side, lava on the other. Same trick as always, you just have to make both yourself first."
+		"Rocks. The most exciting thing you will own for the next hour."
+		""
+		"Water next to lava makes cobble, same as always. Water comes from the wooden crucible and lava from the porcelain one, so check those quests if you're stuck. Mine 64 cobble."
 	]
 	quest.6C245B34B62AE586.title: "Cobble"
+	quest.6C6175AC0DB7A24C.quest_desc: [
+		"Tiny brains for your big computer."
+		""
+		"Use the Inscriber to make a Logic, Calculation and Engineering Processor."
+	]
 	quest.6C6175AC0DB7A24C.title: "Processors"
 	quest.6CBD453C3486F3D1.quest_desc: [
-		"Wood and Fire make Coal. Wood and Dirt make Nature."
+		"Coal and Nature. Both are just fancy wood, really."
+		""
+		"Cross:"
+		"- Wood + Fire for Coal"
+		"- Wood + Dirt for Nature"
+		""
+		"Grow them on Prudentium farmland and get one essence of each."
 	]
 	quest.6CBD453C3486F3D1.title: "Coal and Nature"
 	quest.6EA49059B20398E8.quest_desc: [
-		"Cross inferium with normal crops:"
+		"The four elements. Very mystical. Very farm."
+		""
+		"Cross Inferium with normal crops:"
 		"- Wheat for Air"
 		"- Potato for Earth"
 		"- Sugar Cane for Water"
 		"- Beetroot for Fire"
 		""
-		"Everything else comes from these. EMI shows every cross if you look up a seed."
+		"Grow one of each and collect the essence. Look up any seed in EMI to see every cross."
 	]
 	quest.6EA49059B20398E8.title: "The Elements"
+	quest.6EFC1F8B234A8281.quest_desc: [
+		"A crystal that upgrades goo into better goo."
+		""
+		"Craft an Infusion Crystal with your diamond, Prosperity Shards and Inferium Essence. It's reusable, so you only need one for a while."
+	]
+	quest.6EFC1F8B234A8281.title: "Infusion Crystal"
+	quest.702159AF05644A9F.quest_desc: [
+		"Very precise. Very fiddly. Very worth it."
+		""
+		"Make a Precision Mechanism with Sequenced Assembly: a gold plate on a belt with a deployer, press and saw. EMI shows the steps."
+	]
+	quest.702159AF05644A9F.title: "Precision Mechanism"
+	quest.729C578FA9A0A350.quest_desc: [
+		"You started on one tree. Now you're making planets."
+		""
+		"Put dimlets together and build a dimension. Get a Realized Dimension Tab."
+	]
+	quest.729C578FA9A0A350.title: "A World of Your Own"
+	quest.73ABDD82B3B8728E.quest_desc: [
+		"A fan. In a box. Somehow the most useful thing in this chapter."
+		""
+		"Craft an Encased Fan. Blow through water to wash items, through lava to smelt them, through fire to smoke them. Bulk washing crushed gravel is great."
+	]
+	quest.73ABDD82B3B8728E.title: "Fans"
 	quest.774AB65FFC3B9B1B.quest_desc: [
-		"Don't fight it next to your base."
+		"Don't fight it next to your base. Seriously."
+		""
+		"Put 4 soul sand in a T shape and 3 Wither Skeleton Skulls on top. Bring good armor, potions and food. Kill it."
 	]
 	quest.774AB65FFC3B9B1B.title: "The Wither"
+	quest.78CFB78349AEA7B2.quest_desc: [
+		"The biggest little core yet."
+		""
+		"Fusion craft an Awakened Core."
+	]
 	quest.78CFB78349AEA7B2.title: "Draconic Core"
+	quest.78F893527D93FE5D.quest_desc: [
+		"Pipes. Item goes in, item comes out."
+		""
+		"Craft 16 Item Pipes and 16 Energy Pipes. Hook up your machines and stop carrying stuff by hand."
+	]
+	quest.78F893527D93FE5D.title: "Pipes"
+	quest.796511A11EE85F17.quest_desc: [
+		"Into the void. Fitting, really."
+		""
+		"Find or build an End Portal and go through it."
+	]
 	quest.796511A11EE85F17.title: "The End"
+	quest.7A992470E2A7ECC0.quest_desc: [
+		"One tree. A bit of dirt. That's the whole world, and you're in charge of it now. Good luck."
+		""
+		"Before you punch that tree, get saplings out of its leaves. Lose the tree with no sapling and you're starting over."
+		""
+		"The book reads left to right. Finishing a quest opens the next ones. Faded quests are optional. Click the checkmark to claim some bread."
+	]
+	quest.7A992470E2A7ECC0.title: "Well, Here We Are"
+	quest.7C78618FDB6181BF.quest_desc: [
+		"The best chestpiece around. You look great."
+		""
+		"Fusion craft a Draconic Chestpiece."
+	]
+	quest.7C78618FDB6181BF.title: "Draconic Chestpiece"
+	quest.7CF37A44000B9D83.quest_desc: [
+		"Every block of this was once a leaf. Think about that while you stand on it."
+		""
+		"Collect 32 dirt from your barrels. Use some to make the island bigger so you stop falling off it."
+	]
+	quest.7CF37A44000B9D83.title: "Room to Breathe"
 	quest.7D042E0B7C9757A1.quest_desc: [
-		"Bigger crafting tables for bigger recipes."
+		"Bigger tables for bigger recipes."
+		""
+		"Craft 8 Black Iron Ingots. Then make the bigger crafting tables."
 	]
 	quest.7D042E0B7C9757A1.title: "Extended Crafting"
-	quest.814E2854DB5DD399.quest_desc: [
-		"Plates, rods, gears. Everything wants plates."
-	]
-	quest.814E2854DB5DD399.title: "Metal Press"
-	quest.83FE9795096BB208.title: "Mixer"
-	quest.84AF2DEDCF10AD5B.quest_desc: [
-		"A core in the middle, injectors around it. Most of Draconic gets made here."
-	]
-	quest.84AF2DEDCF10AD5B.title: "Fusion Crafting"
-	quest.84CABDCDF8372ACF.quest_desc: [
-		"Plant on sticks, not dirt. Click an empty stick with another stick to make a cross. Two grown plants next to a cross can make a baby there. Sometimes it's a new plant."
-	]
-	quest.84CABDCDF8372ACF.title: "Crop Sticks"
-	quest.888215DD3C16256C.quest_desc: [
-		"Bring a bucket of water. Oh wait."
-	]
-	quest.888215DD3C16256C.title: "The Nether"
-	quest.8A146985289B8F56.quest_desc: [
-		"This is going to be your best friend for a while. Dirt, gravel, sand and dust all have stuff hiding in them."
+	quest.7E30537FAEAF8492.quest_desc: [
+		"Orange iron. Still useful."
 		""
-		"String mesh for dirt to start. Better meshes find better loot."
+		"Same trick as iron: sift gravel on a flint mesh, craft copper pieces into 4 chunks, smelt 8 Copper Ingots."
 	]
-	quest.8A146985289B8F56.title: "The Sieve"
-	quest.8CB32B2444BD6B27.title: "Dimensional Shards"
-	quest.8D6C8704C4AA6E2D.title: "Crystals"
-	quest.8F33ADE6B8C5ED5A.quest_desc: [
-		"You'll want the heart for later."
-	]
-	quest.8F33ADE6B8C5ED5A.title: "The Dragon"
-	quest.9395D414C52007AE.quest_desc: [
-		"Five ingots per ore. It's a lot of machines and a lot of pipes. Totally worth it."
-	]
-	quest.9395D414C52007AE.title: "Five"
-	quest.956136EC279BD56C.quest_desc: [
-		"It's in the End, on its own island. It hits very hard. Bring the Draconic armor."
-	]
-	quest.956136EC279BD56C.title: "Chaos Guardian"
-	quest.956CDB4BC3C6BA80.quest_desc: [
-		"Walls, floors and pillars from whatever's in your inventory. Your island is about to get a lot bigger."
-	]
-	quest.956CDB4BC3C6BA80.title: "Building Gadget"
-	quest.9D519FA55521EA45.quest_desc: [
-		"Put two chickens in the breeder and see what comes out. Better chickens need better parents."
-	]
-	quest.9D519FA55521EA45.title: "Chicken Matchmaking"
-	quest.9E310B523930CF1F.quest_desc: [
-		"Blaze burners need an actual blaze inside. That has to wait until you get to the Nether."
-	]
-	quest.9E310B523930CF1F.title: "Steam"
-	quest.9F9A5D3CBBC46229.quest_desc: [
-		"Bolt this onto a Create shaft and you've got electricity."
-	]
-	quest.9F9A5D3CBBC46229.title: "Spin to Power"
-	quest.A07368A731770CFB.quest_desc: [
-		"Bake the unfired one in a furnace. Fill it with cobble and set it over something hot (a torch works, lava works better)."
-	]
-	quest.A07368A731770CFB.title: "Hot Pot"
-	quest.A0A9985FCD542801.quest_desc: [
-		"Breed the Draconium crop (End and Diamond) so you never have to go looking for it."
-	]
-	quest.A0A9985FCD542801.title: "Draconium"
-	quest.A23452A0AD8DA2F3.quest_desc: [
-		"Build a cobble generator and tick this once it's running. Congrats, you're no longer poor."
-	]
-	quest.A23452A0AD8DA2F3.title: "Infinite Rocks"
-	quest.A2CA0B1A6DFF3725.title: "Blaze Rods"
-	quest.A5E97BA07D473622.quest_desc: [
-		"Grows a plant in a box with power and water. Good for your best bred crops."
-	]
-	quest.A5E97BA07D473622.title: "Garden Cloche"
-	quest.A81963B7CBFEDD3A.quest_desc: [
-		"Some of these chickens lay iron. Don't ask. They have stats just like your crops, and you can check them the same way. Tick this when you've got a roost running."
-	]
-	quest.A81963B7CBFEDD3A.title: "Chickens"
-	quest.A9100D3A78AACD69.quest_desc: [
-		"Now gravel starts coughing up diamonds, lapis, redstone and emeralds. Also Prosperity Shards, which you'll need later for farming."
-	]
-	quest.A9100D3A78AACD69.title: "Iron Mesh"
-	quest.AC678BDE14BDA99A.quest_desc: [
-		"Well, on sticks. Stone and Coal. You'll need Tertium farmland for it."
-	]
-	quest.AC678BDE14BDA99A.title: "Iron Grows on Trees Now"
-	quest.ACAC839704610473.quest_desc: [
-		"Clay plus bone meal. You get clay by dropping dust into a barrel of water."
-	]
-	quest.ACAC839704610473.title: "Porcelain"
-	quest.AF6D276D36B4BF4E.title: "Draconium Core"
-	quest.B054E52D93CA7854.title: "Steel Casing"
-	quest.B48E1A34C8F66CED.quest_desc: [
-		"Iron and coke, and a bit of patience."
-	]
-	quest.B48E1A34C8F66CED.title: "Steel"
-	quest.B4D21B3F4CD59637.quest_desc: [
-		"3x3x3 of coke bricks. Coal goes in, coal coke and creosote come out."
-	]
-	quest.B4D21B3F4CD59637.title: "Coke Oven"
-	quest.B4F5A843C1D23A0F.title: "Redstone"
-	quest.BAF4E21E7A622029.title: "Stop Clicking Crops"
-	quest.BB7E9F0CBBFDC497.title: "Inscriber"
-	quest.BBED08094D020C6F.quest_desc: [
-		"Falling into the void gets old. This helps."
-	]
-	quest.BBED08094D020C6F.title: "Jetpack"
-	quest.BFA6A182C2B40E3B.quest_desc: [
-		"Simpler than gadgets. Click a wall, it gets longer."
-	]
-	quest.BFA6A182C2B40E3B.title: "Building Wands"
-	quest.C1DDF6384AE8A872.quest_desc: [
-		"Shows you speed and stress when you look at stuff. Make these, trust me."
-	]
-	quest.C1DDF6384AE8A872.title: "Goggles"
-	quest.C3774C7332FA09A6.quest_desc: [
-		"Wooden hammers break if you look at them wrong."
-	]
-	quest.C3774C7332FA09A6.title: "A Hammer That Lasts"
-	quest.C3CDFE0D36955627.title: "Press"
-	quest.C58B4CED9E8A57DB.title: "Ender and Crystaltine"
-	quest.C6C7849D3C241F65.quest_desc: [
-		"Rare drop from gravel on an iron mesh or better. There's no prosperity ore out here, so this is the only way. Hang onto them, the farming chapter needs them for Infusion Crystals."
-	]
-	quest.C6C7849D3C241F65.title: "Prosperity Shards"
-	quest.CA1D7E04A792CF08.quest_desc: [
-		"Four."
-	]
-	quest.CA1D7E04A792CF08.title: "Chemical Injection"
-	quest.CA558E349A316F4E.title: "Make It Spin"
-	quest.CA69185969BDB2AE.quest_desc: [
-		"Build and form it. Doubles your ore."
-	]
-	quest.CA69185969BDB2AE.title: "Crusher"
-	quest.CB3357330892FEBF.quest_desc: [
-		"The big one. Alloys and better ore processing. Uses a lot of power, so build your grid first."
-	]
-	quest.CB3357330892FEBF.title: "Arc Furnace"
-	quest.CCC4DD705132BF8A.quest_desc: [
-		"Collect knowledge from the world and turn it into dimlets. Dimlets are the ingredients of a dimension."
-	]
-	quest.CCC4DD705132BF8A.title: "Research"
-	quest.CD1AF2931BD6E782.quest_desc: [
-		"Powah's crafting station. Power goes into the rods, items go on the orb, crystals come out."
-	]
-	quest.CD1AF2931BD6E782.title: "Energizing Orb"
-	quest.CD1D4E206C50F7C4.quest_desc: [
-		"One terminal, everything you own. Feels good."
-	]
-	quest.CD1D4E206C50F7C4.title: "ME System"
-	quest.CF9B565ACD5EF9A4.quest_desc: [
-		"Get any crop to 10 Growth, 10 Gain and 10 Strength. Max Gain roughly quadruples what you harvest. Worth the effort."
-	]
-	quest.CF9B565ACD5EF9A4.title: "10/10/10"
-	quest.D589E42289DA6398.quest_desc: [
-		"Throw leaves, saplings and old food in here and wait. You get dirt. It's slow, so make a few."
-	]
-	quest.D589E42289DA6398.title: "Rot Barrel"
-	quest.D640B781181552D1.title: "A Pile of Rubble"
-	quest.D8FEDA376A383F68.quest_desc: [
-		"Shows the six stats on a seed. Growth, Gain and Strength are the ones you care about early. Cross good parents and the kids can come out better. 10 is the cap."
-	]
-	quest.D8FEDA376A383F68.title: "Know Your Seeds"
-	quest.DAA6D7750D177A7D.quest_desc: [
-		"Absurd power. It can also delete a good chunk of your base if you get it wrong. Build it far away."
-	]
-	quest.DAA6D7750D177A7D.title: "Draconic Reactor"
-	quest.DDDFADC84C2BCE64.quest_desc: [
-		"Flight on RF, and a shield that actually works."
-	]
-	quest.DDDFADC84C2BCE64.title: "Wyvern Chestpiece"
-	quest.DEBD18A2C5A0C832.title: "Blast Furnace"
-	quest.DFCAC87B81E8A18F.quest_desc: [
-		"Yes, you can farm nether stars. These crops are crafted normally, not bred."
-	]
-	quest.DFCAC87B81E8A18F.title: "Nether Star Crop"
-	quest.DFE477F1F1098F1D.title: "Dimension Builder"
-	quest.E00BCFCF026C422D.title: "Prudentium"
-	quest.E1C65D18BD7B9CA0.quest_desc: [
-		"Runs on FE. You won't have proper power for a bit, but it's worth knowing this exists."
-	]
-	quest.E1C65D18BD7B9CA0.title: "Let a Machine Do It"
-	quest.E2B5B7CC58F091F7.quest_desc: [
-		"Build a multiblock, whack it with this, and it forms."
-	]
-	quest.E2B5B7CC58F091F7.title: "Engineer's Hammer"
-	quest.E366965A242C88A5.quest_desc: [
-		"A dimension drains power every tick, forever. If your factory can't keep up, the world dies."
-	]
-	quest.E366965A242C88A5.title: "Feeding It"
-	quest.E46ECEEB0B7B8EBC.quest_desc: [
-		"Mobs drop it sometimes, roughly one in five kills. You can also get the odd bit from sifting dirt, but a dark mob platform is a lot faster."
-	]
-	quest.E46ECEEB0B7B8EBC.title: "Inferium"
-	quest.E61E313AF13F27D0.quest_desc: [
-		"Better crops sulk on regular dirt. Each tier wants its own farmland."
-	]
-	quest.E61E313AF13F27D0.title: "Proper Farmland"
-	quest.E8EA18DAD19C4C69.quest_desc: [
-		"Swap the string mesh for this and run gravel through. You'll start getting little ore pieces. Four pieces make a chunk, smelt the chunk."
-	]
-	quest.E8EA18DAD19C4C69.title: "Flint Mesh"
-	quest.EEFC1F8B234A8281.quest_desc: [
-		"Diamond in the middle, prosperity shards and inferium around it. Lets you upgrade essence to the next tier."
-	]
-	quest.EEFC1F8B234A8281.title: "Infusion Crystal"
-	quest.F02159AF05644A9F.title: "Precision Mechanism"
-	quest.F29C578FA9A0A350.quest_desc: [
-		"You started on one tree. Now you're making planets."
-	]
-	quest.F29C578FA9A0A350.title: "A World of Your Own"
-	quest.F3ABDD82B3B8728E.quest_desc: [
-		"Blow through water to wash things, through lava to cook them. Bulk washing gravel is the big one here."
-	]
-	quest.F3ABDD82B3B8728E.title: "Fans"
-	quest.F8F893527D93FE5D.title: "Pipes"
-	quest.FA992470E2A7ECC0.quest_desc: [
-		"One tree. A bit of dirt. That's the whole world for now."
+	quest.7E30537FAEAF8492.title: "Copper"
+	quest.7F0309598260C9A1.quest_desc: [
+		"Fly on power instead of XP. Classy."
 		""
-		"Don't punch the tree yet. Seriously. Get some saplings out of it first, or you'll be starting over."
-		""
-		"The book goes left to right. Quests open up as you finish the ones before them, and the faded ones are optional."
+		"Craft the MekaSuit Bodyarmor. Add a Gravitational Modulating Unit and you can fly as long as it's charged."
 	]
-	quest.FA992470E2A7ECC0.title: "Well, Here We Are"
-	quest.FC78618FDB6181BF.title: "Draconic Chestpiece"
-	quest.FCF37A44000B9D83.quest_desc: [
-		"Enough to stop worrying about falling off the edge."
-	]
-	quest.FCF37A44000B9D83.title: "Room to Breathe"
-	quest.FE30537FAEAF8492.title: "Copper"
-	quest.FF0309598260C9A1.quest_desc: [
-		"Add a Gravitational Modulating Unit and you can fly on power instead of XP."
-	]
-	quest.FF0309598260C9A1.title: "MekaSuit"
+	quest.7F0309598260C9A1.title: "MekaSuit"
 }

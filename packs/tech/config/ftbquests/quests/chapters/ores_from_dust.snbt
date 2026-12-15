@@ -6,7 +6,7 @@
 	icon: {
 		id: "exdeorum:iron_ore_chunk"
 	}
-	id: "FA368C212343BD20"
+	id: "7A368C212343BD20"
 	images: [
 		{
 			height: 2.4d
@@ -32,9 +32,9 @@
 	quests: [
 		{
 			dependencies: [
-				"8A146985289B8F56"
+				"0A146985289B8F56"
 			]
-			id: "E8EA18DAD19C4C69"
+			id: "68EA18DAD19C4C69"
 			shape: "hexagon"
 			tasks: [
 				{
@@ -51,7 +51,7 @@
 		}
 		{
 			dependencies: [
-				"E8EA18DAD19C4C69"
+				"68EA18DAD19C4C69"
 			]
 			id: "4C01183E8773242E"
 			rewards: [
@@ -64,7 +64,7 @@
 			tasks: [
 				{
 					count: 4L
-					id: "8AFAD72E8497E943"
+					id: "0AFAD72E8497E943"
 					item: {
 						count: 1
 						id: "exdeorum:iron_ore_chunk"
@@ -86,9 +86,9 @@
 		}
 		{
 			dependencies: [
-				"E8EA18DAD19C4C69"
+				"68EA18DAD19C4C69"
 			]
-			id: "FE30537FAEAF8492"
+			id: "7E30537FAEAF8492"
 			tasks: [
 				{
 					count: 4L
@@ -114,13 +114,13 @@
 		}
 		{
 			dependencies: [
-				"E8EA18DAD19C4C69"
+				"68EA18DAD19C4C69"
 			]
 			id: "523788D4C64FAF8A"
 			tasks: [
 				{
 					count: 4L
-					id: "F5533526147720E3"
+					id: "75533526147720E3"
 					item: {
 						count: 1
 						id: "exdeorum:gold_ore_chunk"
@@ -129,7 +129,7 @@
 				}
 				{
 					count: 8L
-					id: "F54BB4B3241286A7"
+					id: "754BB4B3241286A7"
 					item: {
 						count: 1
 						id: "minecraft:gold_ingot"
@@ -144,11 +144,11 @@
 			dependencies: [
 				"4C01183E8773242E"
 			]
-			id: "A9100D3A78AACD69"
+			id: "29100D3A78AACD69"
 			shape: "hexagon"
 			tasks: [
 				{
-					id: "CFBC28D181F64886"
+					id: "4FBC28D181F64886"
 					item: {
 						count: 1
 						id: "exdeorum:iron_mesh"
@@ -163,7 +163,7 @@
 			dependencies: [
 				"4C01183E8773242E"
 			]
-			id: "C3774C7332FA09A6"
+			id: "43774C7332FA09A6"
 			tasks: [
 				{
 					id: "37659172FFE90E9D"
@@ -179,13 +179,13 @@
 		}
 		{
 			dependencies: [
-				"A9100D3A78AACD69"
+				"29100D3A78AACD69"
 			]
-			id: "B4F5A843C1D23A0F"
+			id: "34F5A843C1D23A0F"
 			tasks: [
 				{
 					count: 32L
-					id: "A1C887AAEDB501DB"
+					id: "21C887AAEDB501DB"
 					item: {
 						count: 1
 						id: "minecraft:redstone"
@@ -198,7 +198,7 @@
 		}
 		{
 			dependencies: [
-				"A9100D3A78AACD69"
+				"29100D3A78AACD69"
 			]
 			id: "5D98E4F8A6EEA310"
 			rewards: [
@@ -210,7 +210,7 @@
 			]
 			tasks: [
 				{
-					id: "85724EF369E14309"
+					id: "05724EF369E14309"
 					item: {
 						count: 1
 						id: "minecraft:diamond"
@@ -223,13 +223,13 @@
 		}
 		{
 			dependencies: [
-				"A9100D3A78AACD69"
+				"29100D3A78AACD69"
 			]
-			id: "C6C7849D3C241F65"
+			id: "46C7849D3C241F65"
 			tasks: [
 				{
 					count: 4L
-					id: "E41502A0A28B246C"
+					id: "641502A0A28B246C"
 					item: {
 						count: 1
 						id: "mysticalagriculture:prosperity_shard"
@@ -242,13 +242,13 @@
 		}
 		{
 			dependencies: [
-				"A9100D3A78AACD69"
+				"29100D3A78AACD69"
 			]
 			id: "29FE83B489869BBE"
 			optional: true
 			tasks: [
 				{
-					id: "FAC68AB271E7EC09"
+					id: "7AC68AB271E7EC09"
 					item: {
 						count: 1
 						id: "exdeorum:oak_compressed_sieve"
@@ -261,13 +261,13 @@
 		}
 		{
 			dependencies: [
-				"B4F5A843C1D23A0F"
+				"34F5A843C1D23A0F"
 			]
-			id: "E1C65D18BD7B9CA0"
+			id: "61C65D18BD7B9CA0"
 			shape: "gear"
 			tasks: [
 				{
-					id: "DF6BBDF3BD2C735C"
+					id: "5F6BBDF3BD2C735C"
 					item: {
 						count: 1
 						id: "exdeorum:mechanical_sieve"

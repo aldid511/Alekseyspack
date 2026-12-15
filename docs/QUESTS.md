@@ -3,7 +3,7 @@
 The FTB Quests files in `packs/tech/config/ftbquests/quests/` are generated. Don't edit them by hand
 (or in-game) and commit, because the next generate overwrites them.
 
-1. Edit the chapters in `scripts/quests/book.py`.
+1. Edit the chapters in `scripts/quests/book.py`, and the quest descriptions in `scripts/quests/text.py` (every quest needs one: a bit funny, but it must say how to finish the quest).
 2. Run `python3 scripts/gen-quests.py`.
 3. Commit both (quest text lives in `lang/en_us.snbt`), then run `packwiz refresh` in `packs/tech` (the Sync mods action also does this).
 
@@ -35,3 +35,7 @@ Renaming a key or a chapter file name gives the quest a new id and players lose 
 - `scripts/quests/pixelart.py` draws the chapter banners and labels in a built-in 5x7 pixel font. The generator
   writes them to `packs/tech/kubejs/assets/alekseyspack/textures/quests/`, which KubeJS loads as a resource pack.
 - To use your own picture instead, drop a PNG in that folder and add it to the chapter's images in the generator.
+
+## Quest ids
+
+FTB Quests 2101.1.x reads ids with `Long.parseLong(hex, 16)`, so an id starting with 8-F fails to parse and the quest silently gets a random id. Its title and description in `lang/en_us.snbt` then never match, and it shows as "Unnamed" (or the item's name). `gen-quests.py` keeps the top bit clear for this reason.
