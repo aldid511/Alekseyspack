@@ -3,6 +3,8 @@ package dev.aleksey.hordes;
 import dev.aleksey.hordes.defense.DefenseBlock;
 import dev.aleksey.hordes.defense.DefenseBlockEntity;
 import dev.aleksey.hordes.defense.DefenseKind;
+import dev.aleksey.hordes.repair.RepairKitItem;
+import dev.aleksey.hordes.repair.RepairTier;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
@@ -45,6 +47,16 @@ public final class ModRegistry {
         }
     }
 
+    /** Repair kits, one per tier. */
+    public static final Map<RepairTier, DeferredItem<RepairKitItem>> REPAIR_KITS = new EnumMap<>(RepairTier.class);
+
+    static {
+        for (RepairTier tier : RepairTier.values()) {
+            REPAIR_KITS.put(tier, ITEMS.register(tier.itemId(),
+                    () -> new RepairKitItem(tier, new net.minecraft.world.item.Item.Properties().stacksTo(1))));
+        }
+    }
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DefenseBlockEntity>> DEFENSE_BE =
             BLOCK_ENTITIES.register("defense", () -> BlockEntityType.Builder.of(DefenseBlockEntity::new,
                     DEFENSE_BLOCKS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
@@ -53,7 +65,10 @@ public final class ModRegistry {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.alekseyshordes"))
                     .icon(() -> DEFENSE_ITEMS.get(DefenseKind.HOME).get().getDefaultInstance())
-                    .displayItems((params, out) -> DEFENSE_ITEMS.values().forEach(i -> out.accept(i.get())))
+                    .displayItems((params, out) -> {
+                        DEFENSE_ITEMS.values().forEach(i -> out.accept(i.get()));
+                        REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
+                    })
                     .build());
 
     private ModRegistry() {}
