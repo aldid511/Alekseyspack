@@ -1,0 +1,26 @@
+{
+  // All the structures that should be generated.
+  // A list with all possible structures can be found in config/skyblockbuilder/data/structures.txt
+  // WARNING: This only works for vanilla dimensions (Overworld, Nether, End), or ones that were created using the Skyblock Builder structure
+  "structuresToGenerate": {
+    "allow_list": true,
+    "elements": [
+      "minecraft:fortress"
+    ]
+  },
+
+  // All the features that should be generated.
+  // A list with all possible structures can be found in config/skyblockbuilder/data/features.txt
+  // INFO: The two default values are required for the obsidian towers in end. If this is missing, they will be first generated when respawning the dragon.
+  // WARNING: Some features like trees need special surface!
+  // WARNING: This only works for vanilla dimensions (Overworld, Nether, End), or ones that were created using the Skyblock Builder structure
+  // Alekseyspack: Draconic Evolution's chaos islands (Chaos Guardian) are added, since the outer End is otherwise empty.
+  "featuresToGenerate": {
+    "allow_list": true,
+    "elements": [
+      "minecraft:end_spike",
+      "minecraft:end_gateway_return",
+      "draconicevolution:chaos_island"
+    ]
+  }
+}

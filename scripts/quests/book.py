@@ -33,6 +33,16 @@ def check():
     return {"type": "checkmark"}
 
 
+def consume(id, count=1):
+    """Item task that takes the items away when the quest completes."""
+    return {"type": "item", "id": id, "count": count, "consume": True}
+
+
+def command(cmd):
+    """Reward that runs a command as the player (permission level 2)."""
+    return {"type": "command", "command": cmd}
+
+
 def kill(entity, count=1):
     return {"type": "kill", "entity": entity, "count": count}
 
@@ -148,7 +158,7 @@ c += [
     Q("press", "Press", [item(f"{CR}:mechanical_press")], ["water_wheel"]),
     Q("fan", "Fans", [item(f"{CR}:encased_fan")], ["water_wheel"]),
     Q("millstone", "Millstone", [item(f"{CR}:millstone")], ["water_wheel"]),
-    Q("mixer", "Mixer", [item(f"{CR}:mechanical_mixer"), item(f"{CR}:basin")], ["press"]),
+    Q("mixer", "Mixer", [item(f"{CR}:mechanical_mixer"), item(f"{CR}:basin")], ["press"], rewards=[give(f"{CR}:blaze_burner")]),
     Q("zinc", "Brass", [item(f"{CR}:zinc_ingot", 8), item(f"{CR}:brass_ingot", 8)], ["mixer"]),
     Q("auto_sieve", "Hands Off", [check()], ["fan", "press"], shape="gear", size=1.5,
       rewards=[xp(10)]),
@@ -160,9 +170,9 @@ c += [
 # ---------------------------------------------------------------- 5
 c = chapter("resource_animals", "5. Chickens and Bees", "minecraft:egg")
 c += [
-    Q("chickens", "Chickens", [check()], ["iron"], shape="hexagon"),
+    Q("chickens", "Chickens", [check()], ["iron"], shape="hexagon", rewards=[give("minecraft:chicken_spawn_egg", 2)]),
     Q("chicken_breeder", "Chicken Matchmaking", [check()], ["chickens"]),
-    Q("bees", "Bees", [check()], ["iron"], shape="hexagon"),
+    Q("bees", "Bees", [check()], ["iron"], shape="hexagon", rewards=[give("minecraft:bee_spawn_egg", 2)]),
     Q("bee_breeding", "Bee Genetics", [check()], ["bees"], optional=True),
 ]
 
@@ -237,7 +247,9 @@ c += [
     Q("wither_skulls", "Three Skulls", [item("minecraft:wither_skeleton_skull", 3)], ["nether"]),
     Q("wither", "The Wither", [kill("minecraft:wither")], ["wither_skulls", "blaze"], shape="diamond", size=2.0, rewards=[xp(30)]),
     Q("star_crop", "Nether Star Crop", [item("mysticalagradditions:nether_star_shard")], ["wither"]),
-    Q("end", "The End", [dim("minecraft:the_end")], ["wither"]),
+    Q("end_eyes", "Twelve Eyes", [consume("minecraft:ender_eye", 12)], ["wither"], shape="hexagon",
+      rewards=[command("/tag @s add end_access")]),
+    Q("end", "The End", [dim("minecraft:the_end")], ["end_eyes"]),
     Q("dragon", "The Dragon", [kill("minecraft:ender_dragon")], ["end"], shape="diamond", size=2.0, rewards=[xp(30)]),
     Q("draconium", "Draconium", [item("draconicevolution:draconium_ingot", 16)], ["end"]),
     Q("fusion", "Fusion Crafting", [item("draconicevolution:crafting_core")], ["draconium"]),

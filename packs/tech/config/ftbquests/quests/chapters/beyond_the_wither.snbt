@@ -14,7 +14,7 @@
 			order: 1
 			rotation: 0.0d
 			width: 9.69d
-			x: 11.75d
+			x: 12.75d
 			y: -6.9d
 		}
 		{
@@ -23,7 +23,7 @@
 			order: 1
 			rotation: 0.0d
 			width: 7.02d
-			x: 13.0d
+			x: 15.0d
 			y: -4.6d
 		}
 	]
@@ -132,6 +132,36 @@
 			dependencies: [
 				"774AB65FFC3B9B1B"
 			]
+			id: "2130818BF3BCBF14"
+			rewards: [
+				{
+					command: "/tag @s add end_access"
+					id: "59E2263760D21C3C"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					consume_items: true
+					count: 12L
+					id: "74D1BD6483C3C25E"
+					item: {
+						count: 1
+						id: "minecraft:ender_eye"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -1.0d
+		}
+		{
+			dependencies: [
+				"2130818BF3BCBF14"
+			]
 			id: "796511A11EE85F17"
 			tasks: [
 				{
@@ -140,7 +170,7 @@
 					type: "dimension"
 				}
 			]
-			x: 6.0d
+			x: 8.0d
 			y: -1.0d
 		}
 		{
@@ -165,7 +195,7 @@
 					value: 1L
 				}
 			]
-			x: 8.0d
+			x: 10.0d
 			y: -3.0d
 		}
 		{
@@ -184,7 +214,7 @@
 					type: "item"
 				}
 			]
-			x: 8.0d
+			x: 10.0d
 			y: -1.0d
 		}
 		{
@@ -202,7 +232,7 @@
 					type: "item"
 				}
 			]
-			x: 10.0d
+			x: 12.0d
 			y: -1.0d
 		}
 		{
@@ -221,7 +251,7 @@
 					type: "item"
 				}
 			]
-			x: 12.0d
+			x: 14.0d
 			y: -1.0d
 		}
 		{
@@ -240,7 +270,7 @@
 					type: "item"
 				}
 			]
-			x: 14.0d
+			x: 16.0d
 			y: -1.0d
 		}
 		{
@@ -258,7 +288,7 @@
 					type: "item"
 				}
 			]
-			x: 16.0d
+			x: 18.0d
 			y: -3.0d
 		}
 		{
@@ -285,7 +315,7 @@
 					type: "item"
 				}
 			]
-			x: 16.0d
+			x: 18.0d
 			y: 1.0d
 		}
 		{
@@ -304,7 +334,7 @@
 					type: "item"
 				}
 			]
-			x: 16.0d
+			x: 18.0d
 			y: -1.0d
 		}
 		{
@@ -322,7 +352,7 @@
 					type: "item"
 				}
 			]
-			x: 18.0d
+			x: 20.0d
 			y: -1.0d
 		}
 		{
@@ -342,7 +372,7 @@
 					type: "item"
 				}
 			]
-			x: 20.0d
+			x: 22.0d
 			y: -3.5d
 		}
 		{
@@ -369,7 +399,7 @@
 					type: "item"
 				}
 			]
-			x: 21.0d
+			x: 23.0d
 			y: -1.0d
 		}
 		{
@@ -398,7 +428,7 @@
 					type: "item"
 				}
 			]
-			x: 23.5d
+			x: 25.5d
 			y: 0.5d
 		}
 	]

@@ -27,6 +27,8 @@
 		"A whisk the size of a car."
 		""
 		"It needs a bowl underneath. Ponder knows the rest."
+		""
+		"Here's a little friend for later. Keep it somewhere safe and warm. Well, it's already warm."
 	]
 	quest.03FE9795096BB208.title: "Mixer"
 	quest.04AF2DEDCF10AD5B.quest_desc: [
@@ -57,6 +59,8 @@
 		"Bring a bucket of water. Oh wait."
 		""
 		"You know how portals work. Obsidian isn't as hard to get as it used to be."
+		""
+		"The Nether here is mostly empty space, but fortresses still float out there somewhere."
 	]
 	quest.088215DD3C16256C.title: "The Nether"
 	quest.0A146985289B8F56.quest_desc: [
@@ -80,7 +84,7 @@
 	quest.0CB32B2444BD6B27.quest_desc: [
 		"Shiny rocks from other worlds."
 		""
-		"EMI knows where they come from out here."
+		"There's no ore for these out here. Crushed rocks from other dimensions on your best mesh might have some."
 	]
 	quest.0CB32B2444BD6B27.title: "Dimensional Shards"
 	quest.0D6C8704C4AA6E2D.quest_desc: [
@@ -122,6 +126,8 @@
 	quest.156136EC279BD56C.quest_desc: [
 		"It lives on its own island in the End, and it hits very hard."
 		""
+		"Chaos islands are very far out in the End. Fly far. Then a bit further."
+		""
 		"Wear your best armor. Bring more food than you think you need."
 	]
 	quest.156136EC279BD56C.title: "Chaos Guardian"
@@ -146,7 +152,7 @@
 	quest.1E310B523930CF1F.quest_desc: [
 		"Steam power. Very Victorian."
 		""
-		"The burner needs a tenant, and blazes don't live on islands. You'll be back after the Nether."
+		"Your one blaze is busy with the brass. Its cousins live in the Nether, if you want more."
 	]
 	quest.1E310B523930CF1F.title: "Steam"
 	quest.1E4113010C791CC5.quest_desc: [
@@ -173,6 +179,12 @@
 		"Mining it means going back to the End. Breeding it means not doing that."
 	]
 	quest.20A9985FCD542801.title: "Draconium"
+	quest.2130818BF3BCBF14.quest_desc: [
+		"Twelve eyes, all staring at you. Creepy."
+		""
+		"There are no strongholds out here, so there's no portal to find. Give the eyes to the book and it'll open the way for you. Pearls come from endermen, and endermen love dark places."
+	]
+	quest.2130818BF3BCBF14.title: "Twelve Eyes"
 	quest.2161E4BA59946777.quest_desc: [
 		"Three ingots per ore. Smells like oxygen."
 		""
@@ -218,7 +230,7 @@
 	quest.281963B7CBFEDD3A.quest_desc: [
 		"Some of these chickens lay iron. Don't ask how."
 		""
-		"Find one that lays something useful and give it a home. Click the checkmark when it's laying."
+		"Everyone has to start with a normal chicken. Here are two. Check EMI for how plain chickens become fancy ones. Click the checkmark once something useful is laying."
 	]
 	quest.281963B7CBFEDD3A.title: "Chickens"
 	quest.29100D3A78AACD69.quest_desc: [
@@ -284,7 +296,7 @@
 	quest.2FFB22C0A92AC872.quest_desc: [
 		"A metal nobody had heard of before Mekanism."
 		""
-		"You can sift for it, but breeding it means you never have to again. EMI knows the parents."
+		"Rocks change the deeper you go. A cobble generator below the bottom of the world makes something darker, and that's worth sifting. Breeding it means you never have to again."
 	]
 	quest.2FFB22C0A92AC872.title: "Osmium"
 	quest.3025E0161DCE44A1.quest_desc: [
@@ -380,7 +392,7 @@
 	quest.40E2EF55C70C7B7E.quest_desc: [
 		"That's the book. Infinite power, from one tree and some dirt."
 		""
-		"Make the last thing. You did it. Nice work."
+		"One last recipe on the biggest table. It wants a little of everything. You did it. Nice work."
 	]
 	quest.40E2EF55C70C7B7E.title: "Unlimited Power"
 	quest.41DDF6384AE8A872.quest_desc: [
@@ -524,13 +536,13 @@
 	quest.504F80DB7D216741.quest_desc: [
 		"Zinc is the friend nobody asked for, but brass needs it."
 		""
-		"Brass wants its mixing bowl hot. Not campfire hot. Blaze hot."
+		"Brass wants its mixing bowl hot. Not campfire hot. Blaze hot. Good thing you've got a roommate."
 	]
 	quest.504F80DB7D216741.title: "Brass"
 	quest.519B0BE445D0FC9E.quest_desc: [
 		"Bees that make ore. Nature is weird out here."
 		""
-		"Bees need a home before they'll make anything. Click the checkmark when you've got a comb."
+		"Here are a couple of ordinary bees to get you started. They need a proper home before they'll make anything interesting. Click the checkmark when you've got a comb."
 	]
 	quest.519B0BE445D0FC9E.title: "Bees"
 	quest.523788D4C64FAF8A.quest_desc: [
@@ -758,7 +770,9 @@
 	quest.796511A11EE85F17.quest_desc: [
 		"Into the void. Fitting, really."
 		""
-		"You'll need eyes, and a portal frame. EMI might know where those come from out here."
+		"Twelve eyes opened the way. From now on, type /end in the Overworld. Every trip costs 4 ender pearls."
+		""
+		"There's a little shrine at the edge of the landing platform. Step into it to go home. Or you could just die. Your call."
 	]
 	quest.796511A11EE85F17.title: "The End"
 	quest.7A992470E2A7ECC0.quest_desc: [
