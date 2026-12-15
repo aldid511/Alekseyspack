@@ -135,7 +135,8 @@ def build(known_ids):
             shutil.rmtree(d)
     ART.mkdir(parents=True)
     (OUT / "chapters").mkdir(parents=True)
-    (OUT / "lang/en_us/chapters").mkdir(parents=True)
+    (OUT / "lang").mkdir(parents=True)
+    all_lang = {}
 
     chapter_lang = {}
     for order, (filename, title, icon, quests) in enumerate(book.CHAPTERS):
@@ -213,7 +214,7 @@ def build(known_ids):
         if images:
             chapter["images"] = images
         (OUT / f"chapters/{filename}.snbt").write_text(dump(chapter) + "\n")
-        (OUT / f"lang/en_us/chapters/{filename}.snbt").write_text(dump(lang) + "\n")
+        all_lang.update(lang)
 
     data = {
         "default_autoclaim_rewards": "disabled",
@@ -228,8 +229,10 @@ def build(known_ids):
     }
     (OUT / "data.snbt").write_text(dump(data) + "\n")
     (OUT / "chapter_groups.snbt").write_text(dump({"chapter_groups": []}) + "\n")
-    (OUT / "lang/en_us/chapter.snbt").write_text(dump(chapter_lang) + "\n")
-    (OUT / "lang/en_us/file.snbt").write_text(dump({"file.0000000000000001.title": "Alekseyspack: Skyblock"}) + "\n")
+    # FTB Quests 2101.1.x reads one file per language: lang/<locale>.snbt (not a lang/<locale>/ folder).
+    all_lang.update(chapter_lang)
+    all_lang["file.0000000000000001.title"] = "Alekseyspack: Skyblock"
+    (OUT / "lang/en_us.snbt").write_text(dump(all_lang) + "\n")
 
     if unknown:
         print("Unknown item ids:\n  " + "\n  ".join(sorted(unknown)))

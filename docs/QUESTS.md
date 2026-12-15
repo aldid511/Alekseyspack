@@ -5,7 +5,7 @@ The FTB Quests files in `packs/tech/config/ftbquests/quests/` are generated. Don
 
 1. Edit the chapters in `scripts/quests/book.py`.
 2. Run `python3 scripts/gen-quests.py`.
-3. Commit both, then run `packwiz refresh` in `packs/tech` (the Sync mods action also does this).
+3. Commit both (quest text lives in `lang/en_us.snbt`), then run `packwiz refresh` in `packs/tech` (the Sync mods action also does this).
 
 Quest ids come from the chapter file name plus the quest key, so text and layout can change freely.
 Renaming a key or a chapter file name gives the quest a new id and players lose progress on it.

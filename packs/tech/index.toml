@@ -53,56 +53,8 @@ file = "config/ftbquests/quests/data.snbt"
 hash = "0db2a6cd0563819f78a52b384454626b134370b4e1e41a06bccca961a276118c"
 
 [[files]]
-file = "config/ftbquests/quests/lang/en_us/chapter.snbt"
-hash = "f1ac0a17b09b75265b8fe6d4d57402e9d465787f5157f3c16d67637e18785b3b"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/beyond_the_wither.snbt"
-hash = "53f7d7b9e9715eef126b9ed7d7ac44b1410a3bd43684172304a52e7ce7d50656"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/create.snbt"
-hash = "e8ed61e48e98b271cf18c358ed6fe64e618636215f5dddba97b0fdc241984d6a"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/gear.snbt"
-hash = "afece211dbb864acdc594e9b517cb295873fe7cf567bbff1c326302f38538664"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/immersive_engineering.snbt"
-hash = "c5b9a739796a002914c286df3c9e5b0d38c5728a0ce529ed03cf814c841580e5"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/island_life.snbt"
-hash = "1fb385e79e178631e801186dbdcbfedeb5eb14684f2abc1c76716a0265588374"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/mekanism.snbt"
-hash = "3a74a94bdb5c78c26f3ec9c1a85bdebcbb3fe20ba1e9c2fa8ada0e432a9883a4"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/mystical_breeding.snbt"
-hash = "aba670b38a52cef908a754918a9270be48aacaf0d931d65a15714356ff2a3f6d"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/new_worlds.snbt"
-hash = "bc1c2f9fdc546660c340612e14ce7697dec59b0c4ba36607e3115bc9d60b7e5f"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/ores_from_dust.snbt"
-hash = "0de903556c4128b662f4c8762a31ea32d00947591a9237d795f673822e31cc36"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/resource_animals.snbt"
-hash = "8144b479f25217e676f3730774915f4c47e865a2e128054ce5a4ef36de267c02"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/chapters/storage.snbt"
-hash = "c54413884c4d5bc0bfa569efbccc1b295d572868883409b731cb0f4bdd910d3c"
-
-[[files]]
-file = "config/ftbquests/quests/lang/en_us/file.snbt"
-hash = "216151a38d8e5390eca4713cd37ff72081287541b769e765e3d8789064bea923"
+file = "config/ftbquests/quests/lang/en_us.snbt"
+hash = "a713fb29bf1ab884b973aae729a85090fd46e40a4c88d716a408dfb4503b4276"
 
 [[files]]
 file = "config/skyblockbuilder/templates.json5"
