@@ -1,0 +1,22 @@
+package dev.aleksey.hordes;
+
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+
+/**
+ * Aleksey's Hordes: the custom systems of the horde pack.
+ * Phase 1: Home Block, refractories R1-R7, repair, and the team lose condition.
+ */
+@Mod(AlekseysHordes.MODID)
+public class AlekseysHordes {
+    public static final String MODID = "alekseyshordes";
+
+    public AlekseysHordes(IEventBus modBus) {
+        ModRegistry.register(modBus);
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+}
