@@ -24,7 +24,8 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class DefenseHudOverlay {
-    private static final int PANEL_WIDTH = 110;
+    private static final int MIN_WIDTH = 110;
+    private static final int GAP = 8;
     private static final int ROW_HEIGHT = 20;
     private static final int BAR_HEIGHT = 5;
 
@@ -51,6 +52,13 @@ public final class DefenseHudOverlay {
         List<DefenseStatusPayload.Line> lines = HudState.lines();
         if (hidden(mc) || lines.isEmpty()) return;
         Font font = mc.font;
+        // Wide enough that the longest name and its health numbers never overlap.
+        int width = MIN_WIDTH;
+        for (DefenseStatusPayload.Line line : lines) {
+            String hp = line.health() + "/" + line.maxHealth();
+            width = Math.max(width, font.width(name(line.kind())) + GAP + font.width(hp));
+        }
+        final int PANEL_WIDTH = width;
         int height = lines.size() * ROW_HEIGHT + 4;
         int x = 4;
         int y = Math.max(4, (g.guiHeight() - height) / 2);
