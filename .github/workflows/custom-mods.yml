@@ -1,0 +1,32 @@
+name: Build custom mods
+
+# Compiles the pack's own NeoForge mods in custom-mods/ and uploads the jars as artifacts.
+on:
+  push:
+    paths: ['custom-mods/**', '.github/workflows/custom-mods.yml']
+  pull_request:
+    paths: ['custom-mods/**', '.github/workflows/custom-mods.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        mod: [alekseyshordes]
+    defaults:
+      run:
+        working-directory: custom-mods/${{ matrix.mod }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.mod }}
+          path: custom-mods/${{ matrix.mod }}/build/libs/*.jar

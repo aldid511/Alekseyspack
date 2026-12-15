@@ -1,0 +1,18 @@
+{
+  "itemGroup.alekseyshordes": "Aleksey's Hordes",
+  "block.alekseyshordes.home_block": "Home Block",
+  "block.alekseyshordes.refractory_r1": "Refractory I",
+  "block.alekseyshordes.refractory_r2": "Refractory II",
+  "block.alekseyshordes.refractory_r3": "Refractory III",
+  "block.alekseyshordes.refractory_r4": "Refractory IV",
+  "block.alekseyshordes.refractory_r5": "Refractory V",
+  "block.alekseyshordes.refractory_r6": "Refractory VI",
+  "block.alekseyshordes.refractory_r7": "Refractory VII",
+  "tooltip.alekseyshordes.health": "Health: %s / %s",
+  "tooltip.alekseyshordes.tier": "Tier %s refractory",
+  "message.alekseyshordes.status": "%s: %s / %s health",
+  "message.alekseyshordes.already_placed": "You already have a %s",
+  "message.alekseyshordes.destroyed": "Your %s was destroyed! %s defense blocks left.",
+  "message.alekseyshordes.lost": "%s has lost: every Home Block and refractory is destroyed.",
+  "message.alekseyshordes.spectator": "You lost. You are now a spectator."
+}

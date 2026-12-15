@@ -1,1 +1,1 @@
-// Horde pack server logic goes here (for example a custom blood-moon wave every 7th night).
+// Horde pack server logic. Blood moons come from The Hordes; Home Block and refractories from the alekseyshordes mod.

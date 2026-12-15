@@ -1,8 +1,16 @@
 hash-format = "sha256"
 
 [[files]]
+file = "kubejs/client_scripts/ballistix_hide.js"
+hash = "dbde2f7f61538b02a943cc7f0008e642c8f9039e6e480c454df63c2f0684858a"
+
+[[files]]
+file = "kubejs/server_scripts/ballistix_warheads.js"
+hash = "8108df983764bd8aedd2f15eb1ffd560fe6e5ba912e4fb607abb2739491841fd"
+
+[[files]]
 file = "kubejs/server_scripts/hordes.js"
-hash = "37dec2db575a15570b9c12aefd30bd0b547f494cfc0c2dde2b16ac4796c0fa12"
+hash = "9a5a60cfe6d7df9438259afe8b31e48f57513028cbf5968c5e2c40d01d454270"
 
 [[files]]
 file = "mods/agricraft-rereloaded.pw.toml"
