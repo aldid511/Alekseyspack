@@ -1,0 +1,326 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "island_life"
+	group: ""
+	icon: {
+		id: "exdeorum:crook"
+	}
+	id: "9E8B8B9F5C68C68A"
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			id: "FA992470E2A7ECC0"
+			rewards: [
+				{
+					count: 8
+					id: "0F505BFB4FCA66FE"
+					item: {
+						count: 1
+						id: "minecraft:bread"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			size: 2.0d
+			tasks: [
+				{
+					id: "43E01E514E4E6638"
+					type: "checkmark"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"FA992470E2A7ECC0"
+			]
+			id: "485846BE44FD5A44"
+			tasks: [
+				{
+					id: "7977AC6E030496CB"
+					item: {
+						count: 1
+						id: "exdeorum:crook"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -1.75d
+		}
+		{
+			dependencies: [
+				"FA992470E2A7ECC0"
+			]
+			id: "D589E42289DA6398"
+			tasks: [
+				{
+					id: "1DD7E5705CD3E7E5"
+					item: {
+						count: 1
+						id: "exdeorum:oak_barrel"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"D589E42289DA6398"
+			]
+			id: "FCF37A44000B9D83"
+			rewards: [
+				{
+					id: "7C056AE06081918A"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					count: 32L
+					id: "816E4EC60069C1D4"
+					item: {
+						count: 1
+						id: "minecraft:dirt"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -2.625d
+		}
+		{
+			dependencies: [
+				"485846BE44FD5A44"
+			]
+			id: "3746D782BA97C332"
+			tasks: [
+				{
+					id: "01DDEC9FC9AB3C86"
+					item: {
+						count: 1
+						id: "exdeorum:silkworm"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"3746D782BA97C332"
+			]
+			id: "436C40AF5061F071"
+			tasks: [
+				{
+					count: 8L
+					id: "EDB882DC46536E4C"
+					item: {
+						count: 1
+						id: "minecraft:string"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"FA992470E2A7ECC0"
+			]
+			id: "6C245B34B62AE586"
+			tasks: [
+				{
+					count: 64L
+					id: "2083B908C7D56C43"
+					item: {
+						count: 1
+						id: "minecraft:cobblestone"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 1.75d
+		}
+		{
+			dependencies: [
+				"485846BE44FD5A44"
+			]
+			id: "1E4113010C791CC5"
+			tasks: [
+				{
+					id: "54D135AC47B68709"
+					item: {
+						count: 1
+						id: "exdeorum:oak_crucible"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"6C245B34B62AE586"
+			]
+			id: "2A2983E5EA06A014"
+			tasks: [
+				{
+					id: "8CBCC96146E52C14"
+					item: {
+						count: 1
+						id: "exdeorum:wooden_hammer"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 2.625d
+		}
+		{
+			dependencies: [
+				"2A2983E5EA06A014"
+			]
+			id: "D640B781181552D1"
+			rewards: [
+				{
+					id: "29044CCDE0EF85E2"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					count: 32L
+					id: "52F2B5115D412CE1"
+					item: {
+						count: 1
+						id: "minecraft:gravel"
+					}
+					type: "item"
+				}
+				{
+					count: 32L
+					id: "0617047F518F6CC7"
+					item: {
+						count: 1
+						id: "minecraft:sand"
+					}
+					type: "item"
+				}
+				{
+					count: 16L
+					id: "6F77095FC95913ED"
+					item: {
+						count: 1
+						id: "exdeorum:dust"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"436C40AF5061F071"
+				"FCF37A44000B9D83"
+			]
+			id: "8A146985289B8F56"
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{
+					id: "94920584DD325988"
+					item: {
+						count: 1
+						id: "exdeorum:oak_sieve"
+					}
+					type: "item"
+				}
+				{
+					id: "5E02DC67E491C86D"
+					item: {
+						count: 1
+						id: "exdeorum:string_mesh"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"8A146985289B8F56"
+				"D640B781181552D1"
+			]
+			id: "ACAC839704610473"
+			tasks: [
+				{
+					count: 8L
+					id: "DEBA715E05534841"
+					item: {
+						count: 1
+						id: "exdeorum:porcelain_clay_ball"
+					}
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"ACAC839704610473"
+			]
+			id: "A07368A731770CFB"
+			tasks: [
+				{
+					id: "8CDD5DB84596CFEE"
+					item: {
+						count: 1
+						id: "exdeorum:porcelain_crucible"
+					}
+					type: "item"
+				}
+			]
+			x: 12.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"A07368A731770CFB"
+				"1E4113010C791CC5"
+			]
+			id: "A23452A0AD8DA2F3"
+			rewards: [
+				{
+					id: "D7A7E95BBA4C89AF"
+					type: "xp_levels"
+					xp_levels: 5
+				}
+			]
+			shape: "diamond"
+			tasks: [
+				{
+					id: "F994BD05061B60F3"
+					type: "checkmark"
+				}
+			]
+			x: 14.0d
+			y: 0.0d
+		}
+	]
+}

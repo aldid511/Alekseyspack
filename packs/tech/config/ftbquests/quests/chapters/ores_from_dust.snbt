@@ -1,0 +1,262 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "ores_from_dust"
+	group: ""
+	icon: {
+		id: "exdeorum:iron_ore_chunk"
+	}
+	id: "FA368C212343BD20"
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"8A146985289B8F56"
+			]
+			id: "E8EA18DAD19C4C69"
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "6DD90944D0C298FC"
+					item: {
+						count: 1
+						id: "exdeorum:flint_mesh"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"E8EA18DAD19C4C69"
+			]
+			id: "4C01183E8773242E"
+			rewards: [
+				{
+					id: "558A99F635F57E9C"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					count: 4L
+					id: "8AFAD72E8497E943"
+					item: {
+						count: 1
+						id: "exdeorum:iron_ore_chunk"
+					}
+					type: "item"
+				}
+				{
+					count: 8L
+					id: "70AAA9D5BCF5A719"
+					item: {
+						count: 1
+						id: "minecraft:iron_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -1.75d
+		}
+		{
+			dependencies: [
+				"E8EA18DAD19C4C69"
+			]
+			id: "FE30537FAEAF8492"
+			tasks: [
+				{
+					count: 4L
+					id: "3DA2D3854865B781"
+					item: {
+						count: 1
+						id: "exdeorum:copper_ore_chunk"
+					}
+					type: "item"
+				}
+				{
+					count: 8L
+					id: "1BB2C52E2737C98E"
+					item: {
+						count: 1
+						id: "minecraft:copper_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"E8EA18DAD19C4C69"
+			]
+			id: "523788D4C64FAF8A"
+			tasks: [
+				{
+					count: 4L
+					id: "F5533526147720E3"
+					item: {
+						count: 1
+						id: "exdeorum:gold_ore_chunk"
+					}
+					type: "item"
+				}
+				{
+					count: 8L
+					id: "F54BB4B3241286A7"
+					item: {
+						count: 1
+						id: "minecraft:gold_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 1.75d
+		}
+		{
+			dependencies: [
+				"4C01183E8773242E"
+			]
+			id: "A9100D3A78AACD69"
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "CFBC28D181F64886"
+					item: {
+						count: 1
+						id: "exdeorum:iron_mesh"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"4C01183E8773242E"
+			]
+			id: "C3774C7332FA09A6"
+			tasks: [
+				{
+					id: "37659172FFE90E9D"
+					item: {
+						count: 1
+						id: "exdeorum:iron_hammer"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"A9100D3A78AACD69"
+			]
+			id: "B4F5A843C1D23A0F"
+			tasks: [
+				{
+					count: 32L
+					id: "A1C887AAEDB501DB"
+					item: {
+						count: 1
+						id: "minecraft:redstone"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -2.625d
+		}
+		{
+			dependencies: [
+				"A9100D3A78AACD69"
+			]
+			id: "5D98E4F8A6EEA310"
+			rewards: [
+				{
+					id: "284307032E05EBC6"
+					type: "xp_levels"
+					xp_levels: 5
+				}
+			]
+			tasks: [
+				{
+					id: "85724EF369E14309"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"A9100D3A78AACD69"
+			]
+			id: "C6C7849D3C241F65"
+			tasks: [
+				{
+					count: 4L
+					id: "E41502A0A28B246C"
+					item: {
+						count: 1
+						id: "mysticalagriculture:prosperity_shard"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"A9100D3A78AACD69"
+			]
+			id: "29FE83B489869BBE"
+			optional: true
+			tasks: [
+				{
+					id: "FAC68AB271E7EC09"
+					item: {
+						count: 1
+						id: "exdeorum:oak_compressed_sieve"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 2.625d
+		}
+		{
+			dependencies: [
+				"B4F5A843C1D23A0F"
+			]
+			id: "E1C65D18BD7B9CA0"
+			shape: "gear"
+			tasks: [
+				{
+					id: "DF6BBDF3BD2C735C"
+					item: {
+						count: 1
+						id: "exdeorum:mechanical_sieve"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+	]
+}

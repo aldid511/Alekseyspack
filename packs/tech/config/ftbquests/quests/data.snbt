@@ -1,0 +1,13 @@
+{
+	default_autoclaim_rewards: "disabled"
+	default_consume_items: false
+	default_quest_shape: "circle"
+	detection_delay: 20
+	icon: {
+		id: "exdeorum:crook"
+	}
+	lock_message: ""
+	progression_mode: "linear"
+	show_lock_icons: true
+	version: 13
+}

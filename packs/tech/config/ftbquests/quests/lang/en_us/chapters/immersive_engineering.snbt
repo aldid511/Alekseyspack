@@ -1,0 +1,33 @@
+{
+	quest.21925FF6DE9FB768.title: "Coal Coke"
+	quest.38539B6734AE64E9.title: "Engineering Blocks"
+	quest.3A1BFFDF85EB4FB7.title: "Engineer's Manual"
+	quest.4A6C1B9CB0C4A205.title: "Power Grid"
+	quest.814E2854DB5DD399.quest_desc: [
+		"Form the Metal Press. Plates, rods and gears."
+	]
+	quest.814E2854DB5DD399.title: "Metal Press"
+	quest.9F9A5D3CBBC46229.quest_desc: [
+		"Turns Create rotation into power. Your first real electricity."
+	]
+	quest.9F9A5D3CBBC46229.title: "Kinetic Dynamo"
+	quest.A5E97BA07D473622.quest_desc: [
+		"Grows plants with power and water. A compact farm for your bred crops."
+	]
+	quest.A5E97BA07D473622.title: "Garden Cloche"
+	quest.B48E1A34C8F66CED.title: "Steel"
+	quest.B4D21B3F4CD59637.quest_desc: [
+		"Build the 3x3x3 Coke Oven and form it with the Hammer. Coal becomes Coal Coke."
+	]
+	quest.B4D21B3F4CD59637.title: "Coke Oven"
+	quest.CA69185969BDB2AE.quest_desc: [
+		"Form the Crusher multiblock. Ore doubling."
+	]
+	quest.CA69185969BDB2AE.title: "Crusher"
+	quest.CB3357330892FEBF.quest_desc: [
+		"Form the Arc Furnace. Alloys and better ore processing."
+	]
+	quest.CB3357330892FEBF.title: "Arc Furnace"
+	quest.DEBD18A2C5A0C832.title: "Blast Furnace"
+	quest.E2B5B7CC58F091F7.title: "Engineer's Hammer"
+}

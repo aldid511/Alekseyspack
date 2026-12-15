@@ -1,0 +1,158 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "gear"
+	group: ""
+	icon: {
+		id: "angelring:angel_ring"
+	}
+	id: "459194B83D1E22FC"
+	order_index: 8
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"B48E1A34C8F66CED"
+			]
+			id: "BBED08094D020C6F"
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "9D367FDC17DC9F0D"
+					item: {
+						count: 1
+						id: "ironjetpacks:strap"
+					}
+					type: "item"
+				}
+				{
+					id: "25A758ECC9B1244E"
+					item: {
+						count: 1
+						id: "ironjetpacks:basic_coil"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"BBED08094D020C6F"
+			]
+			id: "0A749D52605A3662"
+			rewards: [
+				{
+					id: "7E5157FE67BF0ED3"
+					type: "xp_levels"
+					xp_levels: 10
+				}
+			]
+			shape: "diamond"
+			size: 1.5d
+			tasks: [
+				{
+					id: "E8BC237A9D67FE5D"
+					item: {
+						count: 1
+						id: "angelring:angel_ring"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -1.75d
+		}
+		{
+			dependencies: [
+				"5D98E4F8A6EEA310"
+			]
+			id: "956CDB4BC3C6BA80"
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "93AAED5866DB981A"
+					item: {
+						count: 1
+						id: "buildinggadgets2:gadget_building"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"956CDB4BC3C6BA80"
+			]
+			id: "4C63A7C2F89BCCB7"
+			tasks: [
+				{
+					id: "FD49286F27BB0000"
+					item: {
+						count: 1
+						id: "buildinggadgets2:gadget_exchanging"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"4C63A7C2F89BCCB7"
+			]
+			id: "5C83CFB66FBDC49E"
+			tasks: [
+				{
+					id: "BA42F98F0A3C6E47"
+					item: {
+						count: 1
+						id: "buildinggadgets2:gadget_copy_paste"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"956CDB4BC3C6BA80"
+			]
+			id: "BFA6A182C2B40E3B"
+			optional: true
+			tasks: [
+				{
+					id: "6944A6425036CAB6"
+					type: "checkmark"
+				}
+			]
+			x: 2.0d
+			y: 1.75d
+		}
+		{
+			dependencies: [
+				"0A749D52605A3662"
+				"9395D414C52007AE"
+			]
+			id: "FF0309598260C9A1"
+			shape: "gear"
+			tasks: [
+				{
+					id: "93FC1C3E9FEB00D5"
+					item: {
+						count: 1
+						id: "mekanism:mekasuit_bodyarmor"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.875d
+		}
+	]
+}

@@ -1,0 +1,277 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "new_worlds"
+	group: ""
+	icon: {
+		id: "rftoolsdim:dimension_builder"
+	}
+	id: "714FF253FC6E3556"
+	order_index: 10
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"CD1D4E206C50F7C4"
+				"774AB65FFC3B9B1B"
+			]
+			id: "8CB32B2444BD6B27"
+			shape: "hexagon"
+			tasks: [
+				{
+					count: 16L
+					id: "9510DE7979DEB19E"
+					item: {
+						count: 1
+						id: "rftoolsbase:dimensionalshard"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"8CB32B2444BD6B27"
+			]
+			id: "2DD790E495D5A273"
+			tasks: [
+				{
+					id: "1F3343D1E17FE38A"
+					item: {
+						count: 1
+						id: "rftoolsbase:machine_frame"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -1.75d
+		}
+		{
+			dependencies: [
+				"2DD790E495D5A273"
+			]
+			id: "CCC4DD705132BF8A"
+			tasks: [
+				{
+					id: "FCCDD61A3E0B0FC9"
+					item: {
+						count: 1
+						id: "rftoolsdim:researcher"
+					}
+					type: "item"
+				}
+				{
+					id: "324E895939A20C88"
+					item: {
+						count: 1
+						id: "rftoolsdim:dimlet_workbench"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"CCC4DD705132BF8A"
+			]
+			id: "4F3C75DD6E1D3124"
+			tasks: [
+				{
+					count: 16L
+					id: "BFBA0E09BCB68443"
+					item: {
+						count: 1
+						id: "rftoolsdim:empty_dimlet"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"4F3C75DD6E1D3124"
+			]
+			id: "DFE477F1F1098F1D"
+			tasks: [
+				{
+					id: "4C8F25D6B8DF1CF3"
+					item: {
+						count: 1
+						id: "rftoolsdim:dimension_builder"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"DFE477F1F1098F1D"
+			]
+			id: "E366965A242C88A5"
+			tasks: [
+				{
+					id: "C6712CCF90A63345"
+					item: {
+						count: 1
+						id: "rftoolspower:dimensionalcell_advanced"
+					}
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"E366965A242C88A5"
+			]
+			id: "F29C578FA9A0A350"
+			rewards: [
+				{
+					id: "F23B05C537389C00"
+					type: "xp_levels"
+					xp_levels: 30
+				}
+			]
+			shape: "diamond"
+			size: 2.0d
+			tasks: [
+				{
+					id: "17D5ACC21DD2C06F"
+					item: {
+						count: 1
+						id: "rftoolsdim:realized_dimension_tab"
+					}
+					type: "item"
+				}
+			]
+			x: 12.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"774AB65FFC3B9B1B"
+			]
+			id: "7D042E0B7C9757A1"
+			shape: "hexagon"
+			tasks: [
+				{
+					count: 8L
+					id: "D8A080DA2949503A"
+					item: {
+						count: 1
+						id: "extendedcrafting:black_iron_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"7D042E0B7C9757A1"
+			]
+			id: "C58B4CED9E8A57DB"
+			tasks: [
+				{
+					count: 8L
+					id: "DBA624962F948EF7"
+					item: {
+						count: 1
+						id: "extendedcrafting:enhanced_ender_ingot"
+					}
+					type: "item"
+				}
+				{
+					count: 8L
+					id: "78E0ACA53A8F78D1"
+					item: {
+						count: 1
+						id: "extendedcrafting:crystaltine_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"C58B4CED9E8A57DB"
+				"F29C578FA9A0A350"
+				"061EF93321298488"
+				"956136EC279BD56C"
+			]
+			id: "554F44C18BDBF896"
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "EADC0D7D7DC2A290"
+					item: {
+						count: 1
+						id: "extendedcrafting:the_ultimate_catalyst"
+					}
+					type: "item"
+				}
+			]
+			x: 14.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"7D042E0B7C9757A1"
+			]
+			id: "061EF93321298488"
+			tasks: [
+				{
+					id: "165F866DBFAFAE38"
+					item: {
+						count: 1
+						id: "draconicevolution:chaotic_core"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 1.75d
+		}
+		{
+			dependencies: [
+				"554F44C18BDBF896"
+			]
+			id: "40E2EF55C70C7B7E"
+			rewards: [
+				{
+					id: "B05AC38191481640"
+					type: "xp_levels"
+					xp_levels: 100
+				}
+			]
+			shape: "gear"
+			size: 3.0d
+			tasks: [
+				{
+					id: "B9044849A054BB82"
+					item: {
+						count: 1
+						id: "powah:energy_cell_creative"
+					}
+					type: "item"
+				}
+			]
+			x: 16.0d
+			y: 0.0d
+		}
+	]
+}

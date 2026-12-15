@@ -1,0 +1,16 @@
+{
+	quest.1919BE58AF5DC635.quest_desc: [
+		"Breed the Certus Quartz crop (Nether Quartz + Silicon)."
+	]
+	quest.1919BE58AF5DC635.title: "Certus Quartz"
+	quest.26BC43AC28354B3D.quest_desc: [
+		"Patterns and a Crafting CPU let the network craft for you."
+	]
+	quest.26BC43AC28354B3D.title: "Autocrafting"
+	quest.27E5A184C4AEE1DF.title: "Drawers"
+	quest.54DE44FFAE0A9DDE.title: "Backpack"
+	quest.6C6175AC0DB7A24C.title: "Processors"
+	quest.BB7E9F0CBBFDC497.title: "Inscriber"
+	quest.CD1D4E206C50F7C4.title: "ME Network"
+	quest.F8F893527D93FE5D.title: "Pipes"
+}

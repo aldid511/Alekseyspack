@@ -1,0 +1,282 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "immersive_engineering"
+	group: ""
+	icon: {
+		id: "immersiveengineering:hammer"
+	}
+	id: "46241502AD047BC9"
+	order_index: 5
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"148D26D6A6418165"
+			]
+			id: "3A1BFFDF85EB4FB7"
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "CBD0108EEB5D6152"
+					item: {
+						count: 1
+						id: "immersiveengineering:manual"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"3A1BFFDF85EB4FB7"
+			]
+			id: "E2B5B7CC58F091F7"
+			tasks: [
+				{
+					id: "37FFB3C6BDF6831A"
+					item: {
+						count: 1
+						id: "immersiveengineering:hammer"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"E2B5B7CC58F091F7"
+			]
+			id: "B4D21B3F4CD59637"
+			tasks: [
+				{
+					count: 27L
+					id: "F13A31EC2BF6177C"
+					item: {
+						count: 1
+						id: "immersiveengineering:cokebrick"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"B4D21B3F4CD59637"
+			]
+			id: "21925FF6DE9FB768"
+			tasks: [
+				{
+					count: 16L
+					id: "DE04CF77D2881781"
+					item: {
+						count: 1
+						id: "immersiveengineering:coal_coke"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"21925FF6DE9FB768"
+			]
+			id: "DEBD18A2C5A0C832"
+			tasks: [
+				{
+					count: 27L
+					id: "2A0463543779E564"
+					item: {
+						count: 1
+						id: "immersiveengineering:blastbrick"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"DEBD18A2C5A0C832"
+			]
+			id: "B48E1A34C8F66CED"
+			rewards: [
+				{
+					id: "F846CA1097089AF5"
+					type: "xp_levels"
+					xp_levels: 10
+				}
+			]
+			shape: "diamond"
+			size: 1.5d
+			tasks: [
+				{
+					count: 16L
+					id: "DC0668E306A272E1"
+					item: {
+						count: 1
+						id: "immersiveengineering:ingot_steel"
+					}
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"B48E1A34C8F66CED"
+			]
+			id: "9F9A5D3CBBC46229"
+			tasks: [
+				{
+					id: "2C7B9B07838590F6"
+					item: {
+						count: 1
+						id: "immersiveengineering:dynamo"
+					}
+					type: "item"
+				}
+			]
+			x: 12.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"9F9A5D3CBBC46229"
+			]
+			id: "4A6C1B9CB0C4A205"
+			tasks: [
+				{
+					count: 4L
+					id: "D8675C9304D09352"
+					item: {
+						count: 1
+						id: "immersiveengineering:connector_lv"
+					}
+					type: "item"
+				}
+				{
+					id: "DA081316F8954684"
+					item: {
+						count: 1
+						id: "immersiveengineering:capacitor_lv"
+					}
+					type: "item"
+				}
+			]
+			x: 14.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"B48E1A34C8F66CED"
+			]
+			id: "38539B6734AE64E9"
+			tasks: [
+				{
+					count: 8L
+					id: "3936ACD8F698F5EE"
+					item: {
+						count: 1
+						id: "immersiveengineering:light_engineering"
+					}
+					type: "item"
+				}
+				{
+					count: 8L
+					id: "8FD60BCA5D0B6FA9"
+					item: {
+						count: 1
+						id: "immersiveengineering:heavy_engineering"
+					}
+					type: "item"
+				}
+			]
+			x: 12.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"38539B6734AE64E9"
+				"4A6C1B9CB0C4A205"
+			]
+			id: "CA69185969BDB2AE"
+			tasks: [
+				{
+					id: "7CCD36E22C9DFDD2"
+					type: "checkmark"
+				}
+			]
+			x: 16.0d
+			y: -1.75d
+		}
+		{
+			dependencies: [
+				"38539B6734AE64E9"
+				"4A6C1B9CB0C4A205"
+			]
+			id: "814E2854DB5DD399"
+			tasks: [
+				{
+					id: "42FF12F61A9FD872"
+					type: "checkmark"
+				}
+			]
+			x: 16.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"CA69185969BDB2AE"
+				"814E2854DB5DD399"
+			]
+			id: "CB3357330892FEBF"
+			rewards: [
+				{
+					id: "51B864663492E6BF"
+					type: "xp_levels"
+					xp_levels: 15
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "6242564016682947"
+					type: "checkmark"
+				}
+			]
+			x: 18.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"4A6C1B9CB0C4A205"
+			]
+			id: "A5E97BA07D473622"
+			optional: true
+			tasks: [
+				{
+					id: "C68B7F3E270FA04A"
+					item: {
+						count: 1
+						id: "immersiveengineering:cloche"
+					}
+					type: "item"
+				}
+			]
+			x: 16.0d
+			y: 1.75d
+		}
+	]
+}

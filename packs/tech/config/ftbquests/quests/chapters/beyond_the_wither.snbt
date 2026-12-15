@@ -1,0 +1,385 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "beyond_the_wither"
+	group: ""
+	icon: {
+		id: "minecraft:nether_star"
+	}
+	id: "50BF388EADAD05A2"
+	order_index: 9
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"CD1D4E206C50F7C4"
+			]
+			id: "888215DD3C16256C"
+			shape: "hexagon"
+			tasks: [
+				{
+					dimension: "minecraft:the_nether"
+					id: "9CEB640C4EF2F23A"
+					type: "dimension"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"888215DD3C16256C"
+			]
+			id: "A2CA0B1A6DFF3725"
+			tasks: [
+				{
+					count: 8L
+					id: "CF57C3B382152637"
+					item: {
+						count: 1
+						id: "minecraft:blaze_rod"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"888215DD3C16256C"
+			]
+			id: "4CDD192F34DCE968"
+			tasks: [
+				{
+					count: 3L
+					id: "F7CEE0DA4851A859"
+					item: {
+						count: 1
+						id: "minecraft:wither_skeleton_skull"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"4CDD192F34DCE968"
+				"A2CA0B1A6DFF3725"
+			]
+			id: "774AB65FFC3B9B1B"
+			rewards: [
+				{
+					id: "88DCF8F1BE23AD1F"
+					type: "xp_levels"
+					xp_levels: 30
+				}
+			]
+			shape: "diamond"
+			size: 2.0d
+			tasks: [
+				{
+					entity: "minecraft:wither"
+					id: "D5E571C91632C48E"
+					type: "kill"
+					value: 1L
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"774AB65FFC3B9B1B"
+			]
+			id: "DFCAC87B81E8A18F"
+			tasks: [
+				{
+					id: "BDEDCAC4CA189DF5"
+					item: {
+						count: 1
+						id: "mysticalagradditions:nether_star_shard"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"774AB65FFC3B9B1B"
+			]
+			id: "796511A11EE85F17"
+			tasks: [
+				{
+					dimension: "minecraft:the_end"
+					id: "6C5BD583D39FFC0A"
+					type: "dimension"
+				}
+			]
+			x: 6.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"796511A11EE85F17"
+			]
+			id: "8F33ADE6B8C5ED5A"
+			rewards: [
+				{
+					id: "7B94DEF34E3A07B6"
+					type: "xp_levels"
+					xp_levels: 30
+				}
+			]
+			shape: "diamond"
+			size: 2.0d
+			tasks: [
+				{
+					entity: "minecraft:ender_dragon"
+					id: "DBDD5C1EAC05067C"
+					type: "kill"
+					value: 1L
+				}
+			]
+			x: 8.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"796511A11EE85F17"
+			]
+			id: "A0A9985FCD542801"
+			tasks: [
+				{
+					count: 16L
+					id: "FFB4B97C967C2B4D"
+					item: {
+						count: 1
+						id: "draconicevolution:draconium_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"A0A9985FCD542801"
+			]
+			id: "84AF2DEDCF10AD5B"
+			tasks: [
+				{
+					id: "4A4D400F76AF096E"
+					item: {
+						count: 1
+						id: "draconicevolution:crafting_core"
+					}
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"84AF2DEDCF10AD5B"
+			]
+			id: "AF6D276D36B4BF4E"
+			tasks: [
+				{
+					count: 4L
+					id: "F0CAE285E401FF78"
+					item: {
+						count: 1
+						id: "draconicevolution:draconium_core"
+					}
+					type: "item"
+				}
+			]
+			x: 12.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"AF6D276D36B4BF4E"
+				"8F33ADE6B8C5ED5A"
+			]
+			id: "65F67254FB37FF12"
+			tasks: [
+				{
+					id: "657A4A90F132E497"
+					item: {
+						count: 1
+						id: "draconicevolution:wyvern_core"
+					}
+					type: "item"
+				}
+			]
+			x: 14.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"65F67254FB37FF12"
+			]
+			id: "DDDFADC84C2BCE64"
+			tasks: [
+				{
+					id: "12E1B6AB6972802F"
+					item: {
+						count: 1
+						id: "draconicevolution:wyvern_chestpiece"
+					}
+					type: "item"
+				}
+			]
+			x: 16.0d
+			y: -1.75d
+		}
+		{
+			dependencies: [
+				"65F67254FB37FF12"
+			]
+			id: "0BB0928736512CBE"
+			tasks: [
+				{
+					id: "039333806052FDAE"
+					item: {
+						count: 1
+						id: "draconicevolution:energy_core"
+					}
+					type: "item"
+				}
+				{
+					count: 2L
+					id: "D73E0CF37EC1F448"
+					item: {
+						count: 1
+						id: "draconicevolution:energy_pylon"
+					}
+					type: "item"
+				}
+			]
+			x: 16.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"65F67254FB37FF12"
+			]
+			id: "3025E0161DCE44A1"
+			tasks: [
+				{
+					count: 4L
+					id: "627417E491978711"
+					item: {
+						count: 1
+						id: "draconicevolution:awakened_draconium_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 16.0d
+			y: 1.75d
+		}
+		{
+			dependencies: [
+				"3025E0161DCE44A1"
+			]
+			id: "78CFB78349AEA7B2"
+			tasks: [
+				{
+					id: "BE1F6FF02DEFCE3B"
+					item: {
+						count: 1
+						id: "draconicevolution:awakened_core"
+					}
+					type: "item"
+				}
+			]
+			x: 18.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"78CFB78349AEA7B2"
+			]
+			id: "FC78618FDB6181BF"
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "1A01C9422C1E22F7"
+					item: {
+						count: 1
+						id: "draconicevolution:draconic_chestpiece"
+					}
+					type: "item"
+				}
+			]
+			x: 20.0d
+			y: -0.875d
+		}
+		{
+			dependencies: [
+				"78CFB78349AEA7B2"
+			]
+			id: "956136EC279BD56C"
+			rewards: [
+				{
+					id: "EEB7D34B09A3877B"
+					type: "xp_levels"
+					xp_levels: 50
+				}
+			]
+			shape: "diamond"
+			size: 2.0d
+			tasks: [
+				{
+					id: "3D57971640F04BC1"
+					item: {
+						count: 1
+						id: "draconicevolution:chaos_shard"
+					}
+					type: "item"
+				}
+			]
+			x: 20.0d
+			y: 0.875d
+		}
+		{
+			dependencies: [
+				"956136EC279BD56C"
+				"0BB0928736512CBE"
+			]
+			id: "DAA6D7750D177A7D"
+			optional: true
+			tasks: [
+				{
+					count: 4L
+					id: "2E71AFF5F4A879E6"
+					item: {
+						count: 1
+						id: "draconicevolution:reactor_stabilizer"
+					}
+					type: "item"
+				}
+				{
+					id: "86FF983D139B9235"
+					item: {
+						count: 1
+						id: "draconicevolution:reactor_injector"
+					}
+					type: "item"
+				}
+			]
+			x: 22.0d
+			y: 0.0d
+		}
+	]
+}
