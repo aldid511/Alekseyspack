@@ -6,7 +6,7 @@
 	icon: {
 		id: "create:cogwheel"
 	}
-	id: "A2342087C3E31DF2"
+	id: "22342087C3E31DF2"
 	images: [
 		{
 			height: 2.4d
@@ -48,7 +48,7 @@
 			tasks: [
 				{
 					count: 16L
-					id: "8B3692A7A41B798C"
+					id: "0B3692A7A41B798C"
 					item: {
 						count: 1
 						id: "create:andesite_alloy"
@@ -63,10 +63,10 @@
 			dependencies: [
 				"078495D9254D900B"
 			]
-			id: "CA558E349A316F4E"
+			id: "4A558E349A316F4E"
 			tasks: [
 				{
-					id: "C962CEB50406631B"
+					id: "4962CEB50406631B"
 					item: {
 						count: 1
 						id: "create:water_wheel"
@@ -75,7 +75,7 @@
 				}
 				{
 					count: 8L
-					id: "9EBC0E5C7B802817"
+					id: "1EBC0E5C7B802817"
 					item: {
 						count: 1
 						id: "create:shaft"
@@ -97,9 +97,9 @@
 		}
 		{
 			dependencies: [
-				"CA558E349A316F4E"
+				"4A558E349A316F4E"
 			]
-			id: "C1DDF6384AE8A872"
+			id: "41DDF6384AE8A872"
 			optional: true
 			tasks: [
 				{
@@ -116,9 +116,9 @@
 		}
 		{
 			dependencies: [
-				"CA558E349A316F4E"
+				"4A558E349A316F4E"
 			]
-			id: "C3CDFE0D36955627"
+			id: "43CDFE0D36955627"
 			tasks: [
 				{
 					id: "7A64FE5B540883B6"
@@ -134,12 +134,12 @@
 		}
 		{
 			dependencies: [
-				"CA558E349A316F4E"
+				"4A558E349A316F4E"
 			]
-			id: "F3ABDD82B3B8728E"
+			id: "73ABDD82B3B8728E"
 			tasks: [
 				{
-					id: "BAA0960D2C75BF46"
+					id: "3AA0960D2C75BF46"
 					item: {
 						count: 1
 						id: "create:encased_fan"
@@ -152,7 +152,7 @@
 		}
 		{
 			dependencies: [
-				"CA558E349A316F4E"
+				"4A558E349A316F4E"
 			]
 			id: "58E475D1AD14792D"
 			tasks: [
@@ -170,12 +170,12 @@
 		}
 		{
 			dependencies: [
-				"C3CDFE0D36955627"
+				"43CDFE0D36955627"
 			]
-			id: "83FE9795096BB208"
+			id: "03FE9795096BB208"
 			tasks: [
 				{
-					id: "C876685C5C8068ED"
+					id: "4876685C5C8068ED"
 					item: {
 						count: 1
 						id: "create:mechanical_mixer"
@@ -183,7 +183,7 @@
 					type: "item"
 				}
 				{
-					id: "825957F056AFCB7C"
+					id: "025957F056AFCB7C"
 					item: {
 						count: 1
 						id: "create:basin"
@@ -196,13 +196,13 @@
 		}
 		{
 			dependencies: [
-				"83FE9795096BB208"
+				"03FE9795096BB208"
 			]
 			id: "504F80DB7D216741"
 			tasks: [
 				{
 					count: 8L
-					id: "88E93154F0C1AB05"
+					id: "08E93154F0C1AB05"
 					item: {
 						count: 1
 						id: "create:zinc_ingot"
@@ -211,7 +211,7 @@
 				}
 				{
 					count: 8L
-					id: "FED6674AE7F0DDA4"
+					id: "7ED6674AE7F0DDA4"
 					item: {
 						count: 1
 						id: "create:brass_ingot"
@@ -224,13 +224,13 @@
 		}
 		{
 			dependencies: [
-				"F3ABDD82B3B8728E"
-				"C3CDFE0D36955627"
+				"73ABDD82B3B8728E"
+				"43CDFE0D36955627"
 			]
 			id: "148D26D6A6418165"
 			rewards: [
 				{
-					id: "BDC647AE209A4F0F"
+					id: "3DC647AE209A4F0F"
 					type: "xp_levels"
 					xp_levels: 10
 				}
@@ -239,7 +239,7 @@
 			size: 1.5d
 			tasks: [
 				{
-					id: "D3766F11A98A30ED"
+					id: "53766F11A98A30ED"
 					type: "checkmark"
 				}
 			]
@@ -250,10 +250,10 @@
 			dependencies: [
 				"504F80DB7D216741"
 			]
-			id: "F02159AF05644A9F"
+			id: "702159AF05644A9F"
 			tasks: [
 				{
-					id: "BE63DB6C203D3484"
+					id: "3E63DB6C203D3484"
 					item: {
 						count: 1
 						id: "create:precision_mechanism"
@@ -266,14 +266,14 @@
 		}
 		{
 			dependencies: [
-				"F02159AF05644A9F"
+				"702159AF05644A9F"
 			]
 			id: "611DBEFFFE7B7245"
 			optional: true
 			tasks: [
 				{
 					count: 4L
-					id: "F42ED6E3DA916C63"
+					id: "742ED6E3DA916C63"
 					item: {
 						count: 1
 						id: "create:mechanical_crafter"
@@ -286,12 +286,12 @@
 		}
 		{
 			dependencies: [
-				"F02159AF05644A9F"
+				"702159AF05644A9F"
 			]
-			id: "9E310B523930CF1F"
+			id: "1E310B523930CF1F"
 			tasks: [
 				{
-					id: "DA4819E5522A68B8"
+					id: "5A4819E5522A68B8"
 					item: {
 						count: 1
 						id: "create:steam_engine"

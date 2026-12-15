@@ -41,15 +41,15 @@
 	quests: [
 		{
 			dependencies: [
-				"CD1D4E206C50F7C4"
+				"4D1D4E206C50F7C4"
 				"774AB65FFC3B9B1B"
 			]
-			id: "8CB32B2444BD6B27"
+			id: "0CB32B2444BD6B27"
 			shape: "hexagon"
 			tasks: [
 				{
 					count: 16L
-					id: "9510DE7979DEB19E"
+					id: "1510DE7979DEB19E"
 					item: {
 						count: 1
 						id: "rftoolsbase:dimensionalshard"
@@ -62,7 +62,7 @@
 		}
 		{
 			dependencies: [
-				"8CB32B2444BD6B27"
+				"0CB32B2444BD6B27"
 			]
 			id: "2DD790E495D5A273"
 			tasks: [
@@ -82,10 +82,10 @@
 			dependencies: [
 				"2DD790E495D5A273"
 			]
-			id: "CCC4DD705132BF8A"
+			id: "4CC4DD705132BF8A"
 			tasks: [
 				{
-					id: "FCCDD61A3E0B0FC9"
+					id: "7CCDD61A3E0B0FC9"
 					item: {
 						count: 1
 						id: "rftoolsdim:researcher"
@@ -106,13 +106,13 @@
 		}
 		{
 			dependencies: [
-				"CCC4DD705132BF8A"
+				"4CC4DD705132BF8A"
 			]
 			id: "4F3C75DD6E1D3124"
 			tasks: [
 				{
 					count: 16L
-					id: "BFBA0E09BCB68443"
+					id: "3FBA0E09BCB68443"
 					item: {
 						count: 1
 						id: "rftoolsdim:empty_dimlet"
@@ -127,7 +127,7 @@
 			dependencies: [
 				"4F3C75DD6E1D3124"
 			]
-			id: "DFE477F1F1098F1D"
+			id: "5FE477F1F1098F1D"
 			tasks: [
 				{
 					id: "4C8F25D6B8DF1CF3"
@@ -143,12 +143,12 @@
 		}
 		{
 			dependencies: [
-				"DFE477F1F1098F1D"
+				"5FE477F1F1098F1D"
 			]
-			id: "E366965A242C88A5"
+			id: "6366965A242C88A5"
 			tasks: [
 				{
-					id: "C6712CCF90A63345"
+					id: "46712CCF90A63345"
 					item: {
 						count: 1
 						id: "rftoolspower:dimensionalcell_advanced"
@@ -161,12 +161,12 @@
 		}
 		{
 			dependencies: [
-				"E366965A242C88A5"
+				"6366965A242C88A5"
 			]
-			id: "F29C578FA9A0A350"
+			id: "729C578FA9A0A350"
 			rewards: [
 				{
-					id: "F23B05C537389C00"
+					id: "723B05C537389C00"
 					type: "xp_levels"
 					xp_levels: 30
 				}
@@ -195,7 +195,7 @@
 			tasks: [
 				{
 					count: 8L
-					id: "D8A080DA2949503A"
+					id: "58A080DA2949503A"
 					item: {
 						count: 1
 						id: "extendedcrafting:black_iron_ingot"
@@ -210,11 +210,11 @@
 			dependencies: [
 				"7D042E0B7C9757A1"
 			]
-			id: "C58B4CED9E8A57DB"
+			id: "458B4CED9E8A57DB"
 			tasks: [
 				{
 					count: 8L
-					id: "DBA624962F948EF7"
+					id: "5BA624962F948EF7"
 					item: {
 						count: 1
 						id: "extendedcrafting:enhanced_ender_ingot"
@@ -236,17 +236,17 @@
 		}
 		{
 			dependencies: [
-				"C58B4CED9E8A57DB"
-				"F29C578FA9A0A350"
+				"458B4CED9E8A57DB"
+				"729C578FA9A0A350"
 				"061EF93321298488"
-				"956136EC279BD56C"
+				"156136EC279BD56C"
 			]
 			id: "554F44C18BDBF896"
 			shape: "gear"
 			size: 1.5d
 			tasks: [
 				{
-					id: "EADC0D7D7DC2A290"
+					id: "6ADC0D7D7DC2A290"
 					item: {
 						count: 1
 						id: "extendedcrafting:the_ultimate_catalyst"
@@ -282,7 +282,7 @@
 			id: "40E2EF55C70C7B7E"
 			rewards: [
 				{
-					id: "B05AC38191481640"
+					id: "305AC38191481640"
 					type: "xp_levels"
 					xp_levels: 100
 				}
@@ -291,7 +291,7 @@
 			size: 3.0d
 			tasks: [
 				{
-					id: "B9044849A054BB82"
+					id: "39044849A054BB82"
 					item: {
 						count: 1
 						id: "powah:energy_cell_creative"

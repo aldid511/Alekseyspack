@@ -6,7 +6,7 @@
 	icon: {
 		id: "exdeorum:crook"
 	}
-	id: "9E8B8B9F5C68C68A"
+	id: "1E8B8B9F5C68C68A"
 	images: [
 		{
 			height: 2.4d
@@ -40,7 +40,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			id: "FA992470E2A7ECC0"
+			id: "7A992470E2A7ECC0"
 			rewards: [
 				{
 					count: 8
@@ -65,7 +65,7 @@
 		}
 		{
 			dependencies: [
-				"FA992470E2A7ECC0"
+				"7A992470E2A7ECC0"
 			]
 			id: "485846BE44FD5A44"
 			tasks: [
@@ -83,9 +83,9 @@
 		}
 		{
 			dependencies: [
-				"FA992470E2A7ECC0"
+				"7A992470E2A7ECC0"
 			]
-			id: "D589E42289DA6398"
+			id: "5589E42289DA6398"
 			tasks: [
 				{
 					id: "1DD7E5705CD3E7E5"
@@ -101,9 +101,9 @@
 		}
 		{
 			dependencies: [
-				"D589E42289DA6398"
+				"5589E42289DA6398"
 			]
-			id: "FCF37A44000B9D83"
+			id: "7CF37A44000B9D83"
 			rewards: [
 				{
 					id: "7C056AE06081918A"
@@ -114,7 +114,7 @@
 			tasks: [
 				{
 					count: 32L
-					id: "816E4EC60069C1D4"
+					id: "016E4EC60069C1D4"
 					item: {
 						count: 1
 						id: "minecraft:dirt"
@@ -151,7 +151,7 @@
 			tasks: [
 				{
 					count: 8L
-					id: "EDB882DC46536E4C"
+					id: "6DB882DC46536E4C"
 					item: {
 						count: 1
 						id: "minecraft:string"
@@ -164,7 +164,7 @@
 		}
 		{
 			dependencies: [
-				"FA992470E2A7ECC0"
+				"7A992470E2A7ECC0"
 			]
 			id: "6C245B34B62AE586"
 			tasks: [
@@ -206,7 +206,7 @@
 			id: "2A2983E5EA06A014"
 			tasks: [
 				{
-					id: "8CBCC96146E52C14"
+					id: "0CBCC96146E52C14"
 					item: {
 						count: 1
 						id: "exdeorum:wooden_hammer"
@@ -221,7 +221,7 @@
 			dependencies: [
 				"2A2983E5EA06A014"
 			]
-			id: "D640B781181552D1"
+			id: "5640B781181552D1"
 			rewards: [
 				{
 					id: "29044CCDE0EF85E2"
@@ -264,14 +264,14 @@
 		{
 			dependencies: [
 				"436C40AF5061F071"
-				"FCF37A44000B9D83"
+				"7CF37A44000B9D83"
 			]
-			id: "8A146985289B8F56"
+			id: "0A146985289B8F56"
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [
 				{
-					id: "94920584DD325988"
+					id: "14920584DD325988"
 					item: {
 						count: 1
 						id: "exdeorum:oak_sieve"
@@ -292,14 +292,14 @@
 		}
 		{
 			dependencies: [
-				"8A146985289B8F56"
-				"D640B781181552D1"
+				"0A146985289B8F56"
+				"5640B781181552D1"
 			]
-			id: "ACAC839704610473"
+			id: "2CAC839704610473"
 			tasks: [
 				{
 					count: 8L
-					id: "DEBA715E05534841"
+					id: "5EBA715E05534841"
 					item: {
 						count: 1
 						id: "exdeorum:porcelain_clay_ball"
@@ -312,12 +312,12 @@
 		}
 		{
 			dependencies: [
-				"ACAC839704610473"
+				"2CAC839704610473"
 			]
-			id: "A07368A731770CFB"
+			id: "207368A731770CFB"
 			tasks: [
 				{
-					id: "8CDD5DB84596CFEE"
+					id: "0CDD5DB84596CFEE"
 					item: {
 						count: 1
 						id: "exdeorum:porcelain_crucible"
@@ -330,13 +330,13 @@
 		}
 		{
 			dependencies: [
-				"A07368A731770CFB"
+				"207368A731770CFB"
 				"1E4113010C791CC5"
 			]
-			id: "A23452A0AD8DA2F3"
+			id: "223452A0AD8DA2F3"
 			rewards: [
 				{
-					id: "D7A7E95BBA4C89AF"
+					id: "57A7E95BBA4C89AF"
 					type: "xp_levels"
 					xp_levels: 5
 				}
@@ -344,7 +344,7 @@
 			shape: "diamond"
 			tasks: [
 				{
-					id: "F994BD05061B60F3"
+					id: "7994BD05061B60F3"
 					type: "checkmark"
 				}
 			]

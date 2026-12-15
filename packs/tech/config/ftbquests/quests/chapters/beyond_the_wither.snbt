@@ -32,14 +32,14 @@
 	quests: [
 		{
 			dependencies: [
-				"CD1D4E206C50F7C4"
+				"4D1D4E206C50F7C4"
 			]
-			id: "888215DD3C16256C"
+			id: "088215DD3C16256C"
 			shape: "hexagon"
 			tasks: [
 				{
 					dimension: "minecraft:the_nether"
-					id: "9CEB640C4EF2F23A"
+					id: "1CEB640C4EF2F23A"
 					type: "dimension"
 				}
 			]
@@ -48,13 +48,13 @@
 		}
 		{
 			dependencies: [
-				"888215DD3C16256C"
+				"088215DD3C16256C"
 			]
-			id: "A2CA0B1A6DFF3725"
+			id: "22CA0B1A6DFF3725"
 			tasks: [
 				{
 					count: 8L
-					id: "CF57C3B382152637"
+					id: "4F57C3B382152637"
 					item: {
 						count: 1
 						id: "minecraft:blaze_rod"
@@ -67,13 +67,13 @@
 		}
 		{
 			dependencies: [
-				"888215DD3C16256C"
+				"088215DD3C16256C"
 			]
 			id: "4CDD192F34DCE968"
 			tasks: [
 				{
 					count: 3L
-					id: "F7CEE0DA4851A859"
+					id: "77CEE0DA4851A859"
 					item: {
 						count: 1
 						id: "minecraft:wither_skeleton_skull"
@@ -87,12 +87,12 @@
 		{
 			dependencies: [
 				"4CDD192F34DCE968"
-				"A2CA0B1A6DFF3725"
+				"22CA0B1A6DFF3725"
 			]
 			id: "774AB65FFC3B9B1B"
 			rewards: [
 				{
-					id: "88DCF8F1BE23AD1F"
+					id: "08DCF8F1BE23AD1F"
 					type: "xp_levels"
 					xp_levels: 30
 				}
@@ -102,7 +102,7 @@
 			tasks: [
 				{
 					entity: "minecraft:wither"
-					id: "D5E571C91632C48E"
+					id: "55E571C91632C48E"
 					type: "kill"
 					value: 1L
 				}
@@ -114,10 +114,10 @@
 			dependencies: [
 				"774AB65FFC3B9B1B"
 			]
-			id: "DFCAC87B81E8A18F"
+			id: "5FCAC87B81E8A18F"
 			tasks: [
 				{
-					id: "BDEDCAC4CA189DF5"
+					id: "3DEDCAC4CA189DF5"
 					item: {
 						count: 1
 						id: "mysticalagradditions:nether_star_shard"
@@ -147,7 +147,7 @@
 			dependencies: [
 				"796511A11EE85F17"
 			]
-			id: "8F33ADE6B8C5ED5A"
+			id: "0F33ADE6B8C5ED5A"
 			rewards: [
 				{
 					id: "7B94DEF34E3A07B6"
@@ -160,7 +160,7 @@
 			tasks: [
 				{
 					entity: "minecraft:ender_dragon"
-					id: "DBDD5C1EAC05067C"
+					id: "5BDD5C1EAC05067C"
 					type: "kill"
 					value: 1L
 				}
@@ -172,11 +172,11 @@
 			dependencies: [
 				"796511A11EE85F17"
 			]
-			id: "A0A9985FCD542801"
+			id: "20A9985FCD542801"
 			tasks: [
 				{
 					count: 16L
-					id: "FFB4B97C967C2B4D"
+					id: "7FB4B97C967C2B4D"
 					item: {
 						count: 1
 						id: "draconicevolution:draconium_ingot"
@@ -189,9 +189,9 @@
 		}
 		{
 			dependencies: [
-				"A0A9985FCD542801"
+				"20A9985FCD542801"
 			]
-			id: "84AF2DEDCF10AD5B"
+			id: "04AF2DEDCF10AD5B"
 			tasks: [
 				{
 					id: "4A4D400F76AF096E"
@@ -207,13 +207,13 @@
 		}
 		{
 			dependencies: [
-				"84AF2DEDCF10AD5B"
+				"04AF2DEDCF10AD5B"
 			]
-			id: "AF6D276D36B4BF4E"
+			id: "2F6D276D36B4BF4E"
 			tasks: [
 				{
 					count: 4L
-					id: "F0CAE285E401FF78"
+					id: "70CAE285E401FF78"
 					item: {
 						count: 1
 						id: "draconicevolution:draconium_core"
@@ -226,8 +226,8 @@
 		}
 		{
 			dependencies: [
-				"AF6D276D36B4BF4E"
-				"8F33ADE6B8C5ED5A"
+				"2F6D276D36B4BF4E"
+				"0F33ADE6B8C5ED5A"
 			]
 			id: "65F67254FB37FF12"
 			tasks: [
@@ -247,7 +247,7 @@
 			dependencies: [
 				"65F67254FB37FF12"
 			]
-			id: "DDDFADC84C2BCE64"
+			id: "5DDFADC84C2BCE64"
 			tasks: [
 				{
 					id: "12E1B6AB6972802F"
@@ -277,7 +277,7 @@
 				}
 				{
 					count: 2L
-					id: "D73E0CF37EC1F448"
+					id: "573E0CF37EC1F448"
 					item: {
 						count: 1
 						id: "draconicevolution:energy_pylon"
@@ -314,7 +314,7 @@
 			id: "78CFB78349AEA7B2"
 			tasks: [
 				{
-					id: "BE1F6FF02DEFCE3B"
+					id: "3E1F6FF02DEFCE3B"
 					item: {
 						count: 1
 						id: "draconicevolution:awakened_core"
@@ -329,7 +329,7 @@
 			dependencies: [
 				"78CFB78349AEA7B2"
 			]
-			id: "FC78618FDB6181BF"
+			id: "7C78618FDB6181BF"
 			shape: "gear"
 			size: 1.5d
 			tasks: [
@@ -349,10 +349,10 @@
 			dependencies: [
 				"78CFB78349AEA7B2"
 			]
-			id: "956136EC279BD56C"
+			id: "156136EC279BD56C"
 			rewards: [
 				{
-					id: "EEB7D34B09A3877B"
+					id: "6EB7D34B09A3877B"
 					type: "xp_levels"
 					xp_levels: 50
 				}
@@ -374,10 +374,10 @@
 		}
 		{
 			dependencies: [
-				"956136EC279BD56C"
+				"156136EC279BD56C"
 				"0BB0928736512CBE"
 			]
-			id: "DAA6D7750D177A7D"
+			id: "5AA6D7750D177A7D"
 			optional: true
 			tasks: [
 				{
@@ -390,7 +390,7 @@
 					type: "item"
 				}
 				{
-					id: "86FF983D139B9235"
+					id: "06FF983D139B9235"
 					item: {
 						count: 1
 						id: "draconicevolution:reactor_injector"

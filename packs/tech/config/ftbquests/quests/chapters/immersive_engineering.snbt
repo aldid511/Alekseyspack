@@ -47,7 +47,7 @@
 			shape: "hexagon"
 			tasks: [
 				{
-					id: "CBD0108EEB5D6152"
+					id: "4BD0108EEB5D6152"
 					item: {
 						count: 1
 						id: "immersiveengineering:manual"
@@ -62,7 +62,7 @@
 			dependencies: [
 				"3A1BFFDF85EB4FB7"
 			]
-			id: "E2B5B7CC58F091F7"
+			id: "62B5B7CC58F091F7"
 			tasks: [
 				{
 					id: "37FFB3C6BDF6831A"
@@ -78,13 +78,13 @@
 		}
 		{
 			dependencies: [
-				"E2B5B7CC58F091F7"
+				"62B5B7CC58F091F7"
 			]
-			id: "B4D21B3F4CD59637"
+			id: "34D21B3F4CD59637"
 			tasks: [
 				{
 					count: 27L
-					id: "F13A31EC2BF6177C"
+					id: "713A31EC2BF6177C"
 					item: {
 						count: 1
 						id: "immersiveengineering:cokebrick"
@@ -97,13 +97,13 @@
 		}
 		{
 			dependencies: [
-				"B4D21B3F4CD59637"
+				"34D21B3F4CD59637"
 			]
 			id: "21925FF6DE9FB768"
 			tasks: [
 				{
 					count: 16L
-					id: "DE04CF77D2881781"
+					id: "5E04CF77D2881781"
 					item: {
 						count: 1
 						id: "immersiveengineering:coal_coke"
@@ -118,7 +118,7 @@
 			dependencies: [
 				"21925FF6DE9FB768"
 			]
-			id: "DEBD18A2C5A0C832"
+			id: "5EBD18A2C5A0C832"
 			tasks: [
 				{
 					count: 27L
@@ -135,12 +135,12 @@
 		}
 		{
 			dependencies: [
-				"DEBD18A2C5A0C832"
+				"5EBD18A2C5A0C832"
 			]
-			id: "B48E1A34C8F66CED"
+			id: "348E1A34C8F66CED"
 			rewards: [
 				{
-					id: "F846CA1097089AF5"
+					id: "7846CA1097089AF5"
 					type: "xp_levels"
 					xp_levels: 10
 				}
@@ -150,7 +150,7 @@
 			tasks: [
 				{
 					count: 16L
-					id: "DC0668E306A272E1"
+					id: "5C0668E306A272E1"
 					item: {
 						count: 1
 						id: "immersiveengineering:ingot_steel"
@@ -163,9 +163,9 @@
 		}
 		{
 			dependencies: [
-				"B48E1A34C8F66CED"
+				"348E1A34C8F66CED"
 			]
-			id: "9F9A5D3CBBC46229"
+			id: "1F9A5D3CBBC46229"
 			tasks: [
 				{
 					id: "2C7B9B07838590F6"
@@ -181,13 +181,13 @@
 		}
 		{
 			dependencies: [
-				"9F9A5D3CBBC46229"
+				"1F9A5D3CBBC46229"
 			]
 			id: "4A6C1B9CB0C4A205"
 			tasks: [
 				{
 					count: 4L
-					id: "D8675C9304D09352"
+					id: "58675C9304D09352"
 					item: {
 						count: 1
 						id: "immersiveengineering:connector_lv"
@@ -195,7 +195,7 @@
 					type: "item"
 				}
 				{
-					id: "DA081316F8954684"
+					id: "5A081316F8954684"
 					item: {
 						count: 1
 						id: "immersiveengineering:capacitor_lv"
@@ -208,7 +208,7 @@
 		}
 		{
 			dependencies: [
-				"B48E1A34C8F66CED"
+				"348E1A34C8F66CED"
 			]
 			id: "38539B6734AE64E9"
 			tasks: [
@@ -223,7 +223,7 @@
 				}
 				{
 					count: 8L
-					id: "8FD60BCA5D0B6FA9"
+					id: "0FD60BCA5D0B6FA9"
 					item: {
 						count: 1
 						id: "immersiveengineering:heavy_engineering"
@@ -239,7 +239,7 @@
 				"38539B6734AE64E9"
 				"4A6C1B9CB0C4A205"
 			]
-			id: "CA69185969BDB2AE"
+			id: "4A69185969BDB2AE"
 			tasks: [
 				{
 					id: "7CCD36E22C9DFDD2"
@@ -254,7 +254,7 @@
 				"38539B6734AE64E9"
 				"4A6C1B9CB0C4A205"
 			]
-			id: "814E2854DB5DD399"
+			id: "014E2854DB5DD399"
 			tasks: [
 				{
 					id: "42FF12F61A9FD872"
@@ -266,10 +266,10 @@
 		}
 		{
 			dependencies: [
-				"CA69185969BDB2AE"
-				"814E2854DB5DD399"
+				"4A69185969BDB2AE"
+				"014E2854DB5DD399"
 			]
-			id: "CB3357330892FEBF"
+			id: "4B3357330892FEBF"
 			rewards: [
 				{
 					id: "51B864663492E6BF"
@@ -292,11 +292,11 @@
 			dependencies: [
 				"4A6C1B9CB0C4A205"
 			]
-			id: "A5E97BA07D473622"
+			id: "25E97BA07D473622"
 			optional: true
 			tasks: [
 				{
-					id: "C68B7F3E270FA04A"
+					id: "468B7F3E270FA04A"
 					item: {
 						count: 1
 						id: "immersiveengineering:cloche"

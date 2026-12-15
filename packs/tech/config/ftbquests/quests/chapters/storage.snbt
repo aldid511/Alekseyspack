@@ -57,7 +57,7 @@
 			tasks: [
 				{
 					count: 4L
-					id: "F5BBFBAE83D15368"
+					id: "75BBFBAE83D15368"
 					item: {
 						count: 1
 						id: "functionalstorage:oak_1"
@@ -80,11 +80,11 @@
 			dependencies: [
 				"54DE44FFAE0A9DDE"
 			]
-			id: "F8F893527D93FE5D"
+			id: "78F893527D93FE5D"
 			tasks: [
 				{
 					count: 16L
-					id: "A5D86027C4E17E24"
+					id: "25D86027C4E17E24"
 					item: {
 						count: 1
 						id: "pipez:item_pipe"
@@ -93,7 +93,7 @@
 				}
 				{
 					count: 16L
-					id: "A9AFE256933CC4DD"
+					id: "29AFE256933CC4DD"
 					item: {
 						count: 1
 						id: "pipez:energy_pipe"
@@ -106,8 +106,8 @@
 		}
 		{
 			dependencies: [
-				"F8F893527D93FE5D"
-				"9395D414C52007AE"
+				"78F893527D93FE5D"
+				"1395D414C52007AE"
 			]
 			id: "1919BE58AF5DC635"
 			tasks: [
@@ -128,7 +128,7 @@
 			dependencies: [
 				"1919BE58AF5DC635"
 			]
-			id: "BB7E9F0CBBFDC497"
+			id: "3B7E9F0CBBFDC497"
 			tasks: [
 				{
 					id: "3938BFE42087E189"
@@ -144,7 +144,7 @@
 		}
 		{
 			dependencies: [
-				"BB7E9F0CBBFDC497"
+				"3B7E9F0CBBFDC497"
 			]
 			id: "6C6175AC0DB7A24C"
 			tasks: [
@@ -180,7 +180,7 @@
 			dependencies: [
 				"6C6175AC0DB7A24C"
 			]
-			id: "CD1D4E206C50F7C4"
+			id: "4D1D4E206C50F7C4"
 			rewards: [
 				{
 					id: "2545DF844CBC2361"
@@ -192,7 +192,7 @@
 			size: 1.5d
 			tasks: [
 				{
-					id: "987ACE1EBDC3E552"
+					id: "187ACE1EBDC3E552"
 					item: {
 						count: 1
 						id: "ae2:controller"
@@ -200,7 +200,7 @@
 					type: "item"
 				}
 				{
-					id: "FD5259A6744E2659"
+					id: "7D5259A6744E2659"
 					item: {
 						count: 1
 						id: "ae2:drive"
@@ -221,12 +221,12 @@
 		}
 		{
 			dependencies: [
-				"CD1D4E206C50F7C4"
+				"4D1D4E206C50F7C4"
 			]
 			id: "26BC43AC28354B3D"
 			tasks: [
 				{
-					id: "AF138929B48FCF13"
+					id: "2F138929B48FCF13"
 					item: {
 						count: 1
 						id: "ae2:pattern_provider"

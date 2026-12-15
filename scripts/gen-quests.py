@@ -24,7 +24,11 @@ DYNAMIC_PREFIXES = ("minecraft:", "mysticalagriculture:")
 
 
 def qid(*parts):
-    return hashlib.sha1("/".join(parts).encode()).hexdigest()[:16].upper()
+    # FTB Quests parses ids with Long.parseLong(hex, 16), which rejects anything
+    # above 7FFFFFFFFFFFFFFF and then silently gives the object a random id (so its
+    # lang entries never match). Keep the top bit clear.
+    n = int(hashlib.sha1("/".join(parts).encode()).hexdigest()[:16], 16) & 0x7FFFFFFFFFFFFFFF
+    return f"{n:016X}"
 
 
 def s(text):

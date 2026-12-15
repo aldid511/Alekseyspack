@@ -6,47 +6,47 @@ hash = "e57d8311aec9f524911ed1313cabf138bb7fa5a2d3ba985a00a2a267ff35ef78"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/beyond_the_wither.snbt"
-hash = "85ebd6b0daecae409f215f3c10b9930f3408d7781cb7f7385927e559be3e7a3e"
+hash = "acae25365738e9c2fde8ef160b50e26342c69ef85b2a3dff9980354de1df7be7"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/create.snbt"
-hash = "27379eaabcbfda15c8cf2f3f15ee73310641aeb1e46f4cdb3d7a676cbd12af05"
+hash = "2e26adcd86e41a8ff5b9effa458a7ae53c7a6f63ceee7c46375ba78715b39e93"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/gear.snbt"
-hash = "7608d13fcdd964a207f9adebaf57a6c32d931196622cc27969f7c30685883294"
+hash = "e87808b3f22c3fa3f228b1d78103c8595cb49f504937d46b9c8d71402faf3a40"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/immersive_engineering.snbt"
-hash = "764eb66bdbdbca01236028ae9e6428bee829dd45742b6223b853c71789640edd"
+hash = "3cfb2fbfe6045a70c451aeb7da6269c3d238ed7f68bc674b4fa8b624820267d9"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/island_life.snbt"
-hash = "b3202fc5928ce5f6fb94fe775b24c6859a96905537810bb311882d830b82b0f6"
+hash = "1e8f86f035072416ad5a3ccae366f76ebd56ca2dbf8825e90b59fb51b1cc1f8d"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/mekanism.snbt"
-hash = "c6335ab6bb65b8a65eddfe840aff3b6c0c5c325460a88aa0d6d313b0f8b49888"
+hash = "5c03d6cb7be62b1b91ef91134a34aec5b671562ee6a51546d30fc79ce2f55bbf"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/mystical_breeding.snbt"
-hash = "512322ff4f897bd2519765ee0bee726c49f812a2abcf1a8a48f0e0ed1beacc3d"
+hash = "29e0164fd0f4d8b4cdaa83180e25528bade55333260c1b8cf0a18e5053be0739"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/new_worlds.snbt"
-hash = "411a856c1212928550e110584e87a722957c8f313252e244be46cd57ab6a28df"
+hash = "f6ebdef5b0d8168f5271163bf27e40440e43db3abced6bac5dd607219bf31768"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/ores_from_dust.snbt"
-hash = "03f5de76c8c26cec75ed165f4644e99423bac91dbf7bf38396d1e3b14fb0e5e3"
+hash = "048fd6f47b2efddfd8eb1017cca9369667ddd36e8f272b03ecccd44e192a5561"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/resource_animals.snbt"
-hash = "3f41d4493dcff923b07e45666ab475ef0b00e4506c68dc70cb2aac3fe6cdd12d"
+hash = "ca4e50377b482ea0bbe7f96a8bb13b61296d0c41db5247fc74ef9990dc13f409"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/storage.snbt"
-hash = "a5c15acde1dc3abcea2ab02ff09c5331ba1bb36b3f44e996f58f5f5dc82d1813"
+hash = "f66a4fa265fdf4080a30ebb0209523e7439b2ab9e5c0b743ce9d26c87ea39947"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"
@@ -54,7 +54,7 @@ hash = "0db2a6cd0563819f78a52b384454626b134370b4e1e41a06bccca961a276118c"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "a713fb29bf1ab884b973aae729a85090fd46e40a4c88d716a408dfb4503b4276"
+hash = "d4f04323ca68296038cd4a8d411b78d53e890b9058551246978caa851b5af8c8"
 
 [[files]]
 file = "config/skyblockbuilder/templates.json5"
