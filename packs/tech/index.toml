@@ -54,7 +54,7 @@ hash = "0db2a6cd0563819f78a52b384454626b134370b4e1e41a06bccca961a276118c"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "db96dfa508dd6bb6f30950912e04bb2da75ba6640c2b37a2c01da21015190d23"
+hash = "0694ebf1822335218dce38630a0d8d9c96bfb24ba837263b49de525899c2e278"
 
 [[files]]
 file = "config/skyblockbuilder/structures.json5"
@@ -602,7 +602,7 @@ hash = "1b0e157ff4ca8dee9f3fac57018f43571f6c3b206afa231f5e5b1d9f317a375c"
 
 [[files]]
 file = "kubejs/server_scripts/end_teleport.js"
-hash = "3c04d2e3b06d7152a78e72f3cfa92cb2b6e906d8bd984745b879a677ccc0d55c"
+hash = "e808adebacecd36b3a0d6944019c285b28f38c13660e8e4026caa61256108e97"
 
 [[files]]
 file = "kubejs/server_scripts/recipes.js"

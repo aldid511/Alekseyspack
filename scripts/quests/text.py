@@ -252,7 +252,7 @@ DESC = {
                 "Pearls come from endermen, and endermen love dark places.",
     "end": "Into the void. Fitting, really.\n\n"
            "Twelve eyes opened the way. From now on, type /end in the Overworld. Every trip costs 4 ender pearls.\n\n"
-           "There's a way home in the corner of the landing platform. Or you could just die. Your call.",
+           "There's a little shrine at the edge of the landing platform. Step into it to go home. Or you could just die. Your call.",
     "dragon": "Big lizard. Very rude.\n\n"
               "Deal with the crystals first. Don't forget your souvenirs.",
     "draconium": "Purple metal from the End.\n\n"
