@@ -1,0 +1,57 @@
+<!doctype html><html><head><style>body{margin:0;background:#3a2a2a}</style></head><body><script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+import { stage } from './lib.js';
+const q = new URLSearchParams(location.search); const name = q.get('mob');
+const st = stage({ w: 700, h: 700, view: 84, yaw: +(q.get('yaw')||30), pitch: 12, targetY: 36, ground: 128 });
+const geo = await (await fetch('exp/' + name + '.geo.json')).json();
+const g = geo['minecraft:geometry'][0]; const TW = g.description.texture_width, TH = g.description.texture_height;
+const tex = new THREE.TextureLoader().load('exp/' + name + '.png'); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+await new Promise(r => setTimeout(r, 500));
+const mat = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide, alphaTest: 0.5 });
+const outer = new THREE.Group(); outer.rotation.y = Math.PI; st.scene.add(outer); // render space -> view like three model
+const nodes = {};
+for (const b of g.bones) {
+  const pv = new THREE.Vector3(-b.pivot[0], b.pivot[1], b.pivot[2]);
+  const grp = new THREE.Group();
+  const parent = b.parent ? nodes[b.parent] : null;
+  const ppv = parent ? parent.userData.pv : new THREE.Vector3();
+  grp.position.copy(pv.clone().sub(ppv));
+  const r = b.rotation || [0, 0, 0];
+  grp.rotation.set(-r[0] * Math.PI / 180, -r[1] * Math.PI / 180, r[2] * Math.PI / 180, 'ZYX');
+  grp.userData.pv = pv; nodes[b.name] = grp; (parent || outer).add(grp);
+  for (const c of b.cubes || []) {
+    const s = c.size; const o = [-(c.origin[0] + s[0]), c.origin[1], c.origin[2]];
+    const x0 = o[0] - pv.x, y0 = o[1] - pv.y, z0 = o[2] - pv.z, x1 = x0 + s[0], y1 = y0 + s[1], z1 = z0 + s[2];
+    const V = { tlb: [x0, y1, z0], trb: [x0, y1, z1], blb: [x0, y0, z0], brb: [x0, y0, z1], tlf: [x1, y1, z0], trf: [x1, y1, z1], blf: [x1, y0, z0], brf: [x1, y0, z1] };
+    const quads = { west: ['trb', 'tlb', 'blb', 'brb'], east: ['tlf', 'trf', 'brf', 'blf'], north: ['tlb', 'tlf', 'blf', 'blb'], south: ['trf', 'trb', 'brb', 'brf'], up: ['trb', 'trf', 'tlf', 'tlb'], down: ['blb', 'blf', 'brf', 'brb'] };
+    const pos = [], uv = [], idx = [];
+    for (const [d, vs] of Object.entries(quads)) {
+      const f = c.uv[d]; if (!f) continue;
+      let u0 = f.uv[0] / TW, v0 = f.uv[1] / TH, u1 = (f.uv[0] + f.uv_size[0]) / TW, v1 = (f.uv[1] + f.uv_size[1]) / TH;
+      [u0, u1] = [u1, u0];
+      const uvs = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+      const base = pos.length / 3;
+      vs.forEach((k, i) => { pos.push(...V[k]); uv.push(uvs[i][0], 1 - uvs[i][1]); });
+      idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); bg.setIndex(idx); bg.computeVertexNormals();
+    grp.add(new THREE.Mesh(bg, mat));
+  }
+}
+
+const an = q.get('anim');
+if (an) {
+  const A = (await (await fetch('exp/' + name + '.animation.json')).json()).animations['animation.' + name + '.' + an];
+  const t = +q.get('t');
+  const sample = (frames) => { const ks = Object.keys(frames).map(Number).sort((a, b) => a - b); const val = k => frames[Object.keys(frames).find(x => Number(x) === k)];
+    if (t <= ks[0]) return val(ks[0]); if (t >= ks[ks.length - 1]) return val(ks[ks.length - 1]);
+    for (let i = 0; i < ks.length - 1; i++) if (t >= ks[i] && t <= ks[i + 1]) { const a = val(ks[i]), b = val(ks[i + 1]), f = (t - ks[i]) / (ks[i + 1] - ks[i]); return a.map((v, j) => v + (b[j] - v) * f); } };
+  for (const [bn, d] of Object.entries(A.bones)) {
+    const n = nodes[bn]; if (!n) { console.log('missing bone', bn); continue; }
+    if (d.rotation) { const r = sample(d.rotation); n.rotation.set(n.rotation.x - r[0] * Math.PI / 180, n.rotation.y - r[1] * Math.PI / 180, n.rotation.z + r[2] * Math.PI / 180, 'ZYX'); }
+    if (d.position) { const p = sample(d.position); n.position.x += -p[0]; n.position.y += p[1]; n.position.z += p[2]; }
+    if (d.scale) { const sc = sample(d.scale); n.scale.set(sc[0], sc[1], sc[2]); }
+  }
+}
+st.render(); window.DONE = true;
+</script></body></html>

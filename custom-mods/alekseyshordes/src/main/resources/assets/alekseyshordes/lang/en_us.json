@@ -23,5 +23,8 @@
   "tooltip.alekseyshordes.repair.max_hp": "Repairs blocks up to %s HP",
   "tooltip.alekseyshordes.repair.how": "Right-click a block: repair 3x3. Crouch + right-click air: open.",
   "message.alekseyshordes.repair.tier_too_low": "Needs a %s",
-  "message.alekseyshordes.repair.missing": "Out of %s"
+  "message.alekseyshordes.repair.missing": "Out of %s",
+  "entity.alekseyshordes.gravewarden": "The Gravewarden",
+  "item.alekseyshordes.gravewarden_spawn_egg": "Gravewarden Spawn Egg",
+  "item.alekseyshordes.gravewarden_heart": "Gravewarden's Blight Heart"
 }

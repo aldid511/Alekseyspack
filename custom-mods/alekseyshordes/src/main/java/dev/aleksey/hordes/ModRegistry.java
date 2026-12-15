@@ -68,6 +68,8 @@ public final class ModRegistry {
                     .displayItems((params, out) -> {
                         DEFENSE_ITEMS.values().forEach(i -> out.accept(i.get()));
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
+                        out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
+                        out.accept(ModEntities.GRAVEWARDEN_HEART.get());
                     })
                     .build());
 

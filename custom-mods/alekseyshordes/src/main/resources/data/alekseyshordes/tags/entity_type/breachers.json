@@ -5,6 +5,7 @@
     "minecraft:drowned",
     "minecraft:zombie_villager",
     "minecraft:spider",
-    "minecraft:cave_spider"
+    "minecraft:cave_spider",
+    "alekseyshordes:gravewarden"
   ]
 }

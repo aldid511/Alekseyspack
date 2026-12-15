@@ -14,6 +14,7 @@ public class AlekseysHordes {
 
     public AlekseysHordes(IEventBus modBus) {
         ModRegistry.register(modBus);
+        ModEntities.register(modBus);
     }
 
     public static ResourceLocation id(String path) {
