@@ -209,6 +209,10 @@ file = "kubejs/assets/alekseyspack/textures/quests/storage_label0.png"
 hash = "a4d882445b12c2463a7ce48d90750f6d93fb46c60b0551e81231b23b552dd24d"
 
 [[files]]
+file = "kubejs/client_scripts/hide_ma_crops.js"
+hash = "12b179c92e1ced929ebcd1a6b5e705761d026841158d82e69870c24dbb7be412"
+
+[[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/air.json"
 hash = "d1031876e37ad7c5f6953cff1414c1d9d74658afe4e6ae0fc89c374936d40ff0"
 
@@ -221,16 +225,12 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/amethyst.json"
 hash = "e1153f740db0b51879f447a56a40cbae0ea5b37e24e59c7c62cc691ae56263a7"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/apatite.json"
-hash = "113e3a350893eee9fc2814cc8bbb66db27acc01d8c5f59aca38b5c82f2c94c25"
+file = "kubejs/data/alekseyspack/agricraft/mutations/armadillo.json"
+hash = "35ae17da889a433699e8e80808fa92f806cfa3aed6a87705f871c608c07c1c61"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/basalt.json"
 hash = "66d5ce487626eaa00d7f1d012eb9d2d7b21f893cb04f7f184971b1c6f2372b5e"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/basalz.json"
-hash = "dd9b9c7148db698c36f4a376f263e22f35a37ecbe7fe571f624e75aa644c5692"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/blaze.json"
@@ -241,16 +241,12 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/blazing_crystal.json"
 hash = "44a09aade5802ef2976ed0fc759453b13e070e3b9a3f178a0d37ca1e248b680e"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/blitz.json"
-hash = "a63c4abde2a74161b1c6d73f10502b14897892141bb3b2f2017a0f9cd745fe8d"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/blizz.json"
-hash = "fcd4325c5a659414c2b77849569c11533751c297e592463ce3db0dcf56a46242"
-
-[[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/brass.json"
 hash = "3e004464d9800c1e3370884d78ed9dc94e23df4f0ec9727d87dfa9526d511709"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/breeze.json"
+hash = "2101d75ef84caf08f6c9feb9f362f16ec8a32ff1b34e59213728143b4b2e5c2f"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/bronze.json"
@@ -317,20 +313,12 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/electrum.json"
 hash = "c893ac6ab1c8062d20a695cc5db4f95662dbd40992289006a994bdf426512032"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/elementium.json"
-hash = "3e8c146b3e1c7555f253c9bafba336c573d56f69df2f922de644ec2932e70b38"
-
-[[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/emerald.json"
 hash = "7644ed9833b49bbe6f05f28d03531ea224eec0b8afc7f4228ebe2be4849efb97"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/end.json"
 hash = "22e42354006c8774f1078d6f9d38e806b53e11abdd46ca66ff490ec71000e867"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/enderium.json"
-hash = "3e088cb38b2a0c946d6530bdbb2a612eab8618c2bbc4ec3708bd0714937eab95"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/enderman.json"
@@ -381,10 +369,6 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/ice.json"
 hash = "9c822cc6a1cbb75cd0230906c4fef26a3dc2313c13d00f4f21b9d587d53eea02"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/invar.json"
-hash = "bf5f36c3011072800c9a6f188a90ec596e15a6b192348882d1a87600f31f843f"
-
-[[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/iron.json"
 hash = "b375f46bc24bf7659a7a892ba48205dd791702988d1506785caa5c6b4d6fc618"
 
@@ -395,14 +379,6 @@ hash = "d3b0f793cc7d3a04f9e3118148f9d6d0890396ce56f06057ebaa8e718febf0ab"
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/lead.json"
 hash = "503117317df508213b5e8ee23850c71250991881b864a6b9b5eeaffaebbcb172"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/lumium.json"
-hash = "9ee908b326489f5f57e58daf991c5b2328603f6ad3bc2fdcf5a6ac65c83ceaeb"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/manasteel.json"
-hash = "290751e72329aace79fbda1d396408334df3feb1acf9e0c0c3ab50072fb898e0"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/mystical_flower.json"
@@ -441,6 +417,10 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/osmium.json"
 hash = "cc7a7a41581f7403d7a7e25b308ded92f45d8695a6dbcd9be8de4593d783377b"
 
 [[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/phantom.json"
+hash = "8b3d6c2d11555e05fb0aaa07c31d52a84c40ea83b9fecd4c32375d5efe87a8b9"
+
+[[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/pig.json"
 hash = "b986c9d0be6af60aa160c2491139e8d0405bc6a48490ace8b064fe0e65e37d85"
 
@@ -473,12 +453,12 @@ file = "kubejs/data/alekseyspack/agricraft/mutations/saltpeter.json"
 hash = "5179855d82c87694d2548e31e53dcf270f5d1ec15cf0a8fa7c4ac46f1db4d273"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/sheep.json"
-hash = "613f068be4695d641120d8799df77aa56093604a14a3bbc4e1221782d18a03bd"
+file = "kubejs/data/alekseyspack/agricraft/mutations/sculk.json"
+hash = "27e75961ad9227ecfc5a054c50ef9f0c7ee872923ab0ed38a70f87d2309450b2"
 
 [[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/signalum.json"
-hash = "427b5ce7679eefcc0c61cd4764004ef8dd44e33d4c0c615d99204314e28dd8f9"
+file = "kubejs/data/alekseyspack/agricraft/mutations/sheep.json"
+hash = "613f068be4695d641120d8799df77aa56093604a14a3bbc4e1221782d18a03bd"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/silicon.json"
@@ -499,6 +479,10 @@ hash = "ab85b78dec2f2cb8295216d7f57278d1756a555e3256963399ed05eca9fc1881"
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/slime.json"
 hash = "1613c88408304313eeb3b27ac10b35e3c8299d296f22fc6a1020c925ef4e348c"
+
+[[files]]
+file = "kubejs/data/alekseyspack/agricraft/mutations/soulium.json"
+hash = "38af0a00f72dd8599c3c9af4db71725fe11b40fb2bf8d4bdd3e7fd8b17f1c95f"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/spider.json"
@@ -523,10 +507,6 @@ hash = "5d185844956c425e521200518609b86ec7b34d65f94c51b353cfd1cdedbc92e6"
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/sulfur.json"
 hash = "dccd3d4a26bcb1d839f50990889f47450fca508f82cf009b203862a88522dae6"
-
-[[files]]
-file = "kubejs/data/alekseyspack/agricraft/mutations/terrasteel.json"
-hash = "6d49d5bbd1cfa537823cc03c93ec20dadceab070e9612f3680b8f19f48917cd0"
 
 [[files]]
 file = "kubejs/data/alekseyspack/agricraft/mutations/tin.json"

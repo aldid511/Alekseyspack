@@ -1,0 +1,6 @@
+{
+  "child": "mysticalagriculture:phantom",
+  "parent1": "mysticalagriculture:skeleton",
+  "parent2": "mysticalagriculture:air",
+  "chance": 0.2
+}
