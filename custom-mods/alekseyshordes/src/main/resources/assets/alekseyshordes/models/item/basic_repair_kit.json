@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "alekseyshordes:item/basic_repair_kit"
+  }
+}

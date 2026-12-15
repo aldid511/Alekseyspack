@@ -345,7 +345,7 @@ preserve = true
 
 [[files]]
 file = "saves/HordeTest/data/LostCityHighwayData.dat"
-hash = "d51b68b34546b946e30d9a8264e8abf6456fc194bbef6ab56a311bdd15d41d08"
+hash = "54d9392899f4be5aa0fe96d225a428b4f7462bcd79dd1f472651c9ffc9358a45"
 preserve = true
 
 [[files]]
@@ -410,7 +410,7 @@ preserve = true
 
 [[files]]
 file = "saves/HordeTest/dimensions/lostcities/lostcity/mfix_stronghold_cache_v2.nbt"
-hash = "817fa9fd854c638ad2285a5809ad6fd9425787be346956057c23e4af3dd0b944"
+hash = "2841571cca1ca054b59d86c097b5e62ebd2f6d53e67136f815c68bd92984fbfa"
 preserve = true
 
 [[files]]
@@ -435,27 +435,27 @@ preserve = true
 
 [[files]]
 file = "saves/HordeTest/level.dat"
-hash = "01cb2a22ba6e2509b6fd0c6f842f5b4f2ac86df522aee1aa38a61cdbe1329d4e"
+hash = "b41be0fc3008f4484b23ecb1489d3ad9d6d68544c0b99aa08f3e7a849f41aaed"
 preserve = true
 
 [[files]]
 file = "saves/HordeTest/region/r.-1.-1.mca"
-hash = "576f37b019c66231527cc965b2e3ac4273082d68acd376b4ce2092fcd96a4f1d"
+hash = "451a2199d28522e9f3bae29cee0a3b404408b8e19413f18aa09bf3c3609c5292"
 preserve = true
 
 [[files]]
 file = "saves/HordeTest/region/r.-1.0.mca"
-hash = "186b0fff4ed320d8c4d0d752451c97e237fc7e9d155ac3c6e95cda436bf972e8"
+hash = "c9e6465e6ff46d5775233dd92bca527ed7018eec3b1e99261d2e4196f4b4cd2f"
 preserve = true
 
 [[files]]
 file = "saves/HordeTest/region/r.0.-1.mca"
-hash = "95c8ee295901ba5c3897833b341724161919a412dc850656717b61f822d2cce6"
+hash = "3c771215be1d815ecf470852bd891935c082a0871ea0c4beea656d9ca692cb78"
 preserve = true
 
 [[files]]
 file = "saves/HordeTest/region/r.0.0.mca"
-hash = "bad66374e3bcdd7e752e4b9b088a59b9485b7fd5a34cd6c465d556a6d7f44dbb"
+hash = "bbba9d40a1bfd2b6b1d86284fdacbf175842d47aa951a58f83c595772625919f"
 preserve = true
 
 [[files]]

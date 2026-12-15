@@ -1,58 +1,162 @@
 package dev.aleksey.hordes.breach;
 
+import dev.aleksey.hordes.AlekseysHordes;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-/** Damage the horde has done to world blocks. Kept in memory; a block that changes is fully healed. */
-public final class BlockDamage {
-    private record Hit(BlockState state, float damage, long lastTick) {}
+/**
+ * Damage the horde has done to world blocks. Saved with each dimension and never fades:
+ * a damaged block stays damaged until it is repaired (repair kit) or replaced.
+ * If the block at a position changes, its old damage is dropped.
+ */
+public final class BlockDamage extends SavedData {
+    private static final String NAME = AlekseysHordes.MODID + "_block_damage";
+    private static final Factory<BlockDamage> FACTORY = new Factory<>(BlockDamage::new, BlockDamage::load, null);
+    /** Clients drop crack overlays after 20 s without an update, so damaged blocks near players get re-sent. */
+    private static final int CRACK_REFRESH_TICKS = 300;
+    private static final double CRACK_RANGE = 48;
 
-    private static final Map<ResourceKey<Level>, Map<Long, Hit>> DAMAGE = new HashMap<>();
-    /** Damaged blocks heal after this many ticks without a hit (5 minutes). */
-    private static final long FORGET_AFTER = 6000;
+    private record Entry(Block block, float damage) {}
 
-    private BlockDamage() {}
+    private final Map<Long, Entry> damage = new HashMap<>();
+
+    private static BlockDamage get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(FACTORY, NAME);
+    }
+
+    /** Damage done to the block at pos, 0 if none (or if the block changed since). */
+    public static float damageAt(ServerLevel level, BlockPos pos) {
+        BlockDamage data = get(level);
+        Entry e = data.damage.get(pos.asLong());
+        if (e == null) return 0;
+        if (e.block() != level.getBlockState(pos).getBlock()) {
+            data.damage.remove(pos.asLong());
+            data.setDirty();
+            return 0;
+        }
+        return e.damage();
+    }
 
     /** Hits a block. Returns true if it broke. */
     public static boolean hit(ServerLevel level, BlockPos pos, float amount) {
         BlockState state = level.getBlockState(pos);
         int hp = BlockHealth.INSTANCE.hp(state);
         if (hp <= 0) return hp == 0;
-        Map<Long, Hit> map = DAMAGE.computeIfAbsent(level.dimension(), k -> new HashMap<>());
+        BlockDamage data = get(level);
+        float done = damageAt(level, pos) + amount;
         long key = pos.asLong();
-        long now = level.getGameTime();
-        Hit old = map.get(key);
-        float done = (old != null && old.state() == state && now - old.lastTick() < FORGET_AFTER) ? old.damage() : 0;
-        done += amount;
-        int breakerId = breakerId(pos);
         if (done >= hp) {
-            map.remove(key);
-            level.destroyBlockProgress(breakerId, pos, -1);
+            data.damage.remove(key);
+            data.setDirty();
+            level.destroyBlockProgress(breakerId(pos), pos, -1);
             level.destroyBlock(pos, false);
             return true;
         }
-        map.put(key, new Hit(state, done, now));
-        level.destroyBlockProgress(breakerId, pos, Math.min(9, (int) (done / hp * 10)));
+        data.damage.put(key, new Entry(state.getBlock(), done));
+        data.setDirty();
+        level.destroyBlockProgress(breakerId(pos), pos, stage(done, hp));
         return false;
     }
 
-    /** Hit points left on a block, for debug output. */
+    /** Repairs up to {@code amount} hit points. Returns the hit points actually restored. */
+    public static float repair(ServerLevel level, BlockPos pos, float amount) {
+        float done = damageAt(level, pos);
+        if (done <= 0 || amount <= 0) return 0;
+        BlockDamage data = get(level);
+        float restored = Math.min(done, amount);
+        float left = done - restored;
+        int hp = BlockHealth.INSTANCE.hp(level.getBlockState(pos));
+        if (left <= 0.001f) {
+            data.damage.remove(pos.asLong());
+            level.destroyBlockProgress(breakerId(pos), pos, -1);
+        } else {
+            data.damage.put(pos.asLong(), new Entry(level.getBlockState(pos).getBlock(), left));
+            level.destroyBlockProgress(breakerId(pos), pos, stage(left, hp));
+        }
+        data.setDirty();
+        return restored;
+    }
+
+    /** Hit points left on a block. 0 for open blocks, -1 for unbreakable ones. */
     public static int remaining(ServerLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        int hp = BlockHealth.INSTANCE.hp(state);
+        int hp = BlockHealth.INSTANCE.hp(level.getBlockState(pos));
         if (hp <= 0) return hp;
-        Hit h = DAMAGE.getOrDefault(level.dimension(), Map.of()).get(pos.asLong());
-        if (h == null || h.state() != state) return hp;
-        return Math.max(0, Math.round(hp - h.damage()));
+        return Math.max(0, Math.round(hp - damageAt(level, pos)));
+    }
+
+    private static int stage(float done, int hp) {
+        return Math.max(0, Math.min(9, (int) (done / hp * 10)));
     }
 
     private static int breakerId(BlockPos pos) {
         // Any id that is not a real entity; negative ids never are.
         return -1 - (int) (pos.asLong() & 0x3fffffff);
+    }
+
+    @EventBusSubscriber(modid = AlekseysHordes.MODID)
+    public static final class Events {
+        @SubscribeEvent
+        public static void onTick(ServerTickEvent.Post event) {
+            if (event.getServer().getTickCount() % CRACK_REFRESH_TICKS != 0) return;
+            for (ServerLevel level : event.getServer().getAllLevels()) {
+                if (level.players().isEmpty()) continue;
+                BlockDamage data = get(level);
+                Iterator<Map.Entry<Long, Entry>> it = data.damage.entrySet().iterator();
+                while (it.hasNext()) {
+                    var me = it.next();
+                    BlockPos pos = BlockPos.of(me.getKey());
+                    if (!level.isLoaded(pos)) continue;
+                    BlockState state = level.getBlockState(pos);
+                    if (state.getBlock() != me.getValue().block()) {
+                        it.remove();
+                        data.setDirty();
+                        continue;
+                    }
+                    if (level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, CRACK_RANGE, false) == null) continue;
+                    int hp = BlockHealth.INSTANCE.hp(state);
+                    if (hp > 0) level.destroyBlockProgress(breakerId(pos), pos, stage(me.getValue().damage(), hp));
+                }
+            }
+        }
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        ListTag list = new ListTag();
+        for (var me : damage.entrySet()) {
+            CompoundTag t = new CompoundTag();
+            t.putLong("Pos", me.getKey());
+            t.putString("Block", BuiltInRegistries.BLOCK.getKey(me.getValue().block()).toString());
+            t.putFloat("Damage", me.getValue().damage());
+            list.add(t);
+        }
+        tag.put("Blocks", list);
+        return tag;
+    }
+
+    private static BlockDamage load(CompoundTag tag, HolderLookup.Provider registries) {
+        BlockDamage data = new BlockDamage();
+        for (Tag raw : tag.getList("Blocks", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) raw;
+            ResourceLocation id = ResourceLocation.tryParse(t.getString("Block"));
+            if (id == null || !BuiltInRegistries.BLOCK.containsKey(id)) continue;
+            data.damage.put(t.getLong("Pos"), new Entry(BuiltInRegistries.BLOCK.get(id), t.getFloat("Damage")));
+        }
+        return data;
     }
 }

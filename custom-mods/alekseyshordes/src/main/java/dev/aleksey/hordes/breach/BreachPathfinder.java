@@ -126,7 +126,8 @@ public final class BreachPathfinder {
         if (s.getCollisionShape(level, p).isEmpty()) return 0;
         int hp = BlockHealth.INSTANCE.hp(s);
         if (hp < 0) return -1;
-        return hp / HP_PER_STEP;
+        // Already damaged blocks are cheaper to break through, so the horde reuses weak spots.
+        return Math.max(1, hp - BlockDamage.damageAt(level, p)) / HP_PER_STEP;
     }
 
     private static boolean loadedOpen(ServerLevel level, BlockPos p) {
