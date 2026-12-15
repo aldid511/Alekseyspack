@@ -34,6 +34,7 @@ public class BreachGoal extends Goal {
     private int hitCooldown;
     private int repathIn;
     private int stuckTicks;
+    private int checkIn;
     private Vec3 lastPos = Vec3.ZERO;
 
     public BreachGoal(PathfinderMob mob) {
@@ -45,7 +46,10 @@ public class BreachGoal extends Goal {
     @Override
     public boolean canUse() {
         if (mob.getTarget() != null || !(mob.level() instanceof ServerLevel level)) return false;
-        if (mob.tickCount % 20 != mob.getId() % 20) return false;
+        // Look for a target about once a second, spread across mobs. (A tickCount % 20 == id % 20 check
+        // never passed for odd ids: vanilla only calls canUse on even ticks, so half the horde never breached.)
+        if (--checkIn > 0) return false;
+        checkIn = 10 + mob.getRandom().nextInt(10);
         target = nearestTarget(level);
         return target != null;
     }
