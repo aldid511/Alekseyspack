@@ -9,6 +9,18 @@ base { archivesName = mod_id }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+repositories {
+    // GeckoLib (animated entity models). Same version as the horde pack ships.
+    exclusiveContent {
+        forRepository { maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' } }
+        filter { includeGroup 'software.bernie.geckolib' }
+    }
+}
+
+dependencies {
+    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+}
+
 neoForge {
     version = project.neo_version
     runs {

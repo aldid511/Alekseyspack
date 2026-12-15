@@ -1,0 +1,15 @@
+<!doctype html><html><head><style>
+html,body{margin:0;background:transparent}
+body{background:radial-gradient(circle at 78% 18%, #f0c0a0 0 26px, #c8584a 28px, rgba(0,0,0,0) 60px), linear-gradient(#2a1420 0%, #6a2a2a 55%, #a0503a 100%);}
+canvas{display:block}
+</style></head><body>
+<script type="module">
+import { stage, THREE } from './lib.js';
+import { MOBS } from './mobs.js';
+const q = new URLSearchParams(location.search);
+const st = stage({ w: +(q.get('w')||500), h: +(q.get('h')||640), view: +(q.get('view')||48), yaw: +(q.get('yaw')||32), pitch: +(q.get('pitch')||12), targetY: q.get('ty')!=null? +q.get('ty'):undefined, ground: +(q.get('ground')||96) });
+const list = (q.get('mob')||'walker').split(',');
+const xs = (q.get('x')||'0').split(',').map(Number);
+list.forEach((name,i)=>{ const g=new THREE.Group(); st.scene.add(g); MOBS[name](g); g.position.x = xs[i]||0; if(q.get('ry')) g.rotation.y = (+q.get('ry').split(',')[i]||0)*Math.PI/180; });
+st.render(); window.DONE = true;
+</script></body></html>

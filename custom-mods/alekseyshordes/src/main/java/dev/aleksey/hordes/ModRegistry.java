@@ -53,7 +53,11 @@ public final class ModRegistry {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.alekseyshordes"))
                     .icon(() -> DEFENSE_ITEMS.get(DefenseKind.HOME).get().getDefaultInstance())
-                    .displayItems((params, out) -> DEFENSE_ITEMS.values().forEach(i -> out.accept(i.get())))
+                    .displayItems((params, out) -> {
+                        DEFENSE_ITEMS.values().forEach(i -> out.accept(i.get()));
+                        out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
+                        out.accept(ModEntities.GRAVEWARDEN_HEART.get());
+                    })
                     .build());
 
     private ModRegistry() {}

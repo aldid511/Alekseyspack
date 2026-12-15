@@ -1,0 +1,70 @@
+<!doctype html><html><body><script type="module">
+import { THREE } from './lib.js';
+import { MOBS } from './mobs.js';
+const q = new URLSearchParams(location.search);
+const name = q.get('mob');
+const scene = new THREE.Group();
+MOBS[name](scene);
+const T = new THREE.Matrix4().makeRotationY(Math.PI);
+const r2 = v => Math.round(v * 1000) / 1000;
+const deg = a => r2(a * 180 / Math.PI);
+function geoRot(euler) {
+  const m = new THREE.Matrix4().makeRotationFromEuler(euler);
+  const mr = T.clone().multiply(m).multiply(T);
+  const e = new THREE.Euler().setFromRotationMatrix(mr, 'ZYX');
+  return [-deg(e.x), -deg(e.y), deg(e.z)];
+}
+const isZero = r => r.every(v => Math.abs(v) < 1e-6);
+const bones = []; const faces = []; let auto = 0;
+const FACEMAP = { front: 'north', back: 'south', left: 'east', right: 'west', top: 'up', bottom: 'down' };
+function addCube(bone, mesh, abs) {
+  const p = mesh.geometry.parameters; const sz = [p.width, p.height, p.depth];
+  const min = [abs.x - sz[0] / 2, abs.y - sz[1] / 2, abs.z - sz[2] / 2];
+  const cube = { origin: [r2(min[0]), r2(min[1]), r2(-(min[2] + sz[2]))], size: sz.map(r2), uv: {} };
+  mesh.material.forEach(mt => { const u = mt.userData; const f = { canvas: u.canvas, glow: u.glow, dir: FACEMAP[u.face], cube }; faces.push(f); });
+  bone.cubes = bone.cubes || []; bone.cubes.push(cube);
+}
+function walk(obj, parentBone, parentAbs) {
+  for (const ch of obj.children) {
+    const abs = parentAbs.clone().add(ch.position);
+    if (ch.isGroup) {
+      const b = { name: ch.name || ('b' + (auto++)), parent: parentBone?.name, pivot: [r2(abs.x), r2(abs.y), r2(-abs.z)] };
+      const rot = geoRot(ch.rotation); if (!isZero(rot)) b.rotation = rot;
+      bones.push(b); walk(ch, b, abs);
+    } else if (ch.isMesh) {
+      const rot = geoRot(ch.rotation);
+      if (!isZero(rot)) {
+        const b = { name: 'c' + (auto++), parent: parentBone?.name, pivot: [r2(abs.x), r2(abs.y), r2(-abs.z)], rotation: rot };
+        bones.push(b); addCube(b, ch, abs);
+      } else addCube(parentBone, ch, abs);
+    }
+  }
+}
+walk(scene, null, new THREE.Vector3());
+// pack faces (shelf)
+const W = +(q.get('tw') || 256);
+faces.sort((a, b) => b.canvas.height - a.canvas.height);
+let x = 0, y = 0, rowH = 0;
+for (const f of faces) {
+  const w = f.canvas.width, h = f.canvas.height;
+  if (x + w > W) { x = 0; y += rowH; rowH = 0; }
+  f.u = x; f.v = y; x += w; rowH = Math.max(rowH, h);
+}
+let H = 16; while (H < y + rowH) H *= 2;
+const atlas = document.createElement('canvas'); atlas.width = W; atlas.height = H;
+const glow = document.createElement('canvas'); glow.width = W; glow.height = H;
+const ax = atlas.getContext('2d'), gx = glow.getContext('2d');
+for (const f of faces) {
+  ax.drawImage(f.canvas, f.u, f.v);
+  if (f.glow) { // copy only lit pixels
+    const src = f.glow.getContext('2d').getImageData(0, 0, f.glow.width, f.glow.height);
+    for (let i = 0; i < src.data.length; i += 4) { const lit = src.data[i] + src.data[i + 1] + src.data[i + 2] > 30; src.data[i + 3] = lit ? 255 : 0; }
+    const tmp = document.createElement('canvas'); tmp.width = f.glow.width; tmp.height = f.glow.height; tmp.getContext('2d').putImageData(src, 0, 0);
+    gx.drawImage(tmp, f.u, f.v);
+  }
+  f.cube.uv[f.dir] = { uv: [f.u, f.v], uv_size: [f.canvas.width, f.canvas.height] };
+}
+// bottom faces in bedrock are flipped vertically; keep default and check in game
+const geo = { format_version: '1.12.0', 'minecraft:geometry': [{ description: { identifier: 'geometry.' + name, texture_width: W, texture_height: H, visible_bounds_width: 6, visible_bounds_height: 6, visible_bounds_offset: [0, 2, 0] }, bones }] };
+window.OUT = { geo: JSON.stringify(geo, null, 1), tex: atlas.toDataURL('image/png'), glow: glow.toDataURL('image/png'), stats: { bones: bones.length, faces: faces.length, W, H } };
+</script></body></html>
