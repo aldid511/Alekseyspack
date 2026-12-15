@@ -1,0 +1,10 @@
+# Horde pack: a horde (blood moon) every 7 in-game days, tracked by world time so every
+# player shares the same schedule. Mob mix comes from the alekseyshordes:horde table.
+["Horde Event"]
+	hordeSpawnDays = 7
+	hordeSpawnVariation = 0
+	spawnAmount = 15
+	hordeSpawnMultiplier = 1.05
+	hordeSpawnMax = 160
+	hordeEventByPlayerTime = false
+	canSleepDuringHorde = false
