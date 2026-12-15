@@ -3,6 +3,8 @@
     "minecraft:zombie",
     "minecraft:husk",
     "minecraft:drowned",
-    "minecraft:zombie_villager"
+    "minecraft:zombie_villager",
+    "minecraft:spider",
+    "minecraft:cave_spider"
   ]
 }

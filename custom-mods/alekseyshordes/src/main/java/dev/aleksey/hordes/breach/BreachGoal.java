@@ -7,6 +7,8 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -24,6 +26,8 @@ public class BreachGoal extends Goal {
     private static final int STUCK_TICKS = 80;
 
     private final PathfinderMob mob;
+    /** Climbers (spiders) go straight over walls and only break what stops them, like overhangs. */
+    private final boolean climber;
     @Nullable private BlockPos target;
     @Nullable private BreachPath path;
     private int index;
@@ -34,6 +38,7 @@ public class BreachGoal extends Goal {
 
     public BreachGoal(PathfinderMob mob) {
         this.mob = mob;
+        this.climber = mob.getType().is(BreachEvents.CLIMBERS);
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -77,13 +82,17 @@ public class BreachGoal extends Goal {
     public void tick() {
         ServerLevel level = (ServerLevel) mob.level();
         if (hitCooldown > 0) hitCooldown--;
+        if (climber) {
+            tickClimber(level);
+            return;
+        }
 
         if (path == null || --repathIn <= 0) {
             BlockPos nearest = nearestTarget(level);
             if (nearest == null) { target = null; return; }
             if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
             target = nearest;
-            path = BreachPathfinder.find(level, mob.blockPosition(), target);
+            path = BreachPathfinder.find(level, body().blockPosition(), target);
             index = 0;
             repathIn = REPATH_INTERVAL + mob.getRandom().nextInt(40);
             stuckTicks = 0;
@@ -92,7 +101,8 @@ public class BreachGoal extends Goal {
 
         // At the end of the route: hit the defense block.
         if (index >= path.steps().size()) {
-            if (BreachPathfinder.reached(mob.blockPosition(), target)) {
+            if (BreachPathfinder.reached(body().blockPosition(), target) || closeTo(target)) {
+                dismount();
                 mob.getNavigation().stop();
                 mob.getLookControl().setLookAt(Vec3.atCenterOf(target));
                 if (hitCooldown == 0 && level.getBlockEntity(target) instanceof DefenseBlockEntity be) {
@@ -109,12 +119,14 @@ public class BreachGoal extends Goal {
         BreachPath.Step step = path.steps().get(index);
         BlockPos wall = firstStanding(level, step);
         if (wall != null) {
+            // Riders get off at the wall and break in on foot.
+            dismount();
             // Break the next block in the way, standing where we are.
             mob.getNavigation().stop();
             mob.getLookControl().setLookAt(Vec3.atCenterOf(wall));
             if (mob.position().distanceToSqr(Vec3.atCenterOf(wall)) > 3.5 * 3.5) {
                 BlockPos stand = index > 0 ? path.steps().get(index - 1).feet() : mob.blockPosition();
-                mob.getNavigation().moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 1.0);
+                moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
                 trackStuck();
                 return;
             }
@@ -129,19 +141,84 @@ public class BreachGoal extends Goal {
 
         BlockPos feet = step.feet();
         Vec3 c = Vec3.atBottomCenterOf(feet);
-        double dx = mob.getX() - c.x, dz = mob.getZ() - c.z;
-        if (dx * dx + dz * dz < 0.6 * 0.6 && Math.abs(mob.getY() - c.y) < 1.2) {
+        Entity body = body();
+        double dx = body.getX() - c.x, dz = body.getZ() - c.z;
+        if (dx * dx + dz * dz < 0.6 * 0.6 && Math.abs(body.getY() - c.y) < 1.2) {
             index++;
             stuckTicks = 0;
             return;
         }
-        mob.getNavigation().moveTo(c.x, c.y, c.z, 1.0);
+        moveTo(c.x, c.y, c.z);
         trackStuck();
     }
 
-    private void trackStuck() {
+    /**
+     * Spiders: walk and climb straight at the target with their own wall-climbing navigation.
+     * When they stop making progress (a 1-block overhang, a roof), break the block above or ahead.
+     */
+    private void tickClimber(ServerLevel level) {
+        if (closeTo(target)) {
+            mob.getNavigation().stop();
+            mob.getLookControl().setLookAt(Vec3.atCenterOf(target));
+            if (hitCooldown == 0 && level.getBlockEntity(target) instanceof DefenseBlockEntity be) {
+                hitCooldown = HIT_INTERVAL;
+                mob.swing(InteractionHand.MAIN_HAND);
+                be.damage(Math.max(1, Math.round(attackDamage())));
+            }
+            return;
+        }
+        if (mob.tickCount % 10 == 0) mob.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.0);
         if (mob.position().distanceToSqr(lastPos) > 0.25) {
             lastPos = mob.position();
+            stuckTicks = 0;
+            return;
+        }
+        if (++stuckTicks < STUCK_TICKS / 2) return;
+        BlockPos block = blockingClimber(level);
+        if (block == null) return;
+        mob.getLookControl().setLookAt(Vec3.atCenterOf(block));
+        if (hitCooldown == 0) {
+            hitCooldown = HIT_INTERVAL;
+            mob.swing(InteractionHand.MAIN_HAND);
+            BlockDamage.hit(level, block, attackDamage());
+        }
+    }
+
+    /** The block most likely stopping a climber: right above its head, else ahead toward the target. */
+    @Nullable
+    private BlockPos blockingClimber(ServerLevel level) {
+        BlockPos head = BlockPos.containing(mob.getX(), mob.getBoundingBox().maxY + 0.1, mob.getZ());
+        if (BreachPathfinder.breakCost(level, head) > 0) return head;
+        Vec3 to = Vec3.atCenterOf(target).subtract(mob.position());
+        Vec3 dir = new Vec3(to.x, 0, to.z).normalize();
+        for (double y : new double[] {mob.getBoundingBox().maxY + 0.1, mob.getEyeY(), mob.getY() + 0.1}) {
+            BlockPos ahead = BlockPos.containing(mob.getX() + dir.x, y, mob.getZ() + dir.z);
+            if (BreachPathfinder.breakCost(level, ahead) > 0) return ahead;
+        }
+        return null;
+    }
+
+    /** The entity that actually walks: the mount if the mob is riding one. */
+    private Entity body() {
+        return mob.getRootVehicle();
+    }
+
+    private void moveTo(double x, double y, double z) {
+        if (body() instanceof Mob mount && mount != mob) mount.getNavigation().moveTo(x, y, z, 1.0);
+        mob.getNavigation().moveTo(x, y, z, 1.0);
+    }
+
+    private void dismount() {
+        if (mob.isPassenger()) mob.stopRiding();
+    }
+
+    private boolean closeTo(BlockPos pos) {
+        return mob.position().distanceToSqr(Vec3.atCenterOf(pos)) <= 2.5 * 2.5;
+    }
+
+    private void trackStuck() {
+        if (body().position().distanceToSqr(lastPos) > 0.25) {
+            lastPos = body().position();
             stuckTicks = 0;
         } else if (++stuckTicks > STUCK_TICKS) {
             repathIn = 0;
