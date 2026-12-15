@@ -2,26 +2,26 @@
 // RADIUS blocks has a CHANCE to grow a stage, like a bit of bone meal.
 // Crops (including Mystical Agriculture and AgriCraft plants) are deliberately left alone.
 
-const SaplingBlock = Java.loadClass('net.minecraft.world.level.block.SaplingBlock')
+var SaplingBlock = Java.loadClass('net.minecraft.world.level.block.SaplingBlock')
 
-const RADIUS = 2
-const CHANCE = 0.3
+var RADIUS = 2
+var CHANCE = 0.3
 
 PlayerEvents.tick(event => {
-  const player = event.player
-  const crouching = player.isCrouching()
-  const data = player.persistentData
+  var player = event.player
+  var crouching = player.isCrouching()
+  var data = player.persistentData
   if (data.getBoolean('twerk_crouching') === crouching) return
   data.putBoolean('twerk_crouching', crouching)
   if (!crouching) return
 
-  const level = event.level
-  const origin = player.blockPosition()
-  for (let dx = -RADIUS; dx <= RADIUS; dx++) {
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dz = -RADIUS; dz <= RADIUS; dz++) {
-        const pos = origin.offset(dx, dy, dz)
-        const state = level.getBlockState(pos)
+  var level = event.level
+  var origin = player.blockPosition()
+  for (var dx = -RADIUS; dx <= RADIUS; dx++) {
+    for (var dy = -1; dy <= 1; dy++) {
+      for (var dz = -RADIUS; dz <= RADIUS; dz++) {
+        var pos = origin.offset(dx, dy, dz)
+        var state = level.getBlockState(pos)
         if (!(state.block instanceof SaplingBlock)) continue
         if (Math.random() > CHANCE) continue
         state.block.advanceTree(level, pos, state, level.random)
