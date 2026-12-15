@@ -36,6 +36,7 @@ public class DefenseBlockEntity extends BlockEntity {
     public void setHealth(int health) {
         this.health = Math.max(0, Math.min(kind().maxHealth(), health));
         setChanged();
+        dev.aleksey.hordes.hud.DefenseHud.onHealthChanged(getBlockPos(), this.health);
     }
 
     /** Repairs by up to {@code amount}. Returns the health actually restored. */
@@ -52,6 +53,7 @@ public class DefenseBlockEntity extends BlockEntity {
     public boolean damage(int amount) {
         if (!(level instanceof ServerLevel serverLevel) || amount <= 0) return false;
         setHealth(health() - amount);
+        dev.aleksey.hordes.hud.DefenseHud.onDamaged(serverLevel, getBlockPos(), owner, kind(), health());
         if (health() > 0) return false;
         DefenseKind kind = kind();
         UUID owner = this.owner;
