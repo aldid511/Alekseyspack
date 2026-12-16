@@ -449,7 +449,9 @@ public class GravewardenEntity extends Monster implements GeoEntity {
             m.removeTag(TAG_ASLEEP);
             m.addTag(TAG_ALERT);
             var follow = m.getAttribute(Attributes.FOLLOW_RANGE);
-            if (follow != null) follow.addOrUpdatePermanentModifier(new AttributeModifier(AlekseysHordes.id("gravewarden_scream"), 64, AttributeModifier.Operation.ADD_VALUE));
+            if (follow != null && !follow.hasModifier(AlekseysHordes.id("gravewarden_scream"))) {
+                follow.addPermanentModifier(new AttributeModifier(AlekseysHordes.id("gravewarden_scream"), 64, AttributeModifier.Operation.ADD_VALUE));
+            }
             Player prey = victim;
             if (prey == null || !inTower.isEmpty() && Math.abs(prey.getY() - m.getY()) > 40) prey = nearest(inTower, m);
             if (prey != null) m.setTarget(prey);
