@@ -5,7 +5,11 @@ import dev.aleksey.prestige.net.PrestigeSyncPayload;
 /** Client copy of the player's prestige numbers. Plain data, safe to load on either side. */
 public final class PrestigeState {
     private static volatile PrestigeSyncPayload current =
-            new PrestigeSyncPayload(0, 100, 0, 0, 0, 0, 1, 0);
+            empty();
+
+    private static PrestigeSyncPayload empty() {
+        return new PrestigeSyncPayload(0, 100, 0, 0, 0, 0, 1, 0, new int[dev.aleksey.prestige.perk.Perk.values().length]);
+    }
 
     private PrestigeState() {}
 
@@ -18,7 +22,7 @@ public final class PrestigeState {
     }
 
     public static void clear() {
-        current = new PrestigeSyncPayload(0, 100, 0, 0, 0, 0, 1, 0);
+        current = empty();
     }
 
     public static float fraction() {

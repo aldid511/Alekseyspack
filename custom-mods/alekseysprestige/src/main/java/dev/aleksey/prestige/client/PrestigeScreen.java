@@ -22,6 +22,8 @@ public class PrestigeScreen extends Screen {
     protected void init() {
         int px = (width - PW) / 2;
         int py = (height - PH) / 2;
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("Shop"),
+                b -> minecraft.setScreen(new PrestigeShopScreen())).bounds(px + PW - 56, py + 4, 48, 14).build());
         addRenderableWidget(new PrestigeUi.RedButton(px + 10, py + 112, PW - 20, 20,
                 Component.translatable("gui.alekseysprestige.button").withStyle(s -> s.withBold(true)),
                 font, 1.0f, b -> {

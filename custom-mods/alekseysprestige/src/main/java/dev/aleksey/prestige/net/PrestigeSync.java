@@ -19,7 +19,7 @@ public final class PrestigeSync {
     public static void send(ServerPlayer player) {
         PlayerPrestige p = PrestigeData.get(player.server).of(player.getUUID());
         PacketDistributor.sendToPlayer(player, new PrestigeSyncPayload(p.xp, p.xpNeeded(), p.rank, p.points,
-                p.pendingPoints, p.highestTier, p.currentTier, p.earnedPreview()));
+                p.pendingPoints, p.highestTier, p.currentTier, p.earnedPreview(), p.perks.clone()));
     }
 
     @EventBusSubscriber(modid = AlekseysPrestige.MODID)
@@ -37,6 +37,10 @@ public final class PrestigeSync {
             var registrar = event.registrar("1");
             registrar.playToClient(PrestigeSyncPayload.TYPE, PrestigeSyncPayload.CODEC,
                     (payload, context) -> context.enqueueWork(() -> PrestigeState.update(payload)));
+            registrar.playToServer(BuyPerkPayload.TYPE, BuyPerkPayload.CODEC,
+                    (payload, context) -> context.enqueueWork(() -> {
+                        if (context.player() instanceof ServerPlayer sp) PrestigeActions.buyPerk(sp, payload.perk());
+                    }));
             registrar.playToServer(PrestigeRequestPayload.TYPE, PrestigeRequestPayload.CODEC,
                     (payload, context) -> context.enqueueWork(() -> {
                         if (context.player() instanceof ServerPlayer sp) PrestigeActions.prestige(sp);
