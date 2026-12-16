@@ -9,7 +9,7 @@ KEY="$PACK"; [ "$PACK" = gwcity ] && PACK=horde   # gwcity = Gravewarden city wo
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 case "$KEY" in
   gwcity) FOLDER=GravewardenCity; NAME="Gravewarden City Assault"
-         LEVEL_TYPE="minecraft:normal"; GEN='' ;;
+         LEVEL_TYPE="minecraft:flat"; GEN='{"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":3},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains","features":false,"lakes":false,"structure_overrides":[]}' ;;
   horde) FOLDER=HordeTest; NAME="Horde Test"
          LEVEL_TYPE="minecraft:flat"
          GEN='{"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains","features":false,"lakes":false,"structure_overrides":[]}' ;;
@@ -59,6 +59,19 @@ if [ "$KEY" = gwcity ]; then
   { echo "== data files"; grep -E '^data/' lc-files.txt | grep -v -E '/(buildings|parts|palettes|multibuildings|styles|citystyles|stuff|variants|conditions|lootTables|loot_table|worldstyles)/' | head -80
     for f in $(grep -E '^data/.*(profile|dimension|worldgen).*\.json$' lc-files.txt | head -12); do echo "=== $f"; unzip -p "$LCJ" "$f" | head -c 3000; echo; done; } > "$LCI" 2>&1 || true
 fi
+if [ "$KEY" = gwcity ]; then
+  # Lost Cities only builds cities in its own dimension, and that dimension takes its profile from
+  # config/lostcities/common.toml (dimensionsWithProfiles, default biosphere), NOT from selectedProfile.
+  # Boot once so the mod writes that file, then point the dimension at our always-a-city profile.
+  echo "-Xmx6G" > user_jvm_args.txt
+  printf 'stop\n' | ./run.sh nogui > first-boot.log 2>&1 || true
+  sed -i 's#lostcities:lostcity=[A-Za-z0-9_]*#lostcities:lostcity=gwcity#' config/lostcities/common.toml
+  grep -n dimensionsWithProfiles config/lostcities/common.toml > "$OUT/$FOLDER-common-server.log" || echo "no common.toml line" > "$OUT/$FOLDER-common-server.log"
+  rm -rf world
+  mkdir -p world/datapacks world/serverconfig
+  cp -r "$ROOT/packs/$PACK/saves/$FOLDER/datapacks/test_world" world/datapacks/
+  printf '[profiles]\n\tselectedProfile = "gwcity"\n' > world/serverconfig/lostcities-server.toml
+fi
 echo "== Start server"
 echo "-Xmx6G" > user_jvm_args.txt
 mkfifo console
@@ -78,7 +91,7 @@ if [ "$KEY" = gwcity ]; then
   # Pre-generate the city with Chunky (in the pack), and wait for it, before placing anything.
   # Fallback if Chunky is missing: forceload is asynchronous, so just wait a while.
   if ls mods | grep -qi chunky; then
-    send "chunky world minecraft:overworld"
+    send "chunky world lostcities:lostcity"
     send "chunky center 0 0"
     send "chunky radius 128"
     send "chunky start"
