@@ -1,0 +1,41 @@
+package dev.aleksey.hordes.sleep;
+
+import dev.aleksey.hordes.AlekseysHordes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+/**
+ * Den mobs are high-tier horde mobs: they hit harder by floor band (tags den_tier_low / mid / high, set by the
+ * den generator) and their blows get through armour: armour and Protection stop only half as much as usual.
+ * Without this a zombie did nothing to a player in full netherite.
+ */
+@EventBusSubscriber(modid = AlekseysHordes.MODID)
+public final class DenCombat {
+    private static final ResourceLocation DAMAGE = AlekseysHordes.id("den_tier_damage");
+    public static final float ARMOR_KEPT = 0.5f, ENCHANT_KEPT = 0.5f;
+
+    private DenCombat() {}
+
+    /** Adds the tier's attack bonus once (attribute modifiers are saved with the mob). */
+    static void arm(Mob m) {
+        var attack = m.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (attack == null || attack.hasModifier(DAMAGE)) return;
+        double bonus = m.getTags().contains("den_tier_high") ? 6 : m.getTags().contains("den_tier_low") ? 2.5 : 4;
+        attack.addPermanentModifier(new AttributeModifier(DAMAGE, bonus, AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    @SubscribeEvent
+    public static void onHit(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof Player)) return;
+        if (!(event.getSource().getEntity() instanceof Mob m) || !m.getTags().contains(Sleepers.TAG_SLEEPER)) return;
+        event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> reduction * ARMOR_KEPT);
+        event.addReductionModifier(DamageContainer.Reduction.ENCHANTMENTS, (container, reduction) -> reduction * ENCHANT_KEPT);
+    }
+}

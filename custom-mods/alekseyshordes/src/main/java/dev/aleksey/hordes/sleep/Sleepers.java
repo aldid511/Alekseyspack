@@ -68,7 +68,9 @@ public final class Sleepers {
     public static final String TAG_RIDER_ZOMBIE = "den_rider_zombie", TAG_RIDER_SKELETON = "den_rider_skeleton";
     public static final String TAG_ARMOR_IRON = "den_armor_iron", TAG_ARMOR_DIAMOND = "den_armor_diamond";
 
-    public static final int DORMANT = 3;
+    /** Awake sub-states. HUNTING (= SleepPayload.AWAKE, 2) has seen a player and belongs to the swarm AI. */
+    public static final int HUNTING = SleepPayload.AWAKE, DORMANT = 3, ROAMING = 4, SHUFFLING = 5;
+    public static final String TAG_ROAMING = "den_roaming";
     private static final double CULL_DIST = 20, RESUME_DIST = 18, FAR_DIST = 64;
     private static final int CULL_WALLS = 3, RESUME_WALLS = 2;
     /** Hard cap on den mobs running AI at once; the farthest extra ones go dormant. */
@@ -121,9 +123,31 @@ public final class Sleepers {
     }
 
     private static void write(Mob m, int state, SleepPose pose) {
-        CompoundTag d = new CompoundTag();
+        CompoundTag d = data(m).copy();   // keeps home and prev
         d.putInt("state", state);
         d.putInt("pose", pose.ordinal());
+        m.getPersistentData().put(KEY, d);
+    }
+
+    static int state(Mob m) {
+        return stateOf(m);
+    }
+
+    static void setState(Mob m, int state) {
+        write(m, state, poseOf(m));
+    }
+
+    /** Where the mob slept: the middle of the area it guards until it spots a player. */
+    static BlockPos home(Mob m) {
+        CompoundTag d = data(m);
+        return d.contains("hx") ? new BlockPos(d.getInt("hx"), d.getInt("hy"), d.getInt("hz")) : m.blockPosition();
+    }
+
+    private static void setHome(Mob m, BlockPos p) {
+        CompoundTag d = data(m).copy();
+        d.putInt("hx", p.getX());
+        d.putInt("hy", p.getY());
+        d.putInt("hz", p.getZ());
         m.getPersistentData().put(KEY, d);
     }
 
@@ -135,7 +159,7 @@ public final class Sleepers {
     public static boolean isInactive(Entity e) {
         if (!(e instanceof Mob m)) return false;
         int st = stateOf(m);
-        return st == SleepPayload.ASLEEP || st == SleepPayload.WAKING || st == DORMANT;
+        return st == SleepPayload.ASLEEP || st == SleepPayload.WAKING || st == DORMANT || st == ROAMING || st == SHUFFLING;
     }
 
     // ---------------------------------------------------------------- lifecycle
@@ -166,9 +190,12 @@ public final class Sleepers {
         } else if (st == DORMANT) {
             m.setNoAi(true);
             s.awake.put(m.getId(), m);
-        } else if (st == SleepPayload.AWAKE && m.getTags().contains(TAG_SLEEPER)) {
+            DenRoamGoal.attach(m);
+        } else if ((st == HUNTING || st == ROAMING || st == SHUFFLING) && m.getTags().contains(TAG_SLEEPER)) {
             s.awake.put(m.getId(), m);
+            DenRoamGoal.attach(m);
         }
+        if (m.getTags().contains(TAG_SLEEPER)) DenCombat.arm(m);
     }
 
     @SubscribeEvent
@@ -205,8 +232,10 @@ public final class Sleepers {
         m.setTarget(null);
         m.getNavigation().stop();
         m.removeTag(TAG_ALERT);
+        m.removeTag(TAG_ROAMING);
         m.addTag(TAG_ASLEEP);
         write(m, SleepPayload.ASLEEP, pose);
+        setHome(m, m.blockPosition());
         LevelState s = state(level);
         s.asleep.put(m.getId(), m);
         s.waking.remove(m.getId());
@@ -263,6 +292,7 @@ public final class Sleepers {
             if (stateOf(m) != DORMANT || hearing(m, at) > radius) continue;
             resume(m);
             s.huntUntil.put(m.getId(), now + HUNT_TICKS);
+            if (stateOf(m) != HUNTING) continue;   // roamers stay put and listen; they still have to see you
             if (shooter != null && !shooter.isCreative() && !shooter.isSpectator()) m.setTarget(shooter);
             else m.getNavigation().moveTo(at.x, at.y, at.z, 1.0);
         }
@@ -304,26 +334,43 @@ public final class Sleepers {
         }
     }
 
+    /** Up and about, but has not seen anyone: wanders its area, lurks at corners (DenRoamGoal). */
     private static void alert(ServerLevel level, Mob m, Vec3 source, UUID who) {
         SleepPose pose = poseOf(m);
-        write(m, SleepPayload.AWAKE, pose);
+        write(m, ROAMING, pose);
         m.setNoAi(false);
         m.setSilent(false);
+        m.setTarget(null);
         m.removeTag(TAG_ASLEEP);
+        m.addTag(TAG_ROAMING);
+        DenRoamGoal.attach(m);
+        state(level).awake.put(m.getId(), m);
+        sync(m, SleepPayload.AWAKE, pose);
+    }
+
+    /** It has seen the player: full speed, hunting from now on (the swarm AI takes over). */
+    static void spot(ServerLevel level, Mob m, Player p) {
+        int st = stateOf(m);
+        if (st != ROAMING && st != SHUFFLING) return;
+        write(m, HUNTING, poseOf(m));
+        m.removeTag(TAG_ROAMING);
         m.addTag(TAG_ALERT);
         var follow = m.getAttribute(Attributes.FOLLOW_RANGE);
         if (follow != null && !follow.hasModifier(ALERT_RANGE)) {
-            follow.addPermanentModifier(new AttributeModifier(ALERT_RANGE, 24, AttributeModifier.Operation.ADD_VALUE));
+            follow.addPermanentModifier(new AttributeModifier(ALERT_RANGE, 16, AttributeModifier.Operation.ADD_VALUE));
         }
-        Player p = who != null ? level.getPlayerByUUID(who) : null;
-        if (p == null) p = level.getNearestPlayer(m, 24);
-        if (p != null && !p.isCreative() && !p.isSpectator()) {
-            m.setTarget(p);
-        } else if (source != null) {
-            m.getNavigation().moveTo(source.x, source.y, source.z, 1.0);
+        m.getNavigation().stop();
+        m.setTarget(p);
+        level.playSound(null, m.getX(), m.getY(), m.getZ(), net.minecraft.sounds.SoundEvents.ZOMBIE_AMBIENT,
+                net.minecraft.sounds.SoundSource.HOSTILE, 1.4f, 1.1f);
+        // its shout draws the roamers next to it, but they still have to see the player themselves
+        LevelState s = state(level);
+        for (Mob o : s.awake.values()) {
+            if (o != m && stateOf(o) == ROAMING && o.distanceToSqr(m) <= 36) {
+                write(o, SHUFFLING, poseOf(o));
+                DenRoamGoal.shuffleTo(o, p);
+            }
         }
-        state(level).awake.put(m.getId(), m);
-        sync(m, SleepPayload.AWAKE, pose);
     }
 
     // ---------------------------------------------------------------- triggers
@@ -357,12 +404,16 @@ public final class Sleepers {
     public static void onHurt(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof Mob m) || !(m.level() instanceof ServerLevel level)) return;
         int st = stateOf(m);
+        Entity src = event.getSource().getEntity();
         if (st == DORMANT) {
             resume(m);
+            st = stateOf(m);
+        }
+        if ((st == ROAMING || st == SHUFFLING) && src instanceof Player pl && !pl.isCreative() && !pl.isSpectator()) {
+            spot(level, m, pl);
             return;
         }
         if (st != SleepPayload.ASLEEP) return;
-        Entity src = event.getSource().getEntity();
         wake(level, m, src != null ? src.position() : m.position(), src instanceof Player pl ? pl.getUUID() : null);
     }
 
@@ -451,6 +502,14 @@ public final class Sleepers {
     private static void cull(ServerLevel level, LevelState s, long now) {
         List<ServerPlayer> players = new ArrayList<>();
         for (ServerPlayer p : level.players()) if (!p.isSpectator()) players.add(p);
+        // the Gravewarden's rage scream (and commands) tag den mobs den_alert: roamers become hunters
+        for (Mob m : s.awake.values()) {
+            int st = stateOf(m);
+            if ((st == ROAMING || st == SHUFFLING) && m.getTags().contains(TAG_ALERT)) {
+                write(m, HUNTING, poseOf(m));
+                m.removeTag(TAG_ROAMING);
+            }
+        }
         List<Mob> gone = new ArrayList<>();
         int parity = (int) ((now / 10) & 1);
         for (Mob m : s.awake.values()) {
@@ -472,9 +531,7 @@ public final class Sleepers {
                     resume(m);
                 }
             } else if (dist > FAR_DIST || dist > CULL_DIST && walls(level, nearest.getEyePosition(), m.getEyePosition(), CULL_WALLS) >= CULL_WALLS) {
-                write(m, DORMANT, poseOf(m));
-                m.setNoAi(true);
-                m.getNavigation().stop();
+                dormant(m);
             }
         }
         for (Mob m : gone) s.awake.remove(m.getId());
@@ -485,9 +542,7 @@ public final class Sleepers {
         active.sort(java.util.Comparator.comparingDouble(m -> nearestSqr(players, m)));
         for (int i = MAX_ACTIVE; i < active.size(); i++) {
             Mob m = active.get(i);
-            write(m, DORMANT, poseOf(m));
-            m.setNoAi(true);
-            m.getNavigation().stop();
+            dormant(m);
             s.huntUntil.remove(m.getId());
         }
     }
@@ -498,8 +553,22 @@ public final class Sleepers {
         return best;
     }
 
+    private static void dormant(Mob m) {
+        int st = stateOf(m);
+        if (st == DORMANT) return;
+        CompoundTag d = data(m).copy();
+        d.putInt("prev", st);
+        m.getPersistentData().put(KEY, d);
+        write(m, DORMANT, poseOf(m));
+        m.setNoAi(true);
+        m.getNavigation().stop();
+    }
+
+    /** Back from dormant to what it was doing (roaming, shuffling or hunting). */
     private static void resume(Mob m) {
-        write(m, SleepPayload.AWAKE, poseOf(m));
+        CompoundTag d = data(m);
+        int prev = d.contains("prev") ? d.getInt("prev") : HUNTING;
+        write(m, prev == DORMANT ? HUNTING : prev, poseOf(m));
         m.setNoAi(false);
     }
 
