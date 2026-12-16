@@ -35,10 +35,10 @@ public final class SwarmCommand {
         Swarm.Stats s = Swarm.stats(level);
         double mspt = level.getServer().getAverageTickTimeNanos() / 1_000_000.0;
         src.sendSuccess(() -> Component.literal(String.format(
-                "Swarm %s: %d chasers, %d followers, %d idle, %d asleep or dormant, %d groups. Group pass %.2f ms. Server tick %.1f ms (limit 50).",
-                Swarm.enabled ? "on" : "off", s.chasers(), s.followers(), s.idle(), s.inactive(), s.groups(),
+                "Swarm %s: %d front, %d pack, %d besieging (%d sieges), %d idle, %d asleep or dormant, %d groups. Group pass %.2f ms. Server tick %.1f ms (limit 50).",
+                Swarm.enabled ? "on" : "off", s.front(), s.pack(), s.siege(), s.sieges(), s.idle(), s.inactive(), s.groups(),
                 s.nanos() / 1_000_000.0, mspt)), false);
-        return s.chasers() + s.followers();
+        return s.front() + s.pack() + s.siege();
     }
 
     private static int toggle(CommandSourceStack src, boolean on) {

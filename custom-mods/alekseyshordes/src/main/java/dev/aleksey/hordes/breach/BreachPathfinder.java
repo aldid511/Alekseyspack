@@ -72,6 +72,23 @@ public final class BreachPathfinder {
         return build(closest, target, false);
     }
 
+    /**
+     * Route for a whole group besieging target (usually a walled-in player). Searches forward from the group's lead
+     * first. A forward search from outside often runs out of nodes before it pays to break the wall (it explores
+     * the whole open area around the base first), so if it comes back partial, search backwards: from the target
+     * out to the lead. From inside a sealed base the only way out is through the wall, so that search is short.
+     * The backward route is turned around; each step keeps the blocks that must be broken to stand on it.
+     */
+    public static BreachPath findSiege(ServerLevel level, BlockPos lead, BlockPos target) {
+        BreachPath forward = find(level, lead, target);
+        if (forward.complete()) return forward;
+        BreachPath back = find(level, target, lead);
+        if (back.steps().isEmpty()) return forward;
+        List<BreachPath.Step> steps = new ArrayList<>(back.steps());
+        Collections.reverse(steps);
+        return new BreachPath(steps, target, back.complete());
+    }
+
     private static void tryLevel(ServerLevel level, Node n, BlockPos m, BlockPos target, PriorityQueue<Node> open, Map<Long, Float> best) {
         List<BlockPos> breaks = new ArrayList<>(2);
         float cost = 1;
