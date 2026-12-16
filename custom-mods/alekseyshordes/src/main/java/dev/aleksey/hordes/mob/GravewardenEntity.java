@@ -99,7 +99,7 @@ public class GravewardenEntity extends Monster implements GeoEntity {
 
     /** Ticks each action lasts, and the tick (counted from the start) its effect lands. */
     private enum Action {
-        NONE(0, 0), SLAM(32, 18), SWIPE(18, 9), ROAR(40, 10), SCREAM(40, 10),
+        NONE(0, 0), SLAM(32, 18), BASH(32, 18), SWIPE(18, 9), ROAR(40, 10), SCREAM(40, 10),
         LIFT(30, 12), THROW(16, 7), CHARGE_WINDUP(20, 20), CHARGE(44, -1), STUN(40, -1);
         final int length, impact;
         Action(int length, int impact) { this.length = length; this.impact = impact; }
@@ -157,6 +157,10 @@ public class GravewardenEntity extends Monster implements GeoEntity {
     // Dust and leash
     private int dustTicks;
     private int leashTicks;
+
+    // Stuck detection: if he has a path but hasn't moved for a while, he smashes through what's in front.
+    private Vec3 stuckFrom = Vec3.ZERO;
+    private int stuckTicks;
 
     // Per-hit damage cap: hits from one attacker in one tick share a single cap.
     private long capTick = -1;
@@ -270,9 +274,13 @@ public class GravewardenEntity extends Monster implements GeoEntity {
 
         LivingEntity target = getTarget();
         tickLeash(target);
+        tickStuck();
         target = getTarget();
 
-        if (!isBusy() && target != null && target.isAlive()) {
+        // Rage goes off at 40% HP whether or not he has a target (creative players are never targets).
+        if (!isBusy() && !enraged && !isDeadOrDying() && getHealth() < getMaxHealth() * RAGE_HEALTH) {
+            start(Action.SCREAM, "roar");
+        } else if (!isBusy() && target != null && target.isAlive()) {
             chooseAction(level, target);
         }
         if (isFetching() && !isBusy()) tickFetch(target);
@@ -311,10 +319,6 @@ public class GravewardenEntity extends Monster implements GeoEntity {
             start(Action.ROAR, "roar");
             return;
         }
-        if (!enraged && getHealth() < getMaxHealth() * RAGE_HEALTH) {
-            start(Action.SCREAM, "roar");
-            return;
-        }
         if (!canSee(target)) return;
         double d = Math.sqrt(distanceToSqr(target));
 
@@ -331,7 +335,7 @@ public class GravewardenEntity extends Monster implements GeoEntity {
         if (throwCooldown <= 0 && d >= THROW_MIN && d <= THROW_MAX && !isFetching()) {
             BlockPos pallet = findPallet(level);
             if (pallet != null) {
-                if (Math.sqrt(distanceToSqr(Vec3.atCenterOf(pallet))) <= PALLET_GRAB_REACH) startLift(pallet, false);
+                if (inGrabReach(pallet)) startLift(pallet, false);
                 else { fetchPos = pallet; fetchTicks = 0; }
                 return;
             }
@@ -349,18 +353,62 @@ public class GravewardenEntity extends Monster implements GeoEntity {
             throwCooldown = 40;
             return;
         }
-        if (Math.sqrt(distanceToSqr(Vec3.atCenterOf(fetchPos))) <= PALLET_GRAB_REACH) {
+        if (inGrabReach(fetchPos)) {
             BlockPos p = fetchPos;
             fetchPos = null;
             startLift(p, false);
         } else if (fetchTicks % 10 == 1) {
-            getNavigation().moveTo(fetchPos.getX() + 0.5, fetchPos.getY(), fetchPos.getZ() + 0.5, 1.0);
+            // The stack itself is solid, so walk to within 2 blocks of it rather than onto it.
+            var path = getNavigation().createPath(fetchPos, 2);
+            if (path != null) getNavigation().moveTo(path, 1.0);
+            else { fetchPos = null; throwCooldown = 40; }
+        }
+    }
+
+    /** Pallet close enough to grab: within reach of his arms horizontally, and not above his head. */
+    private boolean inGrabReach(BlockPos p) {
+        double dx = p.getX() + 0.5 - getX(), dz = p.getZ() + 0.5 - getZ();
+        double dy = p.getY() - getY();
+        return dx * dx + dz * dz <= PALLET_GRAB_REACH * PALLET_GRAB_REACH && dy >= -1 && dy <= 3;
+    }
+
+    /** Large mobs catch on corners. When he has somewhere to go but hasn't moved in 1.5 s, he smashes the way open. */
+    private void tickStuck() {
+        if (isBusy() || getNavigation().isDone()) { stuckTicks = 0; stuckFrom = position(); return; }
+        if (position().distanceToSqr(stuckFrom) > 0.25) { stuckTicks = 0; stuckFrom = position(); return; }
+        if (++stuckTicks >= 30) {
+            stuckTicks = 0;
+            Vec3 next = getNavigation().getPath() != null && !getNavigation().getPath().isDone()
+                    ? Vec3.atBottomCenterOf(getNavigation().getPath().getNextNodePos()) : null;
+            if (next != null && next.subtract(position()).multiply(1, 0, 1).lengthSqr() > 0.01) {
+                Vec3 d = next.subtract(position());
+                setYRot((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f);
+                yBodyRot = getYRot();
+                yHeadRot = getYRot();
+            }
+            start(Action.BASH, "slam");
+        }
+    }
+
+    /** Smashes the 3-wide, 4-tall slice in front of him (never the reinforced shell, stairs or slabs). */
+    private void bash(ServerLevel level) {
+        Vec3 dir = Vec3.directionFromRotation(0, getYRot());
+        Vec3 perp = new Vec3(-dir.z, 0, dir.x);
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4f, 0.6f);
+        for (double ahead : new double[] {1.5, 2.3}) for (int l = -1; l <= 1; l++) for (int h = 0; h < 4; h++) {
+            BlockPos p = BlockPos.containing(position().add(dir.scale(ahead)).add(perp.scale(l)).add(0, h + 0.5, 0));
+            BlockState s = level.getBlockState(p);
+            if (s.isAir() || s.getCollisionShape(level, p).isEmpty() || s.is(Blocks.REINFORCED_DEEPSLATE) || BlockHealth.INSTANCE.hp(s) < 0) continue;
+            // Keep the stairs: they are the chase route between floors.
+            if (s.is(BlockTags.STAIRS) || s.is(BlockTags.SLABS)) continue;
+            level.destroyBlock(p, false, this);
         }
     }
 
     private void impact(ServerLevel level, LivingEntity target) {
         switch (action) {
             case SLAM -> slam(level);
+            case BASH -> bash(level);
             case SWIPE -> {
                 if (target != null && target.isAlive() && distanceToSqr(target) < 5.5 * 5.5 && inFront(target.position(), 0.2) && hasLineOfSight(target)) {
                     doHurtTarget(target);
