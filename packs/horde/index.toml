@@ -63,6 +63,11 @@ hash = "03084ff4f74cedc1b8ac6c85a98842f75956fb4fa811d285d8ca7caa8d54da5d"
 metafile = true
 
 [[files]]
+file = "mods/chunky.pw.toml"
+hash = "1d5cc2b6dcfd1fc3adba4566b1c29b57ff1175316678c1f22e63cbc3e28a5ba0"
+metafile = true
+
+[[files]]
 file = "mods/corgilib.pw.toml"
 hash = "88b8e547b137f1435b0e383b933062ef0085454561f6adecff585b2fb9b50dd6"
 metafile = true
@@ -298,6 +303,11 @@ hash = "a02140e66a769623b1a8c5f09021e6ff1f919234cc3177bce98066eee08d0ac1"
 metafile = true
 
 [[files]]
+file = "mods/worldedit.pw.toml"
+hash = "de999f6cc4c2f344e324b4f331fa9767844c31463c6e8066fcd67b613338ab8c"
+metafile = true
+
+[[files]]
 file = "mods/xaeros-minimap.pw.toml"
 hash = "e97cb865d7a8c8310905d9140899fa55ea23c3fff2e23a17255ce2c162322ad7"
 metafile = true
@@ -387,7 +397,7 @@ hash = "d68ec4c79a7a1efc3bf5b9c2d7ebbd4b72c489f6cd577fa3731ae423fb35543e"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/build.mcfunction"
-hash = "86d23bcca3dee8c20e64755c99cebe52acb8081bf7a4e246140068ef9064872a"
+hash = "bcad10778cdf5161d926a975fe4129db3dbbca7a2fdfeeacd867a6935ec9d7fa"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/descend.mcfunction"
