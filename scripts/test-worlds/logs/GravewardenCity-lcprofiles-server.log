@@ -1,61 +1,105 @@
-      401  2026-12-05 15:12   mcjty/lostcities/api/ILostCityProfile.class
-      248  2026-12-05 15:12   mcjty/lostcities/api/ILostCityProfileSetup.class
-        0  2026-12-05 15:12   mcjty/lostcities/worldgen/
-     1821  2026-12-05 15:12   mcjty/lostcities/worldgen/IDimensionInfo.class
-        0  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/
-        0  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/
-     2558  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/Palette$Info.class
-     1968  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/Palette$PE.class
-     8374  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/Palette.class
-     7381  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/BuildingPart.class
-      755  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/IBuildingPart.class
-     6692  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/EffectiveCitySettings.class
-    11628  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/CompiledPalette.class
-     1293  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/Style$SelectedPalette.class
-     4694  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/Style.class
-    18775  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/CityStyle.class
-     7878  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/Building.class
-     2488  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/PredefinedSphere.class
-    12618  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/ConditionContext.class
-     9203  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/WorldStyle.class
-     3585  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/ScatteredBuilding$TerrainHeight.class
-     3487  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/ScatteredBuilding$TerrainFix.class
-     2981  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/ScatteredBuilding.class
-     2545  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/MultiBuilding.class
-     1967  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/StuffObject$MissingPaletteSymbol.class
-     2088  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/StuffObject.class
-     3288  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/PredefinedCity.class
-    11660  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/AssetRegistries.class
-     7246  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/RegistryAssetRegistry.class
-     2424  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/Variant.class
-     4509  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/cityassets/Condition.class
-        0  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/
-     4200  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/PaletteRE.class
-      409  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/IAsset.class
-        0  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/
-    14141  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/PaletteEntry.class
-     3954  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/BlockEntry.class
-     8491  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/PartRef.class
-     6594  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/ConditionTest.class
-     5346  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/ObjectSelector.class
-     6996  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/StreetParts.class
-     4036  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/CityProfileOverrides.class
-     4657  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/GeneralSettings.class
-     5171  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/BuildingSettings.class
-     4489  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/CorridorSettings.class
-     6449  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/ParkSettings.class
-     3262  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/RailSettings.class
-     4221  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/SphereSettings.class
-     8458  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/StreetSettings.class
-     7801  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/Selectors.class
-     4007  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/PaletteSelector.class
-     6695  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/PartMeta.class
-     1694  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/CitySphereSettings$CitySphereCenterType.class
-     1744  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/CitySphereSettings$CitySpherePartOrigin.class
-     6144  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/CitySphereSettings.class
-     5281  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/ScatteredSettings.class
-     5795  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/PartSelector.class
-     4653  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/MonorailParts.class
-     8659  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/HighwayParts.class
-    10165  2026-12-05 15:12   mcjty/lostcities/worldgen/lost/regassets/data/RailwayParts.class
-grep: write error: Broken pipe
+== data files
+data/
+data/lostcities/
+data/lostcities/dimension/
+data/lostcities/dimension/lostcity.json
+data/lostcities/dimension_type/
+data/lostcities/dimension_type/lostcity.json
+data/lostcities/lostcities/
+data/lostcities/lostcities/scattered/
+data/lostcities/lostcities/scattered/cabin.json
+data/lostcities/lostcities/scattered/highway_gas_station.json
+data/lostcities/lostcities/scattered/highway_restaurant.json
+data/lostcities/lostcities/scattered/oilrig.json
+data/lostcities/lostcities/scattered/radiotower.json
+data/lostcities/neoforge/
+data/lostcities/neoforge/biome_modifier/
+data/lostcities/neoforge/biome_modifier/lostcities.json
+data/lostcities/neoforge/biome_modifier/lostcity_spheres.json
+data/lostcities/worldgen/
+data/lostcities/worldgen/configured_feature/
+data/lostcities/worldgen/configured_feature/lostcities.json
+data/lostcities/worldgen/configured_feature/spheres.json
+data/lostcities/worldgen/placed_feature/
+data/lostcities/worldgen/placed_feature/lostcities.json
+data/lostcities/worldgen/placed_feature/spheres.json
+data/lostcities/tags/
+data/lostcities/tags/block/
+data/lostcities/tags/block/easybreakable.json
+data/lostcities/tags/block/foliage.json
+data/lostcities/tags/block/lights.json
+data/lostcities/tags/block/needspoi.json
+data/lostcities/tags/block/notbreakable.json
+data/lostcities/tags/block/rotatable.json
+=== data/lostcities/dimension/lostcity.json
+{
+  "type": "lostcities:lostcity",
+  "generator": {
+    "type": "minecraft:noise",
+    "seed": 0,
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "preset": "overworld"
+    }
+  },
+  "forge:use_server_seed": true
+}
+
+=== data/lostcities/dimension_type/lostcity.json
+{
+  "name": "Lost City Dimension",
+  "ultrawarm": false,
+  "natural": true,
+  "height": 256,
+  "min_y": 0,
+  "coordinate_scale": 1,
+  "shrunk": false,
+  "has_skylight": true,
+  "has_ceiling": false,
+  "ambient_light": 0,
+  "piglin_safe": false,
+  "bed_works": true,
+  "respawn_anchor_works": true,
+  "has_raids": false,
+  "logical_height": 256,
+  "monster_spawn_block_light_limit": 2,
+  "monster_spawn_light_level": 2,
+  "infiniburn": "#minecraft:infiniburn_overworld",
+  "effects": "minecraft:overworld"
+}
+
+=== data/lostcities/worldgen/configured_feature/lostcities.json
+{
+  "type": "lostcities:lostcity",
+  "config": {}
+}
+
+=== data/lostcities/worldgen/configured_feature/spheres.json
+{
+  "type": "lostcities:spheres",
+  "config": {}
+}
+
+=== data/lostcities/worldgen/placed_feature/lostcities.json
+{
+  "feature": "lostcities:lostcities",
+  "placement": [
+    {
+      "count": 1,
+      "type": "minecraft:count"
+    }
+  ]
+}
+
+=== data/lostcities/worldgen/placed_feature/spheres.json
+{
+  "feature": "lostcities:spheres",
+  "placement": [
+    {
+      "count": 1,
+      "type": "minecraft:count"
+    }
+  ]
+}
+
