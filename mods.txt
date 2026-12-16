@@ -53,6 +53,8 @@ cf the-lost-cities
 # Test-world tools
 mr worldedit
 mr chunky
+# Test fort: AE2 with creative energy + creative storage cell (dev stock room, see docs/TESTWORLDS.md)
+mr ae2
 # Performance for big hordes (server: Lithium; client: Entity Culling, ImmediatelyFast; Clumps merges XP orbs)
 mr lithium
 mr entityculling
