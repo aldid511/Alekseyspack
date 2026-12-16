@@ -38,3 +38,8 @@ cf the-lost-cities
 # Test-world tools
 mr worldedit
 mr chunky
+# Performance for big hordes (server: Lithium; client: Entity Culling, ImmediatelyFast; Clumps merges XP orbs)
+mr lithium
+mr entityculling
+mr immediatelyfast
+mr clumps
