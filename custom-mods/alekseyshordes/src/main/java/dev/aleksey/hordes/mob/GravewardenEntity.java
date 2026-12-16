@@ -78,7 +78,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * <li>Chases players through the tower's stairs; leaves the tower never.</li>
  * <li>Rage at 40% HP: a scream that wakes every den_skyscraper zombie in the tower and sends it at
  * the player, 30% less damage taken, 20% shorter cooldowns, 20% faster.</li>
- * <li>Damage: chest heart from the front x1.5, at most 50 damage per hit.</li>
+ * <li>Damage: chest heart from the front x1.5, at most 75 damage per hit.</li>
  * </ul>
  */
 public class GravewardenEntity extends Monster implements GeoEntity {
@@ -114,7 +114,7 @@ public class GravewardenEntity extends Monster implements GeoEntity {
     public static final float MAX_HEALTH = 1200f;
     private static final float SLAM_DAMAGE = 22f, SWIPE_DAMAGE = 14f, CHARGE_DAMAGE = 20f;
     private static final float SLAM_BLOCK_DAMAGE = 150f;
-    private static final float WEAK_POINT_MULTIPLIER = 1.5f, HIT_CAP = 50f;
+    private static final float WEAK_POINT_MULTIPLIER = 1.5f, HIT_CAP = 75f;
     private static final float RAGE_HEALTH = 0.4f, RAGE_DAMAGE_TAKEN = 0.7f, RAGE_COOLDOWN = 0.8f;
     private static final int SLAM_COOLDOWN = 110, THROW_COOLDOWN = 180, CHARGE_COOLDOWN = 240;
     private static final int MELEE_INTERVAL = 20;
@@ -724,7 +724,7 @@ public class GravewardenEntity extends Monster implements GeoEntity {
     // ---------------------------------------------------------------- damage
 
     /**
-     * Projectiles hitting the chest heart from the front do x1.5. Every hit is capped at 50 damage
+     * Projectiles hitting the chest heart from the front do x1.5. Every hit is capped at 75 damage
      * (all hits from one attacker in the same tick share the cap, since TaCZ splits a bullet's
      * armor-piercing part into a second hit). Rage cuts what is left by 30%.
      */
