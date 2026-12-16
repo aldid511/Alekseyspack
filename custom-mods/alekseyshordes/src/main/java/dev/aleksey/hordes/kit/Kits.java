@@ -145,6 +145,21 @@ public final class Kits {
             net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
             net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
 
+    /** Fixed slot for the kit layout (hotbar 0-8, main inventory 9-35), or -1 to put it anywhere. */
+    private static int slotFor(String spec) {
+        if (spec.contains("tacz:ak47\"")) return 0;
+        if (spec.contains("tacz:m107\"")) return 1;
+        if (spec.contains("tacz:p90\"")) return 2;
+        if (spec.contains("tacz:glock_17\"")) return 3;
+        if (spec.startsWith("triage:bandage")) return 4;
+        if (spec.contains("_repair_kit")) return 5;
+        if (spec.contains("panacea")) return 6;
+        if (spec.startsWith("triage:medkit")) return 7;
+        if (spec.contains("golden_carrot") || spec.contains("cooked_beef")) return 8;
+        if (spec.endsWith("_sword")) return 15;
+        return -1;
+    }
+
     private static void give(net.minecraft.server.level.ServerPlayer sp, ItemStack s) {
         if (!sp.getInventory().add(s)) sp.drop(s, false);
     }
@@ -165,9 +180,20 @@ public final class Kits {
             int left = (Integer) e[1];
             ItemStack proto = parse(reg, (String) e[0], 1);
             if (proto.isEmpty()) continue;
+            if (((String) e[0]).equals("minecraft:shield")) {
+                sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, proto.copy());
+                continue;
+            }
+            int slot = slotFor((String) e[0]);
             while (left > 0) {
                 int n = Math.min(left, proto.getMaxStackSize());
-                give(sp, proto.copyWithCount(n));
+                ItemStack part = proto.copyWithCount(n);
+                if (slot >= 0 && sp.getInventory().items.get(slot).isEmpty()) {
+                    sp.getInventory().items.set(slot, part);
+                } else {
+                    give(sp, part);
+                }
+                slot = -1;
                 left -= n;
             }
         }
