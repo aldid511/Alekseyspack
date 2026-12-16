@@ -4,3 +4,4 @@ dist/
 .vscode/
 !custom-mods/*/gradle/wrapper/gradle-wrapper.jar
 __pycache__/
+.cache/
