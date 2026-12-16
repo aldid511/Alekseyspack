@@ -11,16 +11,22 @@ let SEED = 1;
 // ---------- pixel painter ----------
 // paint(face, W, H, P) ; face in right,left,top,bottom,front,back
 const FACES = ['right', 'left', 'top', 'bottom', 'front', 'back'];
-function makeFaceMats(w, h, d, paint, seed) {
+// slice = { h: full height, y0: first row, seed }: paint the box as if it were the full-height box
+// (same random decisions) and keep only rows y0..y0+h. Used to split limbs into two bones.
+function makeFaceMats(w, h, d, paint, seed, slice) {
   const mats = [];
   FACES.forEach((f, i) => {
     let W, H;
+    const side = !(f === 'top' || f === 'bottom');
     if (f === 'right' || f === 'left') { W = d; H = h; }
     else if (f === 'top' || f === 'bottom') { W = w; H = d; }
     else { W = w; H = h; }
     W = Math.max(1, Math.round(W)); H = Math.max(1, Math.round(H));
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = document.createElement('canvas'); g.width = W; g.height = H;
+    if (slice) seed = slice.seed;
+    const outH = H, y0 = slice && side ? slice.y0 : 0;
+    if (slice && side) H = slice.h;
+    let c = document.createElement('canvas'); c.width = W; c.height = H;
+    let g = document.createElement('canvas'); g.width = W; g.height = H;
     const cx = c.getContext('2d'), gx = g.getContext('2d');
     gx.fillStyle = '#000'; gx.fillRect(0, 0, W, H);
     const r = rng(seed * 31 + i * 7 + 3);
@@ -35,6 +41,14 @@ function makeFaceMats(w, h, d, paint, seed) {
       pick(pal) { return pal[(r() * pal.length) | 0]; },
     };
     paint(f, W, H, P);
+    if (slice && side) { // crop to this segment's rows
+      for (const k of ['c', 'g']) {
+        const src = k === 'c' ? c : g, dst = document.createElement('canvas'); dst.width = W; dst.height = outH;
+        dst.getContext('2d').drawImage(src, 0, y0, W, outH, 0, 0, W, outH);
+        if (k === 'c') c = dst; else g = dst;
+      }
+      if (anyGlow) { const d2 = g.getContext('2d').getImageData(0, 0, W, outH).data; let lit = false; for (let q = 0; q < d2.length; q += 4) if (d2[q] + d2[q + 1] + d2[q + 2] > 30) { lit = true; break; } anyGlow = lit; }
+    }
     const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5 });
     if (anyGlow) { const gt = new THREE.CanvasTexture(g); gt.magFilter = THREE.NearestFilter; gt.minFilter = THREE.NearestFilter; gt.colorSpace = THREE.SRGBColorSpace; m.emissiveMap = gt; m.emissive = new THREE.Color(1, 1, 1); m.emissiveIntensity = 1.4; }
@@ -48,7 +62,7 @@ function makeFaceMats(w, h, d, paint, seed) {
 export function box(parent, s, o, paint, opts = {}) {
   const [w, h, d] = s;
   const geo = new THREE.BoxGeometry(w, h, d);
-  const m = new THREE.Mesh(geo, makeFaceMats(w, h, d, paint, SEED++));
+  const m = new THREE.Mesh(geo, makeFaceMats(w, h, d, paint, SEED++, opts.slice));
   m.position.set(o[0] + w / 2, o[1] + h / 2, o[2] + d / 2);
   if (opts.rot) m.rotation.set(...opts.rot.map(a => a * Math.PI / 180));
   m.castShadow = true; m.receiveShadow = true;
@@ -167,7 +181,10 @@ export function faceGeo(Hd, hs, pal, o = {}) {
   const [w, h, d] = hs; const ey = o.eyeY ?? Math.round(h * 0.4);
   const yTop = h - ey + 1; // brow sits just above eye row (canvas y=ey-1)
   box(Hd, [w, 1, 1], [-w / 2, yTop - 1, d / 2 - 0.2], (f, W, H, P) => { P.noise(dark(pal, 0.8)); }, { rot: [0, 0, 0] });
-  if (!o.noJaw) box(Hd, [w - 2, 1.4, d - 1], [-(w - 2) / 2, -1.2, -d / 2 + 0.8], (f, W, H, P) => { P.noise(dark(pal, 0.85)); if (f === 'front') for (let x = 0; x < W; x += 2) P.set(x, 0, PAL.bone[1]); });
+  let J = Hd;
+  if (RIG) { J = part(Hd, [0, 0, -d / 2 + 1]); J.name = 'jaw'; }
+  const jz = RIG ? -0.2 : -d / 2 + 0.8;
+  if (!o.noJaw) box(J, [w - 2, 1.4, d - 1], [-(w - 2) / 2, -1.2, jz], (f, W, H, P) => { P.noise(dark(pal, 0.85)); if (f === 'front') for (let x = 0; x < W; x += 2) P.set(x, 0, PAL.bone[1]); });
 }
 
 // torso painter: shirt with tears showing skin + ribs
@@ -211,34 +228,60 @@ export const leg = (o = {}) => (f, W, H, P) => {
   if (o.tear) { const y = 3 + ((P.r() * 4) | 0); P.noise(o.skin || PAL.skin, 1, y, 2, 2); }
 };
 
+// ---------- rig mode (in-game models) ----------
+// Sketch mode poses the mob for a still picture. Rig mode builds the animatable version: named bones,
+// limbs split at elbow/knee, a jaw bone, and a neutral rest pose (o.rigArmRot / o.rigLegRot).
+let RIG = false;
+export function setRig(v) { RIG = !!v; }
+export const isRig = () => RIG;
+
 // ---------- humanoid builder ----------
 // returns {root, legs:[], torso, head, arms:[]}
 export function humanoid(scene, o) {
-  const root = new THREE.Group(); scene.add(root);
+  const root = new THREE.Group(); root.name = 'root'; scene.add(root);
   const bw = o.bodyW ?? 8, bh = o.bodyH ?? 12, bd = o.bodyD ?? 4;
   const lw = o.legW ?? 4, lh = o.legH ?? 12, ld = o.legD ?? 4;
   const aw = o.armW ?? 4, ah = o.armH ?? 12, ad = o.armD ?? 4;
   const hs = o.headS ?? [8, 8, 8];
-  const legs = [];
+  const rs = side => side < 0 ? '_r' : '_l';
+  const legs = [], shins = [];
   for (const side of [-1, 1]) {
-    const L = part(root, [side * (bw / 4), lh, 0], o.legRot ? o.legRot(side) : [side * 12, 0, 0]);
-    box(L, [lw, lh, ld], [-lw / 2, -lh, -ld / 2], o.legPaint || leg(Object.assign({ skin: o.skin || PAL.skin }, o.legOpts || {})));
+    const rot = RIG ? (o.rigLegRot ? o.rigLegRot(side) : [0, 0, 0]) : (o.legRot ? o.legRot(side) : [side * 12, 0, 0]);
+    const L = part(root, [side * (bw / 4), lh, 0], rot);
+    const paint = o.legPaint || leg(Object.assign({ skin: o.skin || PAL.skin }, o.legOpts || {}));
+    if (RIG) {
+      L.name = 'leg' + rs(side);
+      const h1 = Math.round(lh / 2), h2 = lh - h1, seed = SEED++;
+      box(L, [lw, h1, ld], [-lw / 2, -h1, -ld / 2], paint, { slice: { h: lh, y0: 0, seed } });
+      const S = part(L, [0, -h1, 0]); S.name = 'shin' + rs(side);
+      box(S, [lw, h2, ld], [-lw / 2, -h2, -ld / 2], paint, { slice: { h: lh, y0: h1, seed } });
+      shins.push(S);
+    } else box(L, [lw, lh, ld], [-lw / 2, -lh, -ld / 2], paint);
     legs.push(L);
   }
-  const T = part(root, [0, lh, 0], [o.hunch ?? 14, o.twist ?? 0, 0]);
+  const T = part(root, [0, lh, 0], [o.hunch ?? 14, o.twist ?? 0, 0]); T.name = 'torso';
   box(T, [bw, bh, bd], [-bw / 2, 0, -bd / 2], o.torsoPaint || torso(Object.assign({ skin: o.skin || PAL.skin }, o.torsoOpts || {})));
-  const Hd = part(T, [0, bh, o.headFwd ?? 1], o.headRot || [-(o.hunch ?? 14) + 4, 0, 0]);
+  const Hd = part(T, [0, bh, o.headFwd ?? 1], o.headRot || [-(o.hunch ?? 14) + 4, 0, 0]); Hd.name = 'head';
   const sk = o.skin || PAL.skin;
   const ho = Object.assign({ pal: sk }, o.headOpts || {});
   const headBox = box(Hd, hs, [-hs[0] / 2, 0, -hs[2] / 2], o.headPaint || head(ho));
   if (!o.headPaint && !o.noFaceGeo) faceGeo(Hd, hs, ho.pal, ho);
-  const arms = [];
+  const arms = [], fores = [], hands = [];
   for (const side of [-1, 1]) {
-    const A = part(T, [side * (bw / 2 + aw / 2), bh - 2, 0], o.armRot ? o.armRot(side) : (side < 0 ? [-85, 0, 4] : [-55, 0, -6]));
-    box(A, [aw, ah, ad], [-aw / 2, -ah + 2, -ad / 2], o.armPaint ? o.armPaint(side) : arm(Object.assign({ skin: sk }, o.armOpts || {})));
+    const rot = RIG && o.rigArmRot ? o.rigArmRot(side) : (o.armRot ? o.armRot(side) : (side < 0 ? [-85, 0, 4] : [-55, 0, -6]));
+    const A = part(T, [side * (bw / 2 + aw / 2), bh - 2, 0], rot);
+    const paint = o.armPaint ? o.armPaint(side) : arm(Object.assign({ skin: sk }, o.armOpts || {}));
+    if (RIG) {
+      A.name = 'arm' + rs(side);
+      const a1 = Math.round(ah / 2), a2 = ah - a1, seed = SEED++;
+      box(A, [aw, a1, ad], [-aw / 2, 2 - a1, -ad / 2], paint, { slice: { h: ah, y0: 0, seed } });
+      const F = part(A, [0, 2 - a1, 0]); F.name = 'fore' + rs(side);
+      box(F, [aw, a2, ad], [-aw / 2, -a2, -ad / 2], paint, { slice: { h: ah, y0: a1, seed } });
+      fores.push(F); hands.push({ g: F, dy: a1 - 2 });
+    } else { box(A, [aw, ah, ad], [-aw / 2, -ah + 2, -ad / 2], paint); hands.push({ g: A, dy: 0 }); }
     arms.push(A);
   }
-  return { root, legs, torso: T, head: Hd, headBox, arms, bw, bh, bd, aw, ah, ad, hs };
+  return { root, legs, shins, torso: T, head: Hd, headBox, arms, fores, hands, bw, bh, bd, aw, ah, ad, hs };
 }
 
 // ---------- scene ----------

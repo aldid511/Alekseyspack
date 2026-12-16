@@ -17,6 +17,7 @@ MOBS.walker = s => {
     skin: PAL.skin, hunch: 16, headRot: [-8, 8, 0], headFwd: 1.5,
     armRot: side => side < 0 ? [-70, 8, 10] : [-15, 0, -10],
     legRot: side => [side * 14, 0, side * 2],
+    rigArmRot: side => side < 0 ? [-50, 6, 8] : [-28, -4, -8],
     headOpts: { torn: 'R', scalp: true, hair: ['#2a2620', '#332e26', '#3a342a'] },
     torsoOpts: { cloth: PAL.cloth, ribs: 'R', tears: 3, blood: 6, blight: 1 },
     armOpts: { cloth: PAL.cloth, blight: 1 },
@@ -35,6 +36,7 @@ MOBS.runner = s => {
     hunch: 32, headRot: [-20, 0, 0], headFwd: 1, headS: [7, 7, 7],
     armRot: side => side < 0 ? [50, 0, 12] : [-35, 0, -12],
     legRot: side => side < 0 ? [-40, 0, 0] : [35, 0, 0],
+    rigArmRot: side => [-36, 0, -side * 8],
     skin: PAL.tan, noFaceGeo: true,
     headPaint: (f, W, H, P) => {
       if (f === 'front') { head({ pal: PAL.tan, eye: '#ffb020', eyeY: 3 })(f, W, H, P); for (let x = 0; x < W; x++) { P.set(x, 0, P.pick(PAL.hood)); } for (let y = 0; y < H; y++) { P.set(0, y, P.pick(PAL.hood)); P.set(W - 1, y, P.pick(PAL.hood)); } P.set(1, 1, '#121212'); P.set(W - 2, 1, '#121212'); }
@@ -128,7 +130,7 @@ MOBS.brute = s => {
   // bone spikes on back/shoulders
   [[-5, 13, -4, -30], [-1, 15, -4, -40], [4, 14, -4, -25], [6, 10, -4, -20]].forEach(([x, y, z, rx]) => box(m.torso, [2, 5, 2], [x, y, z], flat(PAL.bone), { rot: [rx, 0, 0] }));
   // knuckle bones
-  for (const a of m.arms) box(a, [7.6, 3, 7.6], [-3.8, -17, -3.8], (f, W, H, P) => { P.noise(PAL.skinDark); for (let x = 0; x < W; x += 2) P.set(x, 0, PAL.bone[0]); });
+  for (const { g, dy } of m.hands) box(g, [7.6, 3, 7.6], [-3.8, -17 + dy, -3.8], (f, W, H, P) => { P.noise(PAL.skinDark); for (let x = 0; x < W; x += 2) P.set(x, 0, PAL.bone[0]); });
   // chain around waist
   box(m.torso, [14.6, 1.2, 8.6], [-7.3, 1.5, -4.3], (f, W, H, P) => { for (let x = 0; x < W; x++) P.set(x, 0, x % 2 ? '#6c7279' : '#3a3e44'); });
 };
@@ -323,3 +325,8 @@ MOBS.gravewarden = s => {
   box(LA, [13, 4, 13], [-6.5, -1, -6.5], (f, W, H, P) => { P.noise(['#7a1e1a', '#8a2420', '#6a1814']); for (let i = 0; i < 20; i++) P.set(P.r() * W, P.r() * H, P.pick(PAL.rust)); if (f === 'top') { P.rect(2, 5, W - 4, 1, '#d8d0b0'); } });
   return root;
 };
+
+// In-game ids (exported in rig mode: named bones, split limbs, jaw)
+MOBS.blighted_walker = MOBS.walker;
+MOBS.blighted_runner = MOBS.runner;
+MOBS.blighted_brute = MOBS.brute;

@@ -4,7 +4,8 @@ body{background:radial-gradient(circle at 78% 18%, #f0c0a0 0 26px, #c8584a 28px,
 canvas{display:block}
 </style></head><body>
 <script type="module">
-import { stage, THREE } from './lib.js';
+import { stage, THREE, setRig } from './lib.js';
+setRig(new URLSearchParams(location.search).get('rig') === '1');
 import { MOBS } from './mobs.js';
 const q = new URLSearchParams(location.search);
 const st = stage({ w: +(q.get('w')||500), h: +(q.get('h')||640), view: +(q.get('view')||48), yaw: +(q.get('yaw')||32), pitch: +(q.get('pitch')||12), targetY: q.get('ty')!=null? +q.get('ty'):undefined, ground: +(q.get('ground')||96) });

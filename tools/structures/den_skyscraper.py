@@ -54,6 +54,7 @@ class Grid:
         self.cells = {}        # (x,y,z) -> block key
         self.bent = {}         # (x,y,z) -> block entity nbt
         self.entities = []
+        self.safe = []         # (y, x0, z0, x1, z1) rest rooms: no mobs inside
 
     def set(self, x, y, z, b, nbt=None):
         if 0 <= x < SX and 0 <= y < SY and 0 <= z < SZ:
@@ -293,6 +294,55 @@ def bsp_rooms(rng, x0, z0, x1, z1, depth=0):
     return walls + a[0] + b[0], a[1] + b[1]
 
 
+SAFE_FLOORS = (2, 4, 6)
+
+
+def safe_room(g, i, rooms, rng):
+    """Seal one room: every opening in its walls is planked up except one door.
+    Pacing: the climb has places to stop, heal and reload."""
+    y = FY[i]
+    yt = y + FLOORS[i][1] - 1
+    cands = [r for r in rooms if (r[2] - r[0]) * (r[3] - r[1]) >= 30 and not any(in_cores(x, z, 2) for x in range(r[0], r[2] + 1) for z in range(r[1], r[3] + 1))
+             and r[0] > T0 and r[1] > T0 and r[2] < T1 and r[3] < T1]
+    if not cands:
+        return
+    x0, z0, x1, z1 = rng.choice(cands)
+    # perimeter = the wall lines at x0, x1, z0, z1; close every gap, remember them
+    gaps = []
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if not (x in (x0, x1) or z in (z0, z1)):
+                continue
+            if is_col(x, z):
+                continue
+            for yy in range(y + 1, yt + 1):
+                if not g.solid(x, yy, z) or g.get(x, yy, z) == WEB:
+                    if yy == y + 1:
+                        gaps.append((x, z))
+                    g.set(x, yy, z, PLANK if g.get(x, yy, z) != GLASS else GLASS)
+    for x in range(x0 + 1, x1):          # clear inside, then a few comforts
+        for z in range(z0 + 1, z1):
+            for yy in range(y + 1, yt + 1):
+                g.set(x, yy, z, AIR)
+    doors = [(x, z) for (x, z) in gaps if not (x in (x0, x1) and z in (z0, z1))]
+    if doors:
+        dx, dz = doors[0]
+        if dx in (x0, x1):
+            facing, ix, iz = ('east' if dx == x0 else 'west'), (1 if dx == x0 else -1), 0
+        else:
+            facing, ix, iz = ('south' if dz == z0 else 'north'), 0, (1 if dz == z0 else -1)
+        # a wooden door: unaware zombies stay out; hunters could break through, but they lose track of you
+        # after a while behind closed walls and go back to their floor.
+        g.set(dx, y + 1, dz, B('spruce_door', facing=facing, half='lower', hinge='left', open='false', powered='false'))
+        g.set(dx, y + 2, dz, B('spruce_door', facing=facing, half='upper', hinge='left', open='false', powered='false'))
+    g.set(x0 + 1, y + 1, z0 + 1, B('crafting_table'))
+    g.set(x0 + 2, y + 1, z0 + 1, B('red_bed', facing='south', part='head'))
+    g.set(x0 + 2, y + 1, z0 + 2, B('red_bed', facing='south', part='foot'))
+    chest(g, x1 - 1, y + 1, z1 - 1, 'minecraft:chests/village/village_plains_house', rng, facing='north')
+    g.set(x1 - 1, yt, z0 + 1, B('lantern', hanging='true'))
+    g.safe.append((y, x0, z0, x1, z1))
+
+
 def shell_floor(g, i, rng):
     y = FY[i]
     h = FLOORS[i][1]
@@ -325,11 +375,14 @@ def shell_floor(g, i, rng):
             if in_cores(x, z) and not is_col(x, z):
                 for yy in range(y + 1, yt + 1):
                     g.set(x, yy, z, AIR)
+    # rest room on every other shell floor: a sealed room with one door, no sleepers, a bed and supplies
+    if i in SAFE_FLOORS:
+        safe_room(g, i, rooms, rng)
     # furniture per room
     loot_done = False
     for (x0, z0, x1, z1) in rooms:
         cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
-        if in_cores(cx, cz, 2):
+        if in_cores(cx, cz, 2) or any(sy == y and sx0 == x0 and sz0 == z0 for (sy, sx0, sz0, _, _) in g.safe):
             continue
         if theme in ('office', 'apartments'):
             for x in range(x0 + 2, x1 - 1, 3):
@@ -580,13 +633,15 @@ def exterior_scaffold(g, rng):
 # The T5 horde roster (mod data horde_data/tables/horde.json, day 112+), split by height:
 # the easy part of the horde low in the tower, armoured and mounted units near the boss.
 ROSTER = {
-    'low': [('zombie', 40), ('husk', 15), ('zombie_villager', 10), ('drowned', 5), ('spider', 6)],
-    'mid': [('zombie', 28), ('husk', 10), ('zombie_villager', 6), ('drowned', 4), ('spider', 8), ('creeper', 5),
-            ('skeleton', 8), ('zombie@iron', 8), ('zombie_horse+zombie', 3)],
-    'high': [('zombie', 8), ('husk', 6), ('skeleton', 8), ('creeper', 5), ('cave_spider', 4), ('zombie@iron', 12),
-             ('zombie@diamond', 9), ('skeleton_horse+skeleton', 3), ('zombie_horse+zombie@iron', 3),
-             ('zombie_horse+zombie@diamond', 2)],
-    'yard': [('zombie', 20), ('husk', 8), ('zombie_horse+zombie', 4), ('skeleton_horse+skeleton', 3)],
+    # Blighted den zombies (alekseyshordes:blighted_*): walker H0, runner H1, brute H3; plus the rest of the
+    # T5 horde (spiders, creepers, skeletons, riders) in small numbers. Harder units sit near the boss.
+    'low': [('alekseyshordes:blighted_walker', 60), ('spider', 6)],
+    'mid': [('alekseyshordes:blighted_walker', 25), ('alekseyshordes:blighted_runner', 25), ('spider', 6), ('creeper', 4),
+            ('skeleton', 6), ('zombie_horse+zombie', 2)],
+    'high': [('alekseyshordes:blighted_brute', 18), ('alekseyshordes:blighted_runner', 15), ('alekseyshordes:blighted_walker', 6),
+             ('skeleton', 6), ('creeper', 4), ('cave_spider', 4), ('skeleton_horse+skeleton', 3)],
+    'yard': [('alekseyshordes:blighted_walker', 25), ('alekseyshordes:blighted_runner', 8), ('zombie_horse+zombie', 3),
+             ('skeleton_horse+skeleton', 2)],
 }
 FLOOR_BAND = {'lobby': 'low', 'shell': 'low', 'slab': 'mid', 'skel': 'high', 'chase': 'high', 'above': 'high'}
 NO_HELMET = {'spider', 'cave_spider', 'creeper', 'zombie_horse', 'skeleton_horse'}
@@ -599,7 +654,7 @@ def mob_nbt(rng, band):
     mount, _, rider = kind.partition('+')
     tags = ['den_sleeper', 'den_skyscraper', 'den_asleep', 'den_tier_' + ('low' if band == 'yard' else band)]
     # Asleep = NoAI + Silent; the Hordes mod poses them and wakes them on noise, proximity or damage.
-    nbt = {'id': 'minecraft:' + mount, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
+    nbt = {'id': mount if ':' in mount else 'minecraft:' + mount, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
            'Rotation': [nbtw.Float(rng.uniform(-180, 180)), nbtw.Float(0.0)]}
     if rider:  # templates cannot hold passengers: the mod mounts the rider on first load
         tags.append('den_rider_' + rider)
@@ -609,7 +664,7 @@ def mob_nbt(rng, band):
             nbt['Tame'] = Byte(1)
     elif armor:
         nbt['ArmorItems'] = [{'id': f'minecraft:{armor}_{p}', 'count': Int(1)} for p in ('boots', 'leggings', 'chestplate', 'helmet')]
-    elif mount not in NO_HELMET:
+    elif mount not in NO_HELMET and not mount.startswith('alekseyshordes:'):  # Blighted are not sun-sensitive
         helm = rng.choice(['leather', 'chainmail', 'iron'] if band != 'high' else ['chainmail', 'iron'])
         nbt['ArmorItems'] = [{}, {}, {}, {'id': f'minecraft:{helm}_helmet', 'count': Int(1)}]  # no sunburn on open floors
     if mount == 'skeleton' and not rider:
@@ -626,7 +681,7 @@ def stand_spots(g, i):
     out = []
     for x in range(T0 + 1, T1):
         for z in range(T0 + 1, T1):
-            if in_cores(x, z, 1):
+            if in_cores(x, z, 1) or any(sy + 1 == y and sx0 <= x <= sx1 and sz0 <= z <= sz1 for (sy, sx0, sz0, sx1, sz1) in g.safe):
                 continue
             if g.solid(x, y - 1, z) and not g.solid(x, y, z) and not g.solid(x, y + 1, z) \
                     and g.get(x, y - 1, z)[0] not in ('minecraft:spruce_fence', 'minecraft:iron_bars', 'minecraft:spruce_slab'):
