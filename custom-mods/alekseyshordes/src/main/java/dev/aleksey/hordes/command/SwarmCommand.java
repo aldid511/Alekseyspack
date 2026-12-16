@@ -38,6 +38,7 @@ public final class SwarmCommand {
                 "Swarm %s: %d front, %d pack, %d besieging (%d sieges), %d idle, %d asleep or dormant, %d groups. Group pass %.2f ms. Server tick %.1f ms (limit 50).",
                 Swarm.enabled ? "on" : "off", s.front(), s.pack(), s.siege(), s.sieges(), s.idle(), s.inactive(), s.groups(),
                 s.nanos() / 1_000_000.0, mspt)), false);
+        src.sendSuccess(() -> Component.literal("Last siege plan: " + Swarm.lastPlan), false);
         return s.front() + s.pack() + s.siege();
     }
 
