@@ -1,0 +1,334 @@
+"""Writes GeckoLib animation JSON for the Blighted horde zombies (walker, runner, brute).
+
+Same conventions as gen_anims.py: angles as the sketch model is posed (x>0 tips a part forward;
+for arms and legs, negative x swings them forward/up; for forearms and shins, negative x bends the
+elbow forward and positive x bends the knee back). Values are ADDED to the rest pose.
+Bones: root, torso, head, jaw, arm_r, fore_r, arm_l, fore_l, leg_r, shin_r, leg_l, shin_l.
+
+Attack timings (seconds) must match BlightedKind.java: the hit lands at "hit".
+Run: python3 gen_blighted.py <out dir>
+"""
+import json, sys, os
+
+def rot(x=0, y=0, z=0):
+    return [round(x, 2), round(-y, 2), round(-z, 2)]
+
+def kf(frames, fn):
+    return {f"{t:.3f}".rstrip('0').rstrip('.') if t else "0.0": fn(*v) for t, v in frames}
+
+def bone(rotation=None, position=None, scale=None):
+    out = {}
+    if rotation: out["rotation"] = kf(rotation, rot)
+    if position: out["position"] = kf(position, lambda x=0, y=0, z=0: [x, y, z])
+    if scale: out["scale"] = kf(scale, lambda s: [s, s, s])
+    return out
+
+def loop(length, **bones):
+    return dict(loop=True, length=length, bones=bones)
+
+def once(length, **bones):
+    return dict(loop=False, length=length, bones=bones)
+
+def write(name, anims, out):
+    data = {"format_version": "1.8.0", "animations": {}}
+    for k, a in anims.items():
+        data["animations"][f"animation.{name}.{k}"] = {"loop": a["loop"], "animation_length": a["length"], "bones": a["bones"]}
+    with open(os.path.join(out, f"{name}.animation.json"), "w") as f:
+        json.dump(data, f, indent=1)
+
+def cycle(length, a, b, phase=0.0):
+    """Two-key swing a<->b over a loop, starting at a (phase shifts by half a cycle)."""
+    if phase:
+        a, b = b, a
+    return [(0, a), (length / 2, b), (length, a)]
+
+# ------------------------------------------------------------------ walker
+def walker():
+    A = {}
+    A["idle"] = loop(3.2,
+        torso=bone(rotation=[(0, (0, 0, 0)), (1.6, (3, 2, -2)), (3.2, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0, 0, 0)), (0.9, (4, -10, 3)), (1.0, (2, -4, 0)), (2.2, (-3, 6, -4)), (3.2, (0, 0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (1.2, (10,)), (1.6, (2,)), (2.4, (8,)), (3.2, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (1.6, (6, 0, 3)), (3.2, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (1.6, (-4, 0, -3)), (3.2, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (1.6, (-8,)), (3.2, (0,))]),
+        fore_l=bone(rotation=[(0, (-6,)), (1.6, (0,)), (3.2, (-6,))]),
+    )
+    W = 1.5  # dragging shamble, right leg limps
+    A["walk"] = loop(W,
+        root=bone(position=[(0, (0, 0)), (W / 4, (0, -0.8)), (W / 2, (0, 0)), (3 * W / 4, (0, -1.3)), (W, (0, 0))]),
+        leg_r=bone(rotation=cycle(W, (-18,), (16,))),
+        leg_l=bone(rotation=cycle(W, (22,), (-22,))),
+        shin_r=bone(rotation=[(0, (6,)), (W / 2, (4,)), (3 * W / 4, (18,)), (W, (6,))]),
+        shin_l=bone(rotation=[(0, (4,)), (W / 4, (26,)), (W / 2, (6,)), (W, (4,))]),
+        torso=bone(rotation=[(0, (0, 5, 4)), (W / 2, (2, -5, -6)), (W, (0, 5, 4))]),
+        head=bone(rotation=[(0, (0, -4, -5)), (W / 2, (3, 5, 6)), (W, (0, -4, -5))]),
+        arm_r=bone(rotation=cycle(W, (6, 0, 0), (-8, 0, 2))),
+        arm_l=bone(rotation=cycle(W, (-10, 0, 0), (8, 0, -2))),
+        fore_r=bone(rotation=cycle(W, (-4,), (-12,))),
+        fore_l=bone(rotation=cycle(W, (-14,), (-4,))),
+        jaw=bone(rotation=[(0, (4,)), (W / 2, (10,)), (W, (4,))]),
+    )
+    # Lunges, grabs with both hands and bites. Hit at 0.5 s.
+    A["bite"] = once(1.0,
+        torso=bone(rotation=[(0, (0, 0)), (0.3, (-8, 0)), (0.5, (22, 0)), (0.7, (18, 0)), (1.0, (0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.3, (-22,)), (0.5, (14,)), (0.7, (10,)), (1.0, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.3, (40,)), (0.45, (40,)), (0.5, (0,)), (0.65, (12,)), (1.0, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.3, (-55, 0, -14)), (0.5, (-40, 0, 10)), (0.75, (-35, 0, 8)), (1.0, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.3, (-75, 0, 14)), (0.5, (-62, 0, -10)), (0.75, (-55, 0, -8)), (1.0, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.3, (-5,)), (0.5, (-38,)), (0.75, (-32,)), (1.0, (0,))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.3, (-5,)), (0.5, (-38,)), (0.75, (-32,)), (1.0, (0,))]),
+        root=bone(position=[(0, (0, 0, 0)), (0.3, (0, 0, -1)), (0.5, (0, -0.5, 2.5)), (1.0, (0, 0, 0))]),
+    )
+    # Big overhand claw with the right arm. Hit at 0.4 s.
+    A["claw"] = once(0.8,
+        torso=bone(rotation=[(0, (0, 0)), (0.25, (-6, -22)), (0.4, (16, 20)), (0.55, (12, 16)), (0.8, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.25, (-110, 0, -35)), (0.4, (10, 0, 25)), (0.55, (15, 0, 20)), (0.8, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.25, (-50,)), (0.4, (-5,)), (0.8, (0,))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.25, (12, 0, 8)), (0.4, (-10, 0, -6)), (0.8, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0, 0)), (0.25, (-12, -10)), (0.4, (8, 12)), (0.8, (0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (0.25, (30,)), (0.4, (18,)), (0.8, (0,))]),
+    )
+    # Woken up / spotted you: head snaps back, jaw wide (1.2 s).
+    A["alert"] = once(1.2,
+        torso=bone(rotation=[(0, (0,)), (0.3, (-14,)), (0.9, (-12,)), (1.2, (0,))]),
+        head=bone(rotation=[(0, (0, 0)), (0.2, (-30, 8)), (0.5, (-30, -8)), (0.9, (-28, 0)), (1.2, (0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (0.2, (45,)), (0.9, (45,)), (1.2, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.3, (20, 0, -25)), (0.9, (20, 0, -25)), (1.2, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.3, (30, 0, 25)), (0.9, (30, 0, 25)), (1.2, (0, 0, 0))]),
+    )
+    return A
+
+# ------------------------------------------------------------------ runner
+def runner():
+    A = {}
+    A["idle"] = loop(1.6,
+        torso=bone(rotation=[(0, (0,)), (0.4, (4,)), (0.8, (0,)), (1.2, (4,)), (1.6, (0,))]),
+        head=bone(rotation=[(0, (0, 0, 0)), (0.5, (0, 0, 0)), (0.55, (6, 20, 8)), (1.0, (6, 20, 8)), (1.05, (-4, -12, 0)), (1.6, (0, 0, 0))]),
+        arm_r=bone(rotation=[(0, (0,)), (0.8, (-6,)), (1.6, (0,))]),
+        arm_l=bone(rotation=[(0, (-4,)), (0.8, (2,)), (1.6, (-4,))]),
+        fore_r=bone(rotation=[(0, (-20,)), (0.8, (-28,)), (1.6, (-20,))]),
+        fore_l=bone(rotation=[(0, (-24,)), (0.8, (-16,)), (1.6, (-24,))]),
+        leg_r=bone(rotation=[(0, (-10,)), (1.6, (-10,))]),
+        shin_r=bone(rotation=[(0, (14,)), (1.6, (14,))]),
+        leg_l=bone(rotation=[(0, (8,)), (1.6, (8,))]),
+        shin_l=bone(rotation=[(0, (6,)), (1.6, (6,))]),
+    )
+    W = 1.0  # prowl
+    A["walk"] = loop(W,
+        root=bone(position=[(0, (0, 0)), (W / 4, (0, -1)), (W / 2, (0, 0)), (3 * W / 4, (0, -1)), (W, (0, 0))]),
+        leg_r=bone(rotation=cycle(W, (-24,), (20,))),
+        leg_l=bone(rotation=cycle(W, (20,), (-24,))),
+        shin_r=bone(rotation=[(0, (10,)), (W / 2, (6,)), (3 * W / 4, (34,)), (W, (10,))]),
+        shin_l=bone(rotation=[(0, (6,)), (W / 4, (34,)), (W / 2, (10,)), (W, (6,))]),
+        torso=bone(rotation=[(0, (4, 5, 0)), (W / 2, (4, -5, 0)), (W, (4, 5, 0))]),
+        head=bone(rotation=[(0, (-4, -5, 0)), (W / 2, (-4, 5, 0)), (W, (-4, -5, 0))]),
+        arm_r=bone(rotation=cycle(W, (18,), (-20,))),
+        arm_l=bone(rotation=cycle(W, (-20,), (18,))),
+        fore_r=bone(rotation=[(0, (-24,)), (W, (-24,))]),
+        fore_l=bone(rotation=[(0, (-24,)), (W, (-24,))]),
+    )
+    R = 0.45  # flat-out sprint, low and fast
+    A["run"] = loop(R,
+        root=bone(position=[(0, (0, -1)), (R / 4, (0, -2.5)), (R / 2, (0, -1)), (3 * R / 4, (0, -2.5)), (R, (0, -1))]),
+        torso=bone(rotation=[(0, (14, 6)), (R / 2, (16, -6)), (R, (14, 6))]),
+        head=bone(rotation=[(0, (-14,)), (R / 2, (-16,)), (R, (-14,))]),
+        leg_r=bone(rotation=cycle(R, (-52,), (40,))),
+        leg_l=bone(rotation=cycle(R, (40,), (-52,))),
+        shin_r=bone(rotation=[(0, (20,)), (R / 2, (14,)), (3 * R / 4, (70,)), (R, (20,))]),
+        shin_l=bone(rotation=[(0, (14,)), (R / 4, (70,)), (R / 2, (20,)), (R, (14,))]),
+        arm_r=bone(rotation=cycle(R, (50, 0, 0), (-45, 0, 0))),
+        arm_l=bone(rotation=cycle(R, (-45, 0, 0), (50, 0, 0))),
+        fore_r=bone(rotation=cycle(R, (-10,), (-55,))),
+        fore_l=bone(rotation=cycle(R, (-55,), (-10,))),
+    )
+    # Fast double slash, right then left. Hit at 0.25 s.
+    A["slash"] = once(0.6,
+        torso=bone(rotation=[(0, (0, 0)), (0.1, (-6, -25)), (0.22, (10, 22)), (0.35, (12, -20)), (0.6, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.1, (-120, 0, -40)), (0.22, (0, 0, 30)), (0.6, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.1, (-40,)), (0.22, (0,)), (0.6, (0,))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.18, (-120, 0, 40)), (0.35, (0, 0, -30)), (0.6, (0, 0, 0))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.18, (-40,)), (0.35, (0,)), (0.6, (0,))]),
+        head=bone(rotation=[(0, (0,)), (0.1, (-10,)), (0.35, (6,)), (0.6, (0,))]),
+    )
+    # Crouch, then leap with both claws forward. Hit at 0.45 s.
+    A["pounce"] = once(0.9,
+        root=bone(position=[(0, (0, 0, 0)), (0.25, (0, -3, -1)), (0.45, (0, 2, 6)), (0.6, (0, 0, 4)), (0.9, (0, 0, 0))]),
+        torso=bone(rotation=[(0, (0,)), (0.25, (20,)), (0.45, (-10,)), (0.6, (14,)), (0.9, (0,))]),
+        head=bone(rotation=[(0, (0,)), (0.25, (-25,)), (0.45, (0,)), (0.9, (0,))]),
+        leg_r=bone(rotation=[(0, (0,)), (0.25, (-50,)), (0.45, (30,)), (0.6, (-20,)), (0.9, (0,))]),
+        leg_l=bone(rotation=[(0, (0,)), (0.25, (-50,)), (0.45, (35,)), (0.6, (-10,)), (0.9, (0,))]),
+        shin_r=bone(rotation=[(0, (0,)), (0.25, (80,)), (0.45, (10,)), (0.6, (40,)), (0.9, (0,))]),
+        shin_l=bone(rotation=[(0, (0,)), (0.25, (80,)), (0.45, (15,)), (0.6, (30,)), (0.9, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.25, (40, 0, -15)), (0.45, (-130, 0, 10)), (0.6, (-90, 0, 5)), (0.9, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.25, (40, 0, 15)), (0.45, (-130, 0, -10)), (0.6, (-90, 0, -5)), (0.9, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.45, (-10,)), (0.6, (-40,)), (0.9, (0,))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.45, (-10,)), (0.6, (-40,)), (0.9, (0,))]),
+    )
+    A["alert"] = once(0.8,
+        torso=bone(rotation=[(0, (0,)), (0.15, (-18,)), (0.6, (-14,)), (0.8, (0,))]),
+        head=bone(rotation=[(0, (0, 0)), (0.12, (-35, 15)), (0.3, (-35, -15)), (0.6, (-30, 0)), (0.8, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.15, (10, 0, -35)), (0.6, (10, 0, -35)), (0.8, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.15, (10, 0, 35)), (0.6, (10, 0, 35)), (0.8, (0, 0, 0))]),
+    )
+    return A
+
+# ------------------------------------------------------------------ brute
+def brute():
+    A = {}
+    A["idle"] = loop(3.6,
+        torso=bone(rotation=[(0, (0,)), (1.8, (-4,)), (3.6, (0,))]),
+        root=bone(position=[(0, (0, 0)), (1.8, (0, 0.6)), (3.6, (0, 0))]),
+        head=bone(rotation=[(0, (0, 0)), (1.2, (-3, -8)), (2.4, (-3, 8)), (3.6, (0, 0))]),
+        jaw=bone(rotation=[(0, (4,)), (1.8, (12,)), (3.6, (4,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (1.8, (0, 0, -4)), (3.6, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (1.8, (0, 0, 4)), (3.6, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (-10,)), (1.8, (-16,)), (3.6, (-10,))]),
+        fore_l=bone(rotation=[(0, (-6,)), (1.8, (-12,)), (3.6, (-6,))]),
+    )
+    W = 1.8  # heavy stomp, knuckles swinging
+    A["walk"] = loop(W,
+        root=bone(position=[(0, (0, 0)), (W / 4, (0, -1.6)), (W / 2, (0, 0)), (3 * W / 4, (0, -1.6)), (W, (0, 0))]),
+        leg_r=bone(rotation=cycle(W, (-22,), (20,))),
+        leg_l=bone(rotation=cycle(W, (20,), (-22,))),
+        shin_r=bone(rotation=[(0, (8,)), (W / 2, (4,)), (3 * W / 4, (30,)), (W, (8,))]),
+        shin_l=bone(rotation=[(0, (4,)), (W / 4, (30,)), (W / 2, (8,)), (W, (4,))]),
+        torso=bone(rotation=[(0, (0, 7, 5)), (W / 2, (0, -7, -5)), (W, (0, 7, 5))]),
+        head=bone(rotation=[(0, (0, -5, -4)), (W / 2, (0, 5, 4)), (W, (0, -5, -4))]),
+        arm_r=bone(rotation=cycle(W, (14, 0, 0), (-16, 0, 0))),
+        arm_l=bone(rotation=cycle(W, (-16, 0, 0), (14, 0, 0))),
+        fore_r=bone(rotation=cycle(W, (-6,), (-20,))),
+        fore_l=bone(rotation=cycle(W, (-20,), (-6,))),
+    )
+    # Both fists overhead, slams down. Hit at 0.75 s.
+    A["smash"] = once(1.4,
+        torso=bone(rotation=[(0, (0,)), (0.55, (-24,)), (0.75, (30,)), (1.05, (26,)), (1.4, (0,))]),
+        head=bone(rotation=[(0, (0,)), (0.55, (-18,)), (0.75, (12,)), (1.4, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.55, (35,)), (0.75, (12,)), (1.4, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.55, (-160, 0, 18)), (0.65, (-168, 0, 18)), (0.75, (-40, 0, 12)), (1.05, (-35, 0, 10)), (1.4, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.55, (-140, 0, -18)), (0.65, (-148, 0, -18)), (0.75, (-20, 0, -12)), (1.05, (-15, 0, -10)), (1.4, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.55, (-30,)), (0.75, (0,)), (1.4, (0,))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.55, (-30,)), (0.75, (0,)), (1.4, (0,))]),
+        root=bone(position=[(0, (0, 0)), (0.55, (0, 1)), (0.75, (0, -3)), (1.05, (0, -2.5)), (1.4, (0, 0))]),
+        leg_r=bone(rotation=[(0, (0,)), (0.75, (-18,)), (1.4, (0,))]),
+        leg_l=bone(rotation=[(0, (0,)), (0.75, (12,)), (1.4, (0,))]),
+        shin_r=bone(rotation=[(0, (0,)), (0.75, (26,)), (1.4, (0,))]),
+    )
+    # Cocks the right arm across the body and backhands outward. Hit at 0.5 s.
+    A["backhand"] = once(1.0,
+        torso=bone(rotation=[(0, (0, 0)), (0.35, (6, 35)), (0.5, (10, -30)), (0.7, (8, -26)), (1.0, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.35, (-70, 0, 60)), (0.5, (-80, 0, -50)), (0.7, (-60, 0, -45)), (1.0, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.35, (-40,)), (0.5, (-5,)), (1.0, (0,))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.35, (10, 0, 15)), (0.5, (-10, 0, -10)), (1.0, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0, 0)), (0.35, (0, 20)), (0.5, (6, -20)), (1.0, (0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (0.35, (25,)), (0.5, (10,)), (1.0, (0,))]),
+    )
+    # Chest-up roar on alert (1.6 s).
+    A["alert"] = once(1.6,
+        torso=bone(rotation=[(0, (0,)), (0.4, (-22,)), (1.2, (-24,)), (1.6, (0,))]),
+        head=bone(rotation=[(0, (0, 0)), (0.4, (-30, 0)), (0.7, (-30, 10)), (1.0, (-30, -10)), (1.2, (-30, 0)), (1.6, (0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (0.4, (45,)), (1.2, (45,)), (1.6, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.4, (-30, 0, -40)), (1.2, (-30, 0, -40)), (1.6, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.4, (-30, 0, 40)), (1.2, (-30, 0, 40)), (1.6, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.4, (-50,)), (1.2, (-50,)), (1.6, (0,))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.4, (-50,)), (1.2, (-50,)), (1.6, (0,))]),
+    )
+    return A
+
+# ------------------------------------------------------------------ den sleep poses
+# One loop per SleepPose (den sleepers). The mob plays it while asleep; when it wakes, the base controller
+# blends from this pose back to standing over the get-up time, so lying zombies visibly rise.
+# r: rest values from mobs.js: hunch, rest arm pitch (right, left), body depth, half shoulder width, leg length.
+def sleeps(r):
+    h, ar, al = r["hunch"], r["arm_r"], r["arm_l"]
+    hang_r, hang_l = -h - ar, -h - al          # add to the rest pose so the arm hangs straight down
+    L = 4.0
+    breathe = lambda base: [(0, (base,)), (L / 2, (base - 2,)), (L, (base,))]
+    A = {}
+    A["sleep_back"] = loop(L,
+        root=bone(rotation=[(0, (-90, 0, 0)), (L, (-90, 0, 0))], position=[(0, (0, r["depth"] / 2, 0)), (L, (0, r["depth"] / 2, 0))]),
+        torso=bone(rotation=breathe(-h)),
+        head=bone(rotation=[(0, (-6, 25, 0)), (L, (-6, 25, 0))]),
+        jaw=bone(rotation=[(0, (25,)), (L / 2, (30,)), (L, (25,))]),
+        arm_r=bone(rotation=[(0, (-ar - 10, 0, 35)), (L, (-ar - 10, 0, 35))]),
+        arm_l=bone(rotation=[(0, (-al + 15, 0, -20)), (L, (-al + 15, 0, -20))]),
+        fore_r=bone(rotation=[(0, (-20,)), (L, (-20,))]),
+        fore_l=bone(rotation=[(0, (-5,)), (L, (-5,))]),
+        leg_r=bone(rotation=[(0, (0, 0, 8)), (L, (0, 0, 8))]),
+        leg_l=bone(rotation=[(0, (-20, 0, -6)), (L, (-20, 0, -6))]),
+        shin_l=bone(rotation=[(0, (30,)), (L, (30,))]),
+    )
+    A["sleep_face"] = loop(L,
+        root=bone(rotation=[(0, (90, 0, 0)), (L, (90, 0, 0))], position=[(0, (0, r["depth"] / 2 + 1, 0)), (L, (0, r["depth"] / 2 + 1, 0))]),
+        torso=bone(rotation=breathe(-h)),
+        head=bone(rotation=[(0, (-30, -35, 0)), (L, (-30, -35, 0))]),
+        arm_r=bone(rotation=[(0, (-ar - 170, 0, 10)), (L, (-ar - 170, 0, 10))]),
+        arm_l=bone(rotation=[(0, (-al, 0, -15)), (L, (-al, 0, -15))]),
+        fore_r=bone(rotation=[(0, (-30,)), (L, (-30,))]),
+        leg_r=bone(rotation=[(0, (0, 0, 6)), (L, (0, 0, 6))]),
+        leg_l=bone(rotation=[(0, (10, 0, -8)), (L, (10, 0, -8))]),
+    )
+    A["sleep_side"] = loop(L,
+        root=bone(rotation=[(0, (0, 0, 88)), (L, (0, 0, 88))], position=[(0, (0, r["shoulder"], 0)), (L, (0, r["shoulder"], 0))]),
+        torso=bone(rotation=breathe(-h + 20)),
+        head=bone(rotation=[(0, (10, 0, -20)), (L, (10, 0, -20))]),
+        arm_r=bone(rotation=[(0, (-ar - 70, 0, 0)), (L, (-ar - 70, 0, 0))]),
+        arm_l=bone(rotation=[(0, (-al - 40, 0, 0)), (L, (-al - 40, 0, 0))]),
+        fore_r=bone(rotation=[(0, (-40,)), (L, (-40,))]),
+        fore_l=bone(rotation=[(0, (-50,)), (L, (-50,))]),
+        leg_r=bone(rotation=[(0, (-45,)), (L, (-45,))]),
+        shin_r=bone(rotation=[(0, (60,)), (L, (60,))]),
+        leg_l=bone(rotation=[(0, (-25,)), (L, (-25,))]),
+        shin_l=bone(rotation=[(0, (40,)), (L, (40,))]),
+    )
+    lh = r["legH"]
+    A["sleep_slumped"] = loop(L,
+        root=bone(position=[(0, (0, -lh * 0.85, -2)), (L, (0, -lh * 0.85, -2))]),
+        leg_r=bone(rotation=[(0, (-85, 0, 10)), (L, (-85, 0, 10))]),
+        leg_l=bone(rotation=[(0, (-70, 0, -12)), (L, (-70, 0, -12))]),
+        shin_r=bone(rotation=[(0, (10,)), (L, (10,))]),
+        shin_l=bone(rotation=[(0, (35,)), (L, (35,))]),
+        torso=bone(rotation=breathe(-h - 18)),
+        head=bone(rotation=[(0, (38, 0, 14)), (L, (38, 0, 14))]),
+        jaw=bone(rotation=[(0, (20,)), (L, (20,))]),
+        arm_r=bone(rotation=[(0, (hang_r + 18, 0, 18)), (L, (hang_r + 18, 0, 18))]),
+        arm_l=bone(rotation=[(0, (hang_l - 20, 0, -8)), (L, (hang_l - 20, 0, -8))]),
+        fore_l=bone(rotation=[(0, (-35,)), (L, (-35,))]),
+    )
+    A["sleep_hunched"] = loop(L,
+        root=bone(position=[(0, (0, -1.5, 0)), (L, (0, -1.5, 0))]),
+        leg_r=bone(rotation=[(0, (-18,)), (L, (-18,))]),
+        leg_l=bone(rotation=[(0, (-10,)), (L, (-10,))]),
+        shin_r=bone(rotation=[(0, (28,)), (L, (28,))]),
+        shin_l=bone(rotation=[(0, (20,)), (L, (20,))]),
+        torso=bone(rotation=[(0, (26, 0, 0)), (L / 2, (29, 0, 3)), (L, (26, 0, 0))]),
+        head=bone(rotation=[(0, (30,)), (L, (30,))]),
+        arm_r=bone(rotation=[(0, (hang_r - 26, 0, 5)), (L, (hang_r - 26, 0, 5))]),
+        arm_l=bone(rotation=[(0, (hang_l - 26, 0, -5)), (L, (hang_l - 26, 0, -5))]),
+    )
+    A["sleep_standing"] = loop(6.0,
+        torso=bone(rotation=[(0, (6, 0, -3)), (3.0, (8, 0, 3)), (6.0, (6, 0, -3))]),
+        head=bone(rotation=[(0, (40, 0, 10)), (3.0, (40, 0, -6)), (6.0, (40, 0, 10))]),
+        jaw=bone(rotation=[(0, (15,)), (6.0, (15,))]),
+        arm_r=bone(rotation=[(0, (hang_r - 6, 0, 4)), (3.0, (hang_r - 3, 0, 4)), (6.0, (hang_r - 6, 0, 4))]),
+        arm_l=bone(rotation=[(0, (hang_l - 6, 0, -4)), (3.0, (hang_l - 9, 0, -4)), (6.0, (hang_l - 6, 0, -4))]),
+        leg_r=bone(rotation=[(0, (-6,)), (6.0, (-6,))]),
+        shin_r=bone(rotation=[(0, (12,)), (6.0, (12,))]),
+    )
+    return A
+
+REST = {
+    "blighted_walker": dict(hunch=16, arm_r=-50, arm_l=-28, depth=4, shoulder=8, legH=12),
+    "blighted_runner": dict(hunch=32, arm_r=-36, arm_l=-36, depth=3, shoulder=6, legH=13),
+    "blighted_brute": dict(hunch=22, arm_r=-20, arm_l=-45, depth=8, shoulder=14, legH=13),
+}
+
+if __name__ == "__main__":
+    out = sys.argv[1] if len(sys.argv) > 1 else "exp"
+    for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)]:
+        A = fn()
+        A.update(sleeps(REST[name]))
+        if name == "blighted_runner":  # hood, no jaw bone
+            for a in A.values(): a["bones"].pop("jaw", None)
+        write(name, A, out)
+        print(name, ", ".join(A.keys()))

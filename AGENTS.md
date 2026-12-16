@@ -13,7 +13,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 - **`swarm/` + `mixin/MobMixin.java`:** Group AI (`Swarm.onLevelTick` twice/sec) throttling 300+ mobs under 16 ms/tick. Ranks mobs into `FRONT` (48 nearest in sight), `PACK` (steered crowd / budgeted routes), `SIEGE` (shared wall breach plan), `SEARCH` (last-known spot out of sight, 20 s lose-track), and `IDLE`. See [`docs/SWARM.md`](docs/SWARM.md).
 - **`breach/`:** Custom block HP (`BlockHealth`, `BlockDamage`), budgeted breach A* (`BreachPathfinder`, `RouteCache`), and `BreachGoal`.
 - **`sleep/` (`Sleepers`, `DenRoamGoal`, `DenCombat`):** Skyscraper den zombie lifecycle (`ASLEEP` → `WAKING` → `ROAMING` / `SHUFFLING` → `HUNTING` ↔ `DORMANT`, capped at 40 active mobs). `Sleepers.isInactive` keeps non-hunting den mobs out of `Swarm`; `Sleepers.spot` hands spotted players to `SwarmMob.ah$setSeen`, and `Swarm.loseTrack` calls `Sleepers.lostTrack` to return lost hunters to corner-lurking (`ROAMING`).
-- **`mob/` (`GravewardenEntity`, `CementPalletEntity`, `ArenaBounds`):** Animated GeckoLib skyscraper boss (weak-point TaCZ bullet hits, pallet throws, dust fog, charge, wall-unstuck smash, 40% HP rage scream that tags den mobs `den_alert`).
+- **`mob/` (`BlightedZombie` + `BlightedKind`: GeckoLib walker/runner/brute zombies with telegraphed attacks and den sleep-pose animations; `GravewardenEntity`, `CementPalletEntity`, `ArenaBounds`):** Animated GeckoLib skyscraper boss (weak-point TaCZ bullet hits, pallet throws, dust fog, charge, wall-unstuck smash, 40% HP rage scream that tags den mobs `den_alert`).
 - **`med/` (`TriageBridge`, `TimedMedicine`):** Reflection bridge to `com.claudemods.triage` (compiles and runs even without Triage on the compile classpath) + Tarkov-style timed medical animations.
 - **`defense/` + `repair/` + `hud/` + `kit/`:** Home Block & Refractory tiers R1–R7, defense HUD panel, repair kits, and T1–T5 combat dev kits (`/hordekit`).
 
@@ -22,7 +22,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 | Generated Output (DO NOT HAND-EDIT) | Source of Truth to Edit | Regenerate Command |
 |---|---|---|
 | `saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt` | `tools/structures/den_skyscraper.py` | `python3 tools/structures/den_skyscraper.py` |
-| `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/{geo,animations,textures}/entity/gravewarden*` | `tools/mob-models/{mobs.js,lib.js,gen_anims.py,export.js}` | See [`tools/mob-models/README.md`](tools/mob-models/README.md) |
+| `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/{geo,animations,textures}/entity/{gravewarden,blighted_*}*` | `tools/mob-models/{mobs.js,lib.js,gen_anims.py,gen_blighted.py,export.js}` | See [`tools/mob-models/README.md`](tools/mob-models/README.md) |
 | `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/textures/block/*.png` | `scripts/gen-placeholder-textures.py` | `python3 scripts/gen-placeholder-textures.py` |
 | `index.toml` & `pack.toml` `[index] hash` | `.packwizignore` + tracked pack files | `packwiz refresh` + `preserve.py` |
 

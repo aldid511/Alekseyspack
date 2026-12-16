@@ -59,5 +59,11 @@
   "alekseyshordes.treat.decompress": "Decompressing chest",
   "alekseyshordes.treat.transfusion": "Transfusing",
   "alekseyshordes.treat.splint": "Splinting (hold still)",
-  "alekseyshordes.treat.surgery": "Surgery (hold still)"
+  "alekseyshordes.treat.surgery": "Surgery (hold still)",
+  "entity.alekseyshordes.blighted_walker": "Blighted Walker",
+  "entity.alekseyshordes.blighted_runner": "Blighted Runner",
+  "entity.alekseyshordes.blighted_brute": "Blighted Brute",
+  "item.alekseyshordes.blighted_walker_spawn_egg": "Blighted Walker Spawn Egg",
+  "item.alekseyshordes.blighted_runner_spawn_egg": "Blighted Runner Spawn Egg",
+  "item.alekseyshordes.blighted_brute_spawn_egg": "Blighted Brute Spawn Egg"
 }
