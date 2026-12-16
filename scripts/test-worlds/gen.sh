@@ -29,7 +29,10 @@ echo "== Pack files (server side)"
 (cd "$ROOT/packs/$PACK" && packwiz serve --port 8123 > "$SRV/serve.log" 2>&1 &)
 for i in $(seq 1 30); do curl -fs http://localhost:8123/pack.toml >/dev/null && break; sleep 1; done
 curl -fsSL -o packwiz-installer-bootstrap.jar https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest/download/packwiz-installer-bootstrap.jar
-java -jar packwiz-installer-bootstrap.jar -g -s server http://localhost:8123/pack.toml
+for try in 1 2 3 4; do   # api.github.com rate-limits the installer download now and then (HTTP 403): retry
+  java -jar packwiz-installer-bootstrap.jar -g -s server http://localhost:8123/pack.toml && break
+  [ "$try" = 4 ] && exit 1; echo "installer failed, retry $try"; sleep $((try*45))
+done
 rm -rf saves   # the pack's own copy of the test world; we are making it fresh
 
 echo "eula=true" > eula.txt

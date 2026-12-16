@@ -412,7 +412,7 @@ hash = "d68ec4c79a7a1efc3bf5b9c2d7ebbd4b72c489f6cd577fa3731ae423fb35543e"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/build.mcfunction"
-hash = "3534d6e8efd948c04fe74859318ec2c52dc4ba6df29a26f0ad42f21a2dd81f41"
+hash = "bcad10778cdf5161d926a975fe4129db3dbbca7a2fdfeeacd867a6935ec9d7fa"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/descend.mcfunction"
@@ -420,7 +420,7 @@ hash = "837188ef4a6e195f226fced43f8b6a1dbe139ff7fe2205354737bd5dc4442d6e"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/go.mcfunction"
-hash = "b1eba527c077713184737a7b29e42e482ebc5765462d1f8cc3a1c78af84c9b48"
+hash = "447e5782915001338c731aee80a249e12d7d6ce4b9741e13b048117fb98c0eb4"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/horde.mcfunction"
@@ -432,7 +432,7 @@ hash = "968d3e27fd0685fe1dc00ef0b1a9c5d823615c0e6678990ea1353417e66c22fb"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/setup.mcfunction"
-hash = "c76a55ba1c8030596da3caabd5287d1b35684b97f9daccc43e1b50227b9c6fc8"
+hash = "dfdcab09150e14b12095fdb800b321c746b053246bdf1f705f1812aa66ba86e6"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/welcome.mcfunction"
