@@ -69,7 +69,18 @@ send() { echo "$*" >&3; sleep 3; }
 send "datapack enable \"file/test_world\""
 send "function test_world:setup"
 if [ "$KEY" = gwcity ]; then
-  sleep 150   # forceload is asynchronous: give Lost Cities time to generate the 9x9 chunks first
+  # Pre-generate the city with Chunky (in the pack), and wait for it, before placing anything.
+  # Fallback if Chunky is missing: forceload is asynchronous, so just wait a while.
+  if ls mods | grep -qi chunky; then
+    send "chunky world lostcities:lostcity"
+    send "chunky center 0 0"
+    send "chunky radius 128"
+    send "chunky start"
+    for i in $(seq 1 300); do grep -qi 'task finished\|Task .* finished' server.log && break; sleep 2; done
+    echo "== chunky done"; grep -i chunky server.log | tail -5
+  else
+    sleep 150
+  fi
   send "function test_world:build"
   for i in $(seq 1 300); do grep -q 'gw-setup-done' server.log && break; sleep 2; done
 fi

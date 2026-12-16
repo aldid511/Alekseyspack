@@ -35,3 +35,6 @@ cf agricraft-rereloaded
 cf triage-health-system
 # World: towns and den cities
 cf the-lost-cities
+# Test-world tools
+mr worldedit
+mr chunky

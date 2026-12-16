@@ -24,7 +24,7 @@ public final class DenBuilder {
     private DenBuilder() {}
 
     /** Lattice of columns scanned for the street level: +-RADIUS blocks, every STEP blocks. */
-    public static final int RADIUS = 24, STEP = 6;
+    public static final int RADIUS = 24, STEP = 8;
     /** Mob spots are tried on square rings: {min, max, step} in blocks from the boss; dense near him, thinner outward. */
     public static final int[][] RINGS = {{4, 10, 3}, {10, 22, 4}, {22, 34, 6}};
 

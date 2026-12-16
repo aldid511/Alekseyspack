@@ -10,3 +10,4 @@
   4. Keep each horde mob only where there is floor and 2 blocks of head room; give them `PersistenceRequired` so they are not despawned.
   5. Never place from a fixed y; read the floor from the world.
 - The same rules live in the mod now: `dev.aleksey.hordes.den.DenBuilder`, used by `/hordeden` and the **Den Starter** item (Hordes: Dev Kits & Armor tab). Use them for real dens too. Ring sizes, mob mix and lattice are constants at the top of `DenBuilder`.
+6. Run 3 log: chunks were still generating about 3 minutes after the forceload (`if loaded` false, mob spawner errors only then), and the 81-marker descent probably hit the command chain limit. Fix: pre-generate with Chunky (`chunky world lostcities:lostcity`, `center 0 0`, `radius 128`, `start`) and wait for it to finish; 49 markers starting at y=160; `gamerule maxCommandChainLength 1000000`.
