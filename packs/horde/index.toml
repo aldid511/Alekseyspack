@@ -22,7 +22,7 @@ hash = "ebd13e139167862bdd3eb3a2e7bc009b06710daaa34e60f4c96987ff816bf4a5"
 
 [[files]]
 file = "defaultconfigs/triage-server.toml"
-hash = "4b1525fc403c8345915e4c7c078f3e5da7b8e2395fe47ff072fef70a475077f4"
+hash = "98c653384e465c166f3ada713a6e34c739edd0138f27231071b7e0d00cd2641f"
 
 [[files]]
 file = "kubejs/client_scripts/ballistix_hide.js"
@@ -590,6 +590,10 @@ hash = "b1022ab932f8f0ea0cf78d9f312e95b85a4f96f59ca430e63f9a435e512d1186"
 preserve = true
 
 [[files]]
+file = "saves/GravewardenCity/serverconfig/triage-server.toml"
+hash = "98c653384e465c166f3ada713a6e34c739edd0138f27231071b7e0d00cd2641f"
+
+[[files]]
 file = "saves/HordeTest/DIM-1/data/neoforge_data_attachments.dat"
 hash = "a360abf0c22a88400d8524c02f4b4946b469c900c40df3545e74a4df9e0936de"
 preserve = true
@@ -738,3 +742,7 @@ preserve = true
 file = "saves/HordeTest/serverconfig/readme.txt"
 hash = "b1022ab932f8f0ea0cf78d9f312e95b85a4f96f59ca430e63f9a435e512d1186"
 preserve = true
+
+[[files]]
+file = "saves/HordeTest/serverconfig/triage-server.toml"
+hash = "98c653384e465c166f3ada713a6e34c739edd0138f27231071b7e0d00cd2641f"

@@ -4,8 +4,8 @@
 # theatre, necrosis, amputation, clots, scars, psychosis...) is switched off.
 # Healing items are timed hold-to-use actions from Aleksey's Hordes (no treatment screen).
 # Only keys we change are listed; NeoForge fills in every other key with Triage's default.
-# This file is copied into NEW worlds only (serverconfig/). For an existing world, copy it to
-# <world>/serverconfig/triage-server.toml yourself.
+# This file is copied into NEW worlds only (serverconfig/). The test worlds in saves/ ship a copy;
+# for any other existing world, copy it to <world>/serverconfig/triage-server.toml yourself.
 
 [complications]
 	tetanusChance = 0.0
