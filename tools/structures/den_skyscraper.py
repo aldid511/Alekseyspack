@@ -664,7 +664,7 @@ def mob_nbt(rng, band):
             nbt['Tame'] = Byte(1)
     elif armor:
         nbt['ArmorItems'] = [{'id': f'minecraft:{armor}_{p}', 'count': Int(1)} for p in ('boots', 'leggings', 'chestplate', 'helmet')]
-    elif mount not in NO_HELMET:
+    elif mount not in NO_HELMET and not mount.startswith('alekseyshordes:'):  # Blighted are not sun-sensitive
         helm = rng.choice(['leather', 'chainmail', 'iron'] if band != 'high' else ['chainmail', 'iron'])
         nbt['ArmorItems'] = [{}, {}, {}, {'id': f'minecraft:{helm}_helmet', 'count': Int(1)}]  # no sunburn on open floors
     if mount == 'skeleton' and not rider:
