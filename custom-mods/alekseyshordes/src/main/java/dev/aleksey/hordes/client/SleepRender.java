@@ -31,7 +31,28 @@ public final class SleepRender {
     private static final Map<Integer, Info> INFO = new HashMap<>();
     private static final Set<Integer> PUSHED = new HashSet<>();
 
+    private static final String OWN = AlekseysHordes.MODID;
+
     private SleepRender() {}
+
+    /**
+     * Client-side sleep pose of a den mob (server persistent data is not sent to clients), or null when it
+     * is awake. For mobs that animate their own sleep (Blighted roster).
+     */
+    public static SleepPose pose(int entityId) {
+        Info i = INFO.get(entityId);
+        return i == null ? null : i.pose;
+    }
+
+    /** 0 = fully asleep, rising to 1 as it gets up; 1 when awake (no entry). */
+    public static float wakeProgress(int entityId, float partialTick) {
+        Info i = INFO.get(entityId);
+        if (i == null) return 1f;
+        if (i.state != SleepPayload.WAKING) return 0f;
+        var level = Minecraft.getInstance().level;
+        if (level == null) return 0f;
+        return Mth.clamp((level.getGameTime() + partialTick - i.start) / i.ticks, 0f, 1f);
+    }
 
     public static void update(SleepPayload p) {
         if (p.state() == SleepPayload.AWAKE) {
@@ -64,6 +85,8 @@ public final class SleepRender {
             INFO.remove(e.getId());
             return;
         }
+        // our own GeckoLib mobs (Blighted) animate their sleep poses themselves via pose()/wakeProgress()
+        if (OWN.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace())) return;
         float pt = event.getPartialTick();
         float time = e.level().getGameTime() + pt;
         float f = 1f;   // 1 = fully in the pose, 0 = standing normally

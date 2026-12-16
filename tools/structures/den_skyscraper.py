@@ -633,13 +633,15 @@ def exterior_scaffold(g, rng):
 # The T5 horde roster (mod data horde_data/tables/horde.json, day 112+), split by height:
 # the easy part of the horde low in the tower, armoured and mounted units near the boss.
 ROSTER = {
-    'low': [('zombie', 40), ('husk', 15), ('zombie_villager', 10), ('drowned', 5), ('spider', 6)],
-    'mid': [('zombie', 28), ('husk', 10), ('zombie_villager', 6), ('drowned', 4), ('spider', 8), ('creeper', 5),
-            ('skeleton', 8), ('zombie@iron', 8), ('zombie_horse+zombie', 3)],
-    'high': [('zombie', 8), ('husk', 6), ('skeleton', 8), ('creeper', 5), ('cave_spider', 4), ('zombie@iron', 12),
-             ('zombie@diamond', 9), ('skeleton_horse+skeleton', 3), ('zombie_horse+zombie@iron', 3),
-             ('zombie_horse+zombie@diamond', 2)],
-    'yard': [('zombie', 20), ('husk', 8), ('zombie_horse+zombie', 4), ('skeleton_horse+skeleton', 3)],
+    # Blighted den zombies (alekseyshordes:blighted_*): walker H0, runner H1, brute H3; plus the rest of the
+    # T5 horde (spiders, creepers, skeletons, riders) in small numbers. Harder units sit near the boss.
+    'low': [('alekseyshordes:blighted_walker', 60), ('spider', 6)],
+    'mid': [('alekseyshordes:blighted_walker', 25), ('alekseyshordes:blighted_runner', 25), ('spider', 6), ('creeper', 4),
+            ('skeleton', 6), ('zombie_horse+zombie', 2)],
+    'high': [('alekseyshordes:blighted_brute', 18), ('alekseyshordes:blighted_runner', 15), ('alekseyshordes:blighted_walker', 6),
+             ('skeleton', 6), ('creeper', 4), ('cave_spider', 4), ('skeleton_horse+skeleton', 3)],
+    'yard': [('alekseyshordes:blighted_walker', 25), ('alekseyshordes:blighted_runner', 8), ('zombie_horse+zombie', 3),
+             ('skeleton_horse+skeleton', 2)],
 }
 FLOOR_BAND = {'lobby': 'low', 'shell': 'low', 'slab': 'mid', 'skel': 'high', 'chase': 'high', 'above': 'high'}
 NO_HELMET = {'spider', 'cave_spider', 'creeper', 'zombie_horse', 'skeleton_horse'}
@@ -652,7 +654,7 @@ def mob_nbt(rng, band):
     mount, _, rider = kind.partition('+')
     tags = ['den_sleeper', 'den_skyscraper', 'den_asleep', 'den_tier_' + ('low' if band == 'yard' else band)]
     # Asleep = NoAI + Silent; the Hordes mod poses them and wakes them on noise, proximity or damage.
-    nbt = {'id': 'minecraft:' + mount, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
+    nbt = {'id': mount if ':' in mount else 'minecraft:' + mount, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
            'Rotation': [nbtw.Float(rng.uniform(-180, 180)), nbtw.Float(0.0)]}
     if rider:  # templates cannot hold passengers: the mod mounts the rider on first load
         tags.append('den_rider_' + rider)
