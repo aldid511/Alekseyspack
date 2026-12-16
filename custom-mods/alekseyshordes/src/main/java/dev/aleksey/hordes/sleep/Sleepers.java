@@ -381,7 +381,11 @@ public final class Sleepers {
         write(m, ROAMING, poseOf(m));
         m.removeTag(TAG_ALERT);
         m.addTag(TAG_ROAMING);
-        setHome(m, m.blockPosition());
+        // back to its own spot (pacing: the floor you fought on empties out and you can rest), not where it lost you
+        if (!data(m).contains("hx")) setHome(m, m.blockPosition());
+        m.setTarget(null);
+        BlockPos h = home(m);
+        m.getNavigation().moveTo(h.getX() + 0.5, h.getY(), h.getZ() + 0.5, 0.6);
         DenRoamGoal.attach(m);
     }
 

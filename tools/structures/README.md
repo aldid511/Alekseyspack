@@ -12,6 +12,7 @@ python3 tools/structures/den_skyscraper.py --preview /tmp/den   # writes the .nb
 
 - Floor 0 lobby: front doors sealed; ways in are the loading dock (east) and a collapsed wall (west).
 - Floors 1-6 dark finished shell (offices, clinic, storage, apartments), loot chests (vanilla loot tables for now).
+- Rest rooms on floors 2, 4 and 6: one sealed room each (planked openings, one door), no sleepers, bed, crafting table, supply chest. Pacing: places to stop, heal and reload; hunters lose track and go back to their own spot.
 - Floors 7-14 bare slabs with pallets, rebar, rails; an exterior scaffold on the north face runs from floor 7 up.
 - Floors 15-19 steel skeleton with plank walkways and gaps; 18-19 are boss chase floors (5 blocks headroom).
 - Floor 20 boss arena (9 tall): reinforced deepslate shell, no windows (cannot be sniped), 3x3 pillars, 2-thick concrete walls, machines, 2x2 cement pallets (boss ammo), iron-bar dust vents to floors 19 and 21.

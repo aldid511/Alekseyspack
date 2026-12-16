@@ -54,7 +54,10 @@ public final class SleepRender {
         LivingEntity e = event.getEntity();
         Info info = INFO.get(e.getId());
         if (info == null) {
-            if (e instanceof Zombie z) attackPose(event, z);
+            // vanilla zombies only: our own (Blighted) mobs carry their own GeckoLib attack animations
+            if (e instanceof Zombie z && "minecraft".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(z.getType()).getNamespace())) {
+                attackPose(event, z);
+            }
             return;
         }
         if (e.isRemoved()) {
