@@ -1,6 +1,7 @@
 package dev.aleksey.hordes.mixin;
 
 import com.llamalad7.mixinextras.injector.WrapWithCondition;
+import dev.aleksey.hordes.breach.BreachPath;
 import dev.aleksey.hordes.swarm.Swarm;
 import dev.aleksey.hordes.swarm.SwarmMob;
 import net.minecraft.world.entity.Mob;
@@ -24,12 +25,15 @@ public abstract class MobMixin implements SwarmMob {
     @Unique private Swarm.Role ah$role = Swarm.Role.FREE;
     @Unique private int ah$interval = 1;
     @Unique private long ah$lastMove;
+    @Unique private BreachPath ah$plan;
 
     @Override public Swarm.Role ah$role() { return ah$role; }
     @Override public int ah$interval() { return ah$interval; }
     @Override public long ah$lastMove() { return ah$lastMove; }
+    @Override public BreachPath ah$plan() { return ah$plan; }
     @Override public void ah$set(Swarm.Role role, int interval) { ah$role = role; ah$interval = Math.max(1, interval); }
     @Override public void ah$setLastMove(long time) { ah$lastMove = time; }
+    @Override public void ah$setPlan(BreachPath plan) { ah$plan = plan; }
 
     @WrapWithCondition(method = "serverAiStep", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/ai/goal/GoalSelector;tick()V"))

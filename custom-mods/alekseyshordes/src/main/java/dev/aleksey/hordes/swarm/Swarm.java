@@ -1,7 +1,10 @@
 package dev.aleksey.hordes.swarm;
 
 import dev.aleksey.hordes.AlekseysHordes;
+import dev.aleksey.hordes.breach.BreachEvents;
 import dev.aleksey.hordes.breach.BreachGoal;
+import dev.aleksey.hordes.breach.BreachPath;
+import dev.aleksey.hordes.breach.BreachPathfinder;
 import dev.aleksey.hordes.breach.FarmMobs;
 import dev.aleksey.hordes.mob.GravewardenEntity;
 import dev.aleksey.hordes.sleep.Sleepers;
@@ -12,8 +15,11 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.regex.Pattern;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,44 +38,46 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
- * Group AI for hostile mobs (hordes and awake den mobs).
+ * Group AI for hostile mobs (hordes and awake den mobs): many mobs, one brain per group.
  *
- * The decisions are made here, for a whole group at once, twice a second: every hostile mob near a player
- * belongs to that player's group. The group picks the target (that player), ranks its mobs by distance and
- * gives each one a role:
- * - CHASER: the {@link #CHASERS} nearest mobs. They attack, run the extra AI (mining, climbing, mounting,
- *   breaching) and think every {@link #CHASER_INTERVAL} ticks.
- * - FOLLOWER: the rest. They wait at the edge of the fight ({@link #WAIT_MIN}-{@link #WAIT_MAX} blocks out),
- *   don't pick targets, run no extra AI and think every {@link #FOLLOWER_INTERVAL} ticks. When a chaser dies,
- *   the nearest follower takes its place at the next pass.
- * - IDLE: no player within {@link #GROUP_RADIUS} blocks. They think every {@link #IDLE_INTERVAL} ticks.
- * Any mob within {@link #CLOSE} blocks of a player thinks every tick, and so does a ranged mob (skeletons,
- * drowned) within {@link #RANGED_RANGE} blocks of its target, whatever its role.
+ * Twice a second every hostile mob within {@link #GROUP_RADIUS} blocks of a survival player joins that player's
+ * group. The group decides; the mobs mostly just carry it out:
  *
- * Sleep is not decided here: den mobs that {@link Sleepers#isInactive} reports as asleep, getting up or dormant
- * are left alone (they have NoAI anyway) and join their group once they are awake.
+ * - Open ground: the whole group advances on the player. The {@link #FRONT} nearest are the FRONT: they target
+ *   the player with their own melee/ranged AI and may use extra AI (mining, climbing, mounting). Everyone behind
+ *   them is the PACK: no targeting and no route search of its own; within {@link #PUSH_RANGE} blocks it is steered
+ *   straight at the player (a crowd pushing in), further out it gets a budgeted route toward the player.
+ * - Siege: every {@link #SIEGE_CHECK} ticks the group plans one breach route from its front mob to the player
+ *   ({@link BreachPathfinder}, cheapest way through walls). If the route has blocks to break, the player is walled
+ *   in: every breacher in the group switches to SIEGE, follows that one shared route and hits the same wall block,
+ *   so their damage stacks. Mobs that get within {@link #CLOSE} blocks of the player fight normally.
+ *
+ * Throttling: a mob's own AI (goal and target selectors, sensing) runs every few ticks by role; within
+ * {@link #CLOSE} blocks of a player, or for a ranged mob within {@link #RANGED_RANGE} blocks of its target, it runs
+ * every tick. Movement always runs every tick, and wall hits are timed by game time, not by AI ticks.
+ *
+ * Sleep is not decided here: den mobs that {@link Sleepers#isInactive} reports as asleep, getting up or dormant are
+ * left alone (they have NoAI anyway) and join their group once they are awake.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class Swarm {
-    public enum Role { FREE, IDLE, CHASER, FOLLOWER }
+    public enum Role { FREE, IDLE, FRONT, PACK, SIEGE }
 
-    /** Mobs per player group that may attack at once. */
-    public static final int CHASERS = 32;
+    /** Mobs per player group that run their own chase AI on open ground. */
+    public static final int FRONT = 48;
     /** Blocks from a player within which a mob belongs to that player's group. */
     public static final double GROUP_RADIUS = 64;
-    /** A mob this close to a player always thinks every tick. */
+    /** A mob this close to a player always thinks every tick and fights normally. */
     public static final double CLOSE = 5;
     /** A ranged mob this close to its target thinks every tick. */
     public static final double RANGED_RANGE = 16;
-    /** A chaser without a target is pointed at its group's player only within this distance. */
-    public static final double ASSIGN_RANGE = 32;
-    /** Followers walk up to WAIT_MAX blocks from the player and stop closer than WAIT_MIN. */
-    public static final double WAIT_MIN = 16, WAIT_MAX = 24;
-    public static final int CHASER_INTERVAL = 4, FOLLOWER_INTERVAL = 20, IDLE_INTERVAL = 40;
-    /** Ticks between two group passes. */
-    public static final int PASS_EVERY = 10;
-    /** Follower moves (one route search each) per pass, and the least ticks between two moves of one follower. */
-    private static final int FOLLOWER_MOVES_PER_PASS = 8, FOLLOWER_MOVE_COOLDOWN = 60;
+    /** The pack is steered straight at the player inside this distance, and gets routes further out. */
+    public static final double PUSH_RANGE = 24;
+    public static final int FRONT_INTERVAL = 4, SIEGE_INTERVAL = 4, PACK_INTERVAL = 20, IDLE_INTERVAL = 40;
+    /** Ticks between two group passes, and between two breach plans of one group. */
+    public static final int PASS_EVERY = 10, SIEGE_CHECK = 100;
+    /** Pack route searches per pass (all groups), and the least ticks between two for one mob. */
+    private static final int PACK_ROUTES_PER_PASS = 12, PACK_ROUTE_COOLDOWN = 60;
 
     /** EnhancedAI goals that count as extra AI: mining, climbing, mounting, pillaring and the like. */
     private static final Pattern EXTRA = Pattern.compile("(?i)min(e|er|ing)|climb|mount|riding|pillar|bridge|ladder|dig");
@@ -77,17 +85,21 @@ public final class Swarm {
     private static final Map<ServerLevel, Set<Mob>> MOBS = new WeakHashMap<>();
     private static final Set<Mob> WRAPPED = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<ServerLevel, Stats> STATS = new WeakHashMap<>();
+    /** Each player's current breach plan, while the group besieges them. */
+    private static final Map<UUID, Siege> SIEGES = new HashMap<>();
 
     /** Switched by /hordeswarm on|off, to compare tick times. Not saved: on after every restart. */
     public static boolean enabled = true;
 
     private Swarm() {}
 
+    private record Siege(@Nullable BreachPath plan, long planned, BlockPos target) {}
+
     /** Counts from the last pass, for /hordeswarm. */
-    public record Stats(int chasers, int followers, int idle, int inactive, int groups, long nanos) {}
+    public record Stats(int front, int pack, int siege, int idle, int inactive, int groups, int sieges, long nanos) {}
 
     public static Stats stats(ServerLevel level) {
-        return STATS.getOrDefault(level, new Stats(0, 0, 0, 0, 0, 0));
+        return STATS.getOrDefault(level, new Stats(0, 0, 0, 0, 0, 0, 0, 0));
     }
 
     // ---- throttle, called from MobMixin -------------------------------------------------------------------
@@ -98,16 +110,24 @@ public final class Swarm {
         SwarmMob s = (SwarmMob) mob;
         Role role = s.ah$role();
         if (role == Role.FREE) return true;
-        if (target && role == Role.FOLLOWER) return false;
         int interval = s.ah$interval();
+        if (target && (role == Role.PACK || (role == Role.SIEGE && interval > 1))) return false;
         return interval <= 1 || (mob.tickCount + mob.getId()) % interval == 0;
     }
 
-    /** Whether this mob may run extra AI goals (only chasers and unmanaged mobs). */
+    /** Whether this mob may run extra AI goals (EnhancedAI mining, climbing, mounting). */
     public static boolean allowsExtras(Mob mob) {
         if (!enabled) return true;
         Role role = ((SwarmMob) mob).ah$role();
-        return role == Role.FREE || role == Role.CHASER;
+        return role == Role.FREE || role == Role.IDLE || role == Role.FRONT;
+    }
+
+    /** The shared breach route this mob's group is following, or null when its group is not besieging. */
+    @Nullable
+    public static BreachPath siegePlan(Mob mob) {
+        if (!enabled) return null;
+        SwarmMob s = (SwarmMob) mob;
+        return s.ah$role() == Role.SIEGE ? s.ah$plan() : null;
     }
 
     // ---- membership --------------------------------------------------------------------------------------
@@ -130,19 +150,25 @@ public final class Swarm {
         if (event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof Mob mob) {
             Set<Mob> set = MOBS.get(level);
             if (set != null) set.remove(mob);
-            ((SwarmMob) mob).ah$set(Role.FREE, 1);
+            free((SwarmMob) mob);
         }
+    }
+
+    private static void free(SwarmMob s) {
+        s.ah$set(Role.FREE, 1);
+        s.ah$setPlan(null);
     }
 
     // ---- the group pass ----------------------------------------------------------------------------------
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
-        if (!enabled || level.getGameTime() % PASS_EVERY != 0) return;
+        if (!enabled || !(event.getLevel() instanceof ServerLevel level)) return;
+        if (level.getGameTime() % PASS_EVERY != 0) return;
         Set<Mob> mobs = MOBS.get(level);
         if (mobs == null || mobs.isEmpty()) return;
         long start = System.nanoTime();
+        long now = level.getGameTime();
 
         List<ServerPlayer> players = new ArrayList<>();
         for (ServerPlayer p : level.players()) if (p.isAlive() && !p.isSpectator() && !p.isCreative()) players.add(p);
@@ -153,7 +179,7 @@ public final class Swarm {
             if (mob.isRemoved()) continue;
             SwarmMob s = (SwarmMob) mob;
             if (Sleepers.isInactive(mob) || mob.isNoAi()) {
-                s.ah$set(Role.FREE, 1);
+                free(s);
                 inactive++;
                 continue;
             }
@@ -166,42 +192,82 @@ public final class Swarm {
             }
             if (nearest == null) {
                 s.ah$set(Role.IDLE, IDLE_INTERVAL);
+                s.ah$setPlan(null);
                 idle++;
                 continue;
             }
             groups.computeIfAbsent(nearest, p -> new ArrayList<>()).add(new Ranked(mob, Math.sqrt(best)));
         }
 
-        int chasers = 0, followers = 0, moves = 0;
-        long now = level.getGameTime();
+        int front = 0, pack = 0, siege = 0, sieges = 0, routes = 0;
         for (Map.Entry<ServerPlayer, List<Ranked>> group : groups.entrySet()) {
             ServerPlayer player = group.getKey();
             List<Ranked> ranked = group.getValue();
             ranked.sort((a, b) -> Double.compare(a.dist, b.dist));
-            for (int i = 0; i < ranked.size(); i++) {
-                Mob mob = ranked.get(i).mob;
-                double d = ranked.get(i).dist;
+            BreachPath plan = siegePlan(level, player, ranked, now);
+            if (plan != null) sieges++;
+
+            int chasing = 0;
+            for (Ranked r : ranked) {
+                Mob mob = r.mob;
+                double d = r.dist;
                 SwarmMob s = (SwarmMob) mob;
-                if (i < CHASERS || d <= CLOSE) {
-                    chasers++;
-                    s.ah$set(Role.CHASER, thinksEveryTick(mob, d) ? 1 : CHASER_INTERVAL);
-                    if (mob.getTarget() == null && d <= ASSIGN_RANGE) mob.setTarget(player);
-                } else {
-                    followers++;
-                    s.ah$set(Role.FOLLOWER, FOLLOWER_INTERVAL);
-                    if (mob.getTarget() instanceof Player) mob.setTarget(null);
-                    if (d < WAIT_MIN) {
-                        mob.getNavigation().stop();
-                    } else if (d > WAIT_MAX && moves < FOLLOWER_MOVES_PER_PASS
-                            && now - s.ah$lastMove() >= FOLLOWER_MOVE_COOLDOWN) {
-                        moves++;
-                        s.ah$setLastMove(now);
-                        mob.getNavigation().moveTo(player, 1.0);
-                    }
+                boolean close = d <= CLOSE;
+                if (plan != null && mob.getType().is(BreachEvents.BREACHERS)) {
+                    siege++;
+                    s.ah$set(Role.SIEGE, close ? 1 : SIEGE_INTERVAL);
+                    s.ah$setPlan(plan);
+                    if (!close && mob.getTarget() instanceof Player) mob.setTarget(null);
+                    continue;
+                }
+                s.ah$setPlan(null);
+                if (chasing < FRONT || close) {
+                    chasing++;
+                    front++;
+                    s.ah$set(Role.FRONT, thinksEveryTick(mob, d) ? 1 : FRONT_INTERVAL);
+                    if (mob.getTarget() == null) mob.setTarget(player);
+                    continue;
+                }
+                pack++;
+                s.ah$set(Role.PACK, PACK_INTERVAL);
+                if (mob.getTarget() instanceof Player) mob.setTarget(null);
+                if (d <= PUSH_RANGE) {
+                    // Crowd: walk straight in, no route search. Bodies in front stop them, which is the point.
+                    Mob walker = mob.getRootVehicle() instanceof Mob mount ? mount : mob;
+                    walker.getNavigation().stop();
+                    walker.getMoveControl().setWantedPosition(player.getX(), player.getY(), player.getZ(), 1.0);
+                } else if (routes < PACK_ROUTES_PER_PASS && now - s.ah$lastMove() >= PACK_ROUTE_COOLDOWN) {
+                    routes++;
+                    s.ah$setLastMove(now);
+                    mob.getNavigation().moveTo(player, 1.0);
                 }
             }
         }
-        STATS.put(level, new Stats(chasers, followers, idle, inactive, groups.size(), System.nanoTime() - start));
+        // Forget plans of players in this level who have no group any more (the cache also holds "not walled in").
+        for (ServerPlayer p : level.players()) if (!groups.containsKey(p)) SIEGES.remove(p.getUUID());
+        STATS.put(level, new Stats(front, pack, siege, idle, inactive, groups.size(), sieges, System.nanoTime() - start));
+    }
+
+    /**
+     * The group's breach plan if its player is walled in, else null. Re-planned every {@link #SIEGE_CHECK} ticks
+     * (or when the player has moved a few blocks) from the group's nearest breacher.
+     */
+    @Nullable
+    private static BreachPath siegePlan(ServerLevel level, ServerPlayer player, List<Ranked> ranked, long now) {
+        BlockPos target = player.blockPosition();
+        Siege old = SIEGES.get(player.getUUID());
+        if (old != null && now - old.planned < SIEGE_CHECK && old.target.distManhattan(target) <= 3) return old.plan;
+        Mob lead = null;
+        for (Ranked r : ranked) {
+            if (r.mob.getType().is(BreachEvents.BREACHERS) && !r.mob.getType().is(BreachEvents.CLIMBERS)) { lead = r.mob; break; }
+        }
+        BreachPath plan = null;
+        if (lead != null && lead.distanceTo(player) > 2) {
+            BreachPath route = BreachPathfinder.findSiege(level, lead.getRootVehicle().blockPosition(), target);
+            if (route.blocksToBreak() > 0) plan = route;
+        }
+        SIEGES.put(player.getUUID(), new Siege(plan, now, target));
+        return plan;
     }
 
     private static boolean thinksEveryTick(Mob mob, double distToPlayer) {
@@ -210,7 +276,7 @@ public final class Swarm {
         return mob instanceof RangedAttackMob && target != null && mob.distanceTo(target) <= RANGED_RANGE;
     }
 
-    /** Once per mob: wrap its extra AI goals so only chasers run them. Done late so other mods' goals are in. */
+    /** Once per mob: wrap its extra AI goals so only FRONT (and idle) mobs run them. Done late so other mods' goals are in. */
     private static void wrapExtras(Mob mob) {
         if (!WRAPPED.add(mob)) return;
         List<WrappedGoal> extras = new ArrayList<>();
@@ -221,9 +287,9 @@ public final class Swarm {
         }
     }
 
+    /** EnhancedAI mining, climbing and mounting goals. Our BreachGoal is not one: the swarm drives it. */
     static boolean isExtra(Goal goal) {
-        if (goal instanceof GatedGoal) return false;
-        if (goal instanceof BreachGoal) return true;
+        if (goal instanceof GatedGoal || goal instanceof BreachGoal) return false;
         Class<?> c = goal.getClass();
         return c.getName().startsWith("insane96mcp.enhancedai") && EXTRA.matcher(c.getSimpleName()).find();
     }
