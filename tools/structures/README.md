@@ -19,4 +19,4 @@ python3 tools/structures/den_skyscraper.py --preview /tmp/den   # writes the .nb
 - Stairs alternate between core A (north-west) and core B (south-east), 3 wide, so every floor has to be crossed.
 - 400+ zombies in clusters next to walls, door jambs and pillars, all tagged `den_sleeper`, `den_skyscraper`, `den_asleep` (NoAI until woken).
 
-Change the layout by editing the constants at the top (FLOORS, COLS, cores) or the per-floor builders, then rerun and `packwiz refresh` in `packs/horde`.
+Change the layout by editing the constants at the top (FLOORS, COLS, cores) or the per-floor builders, then rerun and `packwiz refresh` at the repo root.

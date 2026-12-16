@@ -1,0 +1,70 @@
+# AGENTS.md — Alekseyspack: Horde
+
+Canonical engineering & orchestration guide for AI coding agents (Antigravity, Orchestrator, `/swarm`, subagents, and Claude Code via `CLAUDE.md`).
+
+## 1. Stack & Pinned Versions
+- **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — Lost Cities, TaCZ & TaCZ Turrets, Create + Create Big Cannons, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, The Hordes, EnhancedAI, Triage — are anchored on `1.21.1` NeoForge).
+- **Mod Loader:** NeoForge `21.1.268` (pinned in `pack.toml` and `custom-mods/alekseyshordes/gradle.properties`).
+- **Java / Build:** Java `21`, Gradle `8.14.3`, `net.neoforged.moddev` `2.0.150`, GeckoLib `4.9.6`.
+- **Pack Manager:** `packwiz` (`pack.toml` and `index.toml` live at the **repository root**).
+- **Sibling Repo:** The Skyblock progression & Prestige modpack lives separately in [`aldid511/Alekseyspack-Tech`](https://github.com/aldid511/Alekseyspack-Tech).
+
+## 2. Architecture of `custom-mods/alekseyshordes` (`dev.aleksey.hordes`)
+- **`swarm/` + `mixin/MobMixin.java`:** Group AI (`Swarm.onLevelTick` twice/sec) throttling 300+ mobs under 16 ms/tick. Ranks mobs into `FRONT` (48 nearest in sight), `PACK` (steered crowd / budgeted routes), `SIEGE` (shared wall breach plan), `SEARCH` (last-known spot out of sight, 20 s lose-track), and `IDLE`. See [`docs/SWARM.md`](docs/SWARM.md).
+- **`breach/`:** Custom block HP (`BlockHealth`, `BlockDamage`), budgeted breach A* (`BreachPathfinder`, `RouteCache`), and `BreachGoal`.
+- **`sleep/` (`Sleepers`, `DenRoamGoal`, `DenCombat`):** Skyscraper den zombie lifecycle (`ASLEEP` → `WAKING` → `ROAMING` / `SHUFFLING` → `HUNTING` ↔ `DORMANT`, capped at 40 active mobs). `Sleepers.isInactive` keeps non-hunting den mobs out of `Swarm`; `Sleepers.spot` hands spotted players to `SwarmMob.ah$setSeen`, and `Swarm.loseTrack` calls `Sleepers.lostTrack` to return lost hunters to corner-lurking (`ROAMING`).
+- **`mob/` (`GravewardenEntity`, `CementPalletEntity`, `ArenaBounds`):** Animated GeckoLib skyscraper boss (weak-point TaCZ bullet hits, pallet throws, dust fog, charge, wall-unstuck smash, 40% HP rage scream that tags den mobs `den_alert`).
+- **`med/` (`TriageBridge`, `TimedMedicine`):** Reflection bridge to `com.claudemods.triage` (compiles and runs even without Triage on the compile classpath) + Tarkov-style timed medical animations.
+- **`defense/` + `repair/` + `hud/` + `kit/`:** Home Block & Refractory tiers R1–R7, defense HUD panel, repair kits, and T1–T5 combat dev kits (`/hordekit`).
+
+## 3. Generated Files — NEVER Edit by Hand
+
+| Generated Output (DO NOT HAND-EDIT) | Source of Truth to Edit | Regenerate Command |
+|---|---|---|
+| `saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt` | `tools/structures/den_skyscraper.py` | `python3 tools/structures/den_skyscraper.py` |
+| `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/{geo,animations,textures}/entity/gravewarden*` | `tools/mob-models/{mobs.js,lib.js,gen_anims.py,export.js}` | See [`tools/mob-models/README.md`](tools/mob-models/README.md) |
+| `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/textures/block/*.png` | `scripts/gen-placeholder-textures.py` | `python3 scripts/gen-placeholder-textures.py` |
+| `index.toml` & `pack.toml` `[index] hash` | `.packwizignore` + tracked pack files | `packwiz refresh` + `preserve.py` |
+
+## 4. Multi-Agent Orchestration & `/swarm` Partitioning
+When splitting tasks across parallel workers (`/swarm`, `/teamwork`, or background subagents), assign **non-overlapping file ownership**:
+
+| Worker Role | Owned Paths | Must NOT Touch |
+|---|---|---|
+| `@swarm-breach` | `custom-mods/alekseyshordes/.../{swarm,breach,mixin}/**`, `docs/SWARM.md` | `gradle.properties` (`mod_version`), `index.toml`, `pack.toml` |
+| `@den-sleepers` | `custom-mods/alekseyshordes/.../sleep/**`, `client/SleepRender.java` | `gradle.properties`, `index.toml`, `pack.toml` |
+| `@boss-models` | `custom-mods/alekseyshordes/.../mob/**`, `tools/mob-models/**` | `gradle.properties`, `index.toml`, `pack.toml` |
+| `@kits-meds-defense` | `custom-mods/alekseyshordes/.../{kit,med,defense,repair,hud}/**` | `gradle.properties`, `index.toml`, `pack.toml` |
+| `@structures-worlds` | `tools/structures/**`, `saves/*/datapacks/**`, `config/lostcities/**`, `docs/TESTWORLDS.md` | `index.toml`, `pack.toml` |
+| `@configs-kubejs` | `kubejs/**`, `config/hordes-common.toml`, `defaultconfigs/**`, `mods.txt` | `index.toml`, `pack.toml` |
+| `@verifier` | Compiles Gradle mod, runs structure/model generators, runs `packwiz refresh` + `preserve.py`, bumps `mod_version` once | Feature logic unless fixing a reported build/index failure |
+
+### Conflict-Free Versioning Rules
+1. **Always compile locally before committing/PRing:** Never push uncompiled Java changes. Run `(cd custom-mods/alekseyshordes && ./gradlew build)` locally.
+2. **Defer `packwiz refresh` and `mod_version` bumps to the final integration/verifier step:** Parallel workers touching `index.toml`, `pack.toml`, or `mod_version` will collide. Let `@verifier` (or the final commit before PR) run generators + `packwiz refresh` once.
+3. **Preserve test-world flags & Triage config propagation:** Whenever `defaultconfigs/triage-server.toml` changes, copy it into `saves/GravewardenCity/serverconfig/triage-server.toml` and `saves/HordeTest/serverconfig/triage-server.toml`. After `packwiz refresh`, enforce `preserve = true` on both test worlds:
+   ```bash
+   packwiz refresh
+   python3 scripts/test-worlds/preserve.py index.toml "saves/HordeTest/"
+   python3 scripts/test-worlds/preserve.py index.toml "saves/GravewardenCity/"
+   packwiz refresh
+   ```
+4. **Keep `.packwizignore` strict:** Repo-level dev files (`AGENTS.md`, `CLAUDE.md`, `.agents/**`, `custom-mods/**`, `scripts/**`, `tools/**`, `docs/**`) must stay in `.packwizignore` so they never leak into players' `.minecraft/` folders via `index.toml`.
+
+## 5. Verification Checklist Before Opening/Merging a PR
+```bash
+# 1. Compile Aleksey's Hordes (if custom-mods/ changed)
+(cd custom-mods/alekseyshordes && ./gradlew build)
+
+# 2. Re-run structure generator (if tools/structures/ changed)
+python3 tools/structures/den_skyscraper.py
+
+# 3. Refresh Packwiz index and preserve test world entries
+packwiz refresh
+python3 scripts/test-worlds/preserve.py index.toml "saves/HordeTest/"
+python3 scripts/test-worlds/preserve.py index.toml "saves/GravewardenCity/"
+packwiz refresh
+
+# 4. Sanity-check index.toml contains zero dev/agent paths
+! grep -E '^(file = ")(custom-mods|scripts|tools|docs|\.agents|\.github|AGENTS|CLAUDE|mods\.txt)' index.toml
+```

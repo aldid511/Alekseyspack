@@ -597,7 +597,7 @@ def mob_nbt(rng, band):
     spec = rng.choice(pool)
     kind, _, armor = spec.partition('@')
     mount, _, rider = kind.partition('+')
-    tags = ['den_sleeper', 'den_skyscraper', 'den_asleep']
+    tags = ['den_sleeper', 'den_skyscraper', 'den_asleep', 'den_tier_' + ('low' if band == 'yard' else band)]
     # Asleep = NoAI + Silent; the Hordes mod poses them and wakes them on noise, proximity or damage.
     nbt = {'id': 'minecraft:' + mount, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
            'Rotation': [nbtw.Float(rng.uniform(-180, 180)), nbtw.Float(0.0)]}
@@ -761,7 +761,7 @@ def main():
     ap.add_argument('--seed', type=int, default=1337)
     here = os.path.dirname(os.path.abspath(__file__))
     repo = os.path.dirname(os.path.dirname(here))
-    ap.add_argument('--out', default=os.path.join(repo, 'packs/horde/saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt'))
+    ap.add_argument('--out', default=os.path.join(repo, 'saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt'))
     ap.add_argument('--preview', default=None, help='directory for preview PNGs')
     a = ap.parse_args()
     g, mobs = build(a.seed)

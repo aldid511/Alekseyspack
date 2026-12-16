@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.Zombie;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -52,7 +53,10 @@ public final class SleepRender {
     public static void pre(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity e = event.getEntity();
         Info info = INFO.get(e.getId());
-        if (info == null) return;
+        if (info == null) {
+            if (e instanceof Zombie z) attackPose(event, z);
+            return;
+        }
         if (e.isRemoved()) {
             INFO.remove(e.getId());
             return;
@@ -112,6 +116,28 @@ public final class SleepRender {
                 ps.mulPose(Axis.ZP.rotationDegrees(sway * 1.3f * f));
             }
         }
+        ps.mulPose(Axis.YP.rotationDegrees(yaw));
+    }
+
+    /**
+     * Awake zombies: a forward hunch while they are aggressive, and a lunge into each swing
+     * (lean in, step forward, dip), so a hit reads as a hit.
+     */
+    private static void attackPose(RenderLivingEvent.Pre<?, ?> event, Zombie z) {
+        float pt = event.getPartialTick();
+        float swing = z.getAttackAnim(pt);
+        boolean aggressive = z.isAggressive();
+        if (swing <= 0f && !aggressive) return;
+        float lunge = Mth.sin(swing * Mth.PI);          // 0 -> 1 -> 0 over the swing
+        float hunch = aggressive ? 8f : 0f;
+        PoseStack ps = event.getPoseStack();
+        ps.pushPose();
+        PUSHED.add(z.getId());
+        float yaw = Mth.rotLerp(pt, z.yBodyRotO, z.yBodyRot);
+        ps.mulPose(Axis.YP.rotationDegrees(-yaw));
+        ps.translate(0, -0.06f * lunge, 0.28f * lunge);
+        ps.mulPose(Axis.XP.rotationDegrees(hunch + 22f * lunge));
+        ps.mulPose(Axis.ZP.rotationDegrees(Mth.sin(swing * Mth.TWO_PI) * 6f));
         ps.mulPose(Axis.YP.rotationDegrees(yaw));
     }
 

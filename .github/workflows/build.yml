@@ -1,4 +1,4 @@
-name: Build packs
+name: Build pack
 
 on:
   push:
@@ -22,15 +22,15 @@ jobs:
         run: |
           go install github.com/packwiz/packwiz@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-      - name: Check indexes are up to date
+      - name: Check index is up to date
         run: |
-          for p in tech horde; do (cd packs/$p && packwiz refresh); done
-          git diff --exit-code -- packs || { echo "::error::Run 'packwiz refresh' in each pack and commit index.toml"; exit 1; }
-      - name: Export packs
-        run: scripts/build.sh
+          packwiz refresh
+          git diff --exit-code -- index.toml pack.toml || { echo "::error::Run 'packwiz refresh' at the repo root and commit index.toml + pack.toml"; exit 1; }
+      - name: Export pack
+        run: bash scripts/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: modpacks
+          name: modpack
           path: dist/*
       - name: Publish release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')

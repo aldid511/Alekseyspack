@@ -1,4 +1,0 @@
-{
-  "criteria": { "joined": { "trigger": "minecraft:tick" } },
-  "rewards": { "function": "test_world:welcome" }
-}

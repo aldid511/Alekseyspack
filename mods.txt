@@ -1,0 +1,60 @@
+# Alekseyspack: Horde mod wishlist. One per line: <source> <slug> (mr = Modrinth, cf = CurseForge)
+# Run scripts/sync-mods.sh (or the 'Sync mods' GitHub Action) after editing.
+
+# Shared base (UI, scripting, performance, FTB)
+mr kubejs
+mr emi
+mr jade
+mr xaeros-minimap
+mr xaeros-world-map
+mr sodium
+mr modernfix
+mr ferrite-core
+cf ftb-teams-forge
+cf ftb-chunks-forge
+cf ftb-quests-forge
+
+# Design: https://claude.ai/artifact/FSq7mr2xyUGm6koN8kvndD
+# Hordes and mobs
+cf the-hordes
+cf enhanced-celestials
+cf enhanced-ai
+mr zombie-variants
+# Guns (TaCZ unofficial NeoForge 1.21.1 port) and gun turrets
+cf timeless-and-classics-zero
+cf tacz-turrets
+# Defense and military tech
+mr create
+mr createaddition
+cf generatorgalore
+# Mob farms
+cf tainted-dirt
+cf mob-grinding-utils
+mr create-mob-grinding
+cf immersive-engineering
+cf electrodynamics
+cf ballistix
+mr create-big-cannons
+mr security-craft
+# Power armor, jetpacks, logistics
+mr mekanism
+mr mekanism-generators
+mr mekanism-tools
+cf mekanism-turrets-fences
+mr iron-jetpacks
+mr tesseract
+# Mining, farming, food, medicine
+cf ftb-ultimine-forge
+mr farmers-delight
+cf agricraft-rereloaded
+cf triage-health-system
+# World: towns and den cities
+cf the-lost-cities
+# Test-world tools
+mr worldedit
+mr chunky
+# Performance for big hordes (server: Lithium; client: Entity Culling, ImmediatelyFast; Clumps merges XP orbs)
+mr lithium
+mr entityculling
+mr immediatelyfast
+mr clumps

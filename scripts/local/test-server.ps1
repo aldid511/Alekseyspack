@@ -1,20 +1,17 @@
 <#
-Local headless test server for a pack, built from a local jar cache (no packwiz download).
+Local headless test server for Alekseyspack: Horde, built from a local jar cache (no packwiz download).
 
-  .\scripts\local\test-server.ps1                          # horde pack, keeps the last world
-  .\scripts\local\test-server.ps1 -World GravewardenCity   # start from packs\horde\saves\GravewardenCity
+  .\scripts\local\test-server.ps1                          # keeps the last world
+  .\scripts\local\test-server.ps1 -World GravewardenCity   # start from saves\GravewardenCity
   .\scripts\local\test-server.ps1 -NewWorld GravewardenCity  # brand-new world with that save's datapacks
   .\scripts\local\test-server.ps1 -PrepareOnly             # only fill the cache and set up the server
 
 Everything lives in .cache\ (git-ignored):
-  .cache\mods\            every server-side jar the pack lists, checked against the hash in its .pw.toml
-  .cache\server-<pack>\   NeoForge server + mods + the pack's config, defaultconfigs, kubejs
-Jars come from the Prism instance first (same file, same hash), else from Modrinth / CurseForge / the URL
-in the .pw.toml, once. Mod jars are never changed; only the pack's own files are copied over them.
+  .cache\mods\          every server-side jar the pack lists, checked against the hash in its .pw.toml
+  .cache\server-horde\  NeoForge server + mods + the pack's config, defaultconfigs, kubejs
 The server console is this terminal: type commands, "stop" to quit. Port 25599 on 127.0.0.1, offline mode.
 #>
 param(
-  [string]$Pack = 'horde',
   [string]$World,
   [string]$NewWorld,
   [string]$PrismInstance = "$env:APPDATA\PrismLauncher\instances\Horde pack\minecraft",
@@ -24,10 +21,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $Root = (Resolve-Path "$PSScriptRoot\..\..").Path
-$PackDir = Join-Path $Root "packs\$Pack"
+$PackDir = $Root
 $Cache = Join-Path $Root '.cache'
 $ModCache = Join-Path $Cache 'mods'
-$Srv = Join-Path $Cache "server-$Pack"
+$Srv = Join-Path $Cache 'server-horde'
 New-Item -ItemType Directory -Force $ModCache, $Srv | Out-Null
 
 $Java = "$env:APPDATA\PrismLauncher\java\java-runtime-delta\bin\java.exe"
@@ -99,33 +96,31 @@ if (-not (Test-Path $props)) {
     'difficulty=normal'
     'online-mode=false'
     'spawn-protection=0'
-    'server-ip=127.0.0.1'
     'server-port=25599'
   ) | Set-Content $props -Encoding ascii
 }
 
 # 4. World
-$w = Join-Path $Srv 'world'
+$wdir = Join-Path $Srv 'world'
 if ($World) {
-  if (Test-Path $w) { Remove-Item $w -Recurse -Force }
-  Copy-Item (Join-Path $PackDir "saves\$World") $w -Recurse
+  $src = Join-Path $PackDir "saves\$World"
+  if (-not (Test-Path $src)) { throw "no save $src" }
+  if (Test-Path $wdir) { Remove-Item $wdir -Recurse -Force }
+  Copy-Item $src $wdir -Recurse
 } elseif ($NewWorld) {
-  if (Test-Path $w) { Remove-Item $w -Recurse -Force }
-  New-Item -ItemType Directory -Force $w | Out-Null
-  Copy-Item (Join-Path $PackDir "saves\$NewWorld\datapacks") $w -Recurse
-}
-if ($Pack -eq 'horde') {
-  # The Gravewarden city dimension uses the gwcity profile (see docs/TESTWORLDS.md, lesson 8).
-  $common = Join-Path $Srv 'config\lostcities\common.toml'
-  if (Test-Path $common) {
-    (Get-Content $common) -replace 'lostcities:lostcity=[A-Za-z0-9_]*', 'lostcities:lostcity=gwcity' | Set-Content $common -Encoding ascii
-  } else {   # first run: Lost Cities fills in the other keys itself
-    New-Item -ItemType Directory -Force (Split-Path $common) | Out-Null
-    "[profiles]`n`tdimensionsWithProfiles = [`"lostcities:lostcity=gwcity`", `"lostworlds:abyss=biosphere_caves`"]`n" | Set-Content $common -Encoding ascii
+  $dp = Join-Path $PackDir "saves\$NewWorld\datapacks"
+  if (Test-Path $wdir) { Remove-Item $wdir -Recurse -Force }
+  New-Item -ItemType Directory -Force $wdir | Out-Null
+  if (Test-Path $dp) { Copy-Item $dp (Join-Path $wdir 'datapacks') -Recurse }
+  if ($NewWorld -eq 'GravewardenCity') {
+    $lc = Join-Path $Srv 'config\lostcities\common.toml'
+    if (Test-Path $lc) {
+      (Get-Content $lc -Raw) -replace 'lostcities:lostcity=[A-Za-z0-9_]*', 'lostcities:lostcity=gwcity' | Set-Content $lc -Encoding ascii
+    }
   }
 }
 
-Write-Host "ready: $Srv ($($wanted.Count) mods)"
+Write-Host "ready: $Srv ($($wanted.Count) server mods, NeoForge $neo)"
 if ($PrepareOnly) { return }
 Push-Location $Srv
-try { & $Java "@user_jvm_args.txt" "@$args_" nogui } finally { Pop-Location }
+try { & $Java '@user_jvm_args.txt' "@$args_" 'nogui' } finally { Pop-Location }

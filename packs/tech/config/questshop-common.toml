@@ -1,3 +1,0 @@
-# Coins come from quests only (shop is a quest reward economy, not a mob-farm one).
-lootCoinFromEnemy = false
-lootCoinDropChance = 0.05
