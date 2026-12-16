@@ -53,6 +53,12 @@ if [ "$KEY" = gwcity ]; then
   printf '[profiles]\n\tselectedProfile = "gwcity"\n' > world/serverconfig/lostcities-server.toml
 fi
 
+if [ "$KEY" = gwcity ]; then
+  # Debug aid: dump the Lost Cities built-in profiles so we can see the real keys (jar cannot be fetched from the cloud session).
+  LCJ="$(ls mods/lostcities*.jar | head -1)"; LCI="$OUT/$FOLDER-lcprofiles-server.log"; mkdir -p "$OUT"
+  { unzip -l "$LCJ" | grep -i -E "profile|dimension|worldgen" | head -60
+    for f in $(unzip -Z1 "$LCJ" | grep -i -E "profiles?/.*\.json$" | head -8); do echo "=== $f"; unzip -p "$LCJ" "$f" | head -c 3500; done; } > "$LCI" 2>&1 || true
+fi
 echo "== Start server"
 echo "-Xmx6G" > user_jvm_args.txt
 mkfifo console
