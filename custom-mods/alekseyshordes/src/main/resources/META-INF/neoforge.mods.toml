@@ -9,6 +9,9 @@ displayName="${mod_name}"
 authors="Aleksey"
 description='''Custom systems for the Alekseyspack horde pack: Home Block, refractories and the lose condition.'''
 
+[[mixins]]
+config="alekseyshordes.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

@@ -41,5 +41,7 @@ public final class GameEvents {
         DefenseCommands.register(event.getDispatcher());
         dev.aleksey.hordes.command.KitCommand.register(event.getDispatcher());
         dev.aleksey.hordes.command.DenCommand.register(event.getDispatcher());
+        dev.aleksey.hordes.command.SleepCommand.register(event.getDispatcher());
+        dev.aleksey.hordes.command.SwarmCommand.register(event.getDispatcher());
     }
 }

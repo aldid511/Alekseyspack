@@ -46,5 +46,18 @@
   "item.alekseyshordes.den_starter": "Den Starter",
   "tooltip.alekseyshordes.den": "Dev item (creative/op). Right-click: builds a Gravewarden den around you: boss on the street floor, cleared crater, horde around him. Needs the city chunks generated.",
   "message.alekseyshordes.den_built": "Den built: Gravewarden plus %s horde mobs",
-  "message.alekseyshordes.den_nofloor": "No floor found: the chunks around you are not generated yet. Fly around a bit and try again."
+  "message.alekseyshordes.den_nofloor": "No floor found: the chunks around you are not generated yet. Fly around a bit and try again.",
+  "alekseyshordes.treat.bandage": "Bandaging",
+  "alekseyshordes.treat.tourniquet": "Tying tourniquet",
+  "alekseyshordes.treat.painkiller": "Taking painkillers",
+  "alekseyshordes.treat.antibiotics": "Taking antibiotics",
+  "alekseyshordes.treat.antiseptic": "Cleaning wound",
+  "alekseyshordes.treat.salve": "Applying salve",
+  "alekseyshordes.treat.medkit": "Using medkit",
+  "alekseyshordes.treat.morphine": "Injecting morphine",
+  "alekseyshordes.treat.epinephrine": "Injecting epinephrine",
+  "alekseyshordes.treat.decompress": "Decompressing chest",
+  "alekseyshordes.treat.transfusion": "Transfusing",
+  "alekseyshordes.treat.splint": "Splinting (hold still)",
+  "alekseyshordes.treat.surgery": "Surgery (hold still)"
 }

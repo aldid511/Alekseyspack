@@ -2,6 +2,7 @@ package dev.aleksey.hordes.breach;
 
 import dev.aleksey.hordes.defense.DefenseBlockEntity;
 import dev.aleksey.hordes.defense.DefenseRegistry;
+import dev.aleksey.hordes.swarm.Swarm;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -12,11 +13,17 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * When a horde mob has no player to chase, it heads for the nearest Home Block or refractory,
- * breaking through whatever is cheapest on the way, then attacks the defense block itself.
+ * Breaking into bases.
+ * - Siege: when the swarm says this mob's group is besieging a walled-in player ({@link Swarm#siegePlan}), the
+ *   mob follows the group's one shared breach route and hits the same wall blocks as the rest of the group.
+ * - Otherwise, when the mob has no player to chase, it heads for the nearest Home Block or refractory, breaking
+ *   through whatever is cheapest on the way, then attacks the defense block itself. Routes to the same defense
+ *   block are shared through {@link RouteCache}, so a horde pays for a few searches, not one per mob.
+ * All timers run on game time, so a mob whose AI the swarm throttles still hits and walks at full speed.
  */
 public class BreachGoal extends Goal {
     /** Mobs further than this from every defense block ignore them. */
@@ -24,6 +31,8 @@ public class BreachGoal extends Goal {
     private static final int HIT_INTERVAL = 20;
     private static final int REPATH_INTERVAL = 200;
     private static final int STUCK_TICKS = 80;
+    /** Least ticks between two vanilla route searches while walking to a far route step. */
+    private static final int FAR_MOVE_INTERVAL = 20;
 
     private final PathfinderMob mob;
     /** Climbers (spiders) go straight over walls and only break what stops them, like overhangs. */
@@ -31,9 +40,10 @@ public class BreachGoal extends Goal {
     @Nullable private BlockPos target;
     @Nullable private BreachPath path;
     private int index;
-    private int hitCooldown;
-    private int repathIn;
-    private int stuckTicks;
+    private long nextHit;
+    private long repathAt;
+    private long stuckSince = -1;
+    private long nextFarMove;
     private int checkIn;
     private Vec3 lastPos = Vec3.ZERO;
 
@@ -45,7 +55,13 @@ public class BreachGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (mob.getTarget() != null || !(mob.level() instanceof ServerLevel level)) return false;
+        if (!(mob.level() instanceof ServerLevel level)) return false;
+        BreachPath plan = Swarm.siegePlan(mob);
+        if (plan != null && !climber) {
+            target = plan.target();
+            return true;
+        }
+        if (mob.getTarget() != null) return false;
         // Look for a target about once a second, spread across mobs. (The old tickCount % 20 == id % 20 check
         // never passed for about half of all mobs: vanilla only calls canUse every other tick, on a parity that
         // doesn't line up with tickCount for those mobs.)
@@ -57,6 +73,7 @@ public class BreachGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
+        if (!climber && Swarm.siegePlan(mob) != null) return mob.getTarget() == null;
         return mob.getTarget() == null && target != null
                 && mob.level().getBlockEntity(target) instanceof DefenseBlockEntity;
     }
@@ -65,10 +82,15 @@ public class BreachGoal extends Goal {
     public void start() {
         path = null;
         index = 0;
-        repathIn = 0;
-        hitCooldown = HIT_INTERVAL;
-        stuckTicks = 0;
+        repathAt = 0;
+        nextHit = now() + HIT_INTERVAL;
+        stuckSince = -1;
+        nextFarMove = 0;
         lastPos = mob.position();
+    }
+
+    private long now() {
+        return mob.level().getGameTime();
     }
 
     @Override
@@ -86,37 +108,57 @@ public class BreachGoal extends Goal {
     @Override
     public void tick() {
         ServerLevel level = (ServerLevel) mob.level();
-        if (hitCooldown > 0) hitCooldown--;
         if (climber) {
             tickClimber(level);
             return;
         }
 
-        if (path == null || --repathIn <= 0) {
+        BreachPath plan = Swarm.siegePlan(mob);
+        if (plan != null) {
+            // Siege: follow the group's route. Join it at the step nearest to us whenever the group re-plans.
+            if (path != plan) {
+                path = plan;
+                target = plan.target();
+                index = Math.max(0, RouteCache.nearestStep(plan, body().blockPosition()));
+                stuckSince = -1;
+            }
+        } else if (path == null || now() >= repathAt) {
             BlockPos nearest = nearestTarget(level);
             if (nearest == null) { target = null; return; }
-            if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
+            BreachPath shared = RouteCache.find(level, body().blockPosition(), nearest);
+            if (shared == null) {
+                if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
+                shared = BreachPathfinder.findSiege(level, body().blockPosition(), nearest);
+                RouteCache.put(level, shared);
+                index = 0;
+            } else {
+                index = Math.max(0, RouteCache.nearestStep(shared, body().blockPosition()));
+            }
             target = nearest;
-            path = BreachPathfinder.find(level, body().blockPosition(), target);
-            index = 0;
-            repathIn = REPATH_INTERVAL + mob.getRandom().nextInt(40);
-            stuckTicks = 0;
+            path = shared;
+            repathAt = now() + REPATH_INTERVAL + mob.getRandom().nextInt(40);
+            stuckSince = -1;
         }
         if (BreachDebug.anyWatching(level, mob)) BreachDebug.show(level, mob, path, index);
 
-        // At the end of the route: hit the defense block.
+        // At the end of the route: hit the defense block, or (siege) fight the player we broke in on.
         if (index >= path.steps().size()) {
+            if (plan != null) {
+                Player victim = level.getNearestPlayer(mob, 6);
+                if (victim != null && !victim.isCreative() && !victim.isSpectator()) mob.setTarget(victim);
+                return;
+            }
             if (BreachPathfinder.reached(body().blockPosition(), target) || closeTo(target)) {
                 dismount();
                 mob.getNavigation().stop();
                 mob.getLookControl().setLookAt(Vec3.atCenterOf(target));
-                if (hitCooldown == 0 && level.getBlockEntity(target) instanceof DefenseBlockEntity be) {
-                    hitCooldown = HIT_INTERVAL;
+                if (now() >= nextHit && level.getBlockEntity(target) instanceof DefenseBlockEntity be) {
+                    nextHit = now() + HIT_INTERVAL;
                     mob.swing(InteractionHand.MAIN_HAND);
                     be.damage(Math.max(1, Math.round(attackDamage())));
                 }
             } else if (!path.complete() || mob.getNavigation().isDone()) {
-                repathIn = 0;
+                repathAt = 0;
             }
             return;
         }
@@ -135,12 +177,12 @@ public class BreachGoal extends Goal {
                 trackStuck();
                 return;
             }
-            if (hitCooldown == 0) {
-                hitCooldown = HIT_INTERVAL;
+            if (now() >= nextHit) {
+                nextHit = now() + HIT_INTERVAL;
                 mob.swing(InteractionHand.MAIN_HAND);
                 BlockDamage.hit(level, wall, attackDamage());
             }
-            stuckTicks = 0;
+            stuckSince = -1;
             return;
         }
 
@@ -148,9 +190,11 @@ public class BreachGoal extends Goal {
         Vec3 c = Vec3.atBottomCenterOf(feet);
         Entity body = body();
         double dx = body.getX() - c.x, dz = body.getZ() - c.z;
-        if (dx * dx + dz * dz < 0.6 * 0.6 && Math.abs(body.getY() - c.y) < 1.2) {
+        // Throttled mobs check less often, so they may already be a little past the step: accept a wider circle,
+        // and skip ahead over steps already behind us.
+        if (dx * dx + dz * dz < 0.9 * 0.9 && Math.abs(body.getY() - c.y) < 1.2) {
             index++;
-            stuckTicks = 0;
+            stuckSince = -1;
             return;
         }
         moveTo(c.x, c.y, c.z);
@@ -165,8 +209,8 @@ public class BreachGoal extends Goal {
         if (closeTo(target)) {
             mob.getNavigation().stop();
             mob.getLookControl().setLookAt(Vec3.atCenterOf(target));
-            if (hitCooldown == 0 && level.getBlockEntity(target) instanceof DefenseBlockEntity be) {
-                hitCooldown = HIT_INTERVAL;
+            if (now() >= nextHit && level.getBlockEntity(target) instanceof DefenseBlockEntity be) {
+                nextHit = now() + HIT_INTERVAL;
                 mob.swing(InteractionHand.MAIN_HAND);
                 be.damage(Math.max(1, Math.round(attackDamage())));
             }
@@ -175,15 +219,16 @@ public class BreachGoal extends Goal {
         if (mob.tickCount % 10 == 0) mob.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.0);
         if (mob.position().distanceToSqr(lastPos) > 0.25) {
             lastPos = mob.position();
-            stuckTicks = 0;
+            stuckSince = -1;
             return;
         }
-        if (++stuckTicks < STUCK_TICKS / 2) return;
+        if (stuckSince < 0) stuckSince = now();
+        if (now() - stuckSince < STUCK_TICKS / 2) return;
         BlockPos block = blockingClimber(level);
         if (block == null) return;
         mob.getLookControl().setLookAt(Vec3.atCenterOf(block));
-        if (hitCooldown == 0) {
-            hitCooldown = HIT_INTERVAL;
+        if (now() >= nextHit) {
+            nextHit = now() + HIT_INTERVAL;
             mob.swing(InteractionHand.MAIN_HAND);
             BlockDamage.hit(level, block, attackDamage());
         }
@@ -220,6 +265,8 @@ public class BreachGoal extends Goal {
             walker.getNavigation().stop();
             walker.getMoveControl().setWantedPosition(x, y, z, 1.0);
         } else {
+            if (now() < nextFarMove || !BreachBudget.tryTake()) return;
+            nextFarMove = now() + FAR_MOVE_INTERVAL;
             var nav = walker.getNavigation();
             var route = nav.createPath(BlockPos.containing(x, y, z), 0);
             if (route != null) nav.moveTo(route, 1.0);
@@ -238,9 +285,14 @@ public class BreachGoal extends Goal {
     private void trackStuck() {
         if (body().position().distanceToSqr(lastPos) > 0.25) {
             lastPos = body().position();
-            stuckTicks = 0;
-        } else if (++stuckTicks > STUCK_TICKS) {
-            repathIn = 0;
+            stuckSince = -1;
+        } else if (stuckSince < 0) {
+            stuckSince = now();
+        } else if (now() - stuckSince > STUCK_TICKS) {
+            stuckSince = -1;
+            // Stuck on a shared siege route: rejoin at the nearest step. Alone: search a new route.
+            if (Swarm.siegePlan(mob) != null && path != null) index = Math.max(0, RouteCache.nearestStep(path, body().blockPosition()));
+            else repathAt = 0;
         }
     }
 
