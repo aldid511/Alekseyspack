@@ -390,7 +390,7 @@ public class GravewardenEntity extends Monster implements GeoEntity {
         }
     }
 
-    /** Smashes the 3-wide, 4-tall slice in front of him (never the reinforced shell). */
+    /** Smashes the 3-wide, 4-tall slice in front of him (never the reinforced shell, stairs or slabs). */
     private void bash(ServerLevel level) {
         Vec3 dir = Vec3.directionFromRotation(0, getYRot());
         Vec3 perp = new Vec3(-dir.z, 0, dir.x);
@@ -399,6 +399,8 @@ public class GravewardenEntity extends Monster implements GeoEntity {
             BlockPos p = BlockPos.containing(position().add(dir.scale(ahead)).add(perp.scale(l)).add(0, h + 0.5, 0));
             BlockState s = level.getBlockState(p);
             if (s.isAir() || s.getCollisionShape(level, p).isEmpty() || s.is(Blocks.REINFORCED_DEEPSLATE) || BlockHealth.INSTANCE.hp(s) < 0) continue;
+            // Keep the stairs: they are the chase route between floors.
+            if (s.is(BlockTags.STAIRS) || s.is(BlockTags.SLABS)) continue;
             level.destroyBlock(p, false, this);
         }
     }
