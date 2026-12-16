@@ -17,9 +17,16 @@ public final class Kits {
             "[enchantments={levels:{\"minecraft:protection\":4,\"minecraft:unbreaking\":3}}]";
     private static final String ARMOR_ENCH_2 = "[enchantments={levels:{\"minecraft:protection\":2}}]";
 
-    private static String gun(String id, String mode, int mag) {
-        return "tacz:modern_kinetic_gun[custom_data={GunId:\"tacz:" + id + "\",GunFireMode:\"" + mode
-                + "\",GunCurrentAmmoCount:" + mag + ",HasBulletInBarrel:1b}]";
+    private static String gun(String id, String mode, int mag, String... atts) {
+        StringBuilder sb = new StringBuilder("tacz:modern_kinetic_gun[custom_data={GunId:\"tacz:" + id
+                + "\",GunFireMode:\"" + mode + "\",GunCurrentAmmoCount:" + mag + ",HasBulletInBarrel:1b");
+        // atts are "TYPE=attachment_id", e.g. "SCOPE=scope_acog_ta31"; stored as a full item stack per slot
+        for (String a : atts) {
+            String[] kv = a.split("=");
+            sb.append(",Attachment").append(kv[0]).append(":{id:\"tacz:attachment\",count:1,components:{\"minecraft:custom_data\":{AttachmentId:\"tacz:")
+                    .append(kv[1]).append("\"}}}");
+        }
+        return sb.append("}]").toString();
     }
 
     private static String ammo(String id) { return "tacz:ammo[custom_data={AmmoId:\"tacz:" + id + "\"}]"; }
@@ -36,30 +43,36 @@ public final class Kits {
                 "minecraft:" + mat + "_leggings" + ench, "minecraft:" + mat + "_boots" + ench);
     }
 
+    /** Spare magazines per gun: T1 1, T2-3 2, T4-5 3 (4 would be too much for a test fight). */
+    private static int spare(int tier) { return tier <= 1 ? 1 : tier <= 3 ? 2 : 3; }
+
     /** Each entry is {item string, count}. Counts above 64 are split into stacks. */
     public static List<Object[]> items(int tier) {
         List<Object[]> l = new ArrayList<>();
         l.add(new Object[] {tier >= 4 ? "minecraft:netherite_sword" : "minecraft:diamond_sword", 1});
         l.add(new Object[] {"minecraft:shield", 1});
         // Guns and ammo
-        l.add(new Object[] {gun("glock_17", "SEMI", 17), 1});
-        l.add(new Object[] {ammo("9mm"), 64 * Math.min(tier + 1, 4)});
+        l.add(new Object[] {tier >= 5 ? gun("glock_17", "SEMI", 30, "SCOPE=sight_rmr_dot", "MUZZLE=muzzle_silencer_wraith",
+                "LASER=laser_compact", "EXTENDED_MAG=light_extended_mag_3")
+                : tier >= 3 ? gun("glock_17", "SEMI", 17, "SCOPE=sight_rmr_dot", "LASER=laser_compact")
+                : gun("glock_17", "SEMI", 17), 1});
+        l.add(new Object[] {ammo("9mm"), spare(tier) * (tier >= 5 ? 30 : 17)});
         if (tier >= 2) {
-            l.add(new Object[] {gun("ak47", "AUTO", 30), 1});
-            l.add(new Object[] {ammo("762x39"), 64 * (tier + 1)});
+            l.add(new Object[] {tier >= 5 ? gun("ak47", "AUTO", 40, "SCOPE=scope_acog_ta31", "MUZZLE=muzzle_brake_cyclone_d2",
+                    "STOCK=stock_m4ss", "EXTENDED_MAG=extended_mag_3")
+                    : tier >= 3 ? gun("ak47", "AUTO", 30, "SCOPE=scope_acog_ta31", "MUZZLE=muzzle_brake_cyclone_d2")
+                    : gun("ak47", "AUTO", 30), 1});
+            l.add(new Object[] {ammo("762x39"), spare(tier) * (tier >= 5 ? 40 : 30)});
         }
         if (tier >= 3) {
-            l.add(new Object[] {gun("p90", "AUTO", 50), 1});
-            l.add(new Object[] {ammo("57x28"), 64 * tier});
+            l.add(new Object[] {tier >= 4 ? gun("p90", "AUTO", 50, "SCOPE=sight_t2", "MUZZLE=muzzle_silencer_phantom_s1",
+                    "LASER=laser_compact", "EXTENDED_MAG=ammo_mod_hp") : gun("p90", "AUTO", 50), 1});
+            l.add(new Object[] {ammo("57x28"), spare(tier) * 50});
         }
         if (tier >= 4) {
-            l.add(new Object[] {gun("m107", "SEMI", 10), 1});
-            l.add(new Object[] {ammo("50bmg"), tier == 4 ? 64 : 128});
-        }
-        if (tier >= 5) {
-            l.add(new Object[] {attach("extended_mag_3"), 1});
-            l.add(new Object[] {attach("light_extended_mag_3"), 1});
-            l.add(new Object[] {attach("sniper_extended_mag_3"), 1});
+            l.add(new Object[] {tier >= 5 ? gun("m107", "SEMI", 20, "SCOPE=scope_mk5hd", "MUZZLE=muzzle_silencer_vulture",
+                    "EXTENDED_MAG=sniper_extended_mag_3") : gun("m107", "SEMI", 10, "SCOPE=scope_standard_8x"), 1});
+            l.add(new Object[] {ammo("50bmg"), spare(tier) * (tier >= 5 ? 20 : 10)});
         }
         // Medical (Triage)
         l.add(new Object[] {"triage:bandage", 4 * tier});
@@ -76,7 +89,17 @@ public final class Kits {
             l.add(new Object[] {"triage:epinephrine", tier - 1});
             l.add(new Object[] {"triage:burn_salve", tier});
         }
-        if (tier >= 4) l.add(new Object[] {"triage:decompression_needle", 2});
+        if (tier >= 4) {
+            l.add(new Object[] {"triage:decompression_needle", 2});
+            l.add(new Object[] {"triage:saline", 2});
+            l.add(new Object[] {"triage:naloxone", 1});
+            l.add(new Object[] {"triage:anaesthetic", 2});
+            l.add(new Object[] {"triage:surgical_kit", 1});
+        }
+        if (tier >= 5) {
+            l.add(new Object[] {"triage:blood_bag_filled", 2});
+            l.add(new Object[] {"alekseyshordes:panacea_injector", 3});
+        }
         l.add(new Object[] {"triage:water_flask", 2});
         // Food, utility, repair
         l.add(new Object[] {tier >= 3 ? "minecraft:golden_carrot" : "minecraft:cooked_beef", 64});
