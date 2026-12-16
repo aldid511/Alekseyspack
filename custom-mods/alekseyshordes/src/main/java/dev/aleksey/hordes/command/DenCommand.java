@@ -11,7 +11,14 @@ public final class DenCommand {
     private DenCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("hordeden").requires(s -> s.hasPermission(2)).executes(c -> {
+        d.register(Commands.literal("hordeden").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("arena").executes(c -> {
+                    var src = c.getSource();
+                    var boss = dev.aleksey.hordes.den.BossArenaMock.build(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()));
+                    src.sendSuccess(() -> Component.translatable("message.alekseyshordes.boss_arena_built"), false);
+                    return boss == null ? 0 : 1;
+                }))
+                .executes(c -> {
             var src = c.getSource();
             int n = DenBuilder.build(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition()));
             src.sendSuccess(() -> n < 0 ? Component.translatable("message.alekseyshordes.den_nofloor")

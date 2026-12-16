@@ -14,5 +14,6 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.GRAVEWARDEN.get(), GravewardenRenderer::new);
+        event.registerEntityRenderer(ModEntities.CEMENT_PALLET.get(), CementPalletRenderer::new);
     }
 }

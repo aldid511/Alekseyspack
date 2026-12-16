@@ -87,6 +87,80 @@ A["roar"] = dict(loop=False, length=2.0, bones={
     "arm_l": bone(rotation=[(0, (0, 0, 0)), (0.5, (-20, 0, 35)), (1.6, (-20, 0, 35)), (2.0, (0, 0, 0))]),
 })
 
+# Holding a pallet overhead with both arms (looped while he carries it; blended over walk/idle).
+A["carry"] = dict(loop=True, length=1.6, bones={
+    "arm_r": bone(rotation=[(0, (-165, 0, -12)), (0.8, (-160, 0, -12)), (1.6, (-165, 0, -12))]),
+    "arm_l": bone(rotation=[(0, (-165, 0, 12)), (0.8, (-160, 0, 12)), (1.6, (-165, 0, 12))]),
+    "torso": bone(rotation=[(0, (-6,)), (0.8, (-4,)), (1.6, (-6,))]),
+    "head": bone(rotation=[(0, (8,)), (1.6, (8,))]),
+})
+
+# Bends down, grabs the pallet at 0.6 s (tick 12), heaves it overhead.
+A["lift"] = dict(loop=False, length=1.5, bones={
+    "torso": bone(rotation=[(0, (0,)), (0.5, (38,)), (0.6, (40,)), (1.1, (-8,)), (1.5, (-6,))]),
+    "head": bone(rotation=[(0, (0,)), (0.5, (-20,)), (1.1, (10,)), (1.5, (8,))]),
+    "arm_r": bone(rotation=[(0, (0, 0, 0)), (0.5, (-70, 0, 15)), (0.6, (-75, 0, 15)), (1.1, (-170, 0, -12)), (1.5, (-165, 0, -12))]),
+    "arm_l": bone(rotation=[(0, (0, 0, 0)), (0.5, (-70, 0, -15)), (0.6, (-75, 0, -15)), (1.1, (-170, 0, 12)), (1.5, (-165, 0, 12))]),
+    "leg_l": bone(rotation=[(0, (0,)), (0.5, (-25,)), (1.1, (0,))]),
+    "leg_r": bone(rotation=[(0, (0,)), (0.5, (-25,)), (1.1, (0,))]),
+    "shin_l": bone(rotation=[(0, (0,)), (0.5, (40,)), (1.1, (0,))]),
+    "shin_r": bone(rotation=[(0, (0,)), (0.5, (40,)), (1.1, (0,))]),
+    "root": bone(position=[(0, (0, 0)), (0.5, (0, -4)), (1.1, (0, 0))]),
+    "jaw": bone(rotation=[(0, (0,)), (0.9, (25,)), (1.5, (5,))]),
+})
+
+# Hurls the pallet forward from overhead. Released at 0.35 s (tick 7).
+A["throw"] = dict(loop=False, length=0.8, bones={
+    "torso": bone(rotation=[(0, (-6,)), (0.2, (-18,)), (0.35, (25,)), (0.55, (20,)), (0.8, (0,))]),
+    "arm_r": bone(rotation=[(0, (-165, 0, -12)), (0.2, (-185, 0, -12)), (0.35, (-60, 0, 0)), (0.55, (-30, 0, 0)), (0.8, (0, 0, 0))]),
+    "arm_l": bone(rotation=[(0, (-165, 0, 12)), (0.2, (-185, 0, 12)), (0.35, (-60, 0, 0)), (0.55, (-30, 0, 0)), (0.8, (0, 0, 0))]),
+    "head": bone(rotation=[(0, (8,)), (0.35, (-10,)), (0.8, (0,))]),
+    "jaw": bone(rotation=[(0, (0,)), (0.35, (35,)), (0.8, (0,))]),
+    "leg_l": bone(rotation=[(0, (0,)), (0.35, (-22,)), (0.8, (0,))]),
+    "leg_r": bone(rotation=[(0, (0,)), (0.35, (15,)), (0.8, (0,))]),
+})
+
+# Stomps and lowers his shoulder before a charge (1.0 s).
+A["charge_windup"] = dict(loop=False, length=1.0, bones={
+    "torso": bone(rotation=[(0, (0, 0)), (0.3, (-10, 0)), (0.5, (32, -10)), (1.0, (35, -12))]),
+    "head": bone(rotation=[(0, (0,)), (0.3, (-25,)), (0.5, (-20,)), (1.0, (-25,))]),
+    "jaw": bone(rotation=[(0, (0,)), (0.3, (35,)), (1.0, (20,))]),
+    "arm_r": bone(rotation=[(0, (0, 0, 0)), (0.5, (-40, 0, 10)), (1.0, (-45, 0, 10))]),
+    "arm_l": bone(rotation=[(0, (0, 0, 0)), (0.5, (20, 0, -10)), (1.0, (25, 0, -10))]),
+    "leg_r": bone(rotation=[(0, (0,)), (0.3, (-40,)), (0.45, (5,)), (1.0, (15,))]),
+    "leg_l": bone(rotation=[(0, (0,)), (0.5, (-20,)), (1.0, (-22,))]),
+    "shin_r": bone(rotation=[(0, (0,)), (0.3, (40,)), (0.45, (0,)), (1.0, (10,))]),
+    "root": bone(position=[(0, (0, 0)), (0.45, (0, -1.5)), (1.0, (0, -2))]),
+})
+
+C = 0.5  # fast, hunched run
+A["charge"] = dict(loop=True, length=C, bones={
+    "torso": bone(rotation=[(0, (35, -12)), (C/2, (38, -12)), (C, (35, -12))]),
+    "head": bone(rotation=[(0, (-25,)), (C, (-25,))]),
+    "arm_r": bone(rotation=[(0, (-45, 0, 10)), (C/2, (-35, 0, 10)), (C, (-45, 0, 10))]),
+    "arm_l": bone(rotation=[(0, (25, 0, -10)), (C/2, (-15, 0, -10)), (C, (25, 0, -10))]),
+    "leg_l": bone(rotation=[(0, (-40,)), (C/2, (35,)), (C, (-40,))]),
+    "leg_r": bone(rotation=[(0, (35,)), (C/2, (-40,)), (C, (35,))]),
+    "shin_l": bone(rotation=[(0, (20,)), (C/4, (45,)), (C/2, (5,)), (C, (20,))]),
+    "shin_r": bone(rotation=[(0, (5,)), (C/2, (20,)), (3*C/4, (45,)), (C, (5,))]),
+    "root": bone(position=[(0, (0, -2)), (C/4, (0, -3.5)), (C/2, (0, -2)), (3*C/4, (0, -3.5)), (C, (0, -2))]),
+})
+
+# Slammed into something he couldn't break: staggers, dazed, back open (2.0 s).
+A["stunned"] = dict(loop=False, length=2.0, bones={
+    "torso": bone(rotation=[(0, (35, 0)), (0.2, (-20, 0)), (0.5, (25, 10)), (1.0, (30, -10)), (1.5, (28, 8)), (2.0, (0, 0))]),
+    "head": bone(rotation=[(0, (-25, 0)), (0.2, (-40, 0)), (0.5, (20, 15)), (1.0, (25, -15)), (1.5, (20, 10)), (2.0, (0, 0))]),
+    "jaw": bone(rotation=[(0, (0,)), (0.2, (30,)), (0.5, (15,)), (2.0, (0,))]),
+    "arm_r": bone(rotation=[(0, (-45, 0, 0)), (0.5, (10, 0, 15)), (1.5, (10, 0, 15)), (2.0, (0, 0, 0))]),
+    "arm_l": bone(rotation=[(0, (25, 0, 0)), (0.5, (10, 0, -15)), (1.5, (10, 0, -15)), (2.0, (0, 0, 0))]),
+    "leg_l": bone(rotation=[(0, (0,)), (0.5, (-20,)), (1.5, (-20,)), (2.0, (0,))]),
+    "shin_l": bone(rotation=[(0, (0,)), (0.5, (30,)), (1.5, (30,)), (2.0, (0,))]),
+    "root": bone(position=[(0, (0, 0)), (0.2, (0, 1)), (0.5, (0, -3)), (1.5, (0, -3)), (2.0, (0, 0))]),
+})
+
+# Empty, short: clears a looping action (the charge run) back to the base walk/idle.
+A["recover"] = dict(loop=False, length=0.1, bones={})
+
 # Falls forward onto its fist and stays down (played and held).
 A["death"] = dict(loop="hold_on_last_frame", length=2.4, bones={
     "torso": bone(rotation=[(0, (0,)), (0.6, (-25,)), (1.6, (40,)), (2.4, (45,))]),

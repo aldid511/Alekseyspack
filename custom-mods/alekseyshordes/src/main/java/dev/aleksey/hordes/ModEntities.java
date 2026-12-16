@@ -1,7 +1,10 @@
 package dev.aleksey.hordes;
 
+import dev.aleksey.hordes.mob.CementPalletEntity;
+import dev.aleksey.hordes.mob.DustEffect;
 import dev.aleksey.hordes.mob.GravewardenEntity;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
@@ -25,6 +28,19 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("gravewarden"));
 
+    /** The Gravewarden's thrown cement pallet. */
+    public static final DeferredHolder<EntityType<?>, EntityType<CementPalletEntity>> CEMENT_PALLET = ENTITY_TYPES.register("cement_pallet",
+            () -> EntityType.Builder.<CementPalletEntity>of(CementPalletEntity::new, MobCategory.MISC)
+                    .sized(1.4f, 1.2f)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .build("cement_pallet"));
+
+    public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, AlekseysHordes.MODID);
+
+    /** Cement dust: grey fog while it lasts. */
+    public static final DeferredHolder<MobEffect, DustEffect> DUST = MOB_EFFECTS.register("dust", DustEffect::new);
+
     public static final DeferredItem<DeferredSpawnEggItem> GRAVEWARDEN_SPAWN_EGG = ModRegistry.ITEMS.register("gravewarden_spawn_egg",
             () -> new DeferredSpawnEggItem(GRAVEWARDEN, 0x9c8c6a, 0xe8641e, new Item.Properties()));
 
@@ -36,6 +52,7 @@ public final class ModEntities {
 
     static void register(IEventBus modBus) {
         ENTITY_TYPES.register(modBus);
+        MOB_EFFECTS.register(modBus);
         modBus.addListener(ModEntities::attributes);
     }
 
