@@ -19,3 +19,17 @@ Copy the four files into
 Named groups (`root`, `torso`, `head`, `jaw`, `arm_r`, ...) become the animated bones.
 Textures are random per run only through fixed seeds, so re-exporting gives the same texture
 unless the model code changes.
+
+## Blighted zombies (walker, runner, brute)
+
+Same models as the sketches, exported in rig mode (`setRig(true)`, always on in export.html): named bones,
+arms and legs split at elbow/knee (`fore_*`, `shin_*`), a `jaw` bone (not on the hooded runner) and a neutral
+rest pose (`rigArmRot` / `rigLegRot` in mobs.js). Sketch renders stay as before; add `&rig=1` to see the rig.
+
+```
+for m in blighted_walker blighted_runner blighted_brute; do node export.js $m exp; done
+python3 gen_blighted.py exp
+```
+
+Animations: idle, walk (runner also run), two attacks each, alert, and one sleep pose per den `SleepPose`.
+Attack hit frames must match `BlightedKind.java`. `vsheet.js` renders many verify.html frames in one browser.

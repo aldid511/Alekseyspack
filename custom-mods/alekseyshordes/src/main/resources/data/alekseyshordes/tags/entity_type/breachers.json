@@ -6,6 +6,9 @@
     "minecraft:zombie_villager",
     "minecraft:spider",
     "minecraft:cave_spider",
-    "alekseyshordes:gravewarden"
+    "alekseyshordes:gravewarden",
+    "alekseyshordes:blighted_walker",
+    "alekseyshordes:blighted_runner",
+    "alekseyshordes:blighted_brute"
   ]
 }

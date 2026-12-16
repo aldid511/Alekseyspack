@@ -1,5 +1,6 @@
 <!doctype html><html><body><script type="module">
-import { THREE } from './lib.js';
+import { THREE, setRig } from './lib.js';
+setRig(true);
 import { MOBS } from './mobs.js';
 const q = new URLSearchParams(location.search);
 const name = q.get('mob');

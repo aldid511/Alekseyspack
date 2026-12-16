@@ -95,6 +95,9 @@ public final class ModRegistry {
                         DEFENSE_ITEMS.values().forEach(i -> out.accept(i.get()));
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_WALKER_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_RUNNER_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_BRUTE_SPAWN_EGG.get());
                         out.accept(ModEntities.GRAVEWARDEN_HEART.get());
                     })
                     .build());

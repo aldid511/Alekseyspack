@@ -1,0 +1,57 @@
+package dev.aleksey.hordes.mob;
+
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
+
+/**
+ * The Blighted horde zombies (approved pass-2 sketches). Models and animations come from
+ * tools/mob-models (mobs.js + gen_blighted.py); attack timings here must match gen_blighted.py.
+ */
+public enum BlightedKind {
+    /** H0 base zombie: shambles, grabs and bites, or claws overhand. */
+    WALKER("blighted_walker", 24, 4, 0.23, 2, 0.0, 0.0, 0.6f,
+            new Attack("bite", 10, 20, 0.0f), new Attack("claw", 8, 16, 0.0f)),
+    /** H1 hooded runner: sprints, fast double slash or a pounce. Fragile. */
+    RUNNER("blighted_runner", 18, 3, 0.33, 0, 0.0, 0.0, 0.45f,
+            new Attack("slash", 5, 12, 0.0f), new Attack("pounce", 9, 18, 0.4f)),
+    /** H3 brute: slow, tough, telegraphed hits that knock you back. */
+    BRUTE("blighted_brute", 60, 9, 0.20, 6, 0.8, 1.2, 1.0f,
+            new Attack("smash", 15, 28, 0.0f), new Attack("backhand", 10, 20, 0.8f));
+
+    /**
+     * One attack: animation name, tick the hit lands, total ticks before the next attack, and extra
+     * knockback on top of the attribute (blocks/tick, applied away from the zombie).
+     */
+    public record Attack(String anim, int hitTick, int length, float extraKnockback) {}
+
+    public final String id;
+    public final double health, damage, speed, armor, knockbackResistance, attackKnockback;
+    /** How far past the vanilla melee box the hit still connects when it lands (dodge window). */
+    public final float reachSlack;
+    public final Attack[] attacks;
+
+    BlightedKind(String id, double health, double damage, double speed, double armor, double knockbackResistance,
+                 double attackKnockback, float reachSlack, Attack... attacks) {
+        this.id = id;
+        this.health = health;
+        this.damage = damage;
+        this.speed = speed;
+        this.armor = armor;
+        this.knockbackResistance = knockbackResistance;
+        this.attackKnockback = attackKnockback;
+        this.reachSlack = reachSlack;
+        this.attacks = attacks;
+    }
+
+    public AttributeSupplier.Builder attributes() {
+        return Zombie.createAttributes()
+                .add(Attributes.MAX_HEALTH, health)
+                .add(Attributes.ATTACK_DAMAGE, damage)
+                .add(Attributes.MOVEMENT_SPEED, speed)
+                .add(Attributes.ARMOR, armor)
+                .add(Attributes.KNOCKBACK_RESISTANCE, knockbackResistance)
+                .add(Attributes.ATTACK_KNOCKBACK, attackKnockback)
+                .add(Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0.0);
+    }
+}
