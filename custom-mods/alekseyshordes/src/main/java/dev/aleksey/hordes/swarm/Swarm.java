@@ -60,8 +60,9 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * {@link #CHASE_RANGE} blocks. Out of sight it no longer knows where the player is: it walks to the spot where it
  * last saw them (only if that is within {@link #SEARCH_RANGE} blocks), with a much smaller route search. After
  * {@link #LOSE_TRACK} ticks without seeing the player it gives up, drops the target and wanders again. A player who
- * stays put behind walls is not lost: mobs near the last known spot keep hearing them, which is what a siege is.
- * Horde-night mobs (The Hordes' tracking goal) always come for their player, but get the same pathfinding limits.
+ * breaks line of sight and stays put is lost too, so a player can rest behind a door. Horde-night mobs (The Hordes'
+ * tracking goal) are the exception: they always come for their player, keep hearing a player holed up near where
+ * they last saw them (that is what a siege is), and get the same pathfinding limits.
  *
  * - Open ground, in sight: the {@link #FRONT} nearest mobs that see the player are the FRONT and chase with their
  *   own AI and may use extra AI (mining, climbing, mounting). The rest that see the player are the PACK, steered
@@ -158,6 +159,15 @@ public final class Swarm {
         if (!enabled) return true;
         Role role = ((SwarmMob) mob).ah$role();
         return role == Role.FREE || role == Role.IDLE || role == Role.FRONT;
+    }
+
+    /**
+     * Whether this mob is hunting a player: it has seen them within the last {@link #LOSE_TRACK} ticks. Once this
+     * turns false the mob has lost track, and the den code may send it back to roaming.
+     */
+    public static boolean isHunting(Mob mob) {
+        long seen = ((SwarmMob) mob).ah$seenAt();
+        return seen > 0 && mob.level().getGameTime() - seen <= LOSE_TRACK;
     }
 
     /** Whether this mob may wander: only while it is not hunting anyone. */
@@ -258,7 +268,12 @@ public final class Swarm {
                 r.sees = sees(r.mob, player, r.dist, budget, now);
                 SwarmMob s = (SwarmMob) r.mob;
                 if (r.sees) s.ah$setSeen(now, player.blockPosition());
-                else if (heard(s, player, r.dist, now) || HORDE.contains(r.mob)) s.ah$setSeen(now, s.ah$known());
+                else if (HORDE.contains(r.mob) && (heard(s, player, r.dist, now) || s.ah$seenAt() == 0 || r.dist <= CHASE_RANGE)) {
+                    // Horde night: they came for this player and know roughly where they are. Everyone else gives
+                    // up once the player is out of sight long enough, even if the player just stays put: resting
+                    // behind a door in the den has to be possible.
+                    s.ah$setSeen(now, s.ah$known());
+                }
                 r.aware = s.ah$seenAt() > 0 && now - s.ah$seenAt() <= LOSE_TRACK;
                 if (r.aware) aware.add(r);
                 else if (s.ah$seenAt() > 0) loseTrack(r.mob, s, player);
