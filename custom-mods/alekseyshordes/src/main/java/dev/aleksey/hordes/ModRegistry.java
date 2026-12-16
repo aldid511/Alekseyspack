@@ -71,6 +71,12 @@ public final class ModRegistry {
         }
     }
 
+    /** Late-game cure-all: full Triage reset plus vanilla heal and food. Works in any game mode. */
+    public static final DeferredItem<dev.aleksey.hordes.kit.PanaceaItem> PANACEA =
+            ITEMS.register("panacea_injector", () -> new dev.aleksey.hordes.kit.PanaceaItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(16)
+                            .rarity(net.minecraft.world.item.Rarity.EPIC)));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DefenseBlockEntity>> DEFENSE_BE =
             BLOCK_ENTITIES.register("defense", () -> BlockEntityType.Builder.of(DefenseBlockEntity::new,
                     DEFENSE_BLOCKS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
@@ -103,6 +109,7 @@ public final class ModRegistry {
                     .withTabsBefore(TAB.getKey())
                     .displayItems((params, out) -> {
                         KITS.forEach(i -> out.accept(i.get()));
+                        out.accept(PANACEA.get());
                         for (int t = 1; t <= Kits.MAX_TIER; t++) acceptSpecs(params, out, Kits.armor(t));
                     })
                     .build());
@@ -117,6 +124,7 @@ public final class ModRegistry {
                     .displayItems((params, out) -> {
                         java.util.List<String> l = new java.util.ArrayList<>();
                         for (String m : Kits.MEDS) l.add("triage:" + m);
+                        out.accept(PANACEA.get());
                         acceptSpecs(params, out, l);
                     })
                     .build());
