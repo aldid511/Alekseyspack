@@ -5,9 +5,10 @@ name: Generate test worlds
 # or to scripts/test-worlds/, or the test_world datapack's setup function.
 on:
   workflow_dispatch:
-  push:
-    branches-ignore: [main]
-    paths: ['scripts/test-worlds/**', '.github/workflows/test-worlds.yml']
+    inputs:
+      only:
+        description: 'Only this one (horde, tech, gwcity); empty = horde and tech'
+        default: ''
 
 permissions:
   contents: write
@@ -21,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pack: [horde, tech]
+        pack: [horde, tech, gwcity]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -37,8 +38,10 @@ jobs:
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
           pip install nbtlib
       - name: Generate
+        if: ${{ (inputs.only == '' && matrix.pack != 'gwcity') || inputs.only == matrix.pack }}
         run: scripts/test-worlds/gen.sh ${{ matrix.pack }} out
       - uses: actions/upload-artifact@v4
+        if: ${{ (inputs.only == '' && matrix.pack != 'gwcity') || inputs.only == matrix.pack }}
         with:
           name: testworld-${{ matrix.pack }}
           path: out/

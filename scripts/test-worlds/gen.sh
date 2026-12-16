@@ -5,8 +5,12 @@
 # Needs: java 21, packwiz on PATH, python3 with nbtlib, curl.
 set -euo pipefail
 PACK="$1"; OUT="$(realpath -m "$2")"
+KEY="$PACK"; [ "$PACK" = gwcity ] && PACK=horde   # gwcity = Gravewarden city world, built from the horde pack
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-case "$PACK" in
+case "$KEY" in
+  gwcity) FOLDER=GravewardenCity; NAME="Gravewarden City Assault"
+         LEVEL_TYPE="minecraft:flat"
+         GEN='{"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":3},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains","features":false,"lakes":false,"structure_overrides":[]}' ;;
   horde) FOLDER=HordeTest; NAME="Horde Test"
          LEVEL_TYPE="minecraft:flat"
          GEN='{"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains","features":false,"lakes":false,"structure_overrides":[]}' ;;
@@ -15,7 +19,7 @@ case "$PACK" in
   *) echo "unknown pack $PACK"; exit 1 ;;
 esac
 NEO="$(grep '^neoforge' "$ROOT/packs/$PACK/pack.toml" | cut -d'"' -f2)"
-SRV="${RUNNER_TEMP:-/tmp}/testworld-$PACK"
+SRV="${RUNNER_TEMP:-/tmp}/testworld-$KEY"
 rm -rf "$SRV"; mkdir -p "$SRV"; cd "$SRV"
 
 echo "== NeoForge $NEO server"
@@ -42,6 +46,12 @@ server-port=25599
 PROPS
 mkdir -p world/datapacks
 cp -r "$ROOT/packs/$PACK/saves/$FOLDER/datapacks/test_world" world/datapacks/
+if [ "$KEY" = gwcity ]; then
+  # This world only: pick the always-a-big-city profile (packs/horde/config/lostcities/profiles/gwcity.json).
+  # It is saved into the world's serverconfig, so the pack's sparse "horde" profile does not apply here.
+  mkdir -p world/serverconfig
+  printf '[profiles]\n\tselectedProfile = "gwcity"\n' > world/serverconfig/lostcities-server.toml
+fi
 
 echo "== Start server"
 echo "-Xmx6G" > user_jvm_args.txt
@@ -58,6 +68,7 @@ grep -q 'Done (' server.log || { tail -100 server.log; echo "server did not star
 send() { echo "$*" >&3; sleep 3; }
 send "datapack enable \"file/test_world\""
 send "function test_world:setup"
+for i in $(seq 1 300); do grep -q 'gw-setup-done' server.log 2>/dev/null && break; [ "$KEY" = gwcity ] || break; sleep 2; done
 sleep 10
 send "save-all flush"
 sleep 10

@@ -4,7 +4,7 @@
 # so the launcher never overwrites a world you've been playing in. Usage: install.sh <artifact-dir>
 set -euo pipefail
 IN="$(realpath "$1")"; ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-for pair in horde:HordeTest tech:TechTest; do
+for pair in horde:HordeTest horde:GravewardenCity tech:TechTest; do
   pack="${pair%%:*}"; folder="${pair#*:}"
   src="$(find "$IN" -maxdepth 2 -type d -name "$folder" | head -1)"
   [ -n "$src" ] || { echo "no $folder in $IN, skipping"; continue; }

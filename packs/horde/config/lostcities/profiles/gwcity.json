@@ -1,0 +1,22 @@
+{
+  "description": "Gravewarden city test world: a city in every chunk, den-style ruins. Only used by the GravewardenCity test world.",
+  "public": true,
+  "lostcity": {
+    "ruinChance": 0.7,
+    "ruinMinlevelPercent": 0.3,
+    "ruinMaxlevelPercent": 0.8,
+    "highwayDistanceMask": 0,
+    "highwayRequiresTwoCities": true,
+    "railwaysEnabled": false,
+    "railwayStationsEnabled": false
+  },
+  "cities": {
+    "cityChance": 1.0,
+    "cityMinRadius": 100,
+    "cityMaxRadius": 200
+  },
+  "explosions": {
+    "explosionChance": 0.004,
+    "miniExplosionChance": 0.06
+  }
+}
