@@ -9,8 +9,7 @@ KEY="$PACK"; [ "$PACK" = gwcity ] && PACK=horde   # gwcity = Gravewarden city wo
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 case "$KEY" in
   gwcity) FOLDER=GravewardenCity; NAME="Gravewarden City Assault"
-         LEVEL_TYPE="minecraft:flat"
-         GEN='{"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":3},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains","features":false,"lakes":false,"structure_overrides":[]}' ;;
+         LEVEL_TYPE="minecraft:normal"; GEN='' ;;
   horde) FOLDER=HordeTest; NAME="Horde Test"
          LEVEL_TYPE="minecraft:flat"
          GEN='{"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains","features":false,"lakes":false,"structure_overrides":[]}' ;;
@@ -79,7 +78,7 @@ if [ "$KEY" = gwcity ]; then
   # Pre-generate the city with Chunky (in the pack), and wait for it, before placing anything.
   # Fallback if Chunky is missing: forceload is asynchronous, so just wait a while.
   if ls mods | grep -qi chunky; then
-    send "chunky world lostcities:lostcity"
+    send "chunky world minecraft:overworld"
     send "chunky center 0 0"
     send "chunky radius 128"
     send "chunky start"
