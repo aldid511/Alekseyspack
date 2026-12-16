@@ -23,8 +23,11 @@ Every time you press Play, the instance pulls the latest mods/configs/scripts fr
    ```
    Horde pack:
    ```
-   "$INST_JAVA" -jar packwiz-installer-bootstrap.jar https://raw.githubusercontent.com/aldid511/Alekseyspack/main/packs/horde/pack.toml
+   "$INST_JAVA" -Djava.net.preferIPv6Addresses=true -jar packwiz-installer-bootstrap.jar https://raw.githubusercontent.com/aldid511/Alekseyspack/main/packs/horde/pack.toml
    ```
+   `-Djava.net.preferIPv6Addresses=true` makes the updater use IPv6 when the network has it. Java picks IPv4 first by
+   default, and on the home PC GitHub serves files over IPv4 at about 15 KB/s against 1.6 MB/s or more over IPv6
+   (measured 2026-12-15). Without IPv6 it falls back to IPv4, so the flag is safe everywhere.
 4. Press Play. A small window downloads the mods, then the game starts.
 
 If a CurseForge mod's author blocks third-party downloads, the installer shows a link: download that jar in your
