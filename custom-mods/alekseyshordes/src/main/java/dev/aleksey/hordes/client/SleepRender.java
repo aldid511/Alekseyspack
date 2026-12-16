@@ -1,0 +1,122 @@
+package dev.aleksey.hordes.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.aleksey.hordes.AlekseysHordes;
+import dev.aleksey.hordes.sleep.SleepPayload;
+import dev.aleksey.hordes.sleep.SleepPose;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Spider;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
+
+/**
+ * Poses den sleepers (lying, slumped, hunched, swaying) and plays their get-up animation,
+ * by transforming the whole body before the normal renderer runs. Works for any mob model.
+ */
+@EventBusSubscriber(modid = AlekseysHordes.MODID, value = Dist.CLIENT)
+public final class SleepRender {
+    private record Info(int state, SleepPose pose, int ticks, long start) {}
+
+    private static final Map<Integer, Info> INFO = new HashMap<>();
+    private static final Set<Integer> PUSHED = new HashSet<>();
+
+    private SleepRender() {}
+
+    public static void update(SleepPayload p) {
+        if (p.state() == SleepPayload.AWAKE) {
+            INFO.remove(p.entityId());
+            return;
+        }
+        var level = Minecraft.getInstance().level;
+        long now = level == null ? 0 : level.getGameTime();
+        INFO.put(p.entityId(), new Info(p.state(), SleepPose.byId(p.pose()), Math.max(1, p.ticks()), now));
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        INFO.clear();
+        PUSHED.clear();
+    }
+
+    @SubscribeEvent
+    public static void pre(RenderLivingEvent.Pre<?, ?> event) {
+        LivingEntity e = event.getEntity();
+        Info info = INFO.get(e.getId());
+        if (info == null) return;
+        if (e.isRemoved()) {
+            INFO.remove(e.getId());
+            return;
+        }
+        float pt = event.getPartialTick();
+        float time = e.level().getGameTime() + pt;
+        float f = 1f;   // 1 = fully in the pose, 0 = standing normally
+        float jitter = 0f;
+        if (info.state == SleepPayload.WAKING) {
+            float t = Mth.clamp((time - info.start) / info.ticks, 0f, 1f);
+            if (t >= 1f) {
+                INFO.remove(e.getId());
+                return;
+            }
+            // first third: twitching in place; then getting up (ease out)
+            float rise = t < 0.33f ? 0f : (t - 0.33f) / 0.67f;
+            f = 1f - (1f - (1f - rise) * (1f - rise));
+            jitter = Mth.sin(time * 2.1f) * 7f * (1f - t);
+        }
+        PoseStack ps = event.getPoseStack();
+        ps.pushPose();
+        PUSHED.add(e.getId());
+        float yaw = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot);
+        ps.mulPose(Axis.YP.rotationDegrees(-yaw));          // into the mob's own frame: facing +Z
+        float sway = Mth.sin(time * 0.05f + e.getId()) * 3f;
+        boolean spider = e instanceof Spider;
+        switch (info.pose) {
+            case LYING_BACK -> {
+                if (spider) {
+                    ps.translate(0, e.getBbHeight() * f, 0);
+                    ps.mulPose(Axis.ZP.rotationDegrees(180f * f + jitter));
+                } else {
+                    ps.translate(0, 0.25f * f, 0);
+                    ps.mulPose(Axis.XP.rotationDegrees(-90f * f + jitter));
+                }
+            }
+            case LYING_FACE -> {
+                ps.translate(0, 0.25f * f, 0);
+                ps.mulPose(Axis.XP.rotationDegrees(90f * f + jitter));
+            }
+            case LYING_SIDE -> {
+                ps.translate(0, 0.25f * f, 0);
+                ps.mulPose(Axis.ZP.rotationDegrees(88f * f + jitter));
+            }
+            case SLUMPED_WALL -> {
+                ps.translate(0, -0.3f * f, -0.15f * f);
+                ps.mulPose(Axis.XP.rotationDegrees(-18f * f + jitter));
+                ps.mulPose(Axis.ZP.rotationDegrees(9f * f));
+            }
+            case HUNCHED -> {
+                ps.translate(0, -0.12f * f, 0);
+                ps.mulPose(Axis.XP.rotationDegrees(32f * f + jitter));
+                ps.mulPose(Axis.ZP.rotationDegrees(sway * f));
+            }
+            case STANDING -> {
+                ps.mulPose(Axis.XP.rotationDegrees(10f * f + jitter * 0.5f));
+                ps.mulPose(Axis.ZP.rotationDegrees(sway * 1.3f * f));
+            }
+        }
+        ps.mulPose(Axis.YP.rotationDegrees(yaw));
+    }
+
+    @SubscribeEvent
+    public static void post(RenderLivingEvent.Post<?, ?> event) {
+        if (PUSHED.remove(event.getEntity().getId())) event.getPoseStack().popPose();
+    }
+}

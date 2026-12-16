@@ -414,19 +414,19 @@ hash = "d24ddc081e8a056c20ca457a5725b4495611217e70f663e0f492e68e454ceff1"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/den_place.mcfunction"
-hash = "1016e7e30f678b512380a930ec1d5376c45a99b60f275efc5fa7a3a803736f61"
+hash = "96865bb8bcbb831b1b6779f8be16d9adf1f5f9bc33a2d91b4c6f4b8356e34649"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/den_sleep.mcfunction"
-hash = "cb6c3c22dae574679c64cd5b0c5c14f2304208bc50bcb447a8f1b89b0f83e5ed"
+hash = "da059b81df91848021af9cafa0d214d0da7b94312fdc44d0520edb97d958024e"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/den_tick.mcfunction"
-hash = "6d9c7dfc32b0d3b0ddc97fc0cdbb316e8a5425f97a65b691ff69905904567cc4"
+hash = "3870f34062088a8b59bf089ffb86760f728ad0685758c674421043010a86b461"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/den_wake.mcfunction"
-hash = "390373fa172a0ef9875111d2adb89b3ccca77c2d2a8baae4233291d6f9200809"
+hash = "2f5452af39c2a4f28fd5d55a0ec2d7ad28cd5ecbdb75e1f780a15853d7b0f092"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/descend.mcfunction"
@@ -454,7 +454,7 @@ hash = "242c5e21685601922aa9e021cce11b36ee91af1ba40139613f086382d210628e"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt"
-hash = "6e6869202f93fc39e0015ec78fe3b9cba3213fc709cb565bdf536c4b9d394c4a"
+hash = "249cca2140d85f343d618e5750c4521690a34db2ff3364aa8506c03fce51c141"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/pack.mcmeta"

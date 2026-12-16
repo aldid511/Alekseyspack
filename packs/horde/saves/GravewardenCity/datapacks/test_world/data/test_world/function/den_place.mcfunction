@@ -10,5 +10,4 @@ data modify storage test_world:gw x set value 36
 data modify storage test_world:gw y set value 72
 data modify storage test_world:gw z set value 40
 execute in lostcities:lostcity run forceload remove -16 16 53 63
-schedule function test_world:den_tick 4t replace
-tellraw @a ["",{"text":"Den skyscraper built. ","color":"gold","bold":true},{"text":"Breach through the loading dock (east) or the collapsed wall (west); the front doors are sealed. Sleepers wake when you get close or hit them. ","color":"gray"},{"text":"/function test_world:assault","color":"yellow"},{"text":" now starts you at the loading dock.","color":"gray"}]
+tellraw @a ["",{"text":"Den skyscraper built. ","color":"gold","bold":true},{"text":"Breach through the loading dock (east) or the collapsed wall (west); the front doors are sealed. Sleepers wake to gunfire, explosions, footsteps nearby or getting hit, and take about 5 seconds to get up. ","color":"gray"},{"text":"/function test_world:assault","color":"yellow"},{"text":" now starts you at the loading dock.","color":"gray"}]

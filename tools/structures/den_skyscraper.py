@@ -577,7 +577,47 @@ def exterior_scaffold(g, rng):
 
 
 # ---------------------------------------------------------------- mobs
-MOB_MIX = [('minecraft:zombie', 6), ('minecraft:husk', 2), ('minecraft:zombie_villager', 2)]
+# The T5 horde roster (mod data horde_data/tables/horde.json, day 112+), split by height:
+# the easy part of the horde low in the tower, armoured and mounted units near the boss.
+ROSTER = {
+    'low': [('zombie', 40), ('husk', 15), ('zombie_villager', 10), ('drowned', 5), ('spider', 6)],
+    'mid': [('zombie', 28), ('husk', 10), ('zombie_villager', 6), ('drowned', 4), ('spider', 8), ('creeper', 5),
+            ('skeleton', 8), ('zombie@iron', 8), ('zombie_horse+zombie', 3)],
+    'high': [('zombie', 8), ('husk', 6), ('skeleton', 8), ('creeper', 5), ('cave_spider', 4), ('zombie@iron', 12),
+             ('zombie@diamond', 9), ('skeleton_horse+skeleton', 3), ('zombie_horse+zombie@iron', 3),
+             ('zombie_horse+zombie@diamond', 2)],
+    'yard': [('zombie', 20), ('husk', 8), ('zombie_horse+zombie', 4), ('skeleton_horse+skeleton', 3)],
+}
+FLOOR_BAND = {'lobby': 'low', 'shell': 'low', 'slab': 'mid', 'skel': 'high', 'chase': 'high', 'above': 'high'}
+NO_HELMET = {'spider', 'cave_spider', 'creeper', 'zombie_horse', 'skeleton_horse'}
+
+
+def mob_nbt(rng, band):
+    pool = [k for k, w in ROSTER[band] for _ in range(w)]
+    spec = rng.choice(pool)
+    kind, _, armor = spec.partition('@')
+    mount, _, rider = kind.partition('+')
+    tags = ['den_sleeper', 'den_skyscraper', 'den_asleep']
+    # Asleep = NoAI + Silent; the Hordes mod poses them and wakes them on noise, proximity or damage.
+    nbt = {'id': 'minecraft:' + mount, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
+           'Rotation': [nbtw.Float(rng.uniform(-180, 180)), nbtw.Float(0.0)]}
+    if rider:  # templates cannot hold passengers: the mod mounts the rider on first load
+        tags.append('den_rider_' + rider)
+        if armor:
+            tags.append('den_armor_' + armor)
+        if mount == 'skeleton_horse':
+            nbt['Tame'] = Byte(1)
+    elif armor:
+        nbt['ArmorItems'] = [{'id': f'minecraft:{armor}_{p}', 'count': Int(1)} for p in ('boots', 'leggings', 'chestplate', 'helmet')]
+    elif mount not in NO_HELMET:
+        helm = rng.choice(['leather', 'chainmail', 'iron'] if band != 'high' else ['chainmail', 'iron'])
+        nbt['ArmorItems'] = [{}, {}, {}, {'id': f'minecraft:{helm}_helmet', 'count': Int(1)}]  # no sunburn on open floors
+    if mount == 'skeleton' and not rider:
+        nbt['HandItems'] = [{'id': 'minecraft:bow', 'count': Int(1)}, {}]
+    if 'ArmorItems' in nbt:
+        nbt['ArmorDropChances'] = [nbtw.Float(0.0)] * 4
+    nbt['Tags'] = tags
+    return nbt
 
 
 def stand_spots(g, i):
@@ -594,24 +634,6 @@ def stand_spots(g, i):
     return out
 
 
-def mob_nbt(rng, tier, open_air=False):
-    kinds = [k for k, w in MOB_MIX for _ in range(w)]
-    kind = rng.choice(kinds)
-    # Asleep = NoAI until test_world:den_tick wakes them (player close or hurt). Cheap on the server.
-    nbt = {'id': kind, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
-           'Tags': ['den_sleeper', 'den_skyscraper', 'den_asleep'],
-           'Rotation': [nbtw.Float(rng.uniform(-180, 180)), nbtw.Float(0.0)]}
-    helm = rng.choice(['leather', 'chainmail', 'iron']) if tier < 3 else rng.choice(['iron', 'diamond'])
-    armor = [{}, {}, {}, {'id': f'minecraft:{helm}_helmet', 'count': Int(1)}]  # helmet = no sunburn on open floors
-    if tier >= 2 and rng.random() < 0.3:
-        mat = 'iron' if tier < 3 else rng.choice(['iron', 'diamond'])
-        armor = [{'id': f'minecraft:{mat}_boots', 'count': Int(1)}, {'id': f'minecraft:{mat}_leggings', 'count': Int(1)},
-                 {'id': f'minecraft:{mat}_chestplate', 'count': Int(1)}, {'id': f'minecraft:{mat}_helmet', 'count': Int(1)}]
-    nbt['ArmorItems'] = armor
-    nbt['ArmorDropChances'] = [nbtw.Float(0.0)] * 4
-    return nbt
-
-
 def cover_score(g, x, y, z):
     """How 'around the corner' a spot is: walls next to it (corners, door jambs, pillar sides)."""
     n = 0
@@ -625,7 +647,6 @@ def cover_score(g, x, y, z):
 def place_mobs(g, rng):
     # dense: the climb is a fight through hordes. Clusters hide next to walls, door jambs and pillars.
     plan = {'lobby': 30, 'shell': 30, 'slab': 14, 'skel': 9, 'chase': 18, 'above': 5}
-    tiers = {'lobby': 1, 'shell': 1, 'slab': 2, 'skel': 2, 'chase': 3, 'above': 3}
     total = 0
     for i, (kind, _) in enumerate(FLOORS):
         n = plan.get(kind, 0)
@@ -652,13 +673,13 @@ def place_mobs(g, rng):
             chosen.extend(group)
         chosen = chosen[:n]
         for (x, y, z) in chosen:
-            g.entities.append({'pos': DoubleList([x + 0.5, float(y), z + 0.5]), 'blockPos': IntList([x, y, z]), 'nbt': mob_nbt(rng, tiers[kind])})
+            g.entities.append({'pos': DoubleList([x + 0.5, float(y), z + 0.5]), 'blockPos': IntList([x, y, z]), 'nbt': mob_nbt(rng, FLOOR_BAND[kind])})
         total += len(chosen)
     # yard sleepers along the hoarding and the tower base
     for _ in range(24):
         x, z = rng.choice([(rng.randrange(1, 47), rng.choice([1, 2, 45, 46])), (rng.choice([1, 2, 45, 46]), rng.randrange(1, 47))])
         if not g.solid(x, 1, z) and not g.solid(x, 2, z):
-            g.entities.append({'pos': DoubleList([x + 0.5, 1.0, z + 0.5]), 'blockPos': IntList([x, 1, z]), 'nbt': mob_nbt(rng, 1)})
+            g.entities.append({'pos': DoubleList([x + 0.5, 1.0, z + 0.5]), 'blockPos': IntList([x, 1, z]), 'nbt': mob_nbt(rng, 'yard')})
             total += 1
     return total
 
