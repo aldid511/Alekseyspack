@@ -47,10 +47,20 @@ hit at full speed.
 are wrapped in `GatedGoal` the first time the swarm sees a mob, so only FRONT and idle mobs run them. Group breaching
 replaces them during a siege.
 
-**Vanilla AI removed.** The first time the swarm sees a zombie (not drowned, which need their water AI) it deletes
-the vanilla goals the group replaces: random wandering, looking around, turtle-egg hunting and village walking, plus
+**Sight and losing track.** A mob hunts a player only after it has seen them (budgeted line-of-sight checks,
+nearest mobs first, 256 per pass) or been hit by them, and it remembers when and where. In sight it chases with full AI
+up to 40 blocks (its follow range is capped at 40, which also caps how far a route may go). Out of sight it drops the
+target, its follow range drops to 16 and its route search to a quarter of the normal size, and it only walks to the
+spot where it last saw the player, if that spot is within 16 blocks. After 20 s without seeing the player it gives up
+and wanders again. A player who stays within 4 blocks of where they were last seen is still heard by mobs within 24
+blocks, so hiding in a bunker does not shake a siege; running away does. Horde-night mobs (The Hordes'
+HordeTrackPlayerGoal) always come for their player but get the same pathfinding limits.
+
+**Vanilla AI trimmed.** The first time the swarm sees a zombie (not drowned, which need their water AI) it deletes
+the vanilla goals the group replaces: looking around, turtle-egg hunting and village walking, plus
 the targeting of villagers, iron golems and turtles. Horde zombies only hunt players. They keep swimming, melee,
-fighting back, door breaking, BreachGoal and EnhancedAI's goals. This took 300 zombies from 15 to 11.5 ms per tick.
+fighting back, door breaking, BreachGoal and EnhancedAI's goals. Random wandering stays, but only runs while the
+zombie is not hunting. This took 300 zombies from 15 to 11.5 ms per tick.
 
 Sleep is not the swarm's job: the den code (`sleep/Sleepers`) owns asleep / waking / dormant and caps active den mobs
 at 40. The swarm skips any mob that `Sleepers.isInactive` reports or that has NoAI, and takes it over once it is awake.
