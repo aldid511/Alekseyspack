@@ -1,13 +1,12 @@
 name: Generate test worlds
 
-# Runs each pack on a headless server to make its ready-made test world (packs/<pack>/saves/<Name>Test),
-# then commits the world to the branch it ran on. Run it by hand after changes to world generation
-# or to scripts/test-worlds/, or the test_world datapack's setup function.
+# Runs the Horde pack on a headless server to make its ready-made test worlds (saves/HordeTest and saves/GravewardenCity),
+# then commits them to the branch it ran on.
 on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'Only this one (horde, tech, gwcity); empty = horde and tech'
+        description: 'Only this one (horde, gwcity); empty = horde only'
         default: ''
 
 permissions:
@@ -22,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pack: [horde, tech, gwcity]
+        world: [horde, gwcity]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -38,12 +37,12 @@ jobs:
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
           pip install nbtlib
       - name: Generate
-        if: ${{ (inputs.only == '' && matrix.pack != 'gwcity') || inputs.only == matrix.pack }}
-        run: scripts/test-worlds/gen.sh ${{ matrix.pack }} out
+        if: ${{ (inputs.only == '' && matrix.world == 'horde') || inputs.only == matrix.world }}
+        run: bash scripts/test-worlds/gen.sh ${{ matrix.world }} out
       - uses: actions/upload-artifact@v4
-        if: ${{ (inputs.only == '' && matrix.pack != 'gwcity') || inputs.only == matrix.pack }}
+        if: ${{ (inputs.only == '' && matrix.world == 'horde') || inputs.only == matrix.world }}
         with:
-          name: testworld-${{ matrix.pack }}
+          name: testworld-${{ matrix.world }}
           path: out/
 
   commit:
@@ -60,12 +59,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: out
-      - name: Copy worlds into the packs and commit
+      - name: Copy worlds into pack and commit
         run: |
-          scripts/test-worlds/install.sh out
+          bash scripts/test-worlds/install.sh out
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add packs scripts/test-worlds/logs
+          git add saves index.toml pack.toml scripts/test-worlds/logs
           git diff --cached --quiet && { echo "No changes"; exit 0; }
           git commit -m "Regenerate test worlds"
           git push

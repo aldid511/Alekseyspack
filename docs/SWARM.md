@@ -55,8 +55,8 @@ spot where it last saw the player, if that spot is within 16 blocks. After 20 s 
 and wanders again. That holds even if the player just stays put out of sight: Aleksey wants to be able to rest and
 recover in the den skyscraper, not be swarmed non-stop. Horde-night mobs (The Hordes' HordeTrackPlayerGoal) are the
 exception: they always come for their player, keep hearing a player who stays within 4 blocks of where they were last
-seen (that is what a siege is), and get the same pathfinding limits. `Swarm.isHunting(mob)` tells the den code when a
-mob has lost track, so it can send it back to roaming.
+seen (that is what a siege is), and get the same pathfinding limits. When a hunting den sleeper loses track after 20 s,
+`Swarm.loseTrack` calls `Sleepers.lostTrack(mob)` to return it to corner-lurking (`ROAMING`) on its current floor.
 
 **Vanilla AI trimmed.** The first time the swarm sees a zombie (not drowned, which need their water AI) it deletes
 the vanilla goals the group replaces: looking around, turtle-egg hunting and village walking, plus

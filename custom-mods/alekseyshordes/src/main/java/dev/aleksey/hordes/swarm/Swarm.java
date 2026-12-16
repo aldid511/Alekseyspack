@@ -370,6 +370,7 @@ public final class Swarm {
         s.ah$setSeen(0, null);
         if (mob.getTarget() == player) mob.setTarget(null);
         mob.getNavigation().stop();
+        Sleepers.lostTrack(mob);
     }
 
     /** Spends one route search on this mob, if the pass has one left and the mob has not had one lately. */

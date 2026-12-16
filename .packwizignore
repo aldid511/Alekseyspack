@@ -1,0 +1,15 @@
+mods.txt
+README.md
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.gitignore
+.github/**
+.agents/**
+custom-mods/**
+scripts/**
+tools/**
+docs/**
+dist/**
+.cache/**
+**/.gitkeep
