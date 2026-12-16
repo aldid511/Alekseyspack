@@ -26,22 +26,36 @@
 	blackedLimbDrain = 0.0
 
 [bleeding]
+	# Bleeds hit harder than Triage's default (was 0.25 / 0.7 per second, 5% chance per damage,
+	# heavy from 10 damage, light bleeds stop by themselves after 60 s)
+	lightPerSecond = 0.4
+	heavyPerSecond = 1.2
+	chancePerDamage = 0.08
+	heavyThreshold = 8.0
+	lightBleedSeconds = 90
 	[bleeding.blood]
-		# Lost blood comes back about 3x faster
+		# Blood drains faster while bleeding (was 0.004 / 0.010)...
+		lightPerSecond = 0.006
+		heavyPerSecond = 0.016
+		# ...and comes back about 3x faster once it stops
 		recoveryPerSecond = 0.01
 
 [fractures]
 	enabled = true
 	# No hairline cracks: a bone is either fine or broken
 	crackChance = 0.0
+	# Breaks happen more often and hurt more (was 0.5 chance, 1.5 pain per second)
+	chance = 0.6
+	painPerSecond = 2.0
 
 [infection]
-	# Kept, but slow and forgiving: only a wound left bleeding for 2 minutes can go bad,
-	# a bandage stops the risk, antiseptic cleans it, untreated it turns into a fever (antibiotics).
+	# Rare: only a wound left bleeding with no bandage for 5 minutes can go bad, and even then
+	# it usually doesn't (0.1% per second). A bandage stops the risk, antiseptic cleans it,
+	# untreated it turns into a fever (antibiotics).
 	enabled = true
-	bleedingSecondsBeforeRisk = 120
-	blackedSecondsBeforeRisk = 180
-	riskPerSecond = 0.004
+	bleedingSecondsBeforeRisk = 300
+	blackedSecondsBeforeRisk = 400
+	riskPerSecond = 0.001
 	worsenSeconds = 300
 	feverSeconds = 300
 	mildDamagePerSecond = 0.04
