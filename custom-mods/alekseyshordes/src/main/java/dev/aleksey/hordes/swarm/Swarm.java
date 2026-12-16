@@ -26,8 +26,16 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveThroughVillageGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.RemoveBlockGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Drowned;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -90,6 +98,8 @@ public final class Swarm {
 
     /** Switched by /hordeswarm on|off, to compare tick times. Not saved: on after every restart. */
     public static boolean enabled = true;
+    /** The last siege planning result, for /hordeswarm. */
+    public static String lastPlan = "none yet";
 
     private Swarm() {}
 
@@ -259,12 +269,19 @@ public final class Swarm {
         if (old != null && now - old.planned < SIEGE_CHECK && old.target.distManhattan(target) <= 3) return old.plan;
         Mob lead = null;
         for (Ranked r : ranked) {
-            if (r.mob.getType().is(BreachEvents.BREACHERS) && !r.mob.getType().is(BreachEvents.CLIMBERS)) { lead = r.mob; break; }
+            // The nearest breacher that is not already at the player: mobs that got in fight normally, and the plan
+            // is for everyone still outside. If the way in is open by now, the plan has nothing to break.
+            if (r.dist > CLOSE && r.mob.getType().is(BreachEvents.BREACHERS) && !r.mob.getType().is(BreachEvents.CLIMBERS)) { lead = r.mob; break; }
         }
         BreachPath plan = null;
-        if (lead != null && lead.distanceTo(player) > 2) {
+        if (lead != null) {
             BreachPath route = BreachPathfinder.findSiege(level, lead.getRootVehicle().blockPosition(), target);
             if (route.blocksToBreak() > 0) plan = route;
+            lastPlan = String.format("lead %s at %.1f blocks; route %d steps, %d blocks to break, %s",
+                    lead.getRootVehicle().blockPosition().toShortString(), lead.distanceTo(player), route.steps().size(),
+                    route.blocksToBreak(), route.complete() ? "complete" : "partial");
+        } else {
+            lastPlan = "no breacher outside " + (int) CLOSE + " blocks";
         }
         SIEGES.put(player.getUUID(), new Siege(plan, now, target));
         return plan;
@@ -276,15 +293,43 @@ public final class Swarm {
         return mob instanceof RangedAttackMob && target != null && mob.distanceTo(target) <= RANGED_RANGE;
     }
 
-    /** Once per mob: wrap its extra AI goals so only FRONT (and idle) mobs run them. Done late so other mods' goals are in. */
+    /**
+     * Once per mob, the first time the swarm sees it (late, so other mods' goals are in):
+     * - wrap its extra AI goals so only FRONT (and idle) mobs run them;
+     * - zombies (not drowned, which need their water AI): drop the vanilla goals the swarm replaces. Wandering,
+     *   looking around, turtle-egg hunting and village walking each search the world on their own; the group now
+     *   decides where zombies go. Targeting villagers, golems and turtles goes too: horde zombies only hunt players.
+     *   Kept: swimming, melee, fighting back, targeting players, door breaking, BreachGoal and EnhancedAI's goals.
+     */
     private static void wrapExtras(Mob mob) {
         if (!WRAPPED.add(mob)) return;
         List<WrappedGoal> extras = new ArrayList<>();
-        for (WrappedGoal w : mob.goalSelector.getAvailableGoals()) if (isExtra(w.getGoal())) extras.add(w);
+        List<Goal> drop = new ArrayList<>();
+        boolean zombie = mob instanceof Zombie && !(mob instanceof Drowned);
+        for (WrappedGoal w : mob.goalSelector.getAvailableGoals()) {
+            Goal g = w.getGoal();
+            if (zombie && isVanillaIdle(g)) drop.add(g);
+            else if (isExtra(g)) extras.add(w);
+        }
+        for (Goal g : drop) mob.goalSelector.removeGoal(g);
         for (WrappedGoal w : extras) {
             mob.goalSelector.removeGoal(w.getGoal());
             mob.goalSelector.addGoal(w.getPriority(), new GatedGoal(w.getGoal(), mob));
         }
+        if (zombie) {
+            List<Goal> targets = new ArrayList<>();
+            for (WrappedGoal w : mob.targetSelector.getAvailableGoals()) {
+                if (w.getGoal().getClass() == NearestAttackableTargetGoal.class) targets.add(w.getGoal());
+            }
+            for (Goal g : targets) mob.targetSelector.removeGoal(g);
+            mob.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(mob, Player.class, true));
+        }
+    }
+
+    /** Vanilla zombie goals the group AI replaces. */
+    private static boolean isVanillaIdle(Goal g) {
+        return g instanceof RandomStrollGoal || g instanceof RandomLookAroundGoal || g instanceof LookAtPlayerGoal
+                || g instanceof RemoveBlockGoal || g instanceof MoveThroughVillageGoal;
     }
 
     /** EnhancedAI mining, climbing and mounting goals. Our BreachGoal is not one: the swarm drives it. */
