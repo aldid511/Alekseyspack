@@ -49,31 +49,21 @@ PROPS
 mkdir -p world/datapacks
 cp -r "$ROOT/packs/$PACK/saves/$FOLDER/datapacks/test_world" world/datapacks/
 if [ "$KEY" = gwcity ]; then
-  # This world only: pick the always-a-big-city profile (packs/horde/config/lostcities/profiles/gwcity.json).
-  # It is saved into the world's serverconfig, so the pack's sparse "horde" profile does not apply here.
-  mkdir -p world/serverconfig
-  printf '[profiles]\n\tselectedProfile = "gwcity"\n' > world/serverconfig/lostcities-server.toml
-fi
-
-if [ "$KEY" = gwcity ]; then
-  # Debug aid: dump the Lost Cities built-in profiles so we can see the real keys (jar cannot be fetched from the cloud session).
-  LCJ="$(ls mods/lostcities*.jar | head -1)"; LCI="$OUT/$FOLDER-lcprofiles-server.log"; mkdir -p "$OUT"
-  unzip -Z1 "$LCJ" > lc-files.txt || true
-  { echo "== data files"; grep -E '^data/' lc-files.txt | grep -v -E '/(buildings|parts|palettes|multibuildings|styles|citystyles|stuff|variants|conditions|lootTables|loot_table|worldstyles)/' | head -80
-    for f in $(grep -E '^data/.*(profile|dimension|worldgen).*\.json$' lc-files.txt | head -12); do echo "=== $f"; unzip -p "$LCJ" "$f" | head -c 3000; echo; done; } > "$LCI" 2>&1 || true
-fi
-if [ "$KEY" = gwcity ]; then
   # Lost Cities only builds cities in its own dimension, and that dimension takes its profile from
   # config/lostcities/common.toml (dimensionsWithProfiles, default biosphere), NOT from selectedProfile.
-  # Boot once so the mod writes that file, then point the dimension at our always-a-city profile.
+  # Boot once so the mod writes that file, then point the dimension at our always-a-city profile
+  # (packs/horde/config/lostcities/profiles/gwcity.json: a FULL profile, copied from the built-in
+  # "onlycities" one, with worldStyle standard_everywhere so oceans do not suppress the city).
+  # The world's datapack (data/lostcities/dimension/lostcity.json) makes that dimension flat at y=71,
+  # so the whole city sits on one street level (y=72 to stand on) instead of terraces up hills.
+  # Verified on a local server 2026-12-16. Do NOT set spawnNotInBuilding: the spawn search crashes world creation.
   echo "-Xmx6G" > user_jvm_args.txt
   printf 'stop\n' | ./run.sh nogui > first-boot.log 2>&1 || true
   sed -i 's#lostcities:lostcity=[A-Za-z0-9_]*#lostcities:lostcity=gwcity#' config/lostcities/common.toml
   grep -n dimensionsWithProfiles config/lostcities/common.toml > "$OUT/$FOLDER-common-server.log" || echo "no common.toml line" > "$OUT/$FOLDER-common-server.log"
   rm -rf world
-  mkdir -p world/datapacks world/serverconfig
+  mkdir -p world/datapacks
   cp -r "$ROOT/packs/$PACK/saves/$FOLDER/datapacks/test_world" world/datapacks/
-  printf '[profiles]\n\tselectedProfile = "gwcity"\n' > world/serverconfig/lostcities-server.toml
 fi
 echo "== Start server"
 echo "-Xmx6G" > user_jvm_args.txt
@@ -101,7 +91,7 @@ if [ "$KEY" = gwcity ]; then
     for i in $(seq 1 300); do grep -qi 'task finished\|Task .* finished' server.log && break; sleep 2; done
     echo "== chunky done"; grep -i chunky server.log | tail -5
   else
-    sleep 150
+    sleep 150   # locally 64 forceloaded chunks of the flat city took about 70 s
   fi
   send "function test_world:build"
   for i in $(seq 1 300); do grep -q 'gw-setup-done' server.log && break; sleep 2; done
