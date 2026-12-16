@@ -36,5 +36,8 @@
   "item.alekseyshordes.combat_kit_t2": "Combat Kit T2 (Scavenger)",
   "item.alekseyshordes.combat_kit_t3": "Combat Kit T3 (Veteran)",
   "item.alekseyshordes.combat_kit_t4": "Combat Kit T4 (Elite)",
-  "item.alekseyshordes.combat_kit_t5": "Combat Kit T5 (Warlord)"
+  "item.alekseyshordes.combat_kit_t5": "Combat Kit T5 (Warlord)",
+  "item.alekseyshordes.panacea_injector": "Panacea Injector",
+  "tooltip.alekseyshordes.panacea": "Right-click: heals every body part, cures all injuries and infections, restores health and food. Works in any game mode.",
+  "message.alekseyshordes.panacea": "All wounds healed"
 }
