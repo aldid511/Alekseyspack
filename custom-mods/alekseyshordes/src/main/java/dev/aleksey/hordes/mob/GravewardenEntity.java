@@ -272,7 +272,10 @@ public class GravewardenEntity extends Monster implements GeoEntity {
         tickLeash(target);
         target = getTarget();
 
-        if (!isBusy() && target != null && target.isAlive()) {
+        // Rage goes off at 40% HP whether or not he has a target (creative players are never targets).
+        if (!isBusy() && !enraged && !isDeadOrDying() && getHealth() < getMaxHealth() * RAGE_HEALTH) {
+            start(Action.SCREAM, "roar");
+        } else if (!isBusy() && target != null && target.isAlive()) {
             chooseAction(level, target);
         }
         if (isFetching() && !isBusy()) tickFetch(target);
@@ -309,10 +312,6 @@ public class GravewardenEntity extends Monster implements GeoEntity {
         if (!roaredAtStart && canSee(target)) {
             roaredAtStart = true;
             start(Action.ROAR, "roar");
-            return;
-        }
-        if (!enraged && getHealth() < getMaxHealth() * RAGE_HEALTH) {
-            start(Action.SCREAM, "roar");
             return;
         }
         if (!canSee(target)) return;
