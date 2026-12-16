@@ -15,3 +15,6 @@ for pair in horde:HordeTest horde:GravewardenCity tech:TechTest; do
   python3 "$ROOT/scripts/test-worlds/preserve.py" "$ROOT/packs/$pack/index.toml" "saves/$folder/"
   (cd "$ROOT/packs/$pack" && packwiz refresh)
 done
+# keep the tail of each generator server log, so a failed placement can be debugged without downloading artifacts
+mkdir -p "$ROOT/scripts/test-worlds/logs"
+for l in $(find "$IN" -name "*-server.log"); do tail -n 400 "$l" > "$ROOT/scripts/test-worlds/logs/$(basename "$l")"; done
