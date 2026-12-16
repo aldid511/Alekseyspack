@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        mod: [alekseyshordes]
+        mod: [alekseyshordes, alekseysprestige]
     defaults:
       run:
         working-directory: custom-mods/${{ matrix.mod }}
