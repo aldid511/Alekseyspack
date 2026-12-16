@@ -50,6 +50,13 @@
 					id: "6235572E5F9541FC"
 					type: "questshop:coins"
 				}
+				{
+					command: "/prestige addxp 15"
+					id: "742CE51BB8D2BCEB"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			shape: "hexagon"
 			tasks: [
@@ -76,6 +83,13 @@
 					id: "737CC645C30EB588"
 					type: "questshop:coins"
 				}
+				{
+					command: "/prestige addxp 15"
+					id: "36638C25F50EC25C"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			tasks: [
 				{
@@ -100,6 +114,13 @@
 					amount: 15
 					id: "0C6DC273EC5CC142"
 					type: "questshop:coins"
+				}
+				{
+					command: "/prestige addxp 15"
+					id: "57C0AE7E16032AC7"
+					permission_level: 2
+					silent: true
+					type: "command"
 				}
 			]
 			tasks: [
@@ -127,6 +148,13 @@
 					id: "769DA2B13DC83EAD"
 					type: "questshop:coins"
 				}
+				{
+					command: "/prestige addxp 15"
+					id: "523F8D06CDCA1C49"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			tasks: [
 				{
@@ -152,6 +180,13 @@
 					amount: 15
 					id: "6E67CB78ED25B25C"
 					type: "questshop:coins"
+				}
+				{
+					command: "/prestige addxp 15"
+					id: "18931E118F5B0FEB"
+					permission_level: 2
+					silent: true
+					type: "command"
 				}
 			]
 			tasks: [
@@ -189,6 +224,13 @@
 					id: "2F6B26A6BFDB1F50"
 					type: "questshop:coins"
 				}
+				{
+					command: "/prestige addxp 45"
+					id: "2AD19CF21068F1CA"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			shape: "diamond"
 			size: 1.5d
@@ -217,6 +259,13 @@
 					id: "21D7823492CFDD23"
 					type: "questshop:coins"
 				}
+				{
+					command: "/prestige addxp 15"
+					id: "5E1213B553410056"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			tasks: [
 				{
@@ -241,6 +290,13 @@
 					amount: 15
 					id: "1267014FDAA75151"
 					type: "questshop:coins"
+				}
+				{
+					command: "/prestige addxp 15"
+					id: "5B20FFA6F61B54F1"
+					permission_level: 2
+					silent: true
+					type: "command"
 				}
 			]
 			tasks: [
@@ -275,6 +331,13 @@
 					amount: 15
 					id: "076DB4AF95244788"
 					type: "questshop:coins"
+				}
+				{
+					command: "/prestige addxp 15"
+					id: "117BB9802AF14DBA"
+					permission_level: 2
+					silent: true
+					type: "command"
 				}
 			]
 			tasks: [
@@ -312,6 +375,13 @@
 					id: "0E2D0638CD88FAFE"
 					type: "questshop:coins"
 				}
+				{
+					command: "/prestige addxp 15"
+					id: "0FDE5CAE3FE709B6"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			tasks: [
 				{
@@ -333,6 +403,13 @@
 					amount: 15
 					id: "2F76093F738EFEDB"
 					type: "questshop:coins"
+				}
+				{
+					command: "/prestige addxp 15"
+					id: "4010A5A15B0EF7D5"
+					permission_level: 2
+					silent: true
+					type: "command"
 				}
 			]
 			tasks: [
@@ -361,6 +438,13 @@
 					id: "6C535CEE35B995CE"
 					type: "questshop:coins"
 				}
+				{
+					command: "/prestige addxp 60"
+					id: "4A3E10549AFB9295"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			shape: "gear"
 			size: 1.5d
@@ -384,6 +468,13 @@
 					amount: 15
 					id: "6C91448738457611"
 					type: "questshop:coins"
+				}
+				{
+					command: "/prestige addxp 15"
+					id: "0BA203DD35AEF45C"
+					permission_level: 2
+					silent: true
+					type: "command"
 				}
 			]
 			tasks: [

@@ -178,7 +178,10 @@ def build(known_ids):
                 tasks.append(task)
             rewards = []
             auto = book.coin_reward(order, q)
-            for n, r in enumerate(q.rewards + ([{"type": "coins", "amount": auto}] if auto else [])):
+            pxp = book.prestige_xp(order, q)
+            extra = ([{"type": "coins", "amount": auto}] if auto else []) + (
+                [{"type": "command", "command": "/prestige addxp %d" % pxp}] if pxp else [])
+            for n, r in enumerate(q.rewards + extra):
                 rew = {"id": qid(filename, q.key, "reward", str(n)), "type": r["type"]}
                 if r["type"] == "item":
                     rew["item"] = item_stack(check_id(r["id"]))

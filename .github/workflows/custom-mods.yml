@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        mod: [alekseyshordes]
+        mod: [alekseyshordes, alekseysprestige]
     defaults:
       run:
         working-directory: custom-mods/${{ matrix.mod }}
@@ -47,6 +47,9 @@ jobs:
           - mod: alekseyshordes
             name: "Aleksey's Hordes"
             pack: horde
+          - mod: alekseysprestige
+            name: "Aleksey's Prestige"
+            pack: tech
     env:
       GH_TOKEN: ${{ github.token }}
     steps:

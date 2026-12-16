@@ -1,0 +1,14 @@
+{
+  "key.alekseysprestige.open": "Open prestige window",
+  "key.categories.alekseysprestige": "Aleksey's Prestige",
+  "gui.alekseysprestige.title": "Prestige",
+  "gui.alekseysprestige.rank": "Prestige rank: %s",
+  "gui.alekseysprestige.button": "Prestige",
+  "gui.alekseysprestige.experience": "Experience: %s/%s",
+  "gui.alekseysprestige.count": "Prestige count",
+  "gui.alekseysprestige.tier": "Highest quest tier",
+  "gui.alekseysprestige.earned": "Points earned from prestiging",
+  "gui.alekseysprestige.points": "Prestige points",
+  "gui.alekseysprestige.hover_xp": "Prestige XP: %s / %s",
+  "msg.alekseysprestige.not_yet": "Prestiging is not available yet (coming in the next build)."
+}
