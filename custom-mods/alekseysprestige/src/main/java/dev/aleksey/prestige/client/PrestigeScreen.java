@@ -1,9 +1,11 @@
 package dev.aleksey.prestige.client;
 
+import dev.aleksey.prestige.net.PrestigeRequestPayload;
 import dev.aleksey.prestige.net.PrestigeSyncPayload;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The prestige window: expanded XP bar, info fields, the red Prestige button and the point balance. */
 public class PrestigeScreen extends Screen {
@@ -23,10 +25,8 @@ public class PrestigeScreen extends Screen {
         addRenderableWidget(new PrestigeUi.RedButton(px + 10, py + 112, PW - 20, 20,
                 Component.translatable("gui.alekseysprestige.button").withStyle(s -> s.withBold(true)),
                 font, 1.0f, b -> {
-                    if (minecraft != null && minecraft.player != null) {
-                        minecraft.player.displayClientMessage(
-                                Component.translatable("msg.alekseysprestige.not_yet"), true);
-                    }
+                    PacketDistributor.sendToServer(new PrestigeRequestPayload());
+                    onClose();
                 }));
     }
 

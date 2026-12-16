@@ -1,6 +1,7 @@
 package dev.aleksey.prestige.net;
 
 import dev.aleksey.prestige.AlekseysPrestige;
+import dev.aleksey.prestige.PrestigeActions;
 import dev.aleksey.prestige.client.PrestigeState;
 import dev.aleksey.prestige.data.PlayerPrestige;
 import dev.aleksey.prestige.data.PrestigeData;
@@ -33,8 +34,13 @@ public final class PrestigeSync {
     public static final class ModEvents {
         @SubscribeEvent
         public static void register(RegisterPayloadHandlersEvent event) {
-            event.registrar("1").playToClient(PrestigeSyncPayload.TYPE, PrestigeSyncPayload.CODEC,
+            var registrar = event.registrar("1");
+            registrar.playToClient(PrestigeSyncPayload.TYPE, PrestigeSyncPayload.CODEC,
                     (payload, context) -> context.enqueueWork(() -> PrestigeState.update(payload)));
+            registrar.playToServer(PrestigeRequestPayload.TYPE, PrestigeRequestPayload.CODEC,
+                    (payload, context) -> context.enqueueWork(() -> {
+                        if (context.player() instanceof ServerPlayer sp) PrestigeActions.prestige(sp);
+                    }));
         }
     }
 }

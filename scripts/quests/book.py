@@ -87,6 +87,17 @@ def coin_reward(chapter_index, q):
     return base * mult
 
 
+def prestige_xp(chapter_index, q):
+    """Prestige XP for completing a quest: the same size as its automatic coin reward."""
+    if q.key.startswith("start_") or q.key == "welcome":
+        return 0
+    base = CHAPTER_COINS[min(chapter_index, len(CHAPTER_COINS) - 1)]
+    mult = SHAPE_BONUS.get(q.shape, 1)
+    if q.size >= 2.0:
+        mult += 1
+    return base * mult
+
+
 MA = "mysticalagriculture"
 ED = "exdeorum"
 CR = "create"

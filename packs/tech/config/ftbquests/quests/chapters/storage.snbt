@@ -41,6 +41,13 @@
 					id: "010B77AE74407303"
 					type: "questshop:coins"
 				}
+				{
+					command: "/prestige addxp 20"
+					id: "590E44F4A03559CF"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			shape: "hexagon"
 			tasks: [
@@ -66,6 +73,13 @@
 					amount: 20
 					id: "70BB4D6CAA6DE941"
 					type: "questshop:coins"
+				}
+				{
+					command: "/prestige addxp 20"
+					id: "318AD8273D9CBE57"
+					permission_level: 2
+					silent: true
+					type: "command"
 				}
 			]
 			tasks: [
@@ -100,6 +114,13 @@
 					amount: 20
 					id: "4856C7B126C0DDD2"
 					type: "questshop:coins"
+				}
+				{
+					command: "/prestige addxp 20"
+					id: "7E4DBBC88803D4ED"
+					permission_level: 2
+					silent: true
+					type: "command"
 				}
 			]
 			tasks: [
@@ -137,6 +158,13 @@
 					id: "4343B27DE9178B16"
 					type: "questshop:coins"
 				}
+				{
+					command: "/prestige addxp 20"
+					id: "2B0DD6D6CD30B566"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			tasks: [
 				{
@@ -163,6 +191,13 @@
 					id: "0EE3A53F13DDB89C"
 					type: "questshop:coins"
 				}
+				{
+					command: "/prestige addxp 20"
+					id: "60C0846B314B6533"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			tasks: [
 				{
@@ -187,6 +222,13 @@
 					amount: 20
 					id: "1E1C93C8393B9117"
 					type: "questshop:coins"
+				}
+				{
+					command: "/prestige addxp 20"
+					id: "7DBCD2F6726AAB4F"
+					permission_level: 2
+					silent: true
+					type: "command"
 				}
 			]
 			tasks: [
@@ -234,6 +276,13 @@
 					id: "0C9A4B9B912AEEC4"
 					type: "questshop:coins"
 				}
+				{
+					command: "/prestige addxp 60"
+					id: "4E6010AC1C38BFCD"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			shape: "diamond"
 			size: 1.5d
@@ -276,6 +325,13 @@
 					amount: 20
 					id: "3220C3629619967A"
 					type: "questshop:coins"
+				}
+				{
+					command: "/prestige addxp 20"
+					id: "403980DEDEFA3BCA"
+					permission_level: 2
+					silent: true
+					type: "command"
 				}
 			]
 			tasks: [

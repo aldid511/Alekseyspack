@@ -14,6 +14,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class PrestigeData extends SavedData {
     private static final String NAME = "alekseysprestige";
     private final Map<UUID, PlayerPrestige> players = new HashMap<>();
+    /** Number of fresh prestige islands placed so far; the next one goes in the next slot. */
+    public int islandCounter;
 
     public static final SavedData.Factory<PrestigeData> FACTORY =
             new SavedData.Factory<>(PrestigeData::new, PrestigeData::load, null);
@@ -28,6 +30,7 @@ public final class PrestigeData extends SavedData {
 
     private static PrestigeData load(CompoundTag tag, HolderLookup.Provider registries) {
         PrestigeData data = new PrestigeData();
+        data.islandCounter = tag.getInt("islandCounter");
         ListTag list = tag.getList("players", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
@@ -46,6 +49,7 @@ public final class PrestigeData extends SavedData {
             list.add(entry);
         });
         tag.put("players", list);
+        tag.putInt("islandCounter", islandCounter);
         return tag;
     }
 }
