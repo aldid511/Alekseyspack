@@ -40,5 +40,6 @@ public final class GameEvents {
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         DefenseCommands.register(event.getDispatcher());
         dev.aleksey.hordes.command.KitCommand.register(event.getDispatcher());
+        dev.aleksey.hordes.command.DenCommand.register(event.getDispatcher());
     }
 }

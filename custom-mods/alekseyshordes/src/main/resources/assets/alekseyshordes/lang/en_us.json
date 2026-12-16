@@ -39,5 +39,9 @@
   "item.alekseyshordes.combat_kit_t5": "Combat Kit T5 (Warlord)",
   "item.alekseyshordes.panacea_injector": "Panacea Injector",
   "tooltip.alekseyshordes.panacea": "Right-click: heals every body part, cures all injuries and infections, restores health and food. Works in any game mode.",
-  "message.alekseyshordes.panacea": "All wounds healed"
+  "message.alekseyshordes.panacea": "All wounds healed",
+  "item.alekseyshordes.den_starter": "Den Starter",
+  "tooltip.alekseyshordes.den": "Dev item (creative/op). Right-click: builds a Gravewarden den around you: boss on the street floor, cleared crater, horde around him. Needs the city chunks generated.",
+  "message.alekseyshordes.den_built": "Den built: Gravewarden plus %s horde mobs",
+  "message.alekseyshordes.den_nofloor": "No floor found: the chunks around you are not generated yet. Fly around a bit and try again."
 }
