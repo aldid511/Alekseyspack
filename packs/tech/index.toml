@@ -655,6 +655,11 @@ hash = "c0ffb9a1e3b6aac6a891a8b9002936c01796692f2a64a51253829030b4fed54a"
 metafile = true
 
 [[files]]
+file = "mods/aleksey-s-prestige.pw.toml"
+hash = "7e0bb2cdf76aa2ce562fb9c9a8432a7f672f7eb8c6db32d44d1a2ad00912eb84"
+metafile = true
+
+[[files]]
 file = "mods/angel-ring.pw.toml"
 hash = "8aac17572b78194ed9e51bb0e9f06d6e65ada660958fcd40c1dcf205dfe70f13"
 metafile = true
