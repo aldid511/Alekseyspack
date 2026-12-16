@@ -131,6 +131,13 @@ public final class Sleepers {
         return e instanceof Mob m && stateOf(m) == SleepPayload.ASLEEP;
     }
 
+    /** True while this module controls the mob (asleep, getting up, or culled dormant): swarm/group AI should skip it. */
+    public static boolean isInactive(Entity e) {
+        if (!(e instanceof Mob m)) return false;
+        int st = stateOf(m);
+        return st == SleepPayload.ASLEEP || st == SleepPayload.WAKING || st == DORMANT;
+    }
+
     // ---------------------------------------------------------------- lifecycle
 
     @SubscribeEvent
