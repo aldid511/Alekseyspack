@@ -68,7 +68,11 @@ grep -q 'Done (' server.log || { tail -100 server.log; echo "server did not star
 send() { echo "$*" >&3; sleep 3; }
 send "datapack enable \"file/test_world\""
 send "function test_world:setup"
-for i in $(seq 1 300); do grep -q 'gw-setup-done' server.log 2>/dev/null && break; [ "$KEY" = gwcity ] || break; sleep 2; done
+if [ "$KEY" = gwcity ]; then
+  sleep 150   # forceload is asynchronous: give Lost Cities time to generate the 9x9 chunks first
+  send "function test_world:build"
+  for i in $(seq 1 300); do grep -q 'gw-setup-done' server.log && break; sleep 2; done
+fi
 sleep 10
 send "save-all flush"
 sleep 10
