@@ -1040,26 +1040,6 @@ hash = "5f3af2cf05da8981afc2d5f02184cb4a9566fb48078834e6f9ece37c5b014c3f"
 preserve = true
 
 [[files]]
-file = "saves/TechTest/entities/r.-1.-1.mca"
-hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-preserve = true
-
-[[files]]
-file = "saves/TechTest/entities/r.-1.0.mca"
-hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-preserve = true
-
-[[files]]
-file = "saves/TechTest/entities/r.0.-1.mca"
-hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-preserve = true
-
-[[files]]
-file = "saves/TechTest/entities/r.0.0.mca"
-hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-preserve = true
-
-[[files]]
 file = "saves/TechTest/level.dat"
 hash = "f972a5ee740268b7d6a7666173d6e83d4c37a5732cc2dcb15adecfb5fc88bf0f"
 preserve = true

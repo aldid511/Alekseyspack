@@ -73,4 +73,5 @@ for f in level.dat region entities poi data serverconfig DIM-1 DIM1 dimensions; 
   [ -e "world/$f" ] && cp -r "world/$f" "$OUT/$FOLDER/"
 done
 cp server.log "$OUT/$FOLDER-server.log"
+find "$OUT/$FOLDER" -type f -empty -delete  # empty files hang packwiz-installer; the game recreates them
 du -sh "$OUT/$FOLDER"; find "$OUT/$FOLDER" -type f | head -50
