@@ -77,6 +77,12 @@ public final class ModRegistry {
                     new net.minecraft.world.item.Item.Properties().stacksTo(16)
                             .rarity(net.minecraft.world.item.Rarity.EPIC)));
 
+    /** Dev tool: right-click builds a Gravewarden den around you. */
+    public static final DeferredItem<dev.aleksey.hordes.den.DenItem> DEN_STARTER =
+            ITEMS.register("den_starter", () -> new dev.aleksey.hordes.den.DenItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(1)
+                            .rarity(net.minecraft.world.item.Rarity.RARE)));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DefenseBlockEntity>> DEFENSE_BE =
             BLOCK_ENTITIES.register("defense", () -> BlockEntityType.Builder.of(DefenseBlockEntity::new,
                     DEFENSE_BLOCKS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
@@ -110,6 +116,9 @@ public final class ModRegistry {
                     .displayItems((params, out) -> {
                         KITS.forEach(i -> out.accept(i.get()));
                         out.accept(PANACEA.get());
+                        out.accept(DEN_STARTER.get());
+                        out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
+                        REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
                         for (int t = 1; t <= Kits.MAX_TIER; t++) acceptSpecs(params, out, Kits.armor(t));
                     })
                     .build());
