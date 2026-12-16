@@ -56,8 +56,9 @@ fi
 if [ "$KEY" = gwcity ]; then
   # Debug aid: dump the Lost Cities built-in profiles so we can see the real keys (jar cannot be fetched from the cloud session).
   LCJ="$(ls mods/lostcities*.jar | head -1)"; LCI="$OUT/$FOLDER-lcprofiles-server.log"; mkdir -p "$OUT"
-  { unzip -l "$LCJ" | grep -i -E "profile|dimension|worldgen" | head -60
-    for f in $(unzip -Z1 "$LCJ" | grep -i -E "profiles?/.*\.json$" | head -8); do echo "=== $f"; unzip -p "$LCJ" "$f" | head -c 3500; done; } > "$LCI" 2>&1 || true
+  unzip -Z1 "$LCJ" > lc-files.txt || true
+  { echo "== data files"; grep -E '^data/' lc-files.txt | grep -v -E '/(buildings|parts|palettes|multibuildings|styles|citystyles|stuff|variants|conditions|lootTables|loot_table|worldstyles)/' | head -80
+    for f in $(grep -E '^data/.*(profile|dimension|worldgen).*\.json$' lc-files.txt | head -12); do echo "=== $f"; unzip -p "$LCJ" "$f" | head -c 3000; echo; done; } > "$LCI" 2>&1 || true
 fi
 echo "== Start server"
 echo "-Xmx6G" > user_jvm_args.txt
