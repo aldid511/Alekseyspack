@@ -1,5 +1,7 @@
 package dev.aleksey.hordes;
 
+import dev.aleksey.hordes.mob.BlightedKind;
+import dev.aleksey.hordes.mob.BlightedZombie;
 import dev.aleksey.hordes.mob.CementPalletEntity;
 import dev.aleksey.hordes.mob.DustEffect;
 import dev.aleksey.hordes.mob.GravewardenEntity;
@@ -36,6 +38,19 @@ public final class ModEntities {
                     .updateInterval(2)
                     .build("cement_pallet"));
 
+    /** Blighted horde zombies (GeckoLib models from tools/mob-models, stats in BlightedKind). */
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_WALKER = blighted(BlightedKind.WALKER, 0.6f, 1.95f, 1.74f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_RUNNER = blighted(BlightedKind.RUNNER, 0.6f, 1.8f, 1.6f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_BRUTE = blighted(BlightedKind.BRUTE, 1.2f, 2.3f, 2.0f);
+
+    private static DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> blighted(BlightedKind kind, float w, float h, float eye) {
+        return ENTITY_TYPES.register(kind.id, () -> EntityType.Builder.<BlightedZombie>of((type, level) -> new BlightedZombie(type, level, kind), MobCategory.MONSTER)
+                .sized(w, h)
+                .eyeHeight(eye)
+                .clientTrackingRange(8)
+                .build(kind.id));
+    }
+
     public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, AlekseysHordes.MODID);
 
     /** Cement dust: grey fog while it lasts. */
@@ -43,6 +58,13 @@ public final class ModEntities {
 
     public static final DeferredItem<DeferredSpawnEggItem> GRAVEWARDEN_SPAWN_EGG = ModRegistry.ITEMS.register("gravewarden_spawn_egg",
             () -> new DeferredSpawnEggItem(GRAVEWARDEN, 0x9c8c6a, 0xe8641e, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_WALKER_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_walker_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLIGHTED_WALKER, 0x8b877b, 0xe8641e, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_RUNNER_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_runner_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLIGHTED_RUNNER, 0x2a2b2e, 0xffb020, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_BRUTE_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_brute_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLIGHTED_BRUTE, 0x45503a, 0xd8d0b0, new Item.Properties()));
 
     /** Trophy dropped by the Gravewarden. */
     public static final DeferredItem<Item> GRAVEWARDEN_HEART = ModRegistry.ITEMS.registerSimpleItem("gravewarden_heart",
@@ -58,5 +80,8 @@ public final class ModEntities {
 
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(GRAVEWARDEN.get(), GravewardenEntity.createAttributes().build());
+        event.put(BLIGHTED_WALKER.get(), BlightedKind.WALKER.attributes().build());
+        event.put(BLIGHTED_RUNNER.get(), BlightedKind.RUNNER.attributes().build());
+        event.put(BLIGHTED_BRUTE.get(), BlightedKind.BRUTE.attributes().build());
     }
 }
