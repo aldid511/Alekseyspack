@@ -449,3 +449,23 @@ Inspected directly from upstream tag `MCModderAnchor/TACZ` `1.2.0-hotfix-neoforg
 ## Remaining Quick Confirmations Before Build
 1. **Bandoleer vs. TaCZ Ammo Boxes:** use TaCZ's built-in Iron/Gold/Diamond Ammo Boxes (+ Ammo Storage blocks), or still build a 5-slot multi-caliber Bandoleer implementing `IAmmoBox`?
 2. **Red wave highlight duration:** ~15–20 s pulse on wave spawn (or active while >50 blocks out so yellow pustules/acid glow pop up close), or stay red all night?
+
+---
+# Update (draft 20): Bandoleer dropped, group march to compound edge, and 15s + last-20 red highlight (Aleksey 2026-12-17). PLANNING ONLY
+
+## 1. Bandoleer Dropped
+- **DECIDED:** Drop the custom Bandoleer item. We rely on TaCZ 1.2.0's built-in craftable **Iron / Gold / Diamond Ammo Boxes** (direct gun reload via `IAmmoBox`, bundle-style load/unload) paired with **Iron / Gold / Diamond Ammo Storage blocks** at base, plus our planned ammo stack-size doubling.
+
+## 2. Red Wave Highlight Timing (DECIDED)
+- **Wave arrival reveal:** Newly spawned wave mobs highlight in **bright red** (`Glowing` + red `BlightedZombie.getTeamColor() = 0xFF2222`) for the **first 15 seconds (`300 ticks`)** after each wave spawns at 100–200 blocks. After 15 s, the red outline turns off so dark silhouettes, bright yellow blight pustules, and glowing Spitters/Bloaters dominate mid/close-range night visibility.
+- **End-of-night cleanup reveal:** Once all queued waves/spawns are out and the **last 20 remaining `horde_night` zombies** are left alive (`alive <= 20`), the **red highlight pops back on** for all remaining horde zombies until killed or burned at dawn so defenders can quickly track down stragglers.
+
+## 3. Group Pathfinding Until Close to Base & Compound-Edge Detection
+- **Current codebase state:** `DefenseRegistry` only stores point coordinates of placed `Home Block` and `Refractory` blocks (no explicit compound bounding box), **but** `BreachPathfinder.findSiege` already searches **backwards** (flood-filling outward from the interior target until it must break through an enclosing wall). The first step with non-empty `breaks` on that reversed route already identifies the **outer wall of a sealed compound**.
+- **New `CompoundPerimeter` + Two-Stage Group March (`Swarm` / Director):**
+  1. **Detecting the compound edge:** Group a team's nearby placed defense blocks (`Home Block` + `Refractories`) as the compound core, and run a cached perimeter probe (combining the outer hull of placed defense blocks + backward `BreachPathfinder` flood-fill / radial wall scan from the defense blocks along the wave's approach angle, invalidated only when nearby blocks break/place) to locate the **outer compound wall / perimeter point** facing the wave (falling back to the outermost defense block if built in the open with no walls).
+  2. **Stage 1 — Long-Range Shared Group March (`100–200m` -> `~12–16 blocks outside compound edge`):** The wave computes **one shared corridor/waypoint chain** from its spawn sector to a staging point ~12–16 blocks outside the detected compound edge. All mobs in the wave follow that single shared group path with light lateral spacing (`Role.MARCH` / `PACK`, throttled AI every 20 ticks, zero per-mob A* searches across open ground).
+  3. **Stage 2 — Close-In Compound Assault (`<= 12–16 blocks from compound edge`, or on wall contact / player sight):** Only once right outside the compound perimeter do mobs split into close-in combat roles — `SIEGE` / Breachers (Bloaters, Miners, Brutes) converging on the outer perimeter breach point, Spitters/Archers taking firing positions, and `FRONT` / `PACK` engaging defenders or pouring through breaches.
+
+## Status: All Planning Questions Closed
+Ready to execute in small PR waves when Aleksey says **go**.
