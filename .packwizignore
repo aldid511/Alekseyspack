@@ -13,3 +13,4 @@ docs/**
 dist/**
 .cache/**
 **/.gitkeep
+horde/**
