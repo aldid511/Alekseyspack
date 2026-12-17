@@ -407,3 +407,45 @@ Screenshot: base "TAC Zero Default Pack" already ships "Overpressure Recoil Shel
 
 ## Next step when Aleksey says go (read-only, via Remote Control)
 Open the TaCZ 1.2.x jar's default pack on God_Shmit and list: ammo ids and stack sizes, ammo-mod attachments with stats and support lists, ammo box item and its API, bayonet fields. Then decide: own variants vs Caliber Ammo vs nothing extra.
+
+---
+# Update (draft 19): 100–200m red-highlighted wave spawns, bright yellow blight pustules & dark glow, Horde HUD tab, and TaCZ 1.2.0 verification (Aleksey 2026-12-17). PLANNING ONLY
+
+## 1. Wave Spawn Distance (100–200 blocks) & Red Directional Highlight
+- **Spawn ring:** waves spawn **100–200 blocks** from each team's nearest defense block (replaces 40–70 blocks in draft 2).
+- **Red highlight on spawn:** when a wave spawns, `horde_night` Blighted mobs highlight with a **red glowing outline** (`Glowing` effect/flag + `BlightedZombie.getTeamColor()` returning bright red `0xFF2222`, no Scoreboard team pollution needed) so defenders immediately see the direction each wave is coming from through darkness and terrain. Default proposal: 15–20 s directional highlight on wave spawn (or active while >50 blocks out) so the red outline marks incoming direction at range without washing out the mobs' emissive pustules and acid glow up close (to confirm).
+- **Engine requirements for 100–200 block spawns:**
+  1. `ModEntities`: raise `BlightedZombie` `.clientTrackingRange(8)` (128 blocks) to `.clientTrackingRange(14)` (**224 blocks**) so clients receive and render distant wave mobs, red outlines, and glowmasks across the entire 100–200 block ring.
+  2. Despawn guard: `horde_night` mobs must set `PersistenceRequired` / `removeWhenFarAway = false` so vanilla's >128-block instant monster despawn never deletes incoming waves.
+  3. Chunk ticking: spawn ring must stay within entity-ticking chunks (clamp to loaded ticking chunks, briefly ticket spawn-corridor chunks, or ensure pack/test-world `simulation-distance >= 13` = 208 blocks) so mobs at 160–200 blocks do not freeze.
+  4. `Swarm` long-range march: extend `horde_night` tracking past `GROUP_RADIUS = 64` out to 224 blocks using budgeted ~24-block hop waypoints toward the target defense block, handing off to normal `FRONT` / `PACK` / `SIEGE` roles inside 64 blocks to stay under the 16 ms/tick budget.
+
+## 2. Night Visibility: Bright Yellow Blight Pustules & Spitter/Bloater Emissives
+- **Bright yellow pustules on ALL Blighted mobs:** in `tools/mob-models/lib.js` and `mobs.js`, shift `PAL.blightGlow` from dim orange (`#e8641e`) to **vivid bright blight-yellow** (`#ffe838` / `#ffd21f` / `#fff570`), expand `blightSpots` from single-pixel dots into multi-pixel glowing yellow pustule clusters, and ensure every Blighted unit (`walker`, `runner`, `armored`, `miner`, `spitter`, `brute`, `bloater`, `screamer`, `captain`, `juggernaut`) has unmistakable bright yellow fullbright pustules (`AutoGlowingGeoLayer` `*_glowmask.png`) visible from all angles in the dark.
+- **Spitters & Bloaters glow extra bright in the dark:**
+  - **Spitter:** fullbright emissive swollen throat sac, glowing split-jaw/mouth interior, glowing acid drip, glowing back pustules, plus bright yellow blight pustules.
+  - **Bloater:** fullbright emissive 3x3x3 pustule bulbs (replacing mostly dark-brown bulbs with 2 glow pixels) + large glowing belly pustule clusters and seams that flare even brighter during the 1.5 s pre-burst fizz telegraph.
+
+## 3. Tabbed HUD: `Defenses` Tab + `Horde` Tab
+- Convert `DefenseHudOverlay` (`DefenseStatusPayload` / `HudState` + new `HordeStatusPayload`) into a **tabbed left-side HUD panel** (`Defenses` | `Horde`, toggleable via keybind, auto-badging on wave start or defense hit):
+  - **`Defenses` tab:** existing Home Block and placed Refractory health bars + under-attack blink/banner.
+  - **`Horde` tab:**
+    - **Horde Tier & Week:** current **`H` tier** (`H0`–`H5`, or `ENDLESS +n`), Week number, and current Phase (`CALM`, `WARNING`, `HORDE NIGHT`, `DAWN`).
+    - **Progress Bar:** visual progress bar tracking horde night / wave clear completion.
+    - **Wave Counter:** `Wave X / Y` (e.g., `Wave 2 / 3`, plus next-wave timer between waves).
+    - **Zombie Counter (per wave):** zombies remaining / total in the current wave (plus active/queued count when at the 60-live cap, and total night remaining).
+    - **Additional Horde Info:** active or upcoming **Theme** (shown from `WARNING` onward), countdown to next Blood Moon during `CALM`/`WARNING`, compass direction of the latest spawned wave (`N`, `NE`, `E`, ...), and active endless stat-drift/modifier summary in Week 8+.
+
+## 4. Verified TaCZ `1.2.0-hotfix2` Upstream Facts & Aleksey's Decisions
+Inspected directly from upstream tag `MCModderAnchor/TACZ` `1.2.0-hotfix-neoforge-mc1.21.1` (matching `tacz-neoforge-1.21.1-1.2.0-hotfix2.jar`):
+1. **Ammo variants — DECIDED: keep base TaCZ 1.2.0 as-is for now (no `TacZ: Caliber Ammo`).** Base `tacz_default_gun` already includes six `"type": "extended_mag"` ammo-modification attachments: `ammo_mod_fmj`, `ammo_mod_hp` (hollow point), `ammo_mod_i` (incendiary), `ammo_mod_he` (high explosive), `ammo_mod_slug`, and `ammo_mod_overpressure_recoil`.
+2. **Ammo stack doubling — VERIFIED:** `AmmoItem.verifyComponentsAfterLoad` sets `DataComponents.MAX_STACK_SIZE` from `data/tacz/index/ammo/<caliber>.json` (`stack_size`, e.g., `9mm = 60`, `12g = 36` across 23 calibers), overwriting KubeJS `ItemEvents.modification`. Override via custom TaCZ gun pack or component hook.
+3. **TaCZ built-in Ammo Boxes (`IAmmoBox`) — VERIFIED (Bandoleer decision pending Aleksey's call after explanation):**
+   - Base TaCZ ships craftable **Iron (`Level 0`), Gold (`Level 1`), and Diamond (`Level 2`) Ammo Boxes** (`7 planks + 1 iron/gold/diamond`) holding `stack_size * AmmoBoxStackSize (default 3) * (Level + 1)` rounds of **one caliber** (3x / 6x / 9x stacks — i.e., 180 / 360 / 540 rounds of 9mm at default stacks, or 360 / 720 / 1,080 once stacks double).
+   - Bundle-style cursor right-click deposits/withdraws ammo; `ModernKineticGunScriptAPI` **already reloads guns directly from any `IAmmoBox` in the player's inventory**; and TaCZ 1.2.0 adds **Iron / Gold / Diamond Ammo Storage blocks** (`216 / 432 / 864` stacks) for instant base refill/unload of ammo boxes.
+4. **Revenant (death-to-zombie) — DECIDED:** **lurks at the death spot and never despawns** while holding the player's items (backed by `SavedData` for crash safety).
+5. **Melee & Bayonets — DECIDED: YES.** Add **Better Combat** (`mr better-combat`) + 3–4 ranked loot-only named bayonets (*Rusted*, *Surplus*, *Tempered*, *Warden's*) in our custom TaCZ gun pack (`"type": "muzzle"` attachments using TaCZ's verified `"melee"` block: `distance`, `range_angle`, `cooldown`, `damage`, `knockback`, `prep`, `effects`).
+
+## Remaining Quick Confirmations Before Build
+1. **Bandoleer vs. TaCZ Ammo Boxes:** use TaCZ's built-in Iron/Gold/Diamond Ammo Boxes (+ Ammo Storage blocks), or still build a 5-slot multi-caliber Bandoleer implementing `IAmmoBox`?
+2. **Red wave highlight duration:** ~15–20 s pulse on wave spawn (or active while >50 blocks out so yellow pustules/acid glow pop up close), or stay red all night?
