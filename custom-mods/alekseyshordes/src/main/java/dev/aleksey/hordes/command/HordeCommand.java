@@ -1,0 +1,82 @@
+package dev.aleksey.hordes.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import dev.aleksey.hordes.director.HordeDirector;
+import dev.aleksey.hordes.director.HordeState;
+import dev.aleksey.hordes.director.NightPlan;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+
+/**
+ * /horde status | week &lt;n&gt; | warn | night start | night end | clear | enable | disable. Op level 2, for tests.
+ * /horde week n sets the week of the NEXT night (next evening). /horde night start begins the night right now.
+ */
+public final class HordeCommand {
+    private HordeCommand() {}
+
+    public static void register(CommandDispatcher<CommandSourceStack> d) {
+        d.register(Commands.literal("horde").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("status").executes(c -> status(c.getSource())))
+                .then(Commands.literal("week").then(Commands.argument("n", IntegerArgumentType.integer(1, 1000)).executes(c -> {
+                    CommandSourceStack s = c.getSource();
+                    HordeState st = HordeState.get(s.getServer());
+                    st.week = IntegerArgumentType.getInteger(c, "n");
+                    long dt = s.getLevel().getDayTime();
+                    long day = dt / 24000L;
+                    st.nightDay = (dt % 24000L) < 13000 ? day : day + 1;
+                    st.warnedFor = -1;
+                    st.touch();
+                    s.sendSuccess(() -> Component.literal("Next night: week " + st.week + " on day " + st.nightDay + "."), true);
+                    return st.week;
+                })))
+                .then(Commands.literal("warn").executes(c -> {
+                    HordeDirector.warn(c.getSource().getServer(), HordeState.get(c.getSource().getServer()));
+                    return 1;
+                }))
+                .then(Commands.literal("night")
+                        .then(Commands.literal("start").executes(c -> {
+                            ServerLevel l = c.getSource().getServer().overworld();
+                            HordeState st = HordeState.get(l.getServer());
+                            if (st.night) { c.getSource().sendFailure(Component.literal("A night is already running.")); return 0; }
+                            HordeDirector.startNight(l, st);
+                            return 1;
+                        }))
+                        .then(Commands.literal("end").executes(c -> {
+                            ServerLevel l = c.getSource().getServer().overworld();
+                            HordeState st = HordeState.get(l.getServer());
+                            if (!st.night) { c.getSource().sendFailure(Component.literal("No night is running.")); return 0; }
+                            HordeDirector.endNight(l, st);
+                            return 1;
+                        })))
+                .then(Commands.literal("clear").executes(c -> {
+                    int n = HordeDirector.clear(c.getSource().getServer().overworld());
+                    c.getSource().sendSuccess(() -> Component.literal("Removed " + n + " horde mobs."), true);
+                    return n;
+                }))
+                .then(Commands.literal("enable").executes(c -> setEnabled(c.getSource(), true)))
+                .then(Commands.literal("disable").executes(c -> setEnabled(c.getSource(), false))));
+    }
+
+    private static int setEnabled(CommandSourceStack s, boolean on) {
+        HordeState st = HordeState.get(s.getServer());
+        st.enabled = on;
+        st.touch();
+        s.sendSuccess(() -> Component.literal("Horde director " + (on ? "enabled." : "disabled.")), true);
+        return 1;
+    }
+
+    private static int status(CommandSourceStack s) {
+        ServerLevel l = s.getServer().overworld();
+        HordeState st = HordeState.get(s.getServer());
+        long dt = l.getDayTime();
+        String theme = NightPlan.theme(st.week, l.getSeed());
+        s.sendSuccess(() -> Component.literal("Horde director " + (st.enabled ? "on" : "off") + ". Week " + st.week + " \"" + theme
+                + "\" (tier H" + NightPlan.tier(st.week) + (NightPlan.isEndless(st.week) ? ", endless" : "") + ", "
+                + NightPlan.count(st.week) + " mobs per base). Today is day " + (dt / 24000L) + ", night on day " + st.nightDay
+                + ". Night running: " + st.night + ", live " + HordeDirector.liveCount(l) + ", queued " + HordeDirector.queued() + "."), false);
+        return 1;
+    }
+}
