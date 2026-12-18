@@ -147,8 +147,15 @@ public final class ModRegistry {
                     .title(Component.translatable("itemGroup.alekseyshordes.guns"))
                     .icon(() -> KITS.get(0).get().getDefaultInstance())
                     .withTabsBefore(MED_TAB.getKey())
-                    .displayItems((params, out) -> acceptSpecs(params, out, Kits.gunSpecs()))
+                    .displayItems((params, out) -> {
+                        out.accept(BANDOLEER.get());
+                        acceptSpecs(params, out, Kits.gunSpecs());
+                    })
                     .build());
+
+    /** Ammo bandoleer: 5 slots for TaCZ ammo, right-click to open. */
+    public static final DeferredItem<dev.aleksey.hordes.ammo.BandoleerItem> BANDOLEER = ITEMS.register("bandoleer",
+            () -> new dev.aleksey.hordes.ammo.BandoleerItem(new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 
     private ModRegistry() {}
 

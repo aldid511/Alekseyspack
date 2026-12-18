@@ -65,5 +65,7 @@
   "entity.alekseyshordes.blighted_brute": "Blighted Brute",
   "item.alekseyshordes.blighted_walker_spawn_egg": "Blighted Walker Spawn Egg",
   "item.alekseyshordes.blighted_runner_spawn_egg": "Blighted Runner Spawn Egg",
-  "item.alekseyshordes.blighted_brute_spawn_egg": "Blighted Brute Spawn Egg"
+  "item.alekseyshordes.blighted_brute_spawn_egg": "Blighted Brute Spawn Egg",
+  "item.alekseyshordes.bandoleer": "Ammo Bandoleer",
+  "tooltip.alekseyshordes.bandoleer": "Right-click: opens %s slots for TaCZ ammo."
 }
