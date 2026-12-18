@@ -437,6 +437,10 @@ file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/den.
 hash = "d24ddc081e8a056c20ca457a5725b4495611217e70f663e0f492e68e454ceff1"
 
 [[files]]
+file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/den_here.mcfunction"
+hash = "ad5199acd7628a3c4416ad259863343984493ce0db7c6af0ea8e219bec3ed3f4"
+
+[[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/den_place.mcfunction"
 hash = "96865bb8bcbb831b1b6779f8be16d9adf1f5f9bc33a2d91b4c6f4b8356e34649"
 
