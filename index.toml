@@ -29,6 +29,106 @@ file = "kubejs/client_scripts/ballistix_hide.js"
 hash = "dbde2f7f61538b02a943cc7f0008e642c8f9039e6e480c454df63c2f0684858a"
 
 [[files]]
+file = "kubejs/data/tacz/index/ammo/12g.json"
+hash = "e69d3537d3bc3d5bf384c723dcc1fa83541b9e58e4e6251884f1a67bb7a3bcf4"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/22wmr.json"
+hash = "9a05a1b301ba96a59c5a00b44b91728271331f1f869b3033ff68c3c15b83d233"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/300blk.json"
+hash = "b70d98f3d4b5306db2c555ebeb9bf77a01734de88f93ab80591750e39af18e17"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/308.json"
+hash = "af10f5308054dfd1aa2e0669466aa604e1c69c9c010f772c2b7ce97e6a7eeee7"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/30_06.json"
+hash = "2d1d769e52bf892ab4d0872ed2cbb0c1e437ea00bb494e1aa6c4a2cf342b5f00"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/338.json"
+hash = "763d8cc82023977e4f5047a627e4985071bc8b88f78415f62f70500801796ae9"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/357mag.json"
+hash = "642f3ced1493853cfc18fa7ed5f0b951e381db06b25ee9a5aea83fae263723e5"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/40mm.json"
+hash = "31c18d76c47a33b734e4a126209a06db29931230d589a7305edf90b13c9707d5"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/45_70.json"
+hash = "1ab4da8473f8c573b01bedcececbd3faf03b70394950588e32c4bc5ed870ba22"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/45acp.json"
+hash = "372265f2041b416b3ac2a3da736173ea60fcf456855b42f69a5e1c6e4bb3b8fb"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/46x30.json"
+hash = "a3152c9ef9b3b5416a904f1a5455132cc23e5640f3f3590d46e832361c93ad7a"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/500mag.json"
+hash = "593d3f502cf34b057f04951898c9f0d6d5861a02eec277c123f3d5ddc94e531b"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/50ae.json"
+hash = "0d6866a05da91b3f14de3e994d1d88e2e4c64832efeaa0dbf170cf6f2dbfecf1"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/50bmg.json"
+hash = "ad83d0df207e0aa3fe31b8e14cb3d9cd0eac5b48e5caf8df68a539a13cdc7912"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/545x39.json"
+hash = "e62a5ea8ea2ba0ea336a369b5e6c57cd2d23988b3ca4461ef41c26f8103981ca"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/556x45.json"
+hash = "dd25b50377614352d347c81b6bd89d6c4f4d32bc4fea88a46deb8ea8b3f329e5"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/57x28.json"
+hash = "260f35375bce0ad2dbba23e20c7967c2f75c691aa8e086cc28ba47fa573b001c"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/58x42.json"
+hash = "0be9d9764dbfd1ed19117d562a5f071e5549fccde6e4828972962b48dca11b12"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/68x51fury.json"
+hash = "b4b4e5bcc8b62685181f39788d51561ea3f63613a1de5adaa7d6bcf02603c577"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/762x25.json"
+hash = "d549aa1813958006ac28087198523c93cfabfb5ac2aca9907eebb4981f12e842"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/762x39.json"
+hash = "0ef5ebd85890457ad64d7b1c8787cb1dc1b7cd1c076b328f2f06166bad362881"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/762x54.json"
+hash = "a3c0f0d3e23795aa18e87784a2249330fbaad80ff6605ef88909c2bbe509b41f"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/792x57.json"
+hash = "668d437aa0ab66427b63e9eb3bac78150959f153a6fbe74586e9823bc8dbaff2"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/9mm.json"
+hash = "1e54a463ca41b2007b41272258e05ae1414e524fa5e1c673b8c1d72753a551e5"
+
+[[files]]
+file = "kubejs/data/tacz/index/ammo/rpg_rocket.json"
+hash = "7221db7c8cd0e0e614c39265b6bbcc6b34ab933babd9375efc0921067b1aad96"
+
+[[files]]
 file = "kubejs/server_scripts/ballistix_warheads.js"
 hash = "8108df983764bd8aedd2f15eb1ffd560fe6e5ba912e4fb607abb2739491841fd"
 
