@@ -43,7 +43,7 @@ metafile = true
 
 [[files]]
 file = "mods/aleksey-s-hordes.pw.toml"
-hash = "65b4c6ff39cea12447f4c24233ba3a0cea441ec2ba1159f7980ba86b6c54cb14"
+hash = "2fb1d59c4f6bc46ff3dad74d380f5f16a83b8801b75e003a3a97afce755af633"
 metafile = true
 
 [[files]]
@@ -435,6 +435,14 @@ hash = "2714a85eafda78c11acb464d6c78cfb3a075c5ca8f76357d268a94df433307de"
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/den.mcfunction"
 hash = "d24ddc081e8a056c20ca457a5725b4495611217e70f663e0f492e68e454ceff1"
+
+[[files]]
+file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/den_here.mcfunction"
+hash = "e5771d6cce49510da34ce6fdb34e84667ab17af5a41e2b0ec184726249c79145"
+
+[[files]]
+file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/den_here_place.mcfunction"
+hash = "bf7e35be19bed65fbb7971c736a56f7e505d3686a392858bab01fe3bd2b07473"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/den_place.mcfunction"
