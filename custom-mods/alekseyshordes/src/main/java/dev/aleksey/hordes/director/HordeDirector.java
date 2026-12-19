@@ -88,7 +88,7 @@ public final class HordeDirector {
             if (day > st.nightDay || tod >= DAWN_TOD) endNight(level, st);
             else {
                 extinguish(level);
-                if (gt % SPAWN_EVERY == 0) spawnPass(level, st);
+                if (gt % SPAWN_EVERY == 0) { spawnPass(level, st); march(level); }
             }
             return;
         }
@@ -140,6 +140,32 @@ public final class HordeDirector {
         long day = level.getDayTime() / 24000L;
         st.nightDay = Math.max(st.nightDay + HordeState.DAYS_PER_WEEK, day + 1);
         st.touch();
+    }
+
+    /**
+     * Drives horde mobs home from far away: route searches are capped by follow range (about 30 blocks), so a mob
+     * 70 blocks out would stand still. Idle mobs with no target walk to a waypoint 24 blocks toward their team's
+     * Home Block; inside 14 blocks the breach and swarm AI take over.
+     */
+    private static void march(ServerLevel level) {
+        Map<UUID, BlockPos> teams = teams(level);
+        for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde)) {
+            if (z.getTarget() != null || !z.getNavigation().isDone()) continue;
+            BlockPos home = null;
+            for (String t : z.getTags()) {
+                if (!t.startsWith(TEAM_PREFIX)) continue;
+                try { home = teams.get(UUID.fromString(t.substring(TEAM_PREFIX.length()))); } catch (IllegalArgumentException ignored) {}
+            }
+            if (home == null) continue;
+            double dx = home.getX() + 0.5 - z.getX(), dz = home.getZ() + 0.5 - z.getZ();
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            if (dist < 14) continue;
+            double step = Math.min(24, dist - 8);
+            int wx = (int) Math.floor(z.getX() + dx / dist * step), wz = (int) Math.floor(z.getZ() + dz / dist * step);
+            if (level.getChunkSource().getChunkNow(wx >> 4, wz >> 4) == null) continue;
+            int wy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz);
+            z.getNavigation().moveTo(wx + 0.5, wy, wz + 0.5, 1.0);
+        }
     }
 
     /** During the night horde mobs must not catch fire from the sun at dusk. */
@@ -230,10 +256,15 @@ public final class HordeDirector {
 
     /** Standing spot at x,z in a loaded chunk, or null if the ground is water or blocked. */
     private static BlockPos ground(ServerLevel level, int x, int z) {
-        if (!level.hasChunk(x >> 4, z >> 4)) return null;
+        // Only fully generated chunks have a trustworthy heightmap (others read as bedrock level = underground spawns).
+        if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) return null;
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos pos = new BlockPos(x, y, z);
-        if (!level.getFluidState(pos.below()).isEmpty() || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return null;
+        if (y <= level.getMinBuildHeight() + 1) return null;
+        if (!level.getFluidState(pos.below()).isEmpty() || level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) return null;
+        if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) return null;
+        if (!level.canSeeSky(pos)) return null;
         return pos;
     }
 
