@@ -36,6 +36,13 @@ public final class CaveSpawner {
     public static void onTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         if (level.getGameTime() % 200 != 0) return;
+        // Cleanup: cave mobs far from every survival player (or older than 10 min) go away, so they never pile up.
+        for (BlightedZombie z : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(BlightedZombie.class),
+                e -> e.getTags().contains(TAG))) {
+            ServerPlayer near = null;
+            for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceToSqr(z) < 80 * 80) { near = p; break; }
+            if (near == null || z.tickCount > 12000) z.discard();
+        }
         int week = HordeState.get(level.getServer()).week;
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator() || p.isCreative()) continue;
