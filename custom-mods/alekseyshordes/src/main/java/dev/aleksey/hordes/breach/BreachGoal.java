@@ -136,9 +136,15 @@ public class BreachGoal extends Goal {
             if (squad != null) {
                 // Squad brain: join the leader's route and target; if its target is gone, plan anew.
                 BreachPath sp = SquadPlans.get(level, squad);
-                if (sp != null && level.getBlockEntity(sp.target()) instanceof DefenseBlockEntity) {
+                int ns = sp == null ? -1 : RouteCache.nearestStep(sp, body().blockPosition());
+                boolean onRoute = ns >= 0 && sp.steps().get(ns).feet().distSqr(body().blockPosition()) <= 12 * 12;
+                if (sp != null && level.getBlockEntity(sp.target()) instanceof DefenseBlockEntity && onRoute) {
                     shared = sp;
                     nearest = sp.target();
+                } else if (sp != null && !onRoute) {
+                    // Far from the squad route (e.g. it was sealed or this mob wandered off): plan from here instead of
+                    // walking back to the start of a route that was made somewhere else.
+                    shared = null;
                 } else if (sp != null) {
                     SquadPlans.drop(level, squad);
                 }
