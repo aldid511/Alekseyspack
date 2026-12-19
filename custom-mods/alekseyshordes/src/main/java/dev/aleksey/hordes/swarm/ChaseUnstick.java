@@ -61,11 +61,16 @@ public final class ChaseUnstick {
     }
 
     public static void tick(Mob mob, Player player) {
+        tick(mob, player.position(), player);
+    }
+
+    /** Chases a spot (the last place a player was seen) the same way: stuck for 2 s means break what is in the way. */
+    public static void tick(Mob mob, Vec3 goal, Player player) {
         if (!(mob.level() instanceof ServerLevel level)) return;
-        double d = mob.distanceTo(player);
+        double d = mob.position().distanceTo(goal);
         if (d < 2.5 || d > 20) return;
         CompoundTag data = mob.getPersistentData();
-        pillar(mob, level, player, data);
+        if (player != null) pillar(mob, level, player, data);
         long now = level.getGameTime();
         if (now - data.getLong(T) < 40) return;
         double moved = Math.hypot(mob.getX() - data.getDouble(X), mob.getZ() - data.getDouble(Z));
@@ -73,17 +78,20 @@ public final class ChaseUnstick {
         data.putDouble(X, mob.getX());
         data.putDouble(Z, mob.getZ());
         if (moved > 0.8) return; // still making progress
-        if (boost(mob, level, player)) return;
-        Vec3 to = player.position().subtract(mob.position());
+        if (player != null && boost(mob, level, player)) return;
+        Vec3 to = goal.subtract(mob.position());
         Vec3 dir = new Vec3(to.x, 0, to.z).normalize();
         double dmg = Math.max(2.0, mob.getAttributeValue(Attributes.ATTACK_DAMAGE));
-        for (double y : new double[] {0.1, 1.1}) {
-            BlockPos ahead = BlockPos.containing(mob.getX() + dir.x * 0.9, mob.getY() + y, mob.getZ() + dir.z * 0.9);
-            if (BreachPathfinder.breakCost(level, ahead) > 0) {
-                mob.getLookControl().setLookAt(Vec3.atCenterOf(ahead));
-                mob.swing(InteractionHand.MAIN_HAND);
-                BlockDamage.hit(level, ahead, (float) (dmg * 4));
-                return;
+        // The first wall between the mob and its goal: look along the line at feet and head height, up to 3 blocks.
+        for (double dist = 0.9; dist <= 3.0; dist += 0.5) {
+            for (double y : new double[] {0.1, 1.1}) {
+                BlockPos ahead = BlockPos.containing(mob.getX() + dir.x * dist, mob.getY() + y, mob.getZ() + dir.z * dist);
+                if (BreachPathfinder.breakCost(level, ahead) > 0) {
+                    mob.getLookControl().setLookAt(Vec3.atCenterOf(ahead));
+                    mob.swing(InteractionHand.MAIN_HAND);
+                    BlockDamage.hit(level, ahead, (float) (dmg * 4));
+                    return;
+                }
             }
         }
     }

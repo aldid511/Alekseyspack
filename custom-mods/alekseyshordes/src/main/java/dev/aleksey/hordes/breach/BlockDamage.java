@@ -109,7 +109,10 @@ public final class BlockDamage extends SavedData {
 
     private static int breakerId(BlockPos pos) {
         // Any id that is not a real entity; negative ids never are.
-        return -1 - (int) (pos.asLong() & 0x3fffffff);
+        // Mix all bits: the low bits of a packed position only hold y and z, so blocks side by side along x shared an id
+        // and the client kept just one crack overlay for them (the older one vanished).
+        long h = pos.asLong() * -7046029254386353131L;
+        return -1 - (int) ((h >>> 34) & 0x3fffffff);
     }
 
     @EventBusSubscriber(modid = AlekseysHordes.MODID)

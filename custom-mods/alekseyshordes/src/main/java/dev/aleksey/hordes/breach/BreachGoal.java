@@ -126,7 +126,8 @@ public class BreachGoal extends Goal {
     public void tick() {
         ServerLevel level = (ServerLevel) mob.level();
         CrowdControl.tick(mob, target);
-        if (CrowdControl.yielding(mob)) return;
+        if (CrowdControl.yielding(mob)) { bestAt = now(); return; }
+        watchdog(level);
         if (climber) {
             tickClimber(level);
             return;
@@ -433,6 +434,37 @@ public class BreachGoal extends Goal {
 
     private boolean closeTo(BlockPos pos) {
         return mob.position().distanceToSqr(Vec3.atCenterOf(pos)) <= 2.5 * 2.5;
+    }
+
+    private double bestDist = Double.MAX_VALUE;
+    private long bestAt, chewAt;
+
+    /**
+     * Progress watchdog: a mob that gets no closer to its target for 2 s attacks the block in its way (toward the
+     * target, at its feet or head), whatever the route says.
+     */
+    private void watchdog(ServerLevel level) {
+        if (target == null) return;
+        Vec3 t = Vec3.atCenterOf(target);
+        double d = Math.hypot(mob.getX() - t.x, mob.getZ() - t.z) + Math.abs(mob.getY() - t.y) * 0.5;
+        long now = now();
+        if (d < bestDist - 0.5 || d < 2.0) {
+            bestDist = d;
+            bestAt = now;
+            return;
+        }
+        if (now - bestAt < 40 || now < chewAt) return;
+        Vec3 dir = new Vec3(t.x - mob.getX(), 0, t.z - mob.getZ()).normalize();
+        for (double y : new double[] {0.1, 1.1}) {
+            BlockPos ahead = BlockPos.containing(mob.getX() + dir.x * 0.9, mob.getY() + y, mob.getZ() + dir.z * 0.9);
+            if (BreachPathfinder.breakCost(level, ahead) > 0) {
+                chewAt = now + wallInterval();
+                mob.getLookControl().setLookAt(Vec3.atCenterOf(ahead));
+                mob.swing(InteractionHand.MAIN_HAND);
+                BlockDamage.hit(level, ahead, (float) (attackDamage() * DirectorConfig.blockDamageMult()));
+                return;
+            }
+        }
     }
 
     private void trackStuck() {
