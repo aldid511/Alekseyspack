@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "alekseyshordes:block/yarrow_s2"
+  }
+}
