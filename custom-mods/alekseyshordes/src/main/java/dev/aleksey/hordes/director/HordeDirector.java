@@ -155,9 +155,8 @@ public final class HordeDirector {
         Map<UUID, BlockPos> teams = teams(level);
         for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde)) {
             net.minecraft.world.entity.LivingEntity tg = z.getTarget();
-            if ((tg != null && z.distanceToSqr(tg) < 20 * 20) || (!z.getNavigation().isDone() && z.getNavigation().getPath() != null
-                    && z.getNavigation().getPath().getNodeCount() > 3 && z.getTarget() != null)) continue;
-            if (tg == null && !z.getNavigation().isDone()) continue;
+            // never re-issue a path that is still being walked: restarting navigation every second made mobs stutter
+            if ((tg != null && z.distanceToSqr(tg) < 20 * 20) || walking(z)) continue;
             BlockPos home = null;
             for (String t : z.getTags()) {
                 if (!t.startsWith(TEAM_PREFIX)) continue;
@@ -168,12 +167,19 @@ public final class HordeDirector {
             double dx = home.getX() + 0.5 - z.getX(), dz = home.getZ() + 0.5 - z.getZ();
             double dist = Math.sqrt(dx * dx + dz * dz);
             if (dist < 14) continue;
-            double step = Math.min(24, dist - 8);
+            double step = Math.min(40, dist - 8);
             int wx = (int) Math.floor(z.getX() + dx / dist * step), wz = (int) Math.floor(z.getZ() + dz / dist * step);
             if (level.getChunkSource().getChunkNow(wx >> 4, wz >> 4) == null) continue;
             int wy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz);
             z.getNavigation().moveTo(wx + 0.5, wy, wz + 0.5, 1.0);
         }
+    }
+
+    /** True while the mob is mid-path; the next waypoint is issued when under 4 path nodes remain, so it never pauses. */
+    private static boolean walking(BlightedZombie z) {
+        var path = z.getNavigation().getPath();
+        if (z.getNavigation().isDone() || path == null) return false;
+        return path.getNodeCount() - path.getNextNodeIndex() > 3;
     }
 
     /** The mob's team defense (Home Block or refractory) closest to it, so every mob is drawn to the nearest one at any range. */
