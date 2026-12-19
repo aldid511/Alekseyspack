@@ -37,10 +37,9 @@ public final class Kits {
 
     /** Armor, head to feet, as item ids plus component text. */
     public static List<String> armor(int tier) {
-        String mat = tier <= 1 ? "iron" : tier == 2 ? "iron" : tier == 3 ? "diamond" : "netherite";
-        String ench = tier >= 5 ? ARMOR_ENCH_4 : tier >= 2 ? ARMOR_ENCH_2 : "";
-        return List.of("minecraft:" + mat + "_helmet" + ench, "minecraft:" + mat + "_chestplate" + ench,
-                "minecraft:" + mat + "_leggings" + ench, "minecraft:" + mat + "_boots" + ench);
+        int t = Math.max(1, Math.min(MAX_TIER, tier));
+        return List.of("alekseyshordes:military_h" + t + "_helmet", "alekseyshordes:military_h" + t + "_chestplate",
+                "alekseyshordes:military_h" + t + "_leggings", "alekseyshordes:military_h" + t + "_boots");
     }
 
     /** Spare magazines per gun: T1 1, T2-3 2, T4-5 3 (4 would be too much for a test fight). */
