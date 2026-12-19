@@ -23,7 +23,7 @@ public final class ChaseUnstick {
 
     /**
      * Each zombie may place exactly one block in its life: when the player is 2+ blocks above and close, it jumps
-     * and sets a cobblestone block under its feet. Later zombies climb the earlier ones' blocks and add their own,
+     * and sets a dirt block under its feet. Later zombies climb the earlier ones' blocks and add their own,
      * so how high the horde reaches depends on how many zombies there are.
      */
     private static void pillar(Mob mob, ServerLevel level, Player player, CompoundTag data) {
@@ -36,7 +36,7 @@ public final class ChaseUnstick {
         BlockPos under = mob.blockPosition().below();
         if (!level.getBlockState(under).canBeReplaced() || level.getBlockState(under.below()).canBeReplaced()
                 || !level.getBlockState(mob.blockPosition().above()).canBeReplaced()) return;
-        level.setBlock(under, net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState(), 3);
+        level.setBlock(under, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
         data.putBoolean("cu_placed", true);
     }
 
