@@ -163,7 +163,9 @@ public final class HordeDirector {
             home = nearestDefense(level, z, home);
             double dx = home.getX() + 0.5 - z.getX(), dz = home.getZ() + 0.5 - z.getZ();
             double dist = Math.sqrt(dx * dx + dz * dz);
-            if (dist < 14) continue;
+            // Inside the breach goal's range (96) the BreachGoal walks the mob itself; the director only steps in
+            // beyond it. Both steering the same navigator made mobs stutter once a Home Block existed.
+            if (dist < dev.aleksey.hordes.breach.BreachGoal.RANGE - 6) continue;
             double step = Math.min(40, dist - 8);
             int wx = (int) Math.floor(z.getX() + dx / dist * step), wz = (int) Math.floor(z.getZ() + dz / dist * step);
             if (level.getChunkSource().getChunkNow(wx >> 4, wz >> 4) == null) continue;
