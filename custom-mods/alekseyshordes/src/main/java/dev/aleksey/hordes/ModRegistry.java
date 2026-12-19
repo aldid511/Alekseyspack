@@ -119,6 +119,8 @@ public final class ModRegistry {
                         out.accept(ModEntities.BLIGHTED_BLOATER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_SCREAMER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_CAPTAIN_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_JUGGERNAUT_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_STEED_SPAWN_EGG.get());
                         out.accept(ModEntities.PARCHED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.TATTERED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.FROSTBITTEN_WALKER_SPAWN_EGG.get());
@@ -152,6 +154,14 @@ public final class ModRegistry {
                     })
                     .build());
 
+    /** Stress relievers: vodka (-25, woozy) and cigarettes (-10, tiny sting). Draft numbers. */
+    public static final DeferredItem<dev.aleksey.hordes.stress.StressItem> VODKA = ITEMS.register("vodka",
+            () -> new dev.aleksey.hordes.stress.StressItem(new net.minecraft.world.item.Item.Properties().stacksTo(8), 25f, 32,
+                    net.minecraft.world.item.UseAnim.DRINK, new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, 200, 0)));
+    public static final DeferredItem<dev.aleksey.hordes.stress.StressItem> CIGARETTE = ITEMS.register("cigarette",
+            () -> new dev.aleksey.hordes.stress.StressItem(new net.minecraft.world.item.Item.Properties().stacksTo(20), 10f, 40,
+                    net.minecraft.world.item.UseAnim.EAT, new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 20, 0)));
+
     /** Tab 3: every Triage medical item. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MED_TAB = TABS.register("meds",
             () -> CreativeModeTab.builder()
@@ -163,6 +173,8 @@ public final class ModRegistry {
                         java.util.List<String> l = new java.util.ArrayList<>();
                         for (String m : Kits.MEDS) l.add("triage:" + m);
                         out.accept(PANACEA.get());
+                        out.accept(VODKA.get());
+                        out.accept(CIGARETTE.get());
                         acceptSpecs(params, out, l);
                     })
                     .build());
@@ -186,6 +198,7 @@ public final class ModRegistry {
     private ModRegistry() {}
 
     static void register(IEventBus modBus) {
+        dev.aleksey.hordes.crops.MedCrops.init();
         dev.aleksey.hordes.gear.MilitaryGear.init();
         BLOCKS.register(modBus);
         ITEMS.register(modBus);

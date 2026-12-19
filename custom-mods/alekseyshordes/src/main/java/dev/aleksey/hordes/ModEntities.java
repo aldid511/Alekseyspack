@@ -55,6 +55,10 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_CAPTAIN = blighted(BlightedKind.CAPTAIN, 0.6f, 1.95f, 1.74f);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_JUGGERNAUT = blighted(BlightedKind.JUGGERNAUT, 1.3f, 2.4f, 2.1f);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_STEED = blighted(BlightedKind.STEED, 1.4f, 2.6f, 2.3f);
+
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> PARCHED_WALKER = blighted(BlightedKind.PARCHED, 0.6f, 1.95f, 1.74f);
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> TATTERED_WALKER = blighted(BlightedKind.TATTERED, 0.6f, 1.95f, 1.74f);
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> FROSTBITTEN_WALKER = blighted(BlightedKind.FROSTBITTEN, 0.6f, 1.95f, 1.74f);
@@ -72,6 +76,8 @@ public final class ModEntities {
 
     /** Cement dust: grey fog while it lasts. */
     public static final DeferredHolder<MobEffect, DustEffect> DUST = MOB_EFFECTS.register("dust", DustEffect::new);
+    /** Zombie infection (see infection.Infection). */
+    public static final DeferredHolder<MobEffect, dev.aleksey.hordes.infection.InfectionEffect> INFECTION = MOB_EFFECTS.register("infection", dev.aleksey.hordes.infection.InfectionEffect::new);
 
     public static final DeferredItem<DeferredSpawnEggItem> GRAVEWARDEN_SPAWN_EGG = ModRegistry.ITEMS.register("gravewarden_spawn_egg",
             () -> new DeferredSpawnEggItem(GRAVEWARDEN, 0x9c8c6a, 0xe8641e, new Item.Properties()));
@@ -95,6 +101,10 @@ public final class ModEntities {
             () -> new DeferredSpawnEggItem(BLIGHTED_SCREAMER, 0xbab5a8, 0xb02010, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_CAPTAIN_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_captain_spawn_egg",
             () -> new DeferredSpawnEggItem(BLIGHTED_CAPTAIN, 0x3d4a2c, 0xb08a2e, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_JUGGERNAUT_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_juggernaut_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLIGHTED_JUGGERNAUT, 0x2c2f33, 0xff5a1e, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_STEED_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_steed_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLIGHTED_STEED, 0x5d5a50, 0xff3a12, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> PARCHED_WALKER_SPAWN_EGG = ModRegistry.ITEMS.register("parched_walker_spawn_egg",
             () -> new DeferredSpawnEggItem(PARCHED_WALKER, 0x8b7b5c, 0xffa21a, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> TATTERED_WALKER_SPAWN_EGG = ModRegistry.ITEMS.register("tattered_walker_spawn_egg",
@@ -127,6 +137,8 @@ public final class ModEntities {
         event.put(BLIGHTED_BLOATER.get(), BlightedKind.BLOATER.attributes().build());
         event.put(BLIGHTED_SCREAMER.get(), BlightedKind.SCREAMER.attributes().build());
         event.put(BLIGHTED_CAPTAIN.get(), BlightedKind.CAPTAIN.attributes().build());
+        event.put(BLIGHTED_JUGGERNAUT.get(), BlightedKind.JUGGERNAUT.attributes().build());
+        event.put(BLIGHTED_STEED.get(), BlightedKind.STEED.attributes().build());
         event.put(PARCHED_WALKER.get(), BlightedKind.PARCHED.attributes().build());
         event.put(TATTERED_WALKER.get(), BlightedKind.TATTERED.attributes().build());
         event.put(FROSTBITTEN_WALKER.get(), BlightedKind.FROSTBITTEN.attributes().build());

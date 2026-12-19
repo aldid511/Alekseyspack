@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alekseyshordes:yarrow"
+    },
+    {
+      "item": "alekseyshordes:medicinal_poppy"
+    },
+    {
+      "item": "minecraft:paper"
+    }
+  ],
+  "result": {
+    "id": "triage:painkillers",
+    "count": 2
+  }
+}
