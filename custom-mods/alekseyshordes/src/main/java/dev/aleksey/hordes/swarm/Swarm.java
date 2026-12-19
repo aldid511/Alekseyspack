@@ -343,6 +343,7 @@ public final class Swarm {
                     Mob walker = mob.getRootVehicle() instanceof Mob mount ? mount : mob;
                     walker.getNavigation().stop();
                     walker.getMoveControl().setWantedPosition(player.getX(), player.getY(), player.getZ(), 1.0);
+                    ChaseUnstick.tick(mob, player);
                 } else if (d <= CHASE_RANGE && !onTrack(mob, s, now, player.getX(), player.getY(), player.getZ()) && route(s, now, budget)) {
                     mob.getNavigation().moveTo(player, 1.0);
                 }
@@ -360,7 +361,11 @@ public final class Swarm {
         if (dist > CHASE_RANGE) return false;
         // Horde night: the Home Block comes first. The player only draws a squad in when close (or when it hit the mob),
         // so gunshots and a far-off player do not pull the horde away from the base.
-        if (dist > 14 && mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)
+        // Hysteresis: a mob already after this player (or hit by them in the last 10 s) keeps chasing out to 28 blocks,
+        // so it does not flip between the player and the Home Block around the 14-block line.
+        boolean committed = mob.getTarget() == player
+                || (mob.getLastHurtByMob() == player && mob.tickCount - mob.getLastHurtByMobTimestamp() < 200);
+        if (dist > (committed ? 28 : 14) && mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)
                 && mob.level() instanceof ServerLevel sl
                 && dev.aleksey.hordes.defense.DefenseRegistry.get(sl.getServer()).nearest(sl, mob.position()).isPresent()) return false;
         if (mob.getTarget() == player && mob.getSensing().hasLineOfSight(player)) return true;
@@ -371,7 +376,7 @@ public final class Swarm {
 
     /** A player who stays near where they were last seen is still heard by mobs nearby (they are holed up). */
     private static boolean heard(SwarmMob s, ServerPlayer player, double dist, long now) {
-        if (dist > 14 && s instanceof Mob m && m.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)) return false;
+        if (dist > (s instanceof Mob mm && mm.getTarget() == player ? 28 : 14) && s instanceof Mob m && m.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)) return false;
         BlockPos known = s.ah$known();
         return s.ah$seenAt() > 0 && now - s.ah$seenAt() <= LOSE_TRACK && known != null && dist <= HEAR_RANGE
                 && player.blockPosition().distManhattan(known) <= HIDING;

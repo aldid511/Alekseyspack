@@ -1,0 +1,49 @@
+package dev.aleksey.hordes.swarm;
+
+import dev.aleksey.hordes.breach.BlockDamage;
+import dev.aleksey.hordes.breach.BreachPathfinder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Idea borrowed from zombie-tactics style mods: a zombie that chases a player but stops making progress (a wall, a
+ * door, a fence between them) breaks the block in the way toward the player instead of standing still. Call this
+ * from the chase branch; it checks the mob's progress every 2 s and hits one blocking block per second.
+ */
+public final class ChaseUnstick {
+    private static final String X = "cu_x", Z = "cu_z", T = "cu_t";
+
+    private ChaseUnstick() {}
+
+    public static void tick(Mob mob, Player player) {
+        if (!(mob.level() instanceof ServerLevel level)) return;
+        double d = mob.distanceTo(player);
+        if (d < 2.5 || d > 20) return;
+        CompoundTag data = mob.getPersistentData();
+        long now = level.getGameTime();
+        if (now - data.getLong(T) < 40) return;
+        double moved = Math.hypot(mob.getX() - data.getDouble(X), mob.getZ() - data.getDouble(Z));
+        data.putLong(T, now);
+        data.putDouble(X, mob.getX());
+        data.putDouble(Z, mob.getZ());
+        if (moved > 0.8) return; // still making progress
+        Vec3 to = player.position().subtract(mob.position());
+        Vec3 dir = new Vec3(to.x, 0, to.z).normalize();
+        double dmg = Math.max(2.0, mob.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        for (double y : new double[] {0.1, 1.1}) {
+            BlockPos ahead = BlockPos.containing(mob.getX() + dir.x * 0.9, mob.getY() + y, mob.getZ() + dir.z * 0.9);
+            if (BreachPathfinder.breakCost(level, ahead) > 0) {
+                mob.getLookControl().setLookAt(Vec3.atCenterOf(ahead));
+                mob.swing(InteractionHand.MAIN_HAND);
+                BlockDamage.hit(level, ahead, (float) (dmg * 4));
+                return;
+            }
+        }
+    }
+}
