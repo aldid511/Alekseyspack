@@ -50,7 +50,16 @@ public final class DefenseHudOverlay {
     private static void renderPanel(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         List<DefenseStatusPayload.Line> lines = HudState.lines();
-        if (hidden(mc) || lines.isEmpty()) return;
+        if (hidden(mc)) return;
+        if (HudState.hordeActive()) {
+            int top = lines.isEmpty() ? g.guiHeight() / 2 : Math.max(4, (g.guiHeight() - (lines.size() * ROW_HEIGHT + 4)) / 2);
+            int ty = Math.max(4, top - 34);
+            g.fill(2, ty - 2, 4 + 112, ty + 30, 0x80000000);
+            g.drawString(mc.font, Component.literal("THE HORDE").withStyle(net.minecraft.ChatFormatting.RED, net.minecraft.ChatFormatting.BOLD), 4, ty, 0xFFFF5555, true);
+            g.drawString(mc.font, "Alive: " + HudState.hordeAlive(), 4, ty + 10, 0xFFE0E0E0, true);
+            g.drawString(mc.font, "Still to spawn: " + HudState.hordeLeft(), 4, ty + 20, 0xFFAAAAAA, true);
+        }
+        if (lines.isEmpty()) return;
         Font font = mc.font;
         // Wide enough that the longest name and its health numbers never overlap.
         int width = MIN_WIDTH;

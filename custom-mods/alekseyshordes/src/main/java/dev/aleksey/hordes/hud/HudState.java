@@ -8,7 +8,20 @@ public final class HudState {
     private static volatile String alertKind = "";
     private static volatile long alertUntil;
 
+    private static volatile boolean hordeActive;
+    private static volatile int hordeAlive, hordeLeft;
+
     private HudState() {}
+
+    static void updateHorde(HordeStatusPayload p) {
+        hordeActive = p.active();
+        hordeAlive = p.alive();
+        hordeLeft = p.left();
+    }
+
+    public static boolean hordeActive() { return hordeActive; }
+    public static int hordeAlive() { return hordeAlive; }
+    public static int hordeLeft() { return hordeLeft; }
 
     public static final long ALERT_MILLIS = 4000;
 
@@ -28,5 +41,6 @@ public final class HudState {
         lines = List.of();
         alertKind = "";
         alertUntil = 0;
+        hordeActive = false;
     }
 }

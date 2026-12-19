@@ -100,6 +100,8 @@ public final class DefenseHud {
         public static void register(RegisterPayloadHandlersEvent event) {
             event.registrar("1").optional().playToClient(DefenseStatusPayload.TYPE, DefenseStatusPayload.CODEC,
                     (payload, context) -> context.enqueueWork(() -> HudState.update(payload)));
+            event.registrar("1").optional().playToClient(HordeStatusPayload.TYPE, HordeStatusPayload.CODEC,
+                    (payload, context) -> context.enqueueWork(() -> HudState.updateHorde(payload)));
         }
     }
 }
