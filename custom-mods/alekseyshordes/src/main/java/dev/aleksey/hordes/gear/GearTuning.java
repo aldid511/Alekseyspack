@@ -31,7 +31,6 @@ public final class GearTuning {
             Map.entry("tacz:deagle_golden", 1),
             Map.entry("tacz:glock_17", 1),
             Map.entry("tacz:hk_mk23", 1),
-            Map.entry("tacz:m1011", 1),
             Map.entry("tacz:m1866", 1),
             Map.entry("tacz:m1897", 1),
             Map.entry("tacz:m1911", 1),
