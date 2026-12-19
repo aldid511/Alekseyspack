@@ -1,5 +1,6 @@
 package dev.aleksey.hordes.breach;
 
+import dev.aleksey.hordes.director.DirectorConfig;
 import dev.aleksey.hordes.defense.DefenseBlockEntity;
 import dev.aleksey.hordes.defense.DefenseRegistry;
 import dev.aleksey.hordes.swarm.Swarm;
@@ -278,16 +279,19 @@ public class BreachGoal extends Goal {
             // Break the next block in the way, standing where we are.
             mob.getNavigation().stop();
             mob.getLookControl().setLookAt(Vec3.atCenterOf(wall));
-            if (mob.position().distanceToSqr(Vec3.atCenterOf(wall)) > 3.5 * 3.5) {
+            if (mob.position().distanceToSqr(Vec3.atCenterOf(wall)) > REACH * REACH) {
                 BlockPos stand = index > 0 ? path.steps().get(index - 1).feet() : mob.blockPosition();
-                moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+                // Spread out along the wall: each mob takes its own slot beside the standing cell, so a crowd hits the
+                // wall block together instead of queuing behind the two zombies that fit in front of it.
+                BlockPos slotted = slotted(level, stand, wall);
+                moveTo(slotted.getX() + 0.5, slotted.getY(), slotted.getZ() + 0.5);
                 trackStuck();
                 return;
             }
             if (now() >= nextHit) {
                 nextHit = now() + HIT_INTERVAL;
                 mob.swing(InteractionHand.MAIN_HAND);
-                BlockDamage.hit(level, wall, attackDamage());
+                BlockDamage.hit(level, wall, attackDamage() * DirectorConfig.blockDamageMult());
             }
             stuckSince = -1;
             return;
@@ -337,7 +341,7 @@ public class BreachGoal extends Goal {
         if (now() >= nextHit) {
             nextHit = now() + HIT_INTERVAL;
             mob.swing(InteractionHand.MAIN_HAND);
-            BlockDamage.hit(level, block, attackDamage());
+            BlockDamage.hit(level, block, attackDamage() * DirectorConfig.blockDamageMult());
         }
     }
 
@@ -425,6 +429,21 @@ public class BreachGoal extends Goal {
             if (BreachPathfinder.breakCost(level, p) != 0) return p;
         }
         return null;
+    }
+
+    /** How far a mob can hit a wall block from (blocks). */
+    private static final double REACH = 4.4;
+
+    /** A standing cell next to {@code stand}, along the wall, chosen by the mob's id; falls back to {@code stand}. */
+    private BlockPos slotted(ServerLevel level, BlockPos stand, BlockPos wall) {
+        int dx = Integer.signum(wall.getX() - stand.getX()), dz = Integer.signum(wall.getZ() - stand.getZ());
+        if (dx != 0 && dz != 0) return stand;
+        int slot = Math.floorMod(mob.getId(), 7) - 3; // -3..3
+        if (slot == 0) return stand;
+        BlockPos c = stand.offset(dz * slot, 0, dx * slot); // perpendicular to the wall direction
+        boolean free = BreachPathfinder.breakCost(level, c) == 0 && BreachPathfinder.breakCost(level, c.above()) == 0
+                && BreachPathfinder.solid(level, c.below());
+        return free && c.distSqr(wall) <= REACH * REACH - 1 ? c : stand;
     }
 
     private float attackDamage() {
