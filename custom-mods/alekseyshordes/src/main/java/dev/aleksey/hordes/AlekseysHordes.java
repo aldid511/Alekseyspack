@@ -14,6 +14,7 @@ public class AlekseysHordes {
 
     public AlekseysHordes(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, WorldConfig.SPEC, "alekseyshordes-world-walkers.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, dev.aleksey.hordes.director.DirectorConfig.SPEC, "alekseyshordes-director.toml");
         ModRegistry.register(modBus);
         ModEntities.register(modBus);
         dev.aleksey.hordes.village.VillageRegistry.register(modBus);
