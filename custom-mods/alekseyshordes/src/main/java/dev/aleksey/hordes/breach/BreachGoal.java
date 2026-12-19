@@ -172,6 +172,8 @@ public class BreachGoal extends Goal {
                     nextHit = now() + HIT_INTERVAL;
                     mob.swing(InteractionHand.MAIN_HAND);
                     be.damage(Math.max(1, Math.round(attackDamage())));
+                    String sq = SquadPlans.squadOf(mob);
+                    if (sq != null && path.complete()) SquadPlans.prove(level, sq, path);
                 }
             } else if (!path.complete() || mob.getNavigation().isDone()) {
                 repathAt = Math.max(repathAt, now() + 100);
@@ -197,6 +199,11 @@ public class BreachGoal extends Goal {
         BreachPath.Step step = path.steps().get(index);
         // Event trigger: a cheap check ten times a second; the route is only re-planned when something changed,
         // here when a block that was open on the route became solid (placed wall, rebuilt gate).
+        // Squad trigger: a squadmate reached the target; its route now has priority, so switch to it.
+        if (plan == null && mob.tickCount % 20 == 0) {
+            String sq = SquadPlans.squadOf(mob);
+            if (sq != null && SquadPlans.hasBetter(level, sq, path)) repathAt = 0;
+        }
         // Another trigger: the nearest defense block changed (a Home Block was placed or fell), checked twice a second.
         if (plan == null && mob.tickCount % 10 == 0 && target != null && SquadPlans.squadOf(mob) == null && !target.equals(nearestTarget(level))) repathAt = 0;
         if (plan == null && mob.tickCount % 2 == 0) {
