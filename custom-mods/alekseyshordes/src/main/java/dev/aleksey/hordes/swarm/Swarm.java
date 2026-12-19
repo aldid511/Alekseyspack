@@ -290,6 +290,15 @@ public final class Swarm {
                 double d = r.dist;
                 SwarmMob s = (SwarmMob) mob;
                 boolean close = d <= CLOSE;
+                if (TargetChoice.homeFirst(mob, player)) {
+                    // Horde night, Home Block first: this player is not this mob's job right now.
+                    if (mob.getTarget() == player) mob.setTarget(null);
+                    s.ah$set(Role.IDLE, 4);
+                    s.ah$setPlan(null);
+                    limitRange(mob, s, 1);
+                    unaware++;
+                    continue;
+                }
                 if (!r.aware && !close) {
                     // Never saw the player, or lost them: its own AI, wandering allowed; it spots the player by sight.
                     unaware++;
