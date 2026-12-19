@@ -76,6 +76,7 @@ public final class GearTuning {
             Map.entry("tacz:hm50b", 3),
             Map.entry("tacz:lonetrail", 3),
             Map.entry("tacz:spr15hb", 3),
+            Map.entry("tacz:m4a1", 3),
             Map.entry("tacz:mk14", 4),
             Map.entry("tacz:scar_h", 4),
             Map.entry("tacz:scar_mk20", 4),
