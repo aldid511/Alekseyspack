@@ -26,17 +26,19 @@ public final class HouseBuilder {
     /**
      * @param worldgen true during chunk generation (uses the worldgen heightmap); false for live placement (scans down
      *                 past logs and leaves so trees do not raise the floor).
-     * @return true when a house was placed. (cx, cz) is the centre; the floor sits at the surface height there.
+     * @return the floor height when a house was placed, or {@link #FAILED}. (cx, cz) is the centre.
      */
-    public static boolean build(LevelAccessor level, int cx, int cz, CrateKind kind, RandomSource rnd, boolean worldgen) {
+    public static final int FAILED = Integer.MIN_VALUE;
+
+    public static int build(LevelAccessor level, int cx, int cz, CrateKind kind, RandomSource rnd, boolean worldgen) {
         int floorY = surface(level, cx, cz, worldgen);
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
                 int x = cx + dx, z = cz + dz;
                 int h = surface(level, x, z, worldgen);
-                if (Math.abs(h - floorY) > 2) return false;
-                if (!level.getFluidState(new BlockPos(x, h, z)).isEmpty()) return false;
-                if (!level.getFluidState(new BlockPos(x, h - 1, z)).isEmpty()) return false;
+                if (Math.abs(h - floorY) > 2) return FAILED;
+                if (!level.getFluidState(new BlockPos(x, h, z)).isEmpty()) return FAILED;
+                if (!level.getFluidState(new BlockPos(x, h - 1, z)).isEmpty()) return FAILED;
             }
         }
 
@@ -93,7 +95,16 @@ public final class HouseBuilder {
             int[] s = spots.remove(rnd.nextInt(spots.size()));
             set(level, cx + s[0], floorY + 1, cz + s[1], crate);
         }
-        return true;
+        return floorY;
+    }
+
+    /** Opens a two-block doorway between the shared walls of a complex, at the given x columns and z. */
+    public static void doorway(LevelAccessor level, int xWest, int xEast, int z, int floorY) {
+        BlockState air = Blocks.AIR.defaultBlockState();
+        for (int y = floorY + 1; y <= floorY + 2; y++) {
+            set(level, xWest, y, z, air);
+            set(level, xEast, y, z, air);
+        }
     }
 
     private static Style style(CrateKind kind, boolean wood) {

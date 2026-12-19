@@ -48,11 +48,16 @@ public class VillageFeature extends Feature<NoneFeatureConfiguration> {
             int z = oz + s[1];
             if (worldgen && !inReach(x, z, chunkX, chunkZ)) continue;
             CrateKind kind = CrateKind.values()[rnd.nextInt(CrateKind.values().length)];
-            if (!HouseBuilder.build(level, x, z, kind, rnd, worldgen)) continue;
+            int floorY = HouseBuilder.build(level, x, z, kind, rnd, worldgen);
+            if (floorY == HouseBuilder.FAILED) continue;
             placed++;
-            if (rnd.nextFloat() < 0.25f && (!worldgen || inReach(x + 7, z, chunkX, chunkZ))
-                    && HouseBuilder.build(level, x + 7, z, kind, rnd, worldgen)) {
-                placed++; // complex: a twin house joined to the first
+            if (rnd.nextFloat() < 0.25f && (!worldgen || inReach(x + 7, z, chunkX, chunkZ))) {
+                int twin = HouseBuilder.build(level, x + 7, z, kind, rnd, worldgen);
+                if (twin != HouseBuilder.FAILED) {
+                    // Complex: knock a doorway through the shared wall (x+3 and x+4) so the two houses are one suite.
+                    HouseBuilder.doorway(level, x + 3, x + 4, z, floorY);
+                    placed++;
+                }
             }
         }
         return placed;
