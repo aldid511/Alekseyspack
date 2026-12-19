@@ -91,7 +91,8 @@ public final class HordeDirector {
             if (day > st.nightDay || tod >= DAWN_TOD) endNight(level, st);
             else {
                 extinguish(level);
-                if (gt % SPAWN_EVERY == 0) { spawnPass(level, st); march(level); }
+                if (gt % SPAWN_EVERY == 0) spawnPass(level, st);
+                if (gt % 20 == 0) march(level);
             }
             return;
         }
@@ -153,13 +154,17 @@ public final class HordeDirector {
     private static void march(ServerLevel level) {
         Map<UUID, BlockPos> teams = teams(level);
         for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde)) {
-            if (z.getTarget() != null || !z.getNavigation().isDone()) continue;
+            net.minecraft.world.entity.LivingEntity tg = z.getTarget();
+            if ((tg != null && z.distanceToSqr(tg) < 20 * 20) || (!z.getNavigation().isDone() && z.getNavigation().getPath() != null
+                    && z.getNavigation().getPath().getNodeCount() > 3 && z.getTarget() != null)) continue;
+            if (tg == null && !z.getNavigation().isDone()) continue;
             BlockPos home = null;
             for (String t : z.getTags()) {
                 if (!t.startsWith(TEAM_PREFIX)) continue;
                 try { home = teams.get(UUID.fromString(t.substring(TEAM_PREFIX.length()))); } catch (IllegalArgumentException ignored) {}
             }
             if (home == null) continue;
+            home = nearestDefense(level, z, home);
             double dx = home.getX() + 0.5 - z.getX(), dz = home.getZ() + 0.5 - z.getZ();
             double dist = Math.sqrt(dx * dx + dz * dz);
             if (dist < 14) continue;
@@ -169,6 +174,20 @@ public final class HordeDirector {
             int wy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz);
             z.getNavigation().moveTo(wx + 0.5, wy, wz + 0.5, 1.0);
         }
+    }
+
+    /** The mob's team defense (Home Block or refractory) closest to it, so every mob is drawn to the nearest one at any range. */
+    private static BlockPos nearestDefense(ServerLevel level, BlightedZombie z, BlockPos fallback) {
+        BlockPos best = fallback;
+        double bd = fallback.distSqr(z.blockPosition());
+        DefenseRegistry reg = DefenseRegistry.get(level.getServer());
+        for (DefenseRegistry.Entry e : reg.entries()) {
+            if (!e.dimension().equals(level.dimension()) || reg.hasLost(e.owner())) continue;
+            if (!z.getTags().contains(TEAM_PREFIX + e.owner())) continue;
+            double d = e.pos().distSqr(z.blockPosition());
+            if (d < bd) { bd = d; best = e.pos(); }
+        }
+        return best;
     }
 
     /** During the night horde mobs must not catch fire from the sun at dusk. */
