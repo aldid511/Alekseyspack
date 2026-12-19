@@ -16,6 +16,7 @@ public class AlekseysHordes {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, WorldConfig.SPEC, "alekseyshordes-world-walkers.toml");
         ModRegistry.register(modBus);
         ModEntities.register(modBus);
+        dev.aleksey.hordes.village.VillageRegistry.register(modBus);
     }
 
     public static ResourceLocation id(String path) {

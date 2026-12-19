@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "kind=medical": {
+      "model": "alekseyshordes:block/supply_crate"
+    },
+    "kind=weapons": {
+      "model": "alekseyshordes:block/supply_crate"
+    },
+    "kind=food": {
+      "model": "alekseyshordes:block/supply_crate"
+    },
+    "kind=utility": {
+      "model": "alekseyshordes:block/supply_crate"
+    }
+  }
+}

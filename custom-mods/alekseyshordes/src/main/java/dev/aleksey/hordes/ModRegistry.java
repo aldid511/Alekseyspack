@@ -87,6 +87,15 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("defense", () -> BlockEntityType.Builder.of(DefenseBlockEntity::new,
                     DEFENSE_BLOCKS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
 
+    public static final DeferredBlock<dev.aleksey.hordes.loot.SupplyCrateBlock> SUPPLY_CRATE =
+            BLOCKS.register("supply_crate", () -> new dev.aleksey.hordes.loot.SupplyCrateBlock(
+                    dev.aleksey.hordes.loot.SupplyCrateBlock.props()));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> SUPPLY_CRATE_ITEM =
+            ITEMS.registerSimpleBlockItem("supply_crate", SUPPLY_CRATE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.aleksey.hordes.loot.SupplyCrateBlockEntity>> SUPPLY_CRATE_BE =
+            BLOCK_ENTITIES.register("supply_crate", () -> BlockEntityType.Builder.of(
+                    dev.aleksey.hordes.loot.SupplyCrateBlockEntity::new, SUPPLY_CRATE.get()).build(null));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.alekseyshordes"))
@@ -94,6 +103,7 @@ public final class ModRegistry {
                     .displayItems((params, out) -> {
                         DEFENSE_ITEMS.values().forEach(i -> out.accept(i.get()));
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
+                        out.accept(SUPPLY_CRATE_ITEM.get());
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_RUNNER_SPAWN_EGG.get());
