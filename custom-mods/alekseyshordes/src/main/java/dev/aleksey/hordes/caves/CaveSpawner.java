@@ -47,7 +47,7 @@ public final class CaveSpawner {
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator() || p.isCreative()) continue;
             BlockPos pp = p.blockPosition();
-            if (pp.getY() >= 48 || level.canSeeSky(pp)) continue;
+            if (CaveScaling.blocksBelowSurface(level, pp) < CaveScaling.MIN_BELOW || level.canSeeSky(pp)) continue;
             int cap = Math.min(10, 4 + week / 2);
             int near = level.getEntitiesOfClass(BlightedZombie.class, new AABB(pp).inflate(64), z -> z.getTags().contains(TAG)).size();
             if (near >= cap) continue;
@@ -65,8 +65,8 @@ public final class CaveSpawner {
             if (!level.getBlockState(pos.below()).isSolidRender(level, pos.below())) continue;
             if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
                     || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) continue;
-            if (level.canSeeSky(pos) || level.getBrightness(LightLayer.BLOCK, pos) > 7) continue;
-            double depth = Math.min(1.0, (48 - pos.getY()) / 108.0);
+            if (level.canSeeSky(pos) || level.getBrightness(LightLayer.BLOCK, pos) > 7 || CaveScaling.blocksBelowSurface(level, pos) < CaveScaling.MIN_BELOW) continue;
+            double depth = Math.min(1.0, CaveScaling.blocksBelowSurface(level, pos) / 100.0);
             if (!(typeFor(week, depth, rnd).create(level) instanceof BlightedZombie mob)) return;
             mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null);
