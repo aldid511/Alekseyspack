@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BIB",
+    "ICI",
+    "BIB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "I": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "C": {
+      "item": "minecraft:netherite_scrap"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:refractory_r6",
+    "count": 1
+  }
+}

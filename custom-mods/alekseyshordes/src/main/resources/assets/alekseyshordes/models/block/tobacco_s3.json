@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "alekseyshordes:block/tobacco_s3"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alekseyshordes:cotton"
+    },
+    {
+      "item": "alekseyshordes:cotton"
+    },
+    {
+      "item": "alekseyshordes:cotton"
+    }
+  ],
+  "result": {
+    "id": "triage:bandage",
+    "count": 1
+  }
+}

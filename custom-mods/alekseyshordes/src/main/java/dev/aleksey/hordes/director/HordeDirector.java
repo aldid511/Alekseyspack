@@ -78,6 +78,7 @@ public final class HordeDirector {
         HordeState st = HordeState.get(server);
         if (burnUntil > gt && gt % PASS_EVERY == 0) burnLeftovers(level);
         if (gt % PASS_EVERY != 0) return;
+        dev.aleksey.hordes.hud.HudState.setHordeServerActive(st.night);
         sendHud(level, st);
         updateAiInfo(level);
         if (!st.enabled) return;
