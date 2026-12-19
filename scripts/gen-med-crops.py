@@ -14,6 +14,11 @@ CROPS = [("cotton", (70, 140, 60), (245, 245, 245)), ("yarrow", (80, 150, 70), (
 MAP = [0, 0, 1, 1, 2, 2, 2, 3]  # age -> stage texture
 
 
+def keep(img, path):
+    """Save a placeholder texture unless real art (scripts/gen-gritty-art.py) is already there."""
+    if not os.path.exists(path): img.save(path)
+
+
 def mk(*p):
     path = os.path.join(*p)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -33,17 +38,17 @@ for cid, leaf, prod in CROPS:
             d.rectangle([x, 15 - height, x + 1, 15], fill=leaf + (255,))
             if stage == 3:
                 d.rectangle([x - 1, 14 - height, x + 2, 16 - height], fill=prod + (255,))
-        im.save(mk(A, "textures", "block", f"{cid}_s{stage}.png"))
+        keep(im, mk(A, "textures", "block", f"{cid}_s{stage}.png"))
         dump({"parent": "minecraft:block/crop", "textures": {"crop": f"alekseyshordes:block/{cid}_s{stage}"}}, A, "models", "block", f"{cid}_s{stage}.json")
     dump({"variants": {f"age={a}": {"model": f"alekseyshordes:block/{cid}_s{MAP[a]}"} for a in range(8)}}, A, "blockstates", f"{cid}_crop.json")
     # seed item and produce item
     seed = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); sd = ImageDraw.Draw(seed)
     for x, y in ((5, 6), (9, 5), (7, 10), (11, 9)):
         sd.rectangle([x, y, x + 1, y + 1], fill=prod + (255,))
-    seed.save(mk(A, "textures", "item", f"{cid}_seeds.png"))
+    keep(seed, mk(A, "textures", "item", f"{cid}_seeds.png"))
     pr = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); pd = ImageDraw.Draw(pr)
     pd.ellipse([4, 4, 12, 12], fill=prod + (255,)); pd.rectangle([7, 2, 8, 5], fill=leaf + (255,))
-    pr.save(mk(A, "textures", "item", f"{cid}.png"))
+    keep(pr, mk(A, "textures", "item", f"{cid}.png"))
     for it in (f"{cid}_seeds", cid):
         dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"alekseyshordes:item/{it}"}}, A, "models", "item", f"{it}.json")
     dump({"type": "minecraft:block", "pools": [
