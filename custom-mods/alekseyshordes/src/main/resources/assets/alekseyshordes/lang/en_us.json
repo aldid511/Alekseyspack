@@ -91,5 +91,7 @@
   "item.alekseyshordes.blighted_captain_spawn_egg": "Blighted Captain Spawn Egg",
   "item.alekseyshordes.gun_repair_kit": "Gun Repair Kit",
   "entity.alekseyshordes.blighted_juggernaut": "Blighted Juggernaut",
-  "item.alekseyshordes.blighted_juggernaut_spawn_egg": "Blighted Juggernaut Spawn Egg"
+  "item.alekseyshordes.blighted_juggernaut_spawn_egg": "Blighted Juggernaut Spawn Egg",
+  "entity.alekseyshordes.blighted_steed": "Blighted Steed",
+  "item.alekseyshordes.blighted_steed_spawn_egg": "Blighted Steed Spawn Egg"
 }

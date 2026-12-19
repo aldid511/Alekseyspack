@@ -405,3 +405,73 @@ MOBS.sodden_walker = s => {
   box(m.head, [8.4, 1.2, 8.4], [-4.2, 7.9, -4.2], patchy(weed, 8));                                // algae cap
   box(m.arms[1], [4.4, 1.2, 4.4], [-2.2, -6, -2.2], patchy(weed, 3));
 };
+
+// ---------------------------------------------------------------------------------------------
+// Blighted steed: a starved horse FUSED with its lancer (one entity). Original design: emaciated hide with ribs showing,
+// bone spine spikes, blight growths, tattered saddle blanket, rider in a rusted pot helmet couching a long lance.
+// Rig-only. Forward is +z. Bones: root, body, leg_{f,b}{r,l}, shin_*, neck, head, jaw, tail, rtorso, rhead, arm_r/fore_r, arm_l/fore_l.
+MOBS.blighted_steed = s => {
+  const root = new THREE.Group(); root.name = 'root'; s.add(root);
+  const HIDE = ['#5d5a50', '#66635a', '#555248', '#6d6a60'];
+  const hide = (b = 0, ribs = false) => (f, W, H, P) => {
+    P.noise(HIDE); for (let i = 0; i < W * H / 5; i++) P.set(P.r() * W, P.r() * H, P.pick(dark(HIDE, 0.7)));
+    if (ribs && (f === 'left' || f === 'right')) for (let x = 4; x < W - 3; x += 3) P.rect(x, 3, 1, H - 7, '#2a2420');
+    if (f === 'top' || f === 'bottom') { /* plain */ } else veins(P, 1);
+    if (b) blightSpots(P, b, true);
+  };
+  // legs hang from the root; body (pivot at the hind hip) can rear up without lifting the hind legs
+  const mkLeg = (name, x, z, front) => {
+    const L = part(root, [x, 20, z]); L.name = 'leg_' + name;
+    box(L, [4, 10, 4], [-2, -10, -2], hide(0));
+    const S = part(L, [0, -10, 0]); S.name = 'shin_' + name;
+    box(S, [3, 8, 3], [-1.5, -8, -1.5], hide(0));
+    box(S, [4.2, 2, 5], [-2.1, -10, -2.6], (f, W, H, P) => { P.noise(['#1d1a17', '#26221e']); });
+  };
+  mkLeg('fr', -4, 9, true); mkLeg('fl', 4, 9, true); mkLeg('br', -4, -9, false); mkLeg('bl', 4, -9, false);
+  const body = part(root, [0, 20, -9]); body.name = 'body';
+  box(body, [12, 12, 26], [-6, -1, -4], hide(2, true));
+  // spine spikes
+  for (let i = 0; i < 5; i++) box(body, [1.5, 5, 1.5], [-0.75, 11, -2 + i * 5], flat(PAL.bone), { rot: [-12, 0, 0] });
+  // saddle blanket: torn tarp
+  box(body, [14, 1, 11], [-7, 10.5, 2], (f, W, H, P) => { P.noise(['#7a1e1a', '#8a2420', '#6a1814']); for (let x = 0; x < W; x++) if (P.r() < .4) P.set(x, H - 1, '#00000000'); });
+  const tail = part(body, [0, 9, -4], [35, 0, 0]); tail.name = 'tail';
+  box(tail, [2.5, 14, 2.5], [-1.25, -14, -1.25], (f, W, H, P) => { P.noise(['#1b1a18', '#22211e', '#2a2824']); for (let y = 0; y < H; y++) if (P.r() < .2) P.set(0, y, '#00000000'); });
+  const neck = part(body, [0, 10, 18], [32, 0, 0]); neck.name = 'neck';
+  box(neck, [6, 17, 7], [-3, 0, -3.5], hide(1));
+  box(neck, [1.5, 12, 1.5], [-0.75, 2, -5.5], (f, W, H, P) => { P.noise(['#1b1a18', '#22211e']); }, { rot: [-8, 0, 0] }); // mane stubble
+  const hh = part(neck, [0, 16, 0], [28, 0, 0]); hh.name = 'head';
+  const horseHead = (f, W, H, P) => {
+    P.noise(HIDE); for (let i = 0; i < W * H / 4; i++) P.set(P.r() * W, P.r() * H, P.pick(dark(HIDE, 0.7)));
+    if (f === 'left' || f === 'right') { P.rect(2, 2, 2, 2, '#0d0c0a'); P.glow(3, 3, '#ff3a12'); P.set(W - 3, 1, '#16120e'); P.set(W - 2, H - 2, PAL.bone[1]); P.set(W - 4, H - 2, PAL.bone[3]); }
+    if (f === 'front') { P.set(1, 2, '#16120e'); P.set(W - 2, 2, '#16120e'); P.rect(0, H - 2, W, 1, '#120a08'); P.set(1, H - 2, PAL.bone[1]); P.set(W - 2, H - 2, PAL.bone[2]); }
+    if (f === 'top') blightSpots(P, 2);
+  };
+  box(hh, [6, 7, 12], [-3, -3.5, -2], horseHead);
+  box(hh, [1.5, 3, 1.5], [-3, 3.5, -1.5], flat(PAL.skinDark)); box(hh, [1.5, 3, 1.5], [1.5, 3.5, -1.5], flat(PAL.skinDark)); // ears
+  const jaw = part(hh, [0, -2, 0]); jaw.name = 'jaw';
+  box(jaw, [5, 2, 10], [-2.5, -2, 0], (f, W, H, P) => { P.noise(HIDE); if (f === 'top') for (let x = 0; x < W; x += 2) P.set(x, 2, PAL.bone[0]); });
+  // fused rider
+  const rt = part(body, [0, 11, 6], [12, 0, 0]); rt.name = 'rtorso';
+  box(rt, [8, 12, 4], [-4, 0, -2], torso({ cloth: PAL.khaki, tears: 3, ribs: 'R', blood: 6, blight: 1, skin: PAL.tan }));
+  box(rt, [8.4, 5, 4.4], [-4.2, 3, -2.2], metal(PAL.steel)); // scrap chest plate
+  const rh = part(rt, [0, 12, 1], [-14, 0, 0]); rh.name = 'rhead';
+  box(rh, [8, 8, 8], [-4, 0, -4], head({ pal: PAL.tan, eye: '#ffb020', eyeY: 3 }));
+  box(rh, [9, 4, 9], [-4.5, 5, -4.5], metal(PAL.steel)); box(rh, [1, 1, 4], [4.5, 7, -2], flat(['#222', '#2a2a2a']));
+  for (const side of [-1, 1]) { // rider legs gripping the flanks
+    const rl = part(body, [side * 6.5, 10, 4]); rl.name = side < 0 ? 'rleg_r' : 'rleg_l';
+    box(rl, [3, 10, 4], [-1.5, -10, -2], (f, W, H, P) => { P.noise(PAL.khaki); P.rect(0, H - 3, W, 3, '#2a2622'); });
+  }
+  for (const side of [-1, 1]) {
+    const A = part(rt, [side * 5.5, 10, 0], [-50, 0, side * -6]); A.name = side < 0 ? 'arm_r' : 'arm_l';
+    box(A, [3, 5, 3], [-1.5, -5, -1.5], arm({ skin: PAL.tan, cloth: PAL.khaki, sleeve: 5 }));
+    const F = part(A, [0, -5, 0], [-20, 0, 0]); F.name = side < 0 ? 'fore_r' : 'fore_l';
+    box(F, [3, 6, 3], [-1.5, -6, -1.5], arm({ skin: PAL.tan, sleeve: 0 }));
+    if (side < 0) { // lance, couched forward
+      const lz = part(F, [0, -5, 0], [-22, 0, 0]);
+      box(lz, [1.6, 44, 1.6], [-0.8, -10, -0.8], flat(['#3b2a1e', '#43301f', '#35261a']));
+      box(lz, [3, 8, 3], [-1.5, 34, -1.5], metal(['#8a8a86', '#7b7b77', '#999993'], false));
+      box(lz, [5, 1, 3], [-2.5, 33, -1.5], flat(PAL.rust));
+    }
+  }
+  return root;
+};

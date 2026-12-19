@@ -552,6 +552,107 @@ def juggernaut():
     )
     return A
 
+
+# ------------------------------------------------------------------ blighted steed (horse fused with a lancer)
+def steed():
+    A = {}
+    fr, fl, br, bl = "leg_fr", "leg_fl", "leg_br", "leg_bl"
+    def legs(fr_a, fl_a, br_a, bl_a, keys):
+        """keys: list of times; *_a lists of (leg, shin) per key."""
+        out = {}
+        for name, a in ((fr, fr_a), (fl, fl_a), (br, br_a), (bl, bl_a)):
+            out[name] = bone(rotation=[(t, (v[0],)) for t, v in zip(keys, a)])
+            out["shin_" + name[4:]] = bone(rotation=[(t, (v[1],)) for t, v in zip(keys, a)])
+        return out
+    A["idle"] = loop(3.0,
+        body=bone(rotation=[(0, (0,)), (1.5, (-1.5,)), (3.0, (0,))]),
+        neck=bone(rotation=[(0, (0,)), (1.0, (-4,)), (2.0, (3,)), (3.0, (0,))]),
+        head=bone(rotation=[(0, (0, 0, 0)), (1.2, (-6, 8, 0)), (2.0, (4, -6, 0)), (3.0, (0, 0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (1.5, (8,)), (3.0, (0,))]),
+        tail=bone(rotation=[(0, (0, 0, 0)), (0.8, (6, 0, 16)), (1.6, (0, 0, -16)), (2.4, (6, 0, 12)), (3.0, (0, 0, 0))]),
+        rtorso=bone(rotation=[(0, (0, 0, 0)), (1.5, (2, 4, 0)), (3.0, (0, 0, 0))]),
+        rhead=bone(rotation=[(0, (0, 0, 0)), (1.0, (3, -12, 0)), (2.2, (-2, 10, 0)), (3.0, (0, 0, 0))]),
+    )
+    W = 1.4  # walk: diagonal pairs, rider sways
+    h = [W/2, W, 3*W/2]
+    A["walk"] = loop(W,
+        root=bone(position=[(0, (0, 0)), (W/4, (0, -0.8)), (W/2, (0, 0)), (3*W/4, (0, -0.8)), (W, (0, 0))]),
+        body=bone(rotation=[(0, (0, 0, 2)), (W/2, (0, 0, -2)), (W, (0, 0, 2))]),
+        neck=bone(rotation=[(0, (4,)), (W/2, (-3,)), (W, (4,))]),
+        head=bone(rotation=[(0, (-3, 0, 0)), (W/2, (3, 0, 0)), (W, (-3, 0, 0))]),
+        tail=bone(rotation=[(0, (0, 0, 10)), (W/2, (0, 0, -10)), (W, (0, 0, 10))]),
+        rtorso=bone(rotation=[(0, (0, 3, 0)), (W/2, (0, -3, 0)), (W, (0, 3, 0))]),
+        leg_fr=bone(rotation=[(0, (-22,)), (W/2, (20,)), (W, (-22,))]), shin_fr=bone(rotation=[(0, (4,)), (W/4, (34,)), (W/2, (6,)), (W, (4,))]),
+        leg_bl=bone(rotation=[(0, (-22,)), (W/2, (20,)), (W, (-22,))]), shin_bl=bone(rotation=[(0, (4,)), (W/4, (30,)), (W/2, (6,)), (W, (4,))]),
+        leg_fl=bone(rotation=[(0, (20,)), (W/2, (-22,)), (W, (20,))]), shin_fl=bone(rotation=[(0, (6,)), (3*W/4, (34,)), (W, (6,))]),
+        leg_br=bone(rotation=[(0, (20,)), (W/2, (-22,)), (W, (20,))]), shin_br=bone(rotation=[(0, (6,)), (3*W/4, (30,)), (W, (6,))]),
+    )
+    R = 0.55  # gallop with the lance couched
+    A["run"] = loop(R,
+        root=bone(position=[(0, (0, 1)), (R/4, (0, 3)), (R/2, (0, 1)), (3*R/4, (0, 3)), (R, (0, 1))]),
+        body=bone(rotation=[(0, (6,)), (R/2, (-6,)), (R, (6,))]),
+        neck=bone(rotation=[(0, (14,)), (R/2, (6,)), (R, (14,))]),
+        head=bone(rotation=[(0, (8, 0, 0)), (R/2, (-2, 0, 0)), (R, (8, 0, 0))]),
+        jaw=bone(rotation=[(0, (22,)), (R, (22,))]),
+        tail=bone(rotation=[(0, (-30, 0, 4)), (R, (-30, 0, 4))]),
+        rtorso=bone(rotation=[(0, (22,)), (R/2, (26,)), (R, (22,))]),
+        rhead=bone(rotation=[(0, (-12,)), (R, (-12,))]),
+        arm_r=bone(rotation=[(0, (-20, 0, 6)), (R, (-20, 0, 6))]),
+        fore_r=bone(rotation=[(0, (-24,)), (R, (-24,))]),
+        leg_fr=bone(rotation=[(0, (-48,)), (R/2, (30,)), (R, (-48,))]), shin_fr=bone(rotation=[(0, (10,)), (R/4, (60,)), (R/2, (30,)), (R, (10,))]),
+        leg_fl=bone(rotation=[(0, (-40,)), (R/2, (36,)), (R, (-40,))]), shin_fl=bone(rotation=[(0, (14,)), (R/4, (64,)), (R/2, (24,)), (R, (14,))]),
+        leg_br=bone(rotation=[(0, (34,)), (R/2, (-44,)), (R, (34,))]), shin_br=bone(rotation=[(0, (40,)), (R/2, (10,)), (3*R/4, (70,)), (R, (40,))]),
+        leg_bl=bone(rotation=[(0, (40,)), (R/2, (-38,)), (R, (40,))]), shin_bl=bone(rotation=[(0, (34,)), (R/2, (12,)), (3*R/4, (66,)), (R, (34,))]),
+    )
+    # Lance thrust from the saddle. Hit at 0.4 s.
+    A["lance"] = once(1.1,
+        rtorso=bone(rotation=[(0, (0, 0)), (0.25, (-6, 22)), (0.4, (26, -6)), (0.7, (22, -4)), (1.1, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.25, (-18, 0, 14)), (0.4, (-45, 0, -6)), (0.7, (-40, 0, -6)), (1.1, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.25, (-40,)), (0.4, (0,)), (1.1, (0,))]),
+        neck=bone(rotation=[(0, (0,)), (0.4, (10,)), (1.1, (0,))]),
+        body=bone(rotation=[(0, (0,)), (0.25, (-3,)), (0.4, (4,)), (1.1, (0,))]),
+        rhead=bone(rotation=[(0, (0,)), (0.4, (-10,)), (1.1, (0,))]),
+    )
+    # Rears and stamps with the front hooves. Hit at 0.6 s.
+    A["trample"] = once(1.3,
+        body=bone(rotation=[(0, (0,)), (0.4, (-30,)), (0.5, (-32,)), (0.6, (6,)), (0.9, (4,)), (1.3, (0,))]),
+        neck=bone(rotation=[(0, (0,)), (0.4, (12,)), (0.6, (14,)), (1.3, (0,))]),
+        head=bone(rotation=[(0, (0,)), (0.4, (-14,)), (0.6, (14,)), (1.3, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.4, (34,)), (0.6, (8,)), (1.3, (0,))]),
+        leg_fr=bone(rotation=[(0, (0,)), (0.4, (-70,)), (0.5, (-74,)), (0.6, (-8,)), (1.3, (0,))]),
+        leg_fl=bone(rotation=[(0, (0,)), (0.4, (-62,)), (0.5, (-68,)), (0.6, (-4,)), (1.3, (0,))]),
+        shin_fr=bone(rotation=[(0, (0,)), (0.4, (60,)), (0.6, (0,)), (1.3, (0,))]),
+        shin_fl=bone(rotation=[(0, (0,)), (0.4, (70,)), (0.6, (0,)), (1.3, (0,))]),
+        rtorso=bone(rotation=[(0, (0,)), (0.4, (28,)), (0.6, (-6,)), (1.3, (0,))]),
+        root=bone(position=[(0, (0, 0)), (0.6, (0, -1)), (1.3, (0, 0))]),
+    )
+    A["alert"] = once(1.2,
+        body=bone(rotation=[(0, (0,)), (0.3, (-18,)), (0.9, (-16,)), (1.2, (0,))]),
+        leg_fr=bone(rotation=[(0, (0,)), (0.3, (-40,)), (0.9, (-40,)), (1.2, (0,))]),
+        leg_fl=bone(rotation=[(0, (0,)), (0.3, (-34,)), (0.9, (-34,)), (1.2, (0,))]),
+        shin_fr=bone(rotation=[(0, (0,)), (0.3, (50,)), (0.9, (50,)), (1.2, (0,))]),
+        shin_fl=bone(rotation=[(0, (0,)), (0.3, (50,)), (0.9, (50,)), (1.2, (0,))]),
+        head=bone(rotation=[(0, (0,)), (0.3, (-20,)), (0.9, (-20,)), (1.2, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.3, (40,)), (0.9, (40,)), (1.2, (0,))]),
+        rtorso=bone(rotation=[(0, (0,)), (0.3, (14,)), (0.9, (14,)), (1.2, (0,))]),
+    )
+    # Horses sleep standing: head hung low, rider slumped, one hind leg rested.
+    L = 4.0
+    slump = loop(L,
+        neck=bone(rotation=[(0, (-30,)), (L / 2, (-33,)), (L, (-30,))]),
+        head=bone(rotation=[(0, (22,)), (L, (22,))]),
+        jaw=bone(rotation=[(0, (14,)), (L, (14,))]),
+        rtorso=bone(rotation=[(0, (30,)), (L / 2, (33,)), (L, (30,))]),
+        rhead=bone(rotation=[(0, (34,)), (L, (34,))]),
+        arm_r=bone(rotation=[(0, (40, 0, 0)), (L, (40, 0, 0))]),
+        arm_l=bone(rotation=[(0, (50, 0, 0)), (L, (50, 0, 0))]),
+        leg_bl=bone(rotation=[(0, (-12,)), (L, (-12,))]), shin_bl=bone(rotation=[(0, (22,)), (L, (22,))]),
+        tail=bone(rotation=[(0, (0, 0, 4)), (L, (0, 0, 4))]),
+    )
+    for k in ("sleep_back", "sleep_face", "sleep_side", "sleep_slumped", "sleep_hunched", "sleep_standing"):
+        A[k] = slump
+    return A
+
 REST = {
     "blighted_walker": dict(hunch=16, arm_r=-50, arm_l=-28, depth=4, shoulder=8, legH=12),
     "blighted_runner": dict(hunch=32, arm_r=-36, arm_l=-36, depth=3, shoulder=6, legH=13),
@@ -562,10 +663,11 @@ REST = {
     "blighted_bloater": dict(hunch=4, arm_r=-10, arm_l=-10, depth=12, shoulder=14, legH=9),
     "blighted_screamer": dict(hunch=-8, arm_r=-8, arm_l=-8, depth=3, shoulder=7, legH=15),
     "blighted_juggernaut": dict(hunch=14, arm_r=-28, arm_l=-40, depth=9, shoulder=16, legH=14),
+    "blighted_steed": dict(hunch=0, arm_r=0, arm_l=0, depth=0, shoulder=0, legH=0),
     "blighted_captain": dict(hunch=4, arm_r=-14, arm_l=-42, depth=5, shoulder=9, legH=12),
 }
 NEW = dict(blighted_armored=armored, blighted_miner=miner, blighted_spitter=spitter, blighted_bloater=bloater,
-           blighted_screamer=screamer, blighted_captain=captain, blighted_juggernaut=juggernaut)
+           blighted_screamer=screamer, blighted_captain=captain, blighted_juggernaut=juggernaut, blighted_steed=steed)
 # World walkers (natural spawns) reuse the Blighted walker animations with an upright rest pose.
 WORLD = ["parched_walker", "tattered_walker", "frostbitten_walker", "sodden_walker"]
 for _n in WORLD:
@@ -575,7 +677,8 @@ if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "exp"
     for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)] + [(n, world_walker) for n in WORLD] + list(NEW.items()):
         A = fn()
-        A.update(sleeps(REST[name]))
+        if name == "blighted_steed": pass
+        else: A.update(sleeps(REST[name]))
         if name in ("blighted_runner", "blighted_screamer", "blighted_juggernaut"):  # no jaw bone
             for a in A.values(): a["bones"].pop("jaw", None)
         write(name, A, out)
