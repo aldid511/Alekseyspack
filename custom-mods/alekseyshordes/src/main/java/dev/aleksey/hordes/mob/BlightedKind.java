@@ -43,6 +43,10 @@ public enum BlightedKind {
     JUGGERNAUT("blighted_juggernaut", 400, 25, 0.17, 12, 1.0, 1.5, 1.1f,
             new Attack("hammer", 16, 30, 0.6f),
             new Attack("shield_bash", 10, 22, 1.4f)),
+    /** H4 cavalry: a starved horse fused with its lancer (one entity). Gallops, lance thrust or rears and tramples. */
+    STEED("blighted_steed", 70, 9, 0.30, 4, 0.4, 0.5, 1.2f,
+            new Attack("lance", 8, 22, 1.0f),
+            new Attack("trample", 12, 26, 0.8f)),
     // World walkers: natural zombie spawns, one look per biome family. Same animations as the Blighted walker but
     // duller: less health and damage, slower, long telegraphed attacks and recovery (about 2 s between swings). Animation times in
     // tools/mob-models/gen_blighted.py world_walker(); hit tick = hit seconds * 20.
