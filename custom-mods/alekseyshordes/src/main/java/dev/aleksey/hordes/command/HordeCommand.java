@@ -41,6 +41,12 @@ public final class HordeCommand {
                             ServerLevel l = c.getSource().getServer().overworld();
                             HordeState st = HordeState.get(l.getServer());
                             if (st.night) { c.getSource().sendFailure(Component.literal("A night is already running.")); return 0; }
+                            // Forced start: make "today" the night day and push the clock to dusk, or the tick would end it at once.
+                            long dt = l.getDayTime();
+                            long day = dt / 24000L;
+                            long tod = dt % 24000L;
+                            st.nightDay = day;
+                            if (tod < 13000L || tod >= 23000L) l.setDayTime(day * 24000L + 13000L);
                             HordeDirector.startNight(l, st);
                             return 1;
                         }))
