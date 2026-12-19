@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alekseyshordes:crate_shell"
+    },
+    {
+      "item": "triage:bandage"
+    },
+    {
+      "item": "triage:bandage"
+    },
+    {
+      "item": "triage:antiseptic"
+    },
+    {
+      "item": "triage:antiseptic"
+    },
+    {
+      "item": "triage:painkillers"
+    },
+    {
+      "item": "triage:painkillers"
+    },
+    {
+      "item": "triage:burn_salve"
+    },
+    {
+      "item": "triage:burn_salve"
+    }
+  ],
+  "result": {
+    "id": "alekseyshordes:medicine_crate",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "doses": 6
+      }
+    }
+  }
+}

@@ -134,5 +134,8 @@
   "item.alekseyshordes.military_h5_helmet": "H5 Riot Helmet",
   "item.alekseyshordes.military_h5_chestplate": "H5 Riot Chestplate",
   "item.alekseyshordes.military_h5_leggings": "H5 Riot Leggings",
-  "item.alekseyshordes.military_h5_boots": "H5 Riot Boots"
+  "item.alekseyshordes.military_h5_boots": "H5 Riot Boots",
+  "block.alekseyshordes.field_hospital": "Field Hospital",
+  "item.alekseyshordes.crate_shell": "Crate Shell",
+  "item.alekseyshordes.medicine_crate": "Medicine Crate"
 }

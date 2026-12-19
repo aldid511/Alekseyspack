@@ -79,5 +79,6 @@ setblock ~8 ~ ~-8 campfire
 setblock ~ ~ ~-8 water_cauldron[level=3]
 setworldspawn ~ ~ ~
 spawnpoint @s ~ ~ ~
+function test_world:fort_stock
 give @s alekseyshordes:home_block
 tellraw @s {"text":"Fort v2 built. Place your Home Block in the keep, then /horde night start. Kits: /hordekit 3 all","color":"green"}

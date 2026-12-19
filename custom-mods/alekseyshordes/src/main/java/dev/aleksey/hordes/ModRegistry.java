@@ -137,6 +137,15 @@ public final class ModRegistry {
         }
     }
 
+    /** Field hospital block, its entity, the crate shell and the medicine crate (carries "doses" in custom data). */
+    public static final DeferredBlock<dev.aleksey.hordes.field.FieldHospitalBlock> FIELD_HOSPITAL = BLOCKS.register("field_hospital",
+            () -> new dev.aleksey.hordes.field.FieldHospitalBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties
+                    .ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK).noOcclusion()));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> FIELD_HOSPITAL_ITEM = ITEMS.registerSimpleBlockItem("field_hospital", FIELD_HOSPITAL);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.aleksey.hordes.field.FieldHospitalEntity>> FIELD_HOSPITAL_BE =
+            BLOCK_ENTITIES.register("field_hospital", () -> BlockEntityType.Builder.of(dev.aleksey.hordes.field.FieldHospitalEntity::new, FIELD_HOSPITAL.get()).build(null));
+    public static final DeferredItem<net.minecraft.world.item.Item> CRATE_SHELL = ITEMS.registerSimpleItem("crate_shell", new net.minecraft.world.item.Item.Properties());
+
     /** Tab 2: kits and the armor each tier equips. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> KIT_TAB = TABS.register("kits",
             () -> CreativeModeTab.builder()
@@ -146,6 +155,8 @@ public final class ModRegistry {
                     .displayItems((params, out) -> {
                         KITS.forEach(i -> out.accept(i.get()));
                         out.accept(PANACEA.get());
+                        out.accept(FIELD_HOSPITAL_ITEM.get());
+                        out.accept(CRATE_SHELL.get());
                         out.accept(DEN_STARTER.get());
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
@@ -194,6 +205,8 @@ public final class ModRegistry {
                         acceptSpecs(params, out, Kits.gunSpecs());
                     })
                     .build());
+
+    public static final DeferredItem<net.minecraft.world.item.Item> MEDICINE_CRATE = ITEMS.registerSimpleItem("medicine_crate", new net.minecraft.world.item.Item.Properties().stacksTo(8));
 
     private ModRegistry() {}
 
