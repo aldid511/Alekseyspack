@@ -320,7 +320,8 @@ public final class Swarm {
                     BlockPos known = s.ah$known();
                     if (known != null) {
                         double toKnown = Math.sqrt(mob.distanceToSqr(known.getX() + 0.5, known.getY(), known.getZ() + 0.5));
-                        if (toKnown > 2 && toKnown <= (night ? CHASE_RANGE : SEARCH_RANGE) && route(s, now, budget)) {
+                        if (toKnown > 2 && toKnown <= (night ? CHASE_RANGE : SEARCH_RANGE)
+                                && !onTrack(mob, s, now, known.getX() + 0.5, known.getY(), known.getZ() + 0.5) && route(s, now, budget)) {
                             mob.getNavigation().moveTo(known.getX() + 0.5, known.getY(), known.getZ() + 0.5, 1.0);
                         }
                     }
@@ -342,7 +343,7 @@ public final class Swarm {
                     Mob walker = mob.getRootVehicle() instanceof Mob mount ? mount : mob;
                     walker.getNavigation().stop();
                     walker.getMoveControl().setWantedPosition(player.getX(), player.getY(), player.getZ(), 1.0);
-                } else if (d <= CHASE_RANGE && route(s, now, budget)) {
+                } else if (d <= CHASE_RANGE && !onTrack(mob, s, now, player.getX(), player.getY(), player.getZ()) && route(s, now, budget)) {
                     mob.getNavigation().moveTo(player, 1.0);
                 }
             }
@@ -379,6 +380,19 @@ public final class Swarm {
     }
 
     /** Spends one route search on this mob, if the pass has one left and the mob has not had one lately. */
+    /**
+     * Event trigger instead of a timer: a mob keeps its current path while that path still ends within 6 blocks of
+     * where it should go. It is re-routed only when the goal moved away, the path ended, or 10 s passed without a
+     * new route (safety net for a mob stuck on a stale path).
+     */
+    private static boolean onTrack(Mob mob, SwarmMob s, long now, double x, double y, double z) {
+        var nav = mob.getNavigation();
+        if (nav.isDone() || nav.getTargetPos() == null || now - s.ah$lastMove() > 200) return false;
+        BlockPos end = nav.getTargetPos();
+        double dx = end.getX() + 0.5 - x, dy = end.getY() - y, dz = end.getZ() + 0.5 - z;
+        return dx * dx + dy * dy + dz * dz < 36;
+    }
+
     private static boolean route(SwarmMob s, long now, int[] budget) {
         if (budget[0] <= 0 || now - s.ah$lastMove() < ROUTE_COOLDOWN) return false;
         budget[0]--;

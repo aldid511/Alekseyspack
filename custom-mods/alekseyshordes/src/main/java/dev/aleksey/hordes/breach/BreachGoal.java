@@ -30,7 +30,7 @@ public class BreachGoal extends Goal {
     /** Mobs further than this from every defense block ignore them. */
     public static final double RANGE = 96;
     private static final int HIT_INTERVAL = 20;
-    private static final int REPATH_INTERVAL = 200;
+    private static final int REPATH_INTERVAL = 1200;
     private static final int STUCK_TICKS = 80;
     /** Least ticks between two vanilla route searches while walking to a far route step. */
     private static final int FAR_MOVE_INTERVAL = 20;
@@ -167,6 +167,17 @@ public class BreachGoal extends Goal {
         }
 
         BreachPath.Step step = path.steps().get(index);
+        // Event trigger: a cheap check ten times a second; the route is only re-planned when something changed,
+        // here when a block that was open on the route became solid (placed wall, rebuilt gate).
+        // Another trigger: the nearest defense block changed (a Home Block was placed or fell), checked twice a second.
+        if (plan == null && mob.tickCount % 10 == 0 && target != null && !target.equals(nearestTarget(level))) repathAt = 0;
+        if (plan == null && mob.tickCount % 2 == 0) {
+            BlockPos f = step.feet();
+            if ((BreachPathfinder.breakCost(level, f) > 0 && !step.breaks().contains(f))
+                    || (BreachPathfinder.breakCost(level, f.above()) > 0 && !step.breaks().contains(f.above()))) {
+                repathAt = 0;
+            }
+        }
         BlockPos wall = firstStanding(level, step);
         if (wall != null) {
             // Riders get off at the wall and break in on foot.
