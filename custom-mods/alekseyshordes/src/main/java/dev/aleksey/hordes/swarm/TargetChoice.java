@@ -33,6 +33,24 @@ public final class TargetChoice {
         if (!preferPlayer(mob, p)) event.setCanceled(true);
     }
 
+    private static final Map<Integer, long[]> OPEN = new HashMap<>(); // mob id -> {valid until tick, 1 if open}
+
+    private static boolean openWay(Mob mob, ServerPlayer player) {
+        long now = mob.level().getGameTime();
+        long[] c = OPEN.get(mob.getId());
+        if (c != null && now < c[0]) return c[1] == 1;
+        if (OPEN.size() > 4000) OPEN.clear();
+        boolean open;
+        if (dev.aleksey.hordes.breach.BreachBudget.tryTake()) {
+            var path = mob.getNavigation().createPath(player, 0);
+            open = path != null && path.canReach();
+        } else {
+            open = mob.hasLineOfSight(player);
+        }
+        OPEN.put(mob.getId(), new long[] {now + 20, open ? 1 : 0});
+        return open;
+    }
+
     /** True when a horde-night mob should ignore this player for now (the Home Block comes first). */
     public static boolean homeFirst(Mob mob, ServerPlayer p) {
         return mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)
@@ -42,7 +60,9 @@ public final class TargetChoice {
 
     public static boolean preferPlayer(Mob mob, ServerPlayer player) {
         if (!(mob.level() instanceof ServerLevel level) || mob.distanceTo(player) > MAX_RANGE) return false;
-        if (mob.distanceTo(player) < 4) return true; // arm's length: fight whoever is right there
+        // Within 10 blocks and nothing in the way (a walkable path exists): attack the player. Checked per mob
+        // once a second at most, with a cheap line-of-sight test when the path-search budget is used up.
+        if (mob.distanceTo(player) < 10 && openWay(mob, player)) return true;
         var home = DefenseRegistry.get(level.getServer()).nearest(level, mob.position());
         if (home.isEmpty()) return true; // no base: players are the only target
         String squad = SquadPlans.squadOf(mob);
