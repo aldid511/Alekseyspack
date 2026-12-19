@@ -155,9 +155,8 @@ public final class HordeDirector {
         Map<UUID, BlockPos> teams = teams(level);
         for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde)) {
             net.minecraft.world.entity.LivingEntity tg = z.getTarget();
-            if ((tg != null && z.distanceToSqr(tg) < 20 * 20) || (!z.getNavigation().isDone() && z.getNavigation().getPath() != null
-                    && z.getNavigation().getPath().getNodeCount() > 3 && z.getTarget() != null)) continue;
-            if (tg == null && !z.getNavigation().isDone()) continue;
+            // never re-issue a path that is still being walked: restarting navigation every second made mobs stutter
+            if ((tg != null && z.distanceToSqr(tg) < 20 * 20) || !z.getNavigation().isDone()) continue;
             BlockPos home = null;
             for (String t : z.getTags()) {
                 if (!t.startsWith(TEAM_PREFIX)) continue;
