@@ -1,0 +1,12 @@
+{
+  "feature": {
+    "type": "alekseyshordes:village",
+    "config": {}
+  },
+  "placement": [
+    {
+      "type": "alekseyshordes:village_spacing",
+      "spacing": 128
+    }
+  ]
+}
