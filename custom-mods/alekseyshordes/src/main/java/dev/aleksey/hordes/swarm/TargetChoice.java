@@ -42,6 +42,7 @@ public final class TargetChoice {
 
     public static boolean preferPlayer(Mob mob, ServerPlayer player) {
         if (!(mob.level() instanceof ServerLevel level) || mob.distanceTo(player) > MAX_RANGE) return false;
+        if (mob.distanceTo(player) < 4) return true; // arm's length: fight whoever is right there
         var home = DefenseRegistry.get(level.getServer()).nearest(level, mob.position());
         if (home.isEmpty()) return true; // no base: players are the only target
         String squad = SquadPlans.squadOf(mob);
