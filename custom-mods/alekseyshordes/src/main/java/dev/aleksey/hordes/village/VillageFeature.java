@@ -1,19 +1,19 @@
 package dev.aleksey.hordes.village;
 
+import com.mojang.serialization.Codec;
 import dev.aleksey.hordes.loot.CrateKind;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import com.mojang.serialization.Codec;
 
 /**
  * Places 1-4 small houses around a spaced village origin. Worldgen may only write about one chunk beyond the chunk
- * being generated, so every house footprint must stay inside that reach or it is skipped.
+ * being generated, so during worldgen every footprint must stay inside that reach or it is skipped.
  */
 public class VillageFeature extends Feature<NoneFeatureConfiguration> {
     /** Nine 13-block grid slots, so neighbouring 9x9 house footprints keep a 4-block gap. */
@@ -26,23 +26,36 @@ public class VillageFeature extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-        WorldGenLevel level = ctx.level();
-        RandomSource rnd = ctx.random();
         BlockPos o = ctx.origin();
-        int chunkX = o.getX() >> 4;
-        int chunkZ = o.getZ() >> 4;
+        return build(ctx.level(), o.getX(), o.getZ(), ctx.random(), true, o.getX() >> 4, o.getZ() >> 4) > 0;
+    }
+
+    /**
+     * Builds a village centred on (ox, oz). Houses are picked from the grid; about one in four houses is a complex,
+     * a second house of the same kind right beside it.
+     *
+     * @param reachChunkX chunk coordinates for the worldgen reach check; pass {@code worldgen=false} to skip it.
+     * @return number of houses placed (complexes count as two).
+     */
+    public static int build(LevelAccessor level, int ox, int oz, RandomSource rnd, boolean worldgen,
+                            int chunkX, int chunkZ) {
         int houses = 1 + rnd.nextInt(3) + (rnd.nextFloat() < 0.5f ? 1 : 0);
         List<int[]> spots = new ArrayList<>(List.of(GRID));
-        boolean any = false;
+        int placed = 0;
         for (int i = 0; i < houses && !spots.isEmpty(); i++) {
             int[] s = spots.remove(rnd.nextInt(spots.size()));
-            int x = o.getX() + s[0];
-            int z = o.getZ() + s[1];
-            if (!inReach(x, z, chunkX, chunkZ)) continue;
+            int x = ox + s[0];
+            int z = oz + s[1];
+            if (worldgen && !inReach(x, z, chunkX, chunkZ)) continue;
             CrateKind kind = CrateKind.values()[rnd.nextInt(CrateKind.values().length)];
-            any |= HouseBuilder.build(level, x, z, kind, rnd);
+            if (!HouseBuilder.build(level, x, z, kind, rnd, worldgen)) continue;
+            placed++;
+            if (rnd.nextFloat() < 0.25f && (!worldgen || inReach(x + 7, z, chunkX, chunkZ))
+                    && HouseBuilder.build(level, x + 7, z, kind, rnd, worldgen)) {
+                placed++; // complex: a twin house joined to the first
+            }
         }
-        return any;
+        return placed;
     }
 
     private static boolean inReach(int x, int z, int chunkX, int chunkZ) {
