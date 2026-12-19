@@ -48,14 +48,16 @@ public class VillageFeature extends Feature<NoneFeatureConfiguration> {
             int z = oz + s[1];
             if (worldgen && !inReach(x, z, chunkX, chunkZ)) continue;
             CrateKind kind = CrateKind.values()[rnd.nextInt(CrateKind.values().length)];
-            int floorY = HouseBuilder.build(level, x, z, kind, rnd, worldgen);
+            boolean complex = rnd.nextFloat() < 0.25f;
+            // Complexes stay on the 9x9 lot so the twin cannot tear down the first house's walls.
+            int floorY = HouseBuilder.build(level, x, z, kind, rnd, worldgen, !complex && rnd.nextBoolean());
             if (floorY == HouseBuilder.FAILED) continue;
             placed++;
-            if (rnd.nextFloat() < 0.25f && (!worldgen || inReach(x + 7, z, chunkX, chunkZ))) {
-                int twin = HouseBuilder.build(level, x + 7, z, kind, rnd, worldgen);
+            if (complex && (!worldgen || inReach(x + 8, z, chunkX, chunkZ))) {
+                int twin = HouseBuilder.build(level, x + 8, z, kind, rnd, worldgen, false);
                 if (twin != HouseBuilder.FAILED) {
-                    // Complex: knock a doorway through the shared wall (x+3 and x+4) so the two houses are one suite.
-                    HouseBuilder.doorway(level, x + 3, x + 4, z, floorY);
+                    // Complex: a breezeway at x+4 joins the two houses (walls at x+3 and x+5).
+                    HouseBuilder.connect(level, x + 3, x + 4, x + 5, z, floorY);
                     placed++;
                 }
             }
@@ -64,7 +66,7 @@ public class VillageFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean inReach(int x, int z, int chunkX, int chunkZ) {
-        return Math.abs(((x - 4) >> 4) - chunkX) <= 1 && Math.abs(((x + 4) >> 4) - chunkX) <= 1
-                && Math.abs(((z - 4) >> 4) - chunkZ) <= 1 && Math.abs(((z + 4) >> 4) - chunkZ) <= 1;
+        return Math.abs(((x - 6) >> 4) - chunkX) <= 1 && Math.abs(((x + 6) >> 4) - chunkX) <= 1
+                && Math.abs(((z - 6) >> 4) - chunkZ) <= 1 && Math.abs(((z + 6) >> 4) - chunkZ) <= 1;
     }
 }
