@@ -167,6 +167,15 @@ public class BreachGoal extends Goal {
         }
 
         BreachPath.Step step = path.steps().get(index);
+        // Event trigger: a cheap check ten times a second; the route is only re-planned when something changed,
+        // here when a block that was open on the route became solid (placed wall, rebuilt gate).
+        if (plan == null && mob.tickCount % 2 == 0) {
+            BlockPos f = step.feet();
+            if ((BreachPathfinder.breakCost(level, f) > 0 && !step.breaks().contains(f))
+                    || (BreachPathfinder.breakCost(level, f.above()) > 0 && !step.breaks().contains(f.above()))) {
+                repathAt = 0;
+            }
+        }
         BlockPos wall = firstStanding(level, step);
         if (wall != null) {
             // Riders get off at the wall and break in on foot.

@@ -102,12 +102,12 @@ public final class Swarm {
     /** A player within this many blocks of where they were last seen is still heard by mobs within HEAR_RANGE. */
     private static final int HIDING = 4;
     private static final double HEAR_RANGE = 24;
-    public static final int FRONT_INTERVAL = 4, SIEGE_INTERVAL = 4, PACK_INTERVAL = 10, SEARCH_INTERVAL = 10,
+    public static final int FRONT_INTERVAL = 4, SIEGE_INTERVAL = 4, PACK_INTERVAL = 20, SEARCH_INTERVAL = 10,
             IDLE_INTERVAL = 20, FAR_INTERVAL = 40;
     /** Ticks between two group passes, and between two breach plans of one group. */
-    public static final int PASS_EVERY = 5, SIEGE_CHECK = 100;
+    public static final int PASS_EVERY = 10, SIEGE_CHECK = 100;
     /** Route searches per pass (all groups), and the least ticks between two for one mob. */
-    private static final int ROUTES_PER_PASS = 8, ROUTE_COOLDOWN = 40;
+    private static final int ROUTES_PER_PASS = 12, ROUTE_COOLDOWN = 60;
     /** Line-of-sight checks per pass (all groups), nearest mobs first. */
     private static final int SIGHT_CHECKS_PER_PASS = 256;
 
