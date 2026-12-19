@@ -47,6 +47,9 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     private static final EntityDataAccessor<Byte> SLEEP = SynchedEntityData.defineId(BlightedZombie.class, EntityDataSerializers.BYTE);
     private static final String[] SLEEP_ANIMS = {"sleep_back", "sleep_face", "sleep_side", "sleep_slumped", "sleep_hunched", "sleep_standing"};
 
+    /** H tier of a world walker (0-5), synced for the info overlay. Stat ladder: +25% health, +15% damage, +1 armor per tier. */
+    private static final EntityDataAccessor<Byte> TIER = SynchedEntityData.defineId(BlightedZombie.class, EntityDataSerializers.BYTE);
+
     private final BlightedKind kind;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final RawAnimation idle, walk, run;
@@ -71,6 +74,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(SLEEP, (byte) 0);
+        builder.define(TIER, (byte) 0);
     }
 
     @Override
@@ -89,6 +93,34 @@ public class BlightedZombie extends Zombie implements GeoEntity {
             case SleepPayload.WAKING -> (byte) (11 + pose);
             default -> 0;
         };
+    }
+
+    public int worldTier() {
+        return entityData.get(TIER);
+    }
+
+    /** Sets the H tier once at spawn and applies its stat ladder (permanent modifiers, saved with the mob). */
+    public void setWorldTier(int tier) {
+        entityData.set(TIER, (byte) tier);
+        if (tier <= 0) return;
+        multiply(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, dev.aleksey.hordes.AlekseysHordes.id("tier_health"), 1.0 + 0.25 * tier);
+        multiply(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, dev.aleksey.hordes.AlekseysHordes.id("tier_damage"), 1.0 + 0.15 * tier);
+        var armor = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        if (armor != null) armor.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                dev.aleksey.hordes.AlekseysHordes.id("tier_armor"), tier, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        setHealth(getMaxHealth());
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putByte("WorldTier", entityData.get(TIER));
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        entityData.set(TIER, tag.getByte("WorldTier"));
     }
 
     public BlightedKind kind() {

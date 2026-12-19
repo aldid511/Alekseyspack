@@ -39,6 +39,23 @@ public final class WorldWalkers {
         return ModEntities.TATTERED_WALKER.get();
     }
 
+    /**
+     * H tier of a natural spawn. Over the week the mix slides from mostly last night's tier to tonight's:
+     * the share of tonight's tier goes 1:100 on the day after a horde night up to 100:1, and on the day before the
+     * next horde night it is 100%.
+     */
+    static int pickTier(net.minecraft.server.level.ServerLevel level) {
+        var st = dev.aleksey.hordes.director.HordeState.get(level.getServer());
+        int now = dev.aleksey.hordes.director.NightPlan.tier(st.week);
+        int prev = dev.aleksey.hordes.director.NightPlan.tier(Math.max(1, st.week - 1));
+        if (now == prev) return now;
+        long d = level.getDayTime() / 24000L - (st.nightDay - dev.aleksey.hordes.director.HordeState.DAYS_PER_WEEK);
+        if (d >= dev.aleksey.hordes.director.HordeState.DAYS_PER_WEEK - 1) return now;
+        double p = Math.max(0, d) / (double) (dev.aleksey.hordes.director.HordeState.DAYS_PER_WEEK - 1);
+        double wNew = Math.pow(100, p), wOld = Math.pow(100, 1 - p);
+        return level.getRandom().nextDouble() < wNew / (wNew + wOld) ? now : prev;
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onFinalize(FinalizeSpawnEvent event) {
         if (!dev.aleksey.hordes.WorldConfig.REPLACE_NATURAL.get()) return;
@@ -52,6 +69,7 @@ public final class WorldWalkers {
         if (walker == null) return;
         walker.moveTo(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), 0);
         walker.finalizeSpawn(level, event.getDifficulty(), spawn, null);
+        walker.setWorldTier(pickTier(level.getLevel()));
         level.addFreshEntity(walker);
         event.setSpawnCancelled(true);
     }

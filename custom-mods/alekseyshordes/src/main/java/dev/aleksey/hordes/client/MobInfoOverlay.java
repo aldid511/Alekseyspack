@@ -36,7 +36,7 @@ public final class MobInfoOverlay {
         if (!(e instanceof BlightedZombie z) || !z.isAlive()) return;
         MobInfo.Info info = MobInfo.of(z.kind());
         List<String> lines = new ArrayList<>();
-        lines.add(info.type() + "  (H" + info.tier() + ", " + cap(info.cls().name()) + ")");
+        lines.add(info.type() + "  (H" + (z.kind().world() ? z.worldTier() : info.tier()) + ", " + cap(info.cls().name()) + ")");
         lines.add(String.format(Locale.ROOT, "HP %.0f / %.0f", z.getHealth(), z.getMaxHealth()));
         lines.add(String.format(Locale.ROOT, "Armor %.0f   Attack %.1f", z.getAttributeValue(Attributes.ARMOR), z.getAttributeValue(Attributes.ATTACK_DAMAGE)));
         if (z.kind().world()) {
