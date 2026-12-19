@@ -113,7 +113,10 @@ public final class CrateLoot {
             String spec = "tacz:modern_kinetic_gun[custom_data={GunId:\"tacz:" + gun[0] + "\",GunFireMode:\""
                     + gun[1] + "\",GunCurrentAmmoCount:" + gun[2] + ",HasBulletInBarrel:1b" + nbt + "}]";
             ItemStack g = Kits.parse(reg, spec, 1);
-            if (!g.isEmpty()) out.add(g);
+            if (!g.isEmpty()) {
+                dev.aleksey.hordes.gun.GunDurability.wear(g, rnd); // guns spawn worn
+                out.add(g);
+            }
         }
     }
 }
