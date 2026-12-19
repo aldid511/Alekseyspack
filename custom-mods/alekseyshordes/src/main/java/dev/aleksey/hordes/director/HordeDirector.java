@@ -280,10 +280,11 @@ public final class HordeDirector {
         }
         if (center == null) return 0;
         int spawned = 0;
+        String squad = dev.aleksey.hordes.breach.SquadPlans.PREFIX + Long.toHexString(rnd.nextLong());
         for (int i = 0; i < size; i++) {
             BlockPos p = ground(level, center.getX() + rnd.nextInt(7) - 3, center.getZ() + rnd.nextInt(7) - 3);
             if (p == null) p = center;
-            if (spawnMob(level, st, team, p, rnd)) spawned++;
+            if (spawnMob(level, st, team, p, rnd, squad)) spawned++;
         }
         return spawned;
     }
@@ -302,7 +303,7 @@ public final class HordeDirector {
         return pos;
     }
 
-    private static boolean spawnMob(ServerLevel level, HordeState st, UUID team, BlockPos pos, RandomSource rnd) {
+    private static boolean spawnMob(ServerLevel level, HordeState st, UUID team, BlockPos pos, RandomSource rnd, String squad) {
         NightPlan.HordeClass cls = NightPlan.pick(st.week, rnd.nextInt(100));
         EntityType<?> type = typeFor(cls, NightPlan.tier(st.week), rnd);
         if (!(type.create(level) instanceof BlightedZombie mob)) return false;
@@ -312,6 +313,7 @@ public final class HordeDirector {
         mob.addTag(TAG);
         if (DirectorConfig.glow()) mob.setGlowingTag(true);
         mob.addTag(TEAM_PREFIX + team);
+        if (squad != null) mob.addTag(squad);
         mob.getPersistentData().putInt(WEEK_KEY, st.week);
         applyDrift(mob, st.week);
         level.addFreshEntity(mob);

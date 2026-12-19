@@ -128,11 +128,24 @@ public class BreachGoal extends Goal {
             if (nearest == null) { target = null; return; }
             boolean climbs = BreachPathfinder.fitsLadder(body());
             // Routes shared through the cache may use ladders, so wide mobs (brutes) search on their own.
-            BreachPath shared = climbs ? RouteCache.find(level, body().blockPosition(), nearest) : null;
+            String squad = climbs ? SquadPlans.squadOf(mob) : null;
+            BreachPath shared = null;
+            if (squad != null) {
+                // Squad brain: join the leader's route and target; if its target is gone, plan anew.
+                BreachPath sp = SquadPlans.get(level, squad);
+                if (sp != null && level.getBlockEntity(sp.target()) instanceof DefenseBlockEntity) {
+                    shared = sp;
+                    nearest = sp.target();
+                } else if (sp != null) {
+                    SquadPlans.drop(level, squad);
+                }
+            }
+            if (shared == null && climbs) shared = RouteCache.find(level, body().blockPosition(), nearest);
             if (shared == null) {
                 if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
                 shared = BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs);
                 if (climbs) RouteCache.put(level, shared);
+                if (squad != null) SquadPlans.put(level, squad, shared);
                 index = 0;
             } else {
                 index = Math.max(0, RouteCache.nearestStep(shared, body().blockPosition()));
@@ -185,7 +198,7 @@ public class BreachGoal extends Goal {
         // Event trigger: a cheap check ten times a second; the route is only re-planned when something changed,
         // here when a block that was open on the route became solid (placed wall, rebuilt gate).
         // Another trigger: the nearest defense block changed (a Home Block was placed or fell), checked twice a second.
-        if (plan == null && mob.tickCount % 10 == 0 && target != null && !target.equals(nearestTarget(level))) repathAt = 0;
+        if (plan == null && mob.tickCount % 10 == 0 && target != null && SquadPlans.squadOf(mob) == null && !target.equals(nearestTarget(level))) repathAt = 0;
         if (plan == null && mob.tickCount % 2 == 0) {
             BlockPos f = step.feet();
             if ((BreachPathfinder.breakCost(level, f) > 0 && !step.breaks().contains(f))
