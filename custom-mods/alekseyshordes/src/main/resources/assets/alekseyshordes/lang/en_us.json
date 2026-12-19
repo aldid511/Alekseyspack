@@ -90,5 +90,7 @@
   "entity.alekseyshordes.blighted_captain": "Blighted Captain",
   "item.alekseyshordes.blighted_captain_spawn_egg": "Blighted Captain Spawn Egg",
   "item.alekseyshordes.gun_repair_kit": "Gun Repair Kit",
-  "effect.alekseyshordes.infection": "Infection"
+  "effect.alekseyshordes.infection": "Infection",
+  "item.alekseyshordes.vodka": "Vodka",
+  "item.alekseyshordes.cigarette": "Cigarette"
 }

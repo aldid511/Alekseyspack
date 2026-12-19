@@ -102,6 +102,8 @@ public final class DefenseHud {
                     (payload, context) -> context.enqueueWork(() -> HudState.update(payload)));
             event.registrar("1").optional().playToClient(HordeStatusPayload.TYPE, HordeStatusPayload.CODEC,
                     (payload, context) -> context.enqueueWork(() -> HudState.updateHorde(payload)));
+            event.registrar("1").optional().playToClient(StressPayload.TYPE, StressPayload.CODEC,
+                    (payload, context) -> context.enqueueWork(() -> HudState.updateStress(payload)));
         }
     }
 }

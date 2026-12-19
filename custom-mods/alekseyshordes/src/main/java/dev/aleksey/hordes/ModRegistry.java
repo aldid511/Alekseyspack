@@ -163,6 +163,8 @@ public final class ModRegistry {
                         java.util.List<String> l = new java.util.ArrayList<>();
                         for (String m : Kits.MEDS) l.add("triage:" + m);
                         out.accept(PANACEA.get());
+                        out.accept(VODKA.get());
+                        out.accept(CIGARETTE.get());
                         acceptSpecs(params, out, l);
                     })
                     .build());
@@ -182,6 +184,14 @@ public final class ModRegistry {
                         acceptSpecs(params, out, Kits.gunSpecs());
                     })
                     .build());
+
+    /** Stress relievers: vodka (-25, woozy) and cigarettes (-10, tiny sting). Draft numbers. */
+    public static final DeferredItem<dev.aleksey.hordes.stress.StressItem> VODKA = ITEMS.register("vodka",
+            () -> new dev.aleksey.hordes.stress.StressItem(new net.minecraft.world.item.Item.Properties().stacksTo(8), 25f, 32,
+                    net.minecraft.world.item.UseAnim.DRINK, new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, 200, 0)));
+    public static final DeferredItem<dev.aleksey.hordes.stress.StressItem> CIGARETTE = ITEMS.register("cigarette",
+            () -> new dev.aleksey.hordes.stress.StressItem(new net.minecraft.world.item.Item.Properties().stacksTo(20), 10f, 40,
+                    net.minecraft.world.item.UseAnim.EAT, new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 20, 0)));
 
     private ModRegistry() {}
 
