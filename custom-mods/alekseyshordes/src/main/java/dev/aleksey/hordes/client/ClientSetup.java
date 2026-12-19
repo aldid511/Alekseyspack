@@ -18,5 +18,9 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.BLIGHTED_WALKER.get(), ctx -> new BlightedRenderer(ctx, "blighted_walker", 0.5f));
         event.registerEntityRenderer(ModEntities.BLIGHTED_RUNNER.get(), ctx -> new BlightedRenderer(ctx, "blighted_runner", 0.45f));
         event.registerEntityRenderer(ModEntities.BLIGHTED_BRUTE.get(), ctx -> new BlightedRenderer(ctx, "blighted_brute", 0.9f));
+        event.registerEntityRenderer(ModEntities.PARCHED_WALKER.get(), ctx -> new BlightedRenderer(ctx, "parched_walker", 0.5f));
+        event.registerEntityRenderer(ModEntities.TATTERED_WALKER.get(), ctx -> new BlightedRenderer(ctx, "tattered_walker", 0.5f));
+        event.registerEntityRenderer(ModEntities.FROSTBITTEN_WALKER.get(), ctx -> new BlightedRenderer(ctx, "frostbitten_walker", 0.5f));
+        event.registerEntityRenderer(ModEntities.SODDEN_WALKER.get(), ctx -> new BlightedRenderer(ctx, "sodden_walker", 0.5f));
     }
 }

@@ -12,7 +12,8 @@ import net.neoforged.fml.common.Mod;
 public class AlekseysHordes {
     public static final String MODID = "alekseyshordes";
 
-    public AlekseysHordes(IEventBus modBus) {
+    public AlekseysHordes(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, WorldConfig.SPEC, "alekseyshordes-world-walkers.toml");
         ModRegistry.register(modBus);
         ModEntities.register(modBus);
     }

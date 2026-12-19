@@ -109,7 +109,11 @@ public final class SleepRender {
         ps.mulPose(Axis.YP.rotationDegrees(-yaw));          // into the mob's own frame: facing +Z
         float sway = Mth.sin(time * 0.05f + e.getId()) * 3f;
         boolean spider = e instanceof Spider;
-        switch (info.pose) {
+        // Zombies (and husks, drowned, villagers) sleep standing up, head down: a forward bow at the waist.
+        if (e instanceof Zombie && !info.pose.lying()) {
+            ps.mulPose(Axis.XP.rotationDegrees(38f * f + jitter * 0.3f));
+            ps.mulPose(Axis.ZP.rotationDegrees(sway * 0.5f * f));
+        } else switch (info.pose) {
             case LYING_BACK -> {
                 if (spider) {
                     ps.translate(0, e.getBbHeight() * f, 0);

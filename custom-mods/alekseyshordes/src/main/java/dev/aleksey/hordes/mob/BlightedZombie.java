@@ -47,6 +47,9 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     private static final EntityDataAccessor<Byte> SLEEP = SynchedEntityData.defineId(BlightedZombie.class, EntityDataSerializers.BYTE);
     private static final String[] SLEEP_ANIMS = {"sleep_back", "sleep_face", "sleep_side", "sleep_slumped", "sleep_hunched", "sleep_standing"};
 
+    /** H tier of a world walker (0-5), synced for the info overlay. Stat ladder: +25% health, +15% damage, +1 armor per tier. */
+    private static final EntityDataAccessor<Byte> TIER = SynchedEntityData.defineId(BlightedZombie.class, EntityDataSerializers.BYTE);
+
     private final BlightedKind kind;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final RawAnimation idle, walk, run;
@@ -55,6 +58,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     @Nullable private LivingEntity attackTarget;
     @Nullable private BlightedKind.Attack attack;
     private int attackTicks;
+    private int attackEnd;
     private int alertCooldown;
 
     public BlightedZombie(EntityType<? extends Zombie> type, Level level, BlightedKind kind) {
@@ -70,6 +74,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(SLEEP, (byte) 0);
+        builder.define(TIER, (byte) 0);
     }
 
     @Override
@@ -90,6 +95,34 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         };
     }
 
+    public int worldTier() {
+        return entityData.get(TIER);
+    }
+
+    /** Sets the H tier once at spawn and applies its stat ladder (permanent modifiers, saved with the mob). */
+    public void setWorldTier(int tier) {
+        entityData.set(TIER, (byte) tier);
+        if (tier <= 0) return;
+        multiply(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, dev.aleksey.hordes.AlekseysHordes.id("tier_health"), 1.0 + 0.25 * tier);
+        multiply(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, dev.aleksey.hordes.AlekseysHordes.id("tier_damage"), 1.0 + 0.15 * tier);
+        var armor = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        if (armor != null) armor.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                dev.aleksey.hordes.AlekseysHordes.id("tier_armor"), tier, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        setHealth(getMaxHealth());
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putByte("WorldTier", entityData.get(TIER));
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        entityData.set(TIER, tag.getByte("WorldTier"));
+    }
+
     public BlightedKind kind() {
         return kind;
     }
@@ -108,6 +141,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         attack = all[getRandom().nextInt(all.length)];
         attackTarget = living;
         attackTicks = 0;
+        attackEnd = kind.world() ? Math.round(attack.length() * dev.aleksey.hordes.WorldConfig.ATTACK_RECOVERY_MULT.get().floatValue()) : attack.length();
         triggerAnim("actions", attack.anim());
         return true;
     }
@@ -129,7 +163,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
                 t.hurtMarked = true;
             }
         }
-        if (attackTicks >= attack.length()) {
+        if (attackTicks >= attackEnd) {
             attack = null;
             attackTarget = null;
         }
@@ -150,6 +184,34 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         }
     }
 
+    private static final net.minecraft.resources.ResourceLocation CONFIG_HEALTH = dev.aleksey.hordes.AlekseysHordes.id("config_health");
+    private static final net.minecraft.resources.ResourceLocation CONFIG_DAMAGE = dev.aleksey.hordes.AlekseysHordes.id("config_damage");
+    private static final net.minecraft.resources.ResourceLocation CONFIG_SPEED = dev.aleksey.hordes.AlekseysHordes.id("config_speed");
+
+    /** Applies the world walker config multipliers once at spawn (saved with the mob as permanent modifiers). */
+    private void applyConfig() {
+        multiply(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, CONFIG_HEALTH, dev.aleksey.hordes.WorldConfig.HEALTH_MULT.get());
+        multiply(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, CONFIG_DAMAGE, dev.aleksey.hordes.WorldConfig.DAMAGE_MULT.get());
+        multiply(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, CONFIG_SPEED, dev.aleksey.hordes.WorldConfig.SPEED_MULT.get());
+        setHealth(getMaxHealth());
+    }
+
+    private void multiply(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr,
+            net.minecraft.resources.ResourceLocation id, double mult) {
+        var inst = getAttribute(attr);
+        if (inst == null || mult == 1.0 || inst.hasModifier(id)) return;
+        inst.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, mult - 1.0,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    /** Hit reaction flinch (world walkers only; the Blighted models have no hurt animation). */
+    @Override
+    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        boolean hit = super.hurt(source, amount);
+        if (hit && kind.world() && !level().isClientSide && attack == null && isAlive() && getRandom().nextFloat() < 0.5f) triggerAnim("actions", "hurt");
+        return hit;
+    }
+
     // ---------------------------------------------------------------- vanilla zombie behaviour we drop
 
     @Override
@@ -166,9 +228,37 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
     }
 
+    /** Blighted mobs never burn; world walkers burn at dawn like zombies, except the husk-like parched walker. */
     @Override
     protected boolean isSunSensitive() {
-        return false;
+        return kind.world() && kind != BlightedKind.PARCHED;
+    }
+
+    private static final net.minecraft.resources.ResourceLocation WEEK_HEALTH = dev.aleksey.hordes.AlekseysHordes.id("week_health");
+    private static final net.minecraft.resources.ResourceLocation WEEK_DAMAGE = dev.aleksey.hordes.AlekseysHordes.id("week_damage");
+
+    /** World walkers get slightly stronger each week of world time: health +10% per week, damage +4% per week (cap +60%). */
+    @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
+            DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType type,
+            @Nullable net.minecraft.world.entity.SpawnGroupData data) {
+        net.minecraft.world.entity.SpawnGroupData result = super.finalizeSpawn(level, difficulty, type, data);
+        if (kind.world()) {
+            applyConfig();
+            long week = level.getLevel().getDayTime() / 24000L / 7L;
+            var hp = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+            var dmg = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            if (hp != null && week > 0 && !hp.hasModifier(WEEK_HEALTH)) {
+                hp.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(WEEK_HEALTH, dev.aleksey.hordes.WorldConfig.WEEK_HEALTH.get() * week,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                setHealth(getMaxHealth());
+            }
+            if (dmg != null && week > 0 && !dmg.hasModifier(WEEK_DAMAGE)) {
+                dmg.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(WEEK_DAMAGE, Math.min(dev.aleksey.hordes.WorldConfig.DAMAGE_CAP.get(), dev.aleksey.hordes.WorldConfig.WEEK_DAMAGE.get() * week),
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
+        }
+        return result;
     }
 
     @Override
@@ -219,6 +309,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         }));
         AnimationController<BlightedZombie> actions = new AnimationController<>(this, "actions", 2, state -> PlayState.STOP);
         for (BlightedKind.Attack a : kind.attacks) actions.triggerableAnim(a.anim(), RawAnimation.begin().thenPlay(anim(a.anim())));
+        if (kind.world()) actions.triggerableAnim("hurt", RawAnimation.begin().thenPlay(anim("hurt")));
         actions.triggerableAnim("alert", RawAnimation.begin().thenPlay(anim("alert")));
         controllers.add(actions);
     }
