@@ -9,6 +9,7 @@ public final class DirectorConfig {
     private static final ModConfigSpec.IntValue SAFE_RADIUS;
     private static final ModConfigSpec.IntValue MAX_SPAWNS_PER_PASS;
     private static final ModConfigSpec.BooleanValue GLOW;
+    private static final ModConfigSpec.DoubleValue DEFENSE_DAMAGE;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -16,6 +17,7 @@ public final class DirectorConfig {
         SAFE_RADIUS = b.comment("No horde mob spawns within this many blocks of a Home Block or refractory").defineInRange("safeRadius", 64, 16, 128);
         MAX_SPAWNS_PER_PASS = b.comment("Squads (spawn events) per spawn pass, per team").defineInRange("squadsPerPass", 5, 1, 20);
         GLOW = b.comment("Highlight horde mobs with the glowing outline").define("glow", true);
+        DEFENSE_DAMAGE = b.comment("Multiplier on all damage to Home Blocks and refractories. 1 = normal, 0 = invulnerable (for tests)").defineInRange("defenseDamage", 1.0, 0.0, 10.0);
         SPEC = b.build();
     }
 
@@ -24,5 +26,6 @@ public final class DirectorConfig {
     public static int liveCap() { return SPEC.isLoaded() ? LIVE_CAP.get() : 100; }
     public static int safeRadius() { return SPEC.isLoaded() ? SAFE_RADIUS.get() : 64; }
     public static int squadsPerPass() { return SPEC.isLoaded() ? MAX_SPAWNS_PER_PASS.get() : 5; }
+    public static double defenseDamage() { return SPEC.isLoaded() ? DEFENSE_DAMAGE.get() : 1.0; }
     public static boolean glow() { return !SPEC.isLoaded() || GLOW.get(); }
 }
