@@ -340,6 +340,12 @@ public final class HordeDirector {
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
         mob.setPersistenceRequired();
         mob.addTag(TAG);
+        var follow = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+        if (follow != null && follow.getValue() < 110) {
+            follow.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                    AlekseysHordes.id("horde_follow"), 110 - follow.getValue(),
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        }
         if (DirectorConfig.glow()) mob.setGlowingTag(true);
         mob.addTag(TEAM_PREFIX + team);
         if (squad != null) mob.addTag(squad);

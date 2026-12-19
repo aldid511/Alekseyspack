@@ -7,7 +7,7 @@ public final class BreachBudget {
 
     private BreachBudget() {}
 
-    static boolean tryTake() {
+    public static boolean tryTake() {
         if (used >= PER_TICK) return false;
         used++;
         return true;
