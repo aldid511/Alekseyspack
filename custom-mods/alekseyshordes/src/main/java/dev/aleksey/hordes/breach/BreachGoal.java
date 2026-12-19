@@ -113,6 +113,8 @@ public class BreachGoal extends Goal {
     @Override
     public void tick() {
         ServerLevel level = (ServerLevel) mob.level();
+        CrowdControl.tick(mob, target);
+        if (CrowdControl.yielding(mob)) return;
         if (climber) {
             tickClimber(level);
             return;
