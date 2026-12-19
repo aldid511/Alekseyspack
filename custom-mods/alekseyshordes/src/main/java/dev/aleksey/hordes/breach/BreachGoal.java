@@ -94,6 +94,18 @@ public class BreachGoal extends Goal {
         lastPos = mob.position();
     }
 
+    /** Ticks between wall hits: brutes swing slowly, runners and screamers fast. */
+    private int wallInterval() {
+        if (mob instanceof dev.aleksey.hordes.mob.BlightedZombie bz) {
+            switch (bz.kind()) {
+                case BRUTE: return 32;
+                case RUNNER: case SCREAMER: return 12;
+                default: break;
+            }
+        }
+        return HIT_INTERVAL;
+    }
+
     private long now() {
         return mob.level().getGameTime();
     }
@@ -113,6 +125,8 @@ public class BreachGoal extends Goal {
     @Override
     public void tick() {
         ServerLevel level = (ServerLevel) mob.level();
+        CrowdControl.tick(mob, target);
+        if (CrowdControl.yielding(mob)) return;
         if (climber) {
             tickClimber(level);
             return;
@@ -289,9 +303,21 @@ public class BreachGoal extends Goal {
                 return;
             }
             if (now() >= nextHit) {
-                nextHit = now() + HIT_INTERVAL;
+                nextHit = now() + wallInterval();
                 mob.swing(InteractionHand.MAIN_HAND);
-                BlockDamage.hit(level, wall, (float) (attackDamage() * DirectorConfig.blockDamageMult()));
+                float dmg = (float) (attackDamage() * DirectorConfig.blockDamageMult());
+                BlockDamage.hit(level, wall, dmg);
+                if (mob instanceof dev.aleksey.hordes.mob.BlightedZombie bz && bz.kind() == dev.aleksey.hordes.mob.BlightedKind.BRUTE) {
+                    // Brutes smash an area: the blocks around the one they hit take 60%, in the wall's plane.
+                    boolean alongX = Math.abs(wall.getX() + 0.5 - mob.getX()) > Math.abs(wall.getZ() + 0.5 - mob.getZ());
+                    for (int dy = -1; dy <= 1; dy++) {
+                        for (int dh = -1; dh <= 1; dh++) {
+                            if (dy == 0 && dh == 0) continue;
+                            BlockPos q = alongX ? wall.offset(0, dy, dh) : wall.offset(dh, dy, 0);
+                            if (BreachPathfinder.breakCost(level, q) > 0) BlockDamage.hit(level, q, dmg * 0.6f);
+                        }
+                    }
+                }
             }
             stuckSince = -1;
             return;
