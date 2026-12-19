@@ -28,7 +28,21 @@ import net.minecraft.world.phys.Vec3;
 public final class InfrastructureGoal extends Goal {
     /** Block tag alekseyshordes:infrastructure: extra blocks that count (vanilla machines). Any modded block entity counts too. */
     public static final TagKey<Block> INFRASTRUCTURE = TagKey.create(Registries.BLOCK, AlekseysHordes.id("infrastructure"));
-    private static final int SEE_RANGE = 24, HEAR_RANGE = 16, PLAYER_QUIET = 20, HIT_INTERVAL = 20;
+    private static final int SEE_RANGE = 24, HEAR_RANGE = 24, PLAYER_QUIET = 20, HIT_INTERVAL = 20;
+
+    private record Shared(BlockPos pos, long until) {}
+    private static final java.util.Map<String, Shared> SHARED = new java.util.HashMap<>();
+
+    /** The infrastructure block a squadmate already picked, if it still stands. */
+    private static BlockPos sharedTarget(ServerLevel level, String squad) {
+        Shared sh = SHARED.get(squad);
+        if (sh == null) return null;
+        if (level.getGameTime() > sh.until() || !isInfrastructure(level.getBlockState(sh.pos()))) {
+            SHARED.remove(squad);
+            return null;
+        }
+        return sh.pos();
+    }
 
     private final PathfinderMob mob;
     private int scanIn;
@@ -50,7 +64,12 @@ public final class InfrastructureGoal extends Goal {
         scanIn = 60 + mob.getRandom().nextInt(40);
         // Only when no player is nearby: players near the base are chased instead.
         if (level.getNearestPlayer(mob, PLAYER_QUIET) != null) return false;
-        target = find(level);
+        String squad = SquadPlans.squadOf(mob);
+        target = squad == null ? null : sharedTarget(level, squad);
+        if (target == null) {
+            target = find(level);
+            if (target != null && squad != null) SHARED.put(squad, new Shared(target, level.getGameTime() + 1200));
+        }
         return target != null;
     }
 
@@ -135,7 +154,9 @@ public final class InfrastructureGoal extends Goal {
         for (var prop : st.getProperties()) {
             if (prop instanceof BooleanProperty b) {
                 String n = b.getName();
-                if ((n.equals("lit") || n.equals("active") || n.equals("running") || n.equals("working")) && st.getValue(b)) return true;
+                if (st.getValue(b) && (n.equals("lit") || n.equals("on") || n.equals("powered") || n.contains("activ") || n.contains("runn")
+                        || n.contains("work") || n.contains("process") || n.contains("craft") || n.contains("generat") || n.contains("produc")
+                        || n.contains("burn"))) return true;
             }
         }
         return false;
