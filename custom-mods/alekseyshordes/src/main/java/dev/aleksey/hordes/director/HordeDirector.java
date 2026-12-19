@@ -221,7 +221,14 @@ public final class HordeDirector {
             int room = NightPlan.LIVE_CAP - live.getOrDefault(e.getKey(), 0);
             for (int k = 0; k < MAX_SPAWNS_PER_PASS && queued > 0 && room > 0; k++) {
                 int size = Math.min(Math.min(NightPlan.squadSize(st.week), queued), room);
-                int spawned = spawnSquad(level, st, e.getKey(), e.getValue(), safe, size, rnd);
+                // Each squad aims at a random one of the team's defense blocks (Home Block or refractory), so
+                // refractories take attacks too. Teams without placed blocks use their fallback anchor.
+                List<BlockPos> owned = new ArrayList<>();
+                for (DefenseRegistry.Entry en : DefenseRegistry.get(level.getServer()).ownedBy(e.getKey())) {
+                    if (en.dimension().equals(level.dimension())) owned.add(en.pos());
+                }
+                BlockPos anchor = owned.isEmpty() ? e.getValue() : owned.get(rnd.nextInt(owned.size()));
+                int spawned = spawnSquad(level, st, e.getKey(), anchor, safe, size, rnd);
                 if (spawned == 0) break;
                 queued -= spawned;
                 room -= spawned;
