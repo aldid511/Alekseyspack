@@ -32,6 +32,7 @@ public final class BreachEvents {
         if (event.getLevel().isClientSide()) return;
         if (event.getEntity() instanceof PathfinderMob mob && mob.getType().is(BREACHERS) && !FarmMobs.isFarmMob(mob)) {
             mob.goalSelector.addGoal(PRIORITY, new BreachGoal(mob));
+            mob.goalSelector.addGoal(PRIORITY + 1, new InfrastructureGoal(mob));
         }
         // Skeleton horsemen: shoot turrets when no player is a target. Foot skeletons only shoot players.
         if (event.getEntity() instanceof AbstractSkeleton skeleton) {
