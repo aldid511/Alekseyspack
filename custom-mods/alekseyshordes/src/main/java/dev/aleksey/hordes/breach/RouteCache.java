@@ -15,10 +15,10 @@ import net.minecraft.server.level.ServerLevel;
  */
 public final class RouteCache {
     /** A route is reused for this many ticks. */
-    public static final int TTL = 400;
+    public static final int TTL = 300;
     /** A mob this close (blocks) to any step of a cached route joins it. */
-    public static final double JOIN_RANGE = 14;
-    private static final int PER_TARGET = 8;
+    public static final double JOIN_RANGE = 10;
+    private static final int PER_TARGET = 6;
 
     private record Cached(BreachPath path, long made) {}
 
@@ -33,7 +33,7 @@ public final class RouteCache {
         if (list == null) return null;
         long now = level.getGameTime();
         list.removeIf(c -> now - c.made > TTL);
-        for (Cached c : list) if (nearestStep(c.path, from) >= 0 && dist2(c.path, from) <= JOIN_RANGE * JOIN_RANGE) return c.path;
+        for (Cached c : list) if (dist2(c.path, from) <= JOIN_RANGE * JOIN_RANGE) return c.path;
         return null;
     }
 
