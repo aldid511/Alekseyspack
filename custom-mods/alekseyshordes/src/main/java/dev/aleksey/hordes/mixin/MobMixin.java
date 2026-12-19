@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Swarm throttling: on a mob's off ticks its goal selector, target selector and sensing are skipped.
+ * Swarm level of detail: on a mob's off ticks it makes no new decisions (goal start checks, target scans, sensing); running goals still tick.
  * Navigation, movement, look and jump controls still run every tick, so a mob keeps walking the path
  * it already has and moves smoothly; it just decides less often.
  */
@@ -55,7 +55,10 @@ public abstract class MobMixin implements SwarmMob {
     @WrapWithCondition(method = "serverAiStep", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/ai/goal/GoalSelector;tickRunningGoals(Z)V"))
     private boolean ah$gateRunning(GoalSelector selector, boolean everyTick) {
-        return Swarm.shouldThink((Mob) (Object) this, selector == targetSelector);
+        // Level of detail: decisions (starting goals, target scans, sensing) are throttled by distance, but goals that
+        // are already running keep ticking every tick. A step-walking goal such as BreachGoal drives the move control
+        // each tick; skipping those ticks made far mobs stop and start, so they crawled until they were close.
+        return selector != targetSelector || Swarm.shouldThink((Mob) (Object) this, true);
     }
 
     @WrapWithCondition(method = "serverAiStep", at = @At(value = "INVOKE",
