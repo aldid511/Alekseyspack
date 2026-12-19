@@ -43,9 +43,9 @@ public final class TargetChoice {
         boolean open;
         if (dev.aleksey.hordes.breach.BreachBudget.tryTake()) {
             var path = mob.getNavigation().createPath(player, 0);
-            open = path != null && path.canReach();
+            open = path != null && path.canReach() && path.getNodeCount() <= 10; // 10 blocks of walking, not straight-line
         } else {
-            open = mob.hasLineOfSight(player);
+            open = mob.distanceTo(player) < 10 && mob.hasLineOfSight(player);
         }
         OPEN.put(mob.getId(), new long[] {now + 20, open ? 1 : 0});
         return open;
@@ -60,9 +60,9 @@ public final class TargetChoice {
 
     public static boolean preferPlayer(Mob mob, ServerPlayer player) {
         if (!(mob.level() instanceof ServerLevel level) || mob.distanceTo(player) > MAX_RANGE) return false;
-        // Within 10 blocks and nothing in the way (a walkable path exists): attack the player. Checked per mob
+        // A walkable path of at most 10 steps to the player (nothing in the way): attack the player. Checked per mob
         // once a second at most, with a cheap line-of-sight test when the path-search budget is used up.
-        if (mob.distanceTo(player) < 10 && openWay(mob, player)) return true;
+        if (mob.distanceTo(player) < 12 && openWay(mob, player)) return true;
         var home = DefenseRegistry.get(level.getServer()).nearest(level, mob.position());
         if (home.isEmpty()) return true; // no base: players are the only target
         String squad = SquadPlans.squadOf(mob);
