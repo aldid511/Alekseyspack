@@ -70,6 +70,10 @@ public final class BlockDamage extends SavedData {
         data.damage.put(key, new Entry(state.getBlock(), done));
         data.setDirty();
         level.destroyBlockProgress(breakerId(pos), pos, stage(done, hp));
+        // Feedback every hit: the block's own hit sound and a few chips, louder as it weakens.
+        level.playSound(null, pos, state.getSoundType().getHitSound(), net.minecraft.sounds.SoundSource.BLOCKS, 0.8f, 0.7f);
+        level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, state),
+                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4 + (int) (done / hp * 8), 0.3, 0.3, 0.3, 0.05);
         return false;
     }
 
