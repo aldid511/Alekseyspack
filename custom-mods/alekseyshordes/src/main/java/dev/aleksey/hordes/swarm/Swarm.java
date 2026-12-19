@@ -343,6 +343,7 @@ public final class Swarm {
                     Mob walker = mob.getRootVehicle() instanceof Mob mount ? mount : mob;
                     walker.getNavigation().stop();
                     walker.getMoveControl().setWantedPosition(player.getX(), player.getY(), player.getZ(), 1.0);
+                    ChaseUnstick.tick(mob, player);
                 } else if (d <= CHASE_RANGE && !onTrack(mob, s, now, player.getX(), player.getY(), player.getZ()) && route(s, now, budget)) {
                     mob.getNavigation().moveTo(player, 1.0);
                 }

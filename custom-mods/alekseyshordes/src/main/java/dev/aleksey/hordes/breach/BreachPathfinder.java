@@ -176,7 +176,7 @@ public final class BreachPathfinder {
     }
 
     /** 0 if open, the break cost if solid and breakable, -1 if it can't be passed. */
-    static float breakCost(ServerLevel level, BlockPos p) {
+    public static float breakCost(ServerLevel level, BlockPos p) {
         if (!level.isLoaded(p)) return -1;
         BlockState s = level.getBlockState(p);
         if (s.getFluidState().is(Fluids.LAVA) || s.getFluidState().is(Fluids.FLOWING_LAVA)) return -1;
