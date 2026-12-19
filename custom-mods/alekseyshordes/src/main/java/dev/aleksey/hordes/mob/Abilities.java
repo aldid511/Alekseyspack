@@ -38,6 +38,7 @@ public final class Abilities {
             case SCREAMER -> buffer(z, level, d, t, cd, "scream", 10, 400, 24, 160, 0);
             case CAPTAIN -> { buffer(z, level, d, t, cd, "rally", 12, 300, 16, 200, 1); squad(z, level); }
             case MINER -> miner(z, level);
+            case STEED -> charge(z, level, d, t, cd);
             default -> { }
         }
     }
@@ -113,6 +114,33 @@ public final class Abilities {
         if (event.getEntity() instanceof BlightedZombie z && z.kind() == BlightedKind.BLOATER
                 && z.level() instanceof ServerLevel level && z.getPersistentData().getInt(T) == 0) {
             burst(z, level);
+        }
+    }
+
+    // ---- steed (warband lancer): a charge whose lance reaches 2 blocks deep ----------------------------------------
+    private static void charge(BlightedZombie z, ServerLevel level, CompoundTag d, int t, int cd) {
+        LivingEntity target = z.getTarget();
+        if (t > 0) {
+            d.putInt(T, t + 1);
+            if (target != null && t % 5 == 0) z.getNavigation().moveTo(target, 1.7);
+            net.minecraft.world.phys.Vec3 look = z.getLookAngle().multiply(1, 0, 1).normalize();
+            net.minecraft.world.phys.AABB lance = z.getBoundingBox().move(look.scale(2.0)).inflate(0.4);
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, lance)) {
+                if (e == z || e instanceof BlightedZombie) continue;
+                if (e.hurt(z.damageSources().mobAttack(z), 8f)) e.push(look.x * 1.2, 0.3, look.z * 1.2);
+            }
+            for (int i = 1; i <= 2; i++) {
+                BlockPos q = BlockPos.containing(z.getX() + look.x * (1.5 + i), z.getY() + 0.5, z.getZ() + look.z * (1.5 + i));
+                BlockDamage.hit(level, q, 30f);
+            }
+            if (t >= 40) { d.putInt(T, 0); d.putInt(CD, 160); }
+            return;
+        }
+        if (cd > 0 || target == null || !target.isAlive()) return;
+        double dist = z.distanceTo(target);
+        if (dist >= 5 && dist <= 14 && z.hasLineOfSight(target)) {
+            z.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 45, 2, true, false));
+            d.putInt(T, 1);
         }
     }
 

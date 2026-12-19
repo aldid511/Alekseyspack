@@ -297,7 +297,7 @@ public final class HordeDirector {
     /** Mob type for a class at a tier. New kinds are looked up by id so the director works with or without them. */
     private static EntityType<?> typeFor(NightPlan.HordeClass cls, int tier, RandomSource rnd) {
         String id = switch (cls) {
-            case CAVALRY -> "blighted_runner";
+            case CAVALRY -> tier >= 4 ? "blighted_steed" : "blighted_runner";
             case TANK -> tier >= 5 && rnd.nextInt(100) < 6 ? "blighted_juggernaut" : "blighted_brute";
             case SOLDIER -> tier >= 1 && rnd.nextInt(100) < 40 ? "blighted_armored" : "blighted_walker";
             case RANGED -> "blighted_spitter";
