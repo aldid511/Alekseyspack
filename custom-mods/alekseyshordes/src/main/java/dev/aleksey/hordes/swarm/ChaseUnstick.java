@@ -21,11 +21,51 @@ public final class ChaseUnstick {
 
     private ChaseUnstick() {}
 
+    /**
+     * Each zombie may place exactly one block in its life: when the player is 2+ blocks above and close, it jumps
+     * and sets a dirt block under its feet. Later zombies climb the earlier ones' blocks and add their own,
+     * so how high the horde reaches depends on how many zombies there are.
+     */
+    private static void pillar(Mob mob, ServerLevel level, Player player, CompoundTag data) {
+        if (data.getBoolean("cu_placed") || player.getY() - mob.getY() < 2 || Math.hypot(player.getX() - mob.getX(), player.getZ() - mob.getZ()) > 6) return;
+        if (mob.onGround()) {
+            mob.getJumpControl().jump();
+            return;
+        }
+        if (mob.getDeltaMovement().y > 0.05) return; // wait for the top of the jump
+        BlockPos under = mob.blockPosition().below();
+        if (!level.getBlockState(under).canBeReplaced() || level.getBlockState(under.below()).canBeReplaced()
+                || !level.getBlockState(mob.blockPosition().above()).canBeReplaced()) return;
+        level.setBlock(under, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
+        data.putBoolean("cu_placed", true);
+    }
+
+    /**
+     * Boost: a stuck zombie standing right behind another zombie (the one closer to the higher-up player) hops up
+     * onto its shoulders: an upward push of about two blocks, like climbing a living ladder. Cheap, no blocks.
+     */
+    private static boolean boost(Mob mob, ServerLevel level, Player player) {
+        if (player.getY() - mob.getY() < 1.5 || !mob.onGround()) return false;
+        double mine = mob.distanceToSqr(player.getX(), mob.getY(), player.getZ());
+        for (Mob other : level.getEntitiesOfClass(dev.aleksey.hordes.mob.BlightedZombie.class, mob.getBoundingBox().inflate(1.2, 0.5, 1.2))) {
+            if (other == mob || Math.abs(other.getY() - mob.getY()) > 0.6) continue;
+            double theirs = other.distanceToSqr(player.getX(), mob.getY(), player.getZ());
+            if (theirs > mine - 0.3) continue; // the other one must be closer to the player
+            Vec3 toward = new Vec3(other.getX() - mob.getX(), 0, other.getZ() - mob.getZ()).normalize();
+            mob.setDeltaMovement(toward.x * 0.15, 0.62, toward.z * 0.15);
+            mob.hurtMarked = true;
+            mob.setOnGround(false);
+            return true;
+        }
+        return false;
+    }
+
     public static void tick(Mob mob, Player player) {
         if (!(mob.level() instanceof ServerLevel level)) return;
         double d = mob.distanceTo(player);
         if (d < 2.5 || d > 20) return;
         CompoundTag data = mob.getPersistentData();
+        pillar(mob, level, player, data);
         long now = level.getGameTime();
         if (now - data.getLong(T) < 40) return;
         double moved = Math.hypot(mob.getX() - data.getDouble(X), mob.getZ() - data.getDouble(Z));
@@ -33,6 +73,7 @@ public final class ChaseUnstick {
         data.putDouble(X, mob.getX());
         data.putDouble(Z, mob.getZ());
         if (moved > 0.8) return; // still making progress
+        if (boost(mob, level, player)) return;
         Vec3 to = player.position().subtract(mob.position());
         Vec3 dir = new Vec3(to.x, 0, to.z).normalize();
         double dmg = Math.max(2.0, mob.getAttributeValue(Attributes.ATTACK_DAMAGE));
