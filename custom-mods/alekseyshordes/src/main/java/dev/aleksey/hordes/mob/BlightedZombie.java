@@ -156,6 +156,9 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         attackTarget = living;
         attackTicks = 0;
         attackEnd = kind.world() ? Math.round(attack.length() * dev.aleksey.hordes.WorldConfig.ATTACK_RECOVERY_MULT.get().floatValue()) : attack.length();
+        // Brutes recover slowly, runners and screamers quickly (never before their hit lands).
+        if (kind == BlightedKind.BRUTE) attackEnd = Math.round(attackEnd * 1.5f);
+        else if (kind == BlightedKind.RUNNER || kind == BlightedKind.SCREAMER) attackEnd = Math.max(attack.hitTick() + 2, Math.round(attackEnd * 0.7f));
         triggerAnim("actions", attack.anim());
         return true;
     }

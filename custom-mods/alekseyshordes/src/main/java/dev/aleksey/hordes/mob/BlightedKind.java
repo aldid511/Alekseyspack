@@ -13,10 +13,10 @@ public enum BlightedKind {
     WALKER("blighted_walker", 24, 4, 0.23, 2, 0.0, 0.0, 0.6f,
             new Attack("bite", 10, 20, 0.0f), new Attack("claw", 8, 16, 0.0f)),
     /** H1 hooded runner: sprints, fast double slash or a pounce. Fragile. */
-    RUNNER("blighted_runner", 18, 3, 0.33, 0, 0.0, 0.0, 0.45f,
+    RUNNER("blighted_runner", 18, 2, 0.33, 0, 0.0, 0.0, 0.45f,
             new Attack("slash", 5, 12, 0.0f), new Attack("pounce", 9, 18, 0.4f)),
     /** H3 brute: slow, tough, telegraphed hits that knock you back. */
-    BRUTE("blighted_brute", 60, 9, 0.20, 6, 0.8, 1.2, 1.0f,
+    BRUTE("blighted_brute", 60, 12, 0.20, 6, 0.8, 1.2, 1.0f,
             new Attack("smash", 15, 28, 0.0f), new Attack("backhand", 10, 20, 0.8f)),
     /** H1 soldier: scrap plates and a pot helmet. Plain armor, slower, club or shoulder shove. */
     ARMORED("blighted_armored", 28, 5, 0.21, 8, 0.2, 0.0, 0.6f,
@@ -33,7 +33,7 @@ public enum BlightedKind {
     BLOATER("blighted_bloater", 20, 6, 0.14, 0, 0.0, 0.0, 0.7f,
             new Attack("flail", 11, 24, 0.4f)),
     /** H3 commander: plays scream to rally squads and wake den mobs. */
-    SCREAMER("blighted_screamer", 30, 4, 0.26, 0, 0.0, 0.0, 0.5f,
+    SCREAMER("blighted_screamer", 30, 3, 0.26, 0, 0.0, 0.0, 0.5f,
             new Attack("claw", 6, 16, 0.0f)),
     /** H4 commander: officer coat and saber, plays rally to buff its squad. */
     CAPTAIN("blighted_captain", 80, 8, 0.24, 6, 0.5, 0.0, 0.7f,
