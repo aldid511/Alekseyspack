@@ -62,6 +62,15 @@ public final class HordeCommand {
                     c.getSource().sendSuccess(() -> Component.literal("Removed " + n + " horde mobs."), true);
                     return n;
                 }))
+                .then(Commands.literal("revive").then(Commands.argument("player", net.minecraft.commands.arguments.EntityArgument.player()).executes(c -> {
+                    net.minecraft.server.level.ServerPlayer p = net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "player");
+                    p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                    p.removeEffect(dev.aleksey.hordes.ModEntities.INFECTION);
+                    p.setHealth(p.getMaxHealth());
+                    p.getFoodData().setFoodLevel(20);
+                    c.getSource().sendSuccess(() -> Component.literal("Revived " + p.getName().getString() + "."), true);
+                    return 1;
+                })))
                 .then(Commands.literal("enable").executes(c -> setEnabled(c.getSource(), true)))
                 .then(Commands.literal("disable").executes(c -> setEnabled(c.getSource(), false))));
     }
