@@ -160,6 +160,7 @@ public final class ModRegistry {
     private ModRegistry() {}
 
     static void register(IEventBus modBus) {
+        dev.aleksey.hordes.gear.MilitaryGear.init();
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
