@@ -50,11 +50,7 @@ public final class Abilities {
             z.getNavigation().stop();
             d.putInt(T, t + 1);
             if (t == 11 && target != null && target.isAlive() && z.distanceToSqr(target) < 18 * 18) {
-                level.sendParticles(ParticleTypes.ITEM_SLIME, target.getX(), target.getY() + 1, target.getZ(), 12, 0.3, 0.4, 0.3, 0.05);
-                target.hurt(z.damageSources().mobAttack(z), 4f);
-                target.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
-                BlockPos at = target.blockPosition();
-                BlockDamage.hit(level, at.below(), 20f);
+                launchSpit(z, level, target);
             }
             if (t >= 22) { d.putInt(T, 0); d.putInt(CD, 60); }
             return;
@@ -66,6 +62,66 @@ public final class Abilities {
             d.putInt(T, 1);
         } else if (dist <= 6) {
             z.getNavigation().stop(); // too close to walk in; the melee claw still works
+        }
+    }
+
+    // Acid spit: a real projectile that flies in an arc, splashes on the first entity or block it meets.
+    private record Spit(ServerLevel level, net.minecraft.world.phys.Vec3[] pos, net.minecraft.world.phys.Vec3[] vel,
+                        BlightedZombie owner, int[] age) {}
+
+    private static final java.util.List<Spit> SPITS = new java.util.ArrayList<>();
+
+    private static void launchSpit(BlightedZombie z, ServerLevel level, LivingEntity target) {
+        net.minecraft.world.phys.Vec3 from = z.getEyePosition().add(0, -0.2, 0);
+        net.minecraft.world.phys.Vec3 to = target.getEyePosition().add(0, -0.3, 0);
+        net.minecraft.world.phys.Vec3 dir = to.subtract(from);
+        double dist = dir.length();
+        net.minecraft.world.phys.Vec3 v = dir.normalize().scale(1.1).add(0, dist * 0.012, 0);
+        SPITS.add(new Spit(level, new net.minecraft.world.phys.Vec3[] {from}, new net.minecraft.world.phys.Vec3[] {v}, z, new int[1]));
+        level.playSound(null, z.blockPosition(), net.minecraft.sounds.SoundEvents.LLAMA_SPIT,
+                net.minecraft.sounds.SoundSource.HOSTILE, 1.2f, 0.7f);
+    }
+
+    @SubscribeEvent
+    public static void onTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (SPITS.isEmpty()) return;
+        java.util.Iterator<Spit> it = SPITS.iterator();
+        while (it.hasNext()) {
+            Spit sp = it.next();
+            ServerLevel level = sp.level();
+            net.minecraft.world.phys.Vec3 p = sp.pos()[0], v = sp.vel()[0];
+            net.minecraft.world.phys.Vec3 next = p.add(v);
+            boolean done = ++sp.age()[0] > 80;
+            net.minecraft.world.phys.BlockHitResult hit = level.clip(new net.minecraft.world.level.ClipContext(p, next,
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, sp.owner()));
+            net.minecraft.world.phys.Vec3 end = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? next : hit.getLocation();
+            LivingEntity victim = null;
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(p, end).inflate(0.6))) {
+                if (e instanceof BlightedZombie || e instanceof net.minecraft.world.entity.monster.Enemy) continue;
+                if (e instanceof Player pl && (pl.isCreative() || pl.isSpectator())) continue;
+                victim = e;
+                break;
+            }
+            level.sendParticles(ParticleTypes.ITEM_SLIME, p.x, p.y, p.z, 2, 0.05, 0.05, 0.05, 0);
+            level.sendParticles(ParticleTypes.SNEEZE, p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0);
+            if (victim != null || hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+                net.minecraft.world.phys.Vec3 at = victim != null ? victim.position().add(0, victim.getBbHeight() * 0.6, 0) : end;
+                level.sendParticles(ParticleTypes.ITEM_SLIME, at.x, at.y, at.z, 20, 0.4, 0.4, 0.4, 0.1);
+                level.sendParticles(ParticleTypes.SNEEZE, at.x, at.y, at.z, 6, 0.3, 0.3, 0.3, 0.05);
+                level.playSound(null, net.minecraft.core.BlockPos.containing(at), net.minecraft.sounds.SoundEvents.SLIME_SQUISH,
+                        net.minecraft.sounds.SoundSource.HOSTILE, 1.0f, 1.2f);
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(1.5))) {
+                    if (e instanceof BlightedZombie || e instanceof net.minecraft.world.entity.monster.Enemy) continue;
+                    if (e instanceof Player pl && (pl.isCreative() || pl.isSpectator())) continue;
+                    e.hurt(level.damageSources().mobAttack(sp.owner()), 4f);
+                    e.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
+                }
+                BlockDamage.hit(level, net.minecraft.core.BlockPos.containing(end.add(v.normalize().scale(0.3))), 20f);
+                done = true;
+            }
+            sp.pos()[0] = end;
+            sp.vel()[0] = v.add(0, -0.03, 0).scale(0.99);
+            if (done) it.remove();
         }
     }
 

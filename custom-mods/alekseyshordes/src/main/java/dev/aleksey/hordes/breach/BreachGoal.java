@@ -44,6 +44,9 @@ public class BreachGoal extends Goal {
     private long nextHit;
     private long repathAt;
     private long stuckSince = -1;
+    /** Vanilla navigation can reach the target: it walks the mob instead of the step planner. */
+    private boolean vanilla;
+    private long vanillaCheck;
     private long nextFarMove;
     private int checkIn;
     private Vec3 lastPos = Vec3.ZERO;
@@ -128,11 +131,24 @@ public class BreachGoal extends Goal {
             if (nearest == null) { target = null; return; }
             boolean climbs = BreachPathfinder.fitsLadder(body());
             // Routes shared through the cache may use ladders, so wide mobs (brutes) search on their own.
-            BreachPath shared = climbs ? RouteCache.find(level, body().blockPosition(), nearest) : null;
+            String squad = climbs ? SquadPlans.squadOf(mob) : null;
+            BreachPath shared = null;
+            if (squad != null) {
+                // Squad brain: join the leader's route and target; if its target is gone, plan anew.
+                BreachPath sp = SquadPlans.get(level, squad);
+                if (sp != null && level.getBlockEntity(sp.target()) instanceof DefenseBlockEntity) {
+                    shared = sp;
+                    nearest = sp.target();
+                } else if (sp != null) {
+                    SquadPlans.drop(level, squad);
+                }
+            }
+            if (shared == null && climbs) shared = RouteCache.find(level, body().blockPosition(), nearest);
             if (shared == null) {
                 if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
                 shared = BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs);
                 if (climbs) RouteCache.put(level, shared);
+                if (squad != null) SquadPlans.put(level, squad, shared);
                 index = 0;
             } else {
                 index = Math.max(0, RouteCache.nearestStep(shared, body().blockPosition()));
@@ -143,6 +159,38 @@ public class BreachGoal extends Goal {
             stuckSince = -1;
         }
         if (BreachDebug.anyWatching(level, mob)) BreachDebug.show(level, mob, path, index);
+
+        // Vanilla walking first: when the planned route needs no wall breaking (or no complete route was found) but
+        // ordinary navigation can reach the target (stairs, ramps, doors), let it walk the mob there. It handles
+        // stairs and odd terrain better than the step planner. Checked once a second.
+        if (plan == null && target != null && (path.blocksToBreak() == 0 || !path.complete())) {
+            if (now() >= vanillaCheck) {
+                vanillaCheck = now() + 20;
+                Mob walker = body() instanceof Mob m ? m : mob;
+                var vp = walker.getNavigation().createPath(target, 1);
+                vanilla = vp != null && vp.canReach();
+                if (vanilla && !closeTo(target) && !BreachPathfinder.reached(body().blockPosition(), target)) {
+                    walker.getNavigation().moveTo(vp, 1.0);
+                }
+            }
+            if (vanilla) {
+                if (closeTo(target) || BreachPathfinder.reached(body().blockPosition(), target)) {
+                    dismount();
+                    mob.getNavigation().stop();
+                    mob.getLookControl().setLookAt(Vec3.atCenterOf(target));
+                    if (now() >= nextHit && level.getBlockEntity(target) instanceof DefenseBlockEntity be) {
+                        nextHit = now() + HIT_INTERVAL;
+                        mob.swing(InteractionHand.MAIN_HAND);
+                        be.damage(Math.max(1, Math.round(attackDamage())));
+                        String sq = SquadPlans.squadOf(mob);
+                        if (sq != null) SquadPlans.prove(level, sq, path);
+                    }
+                }
+                return;
+            }
+        } else {
+            vanilla = false;
+        }
 
         // At the end of the route: hit the defense block, or (siege) fight the player we broke in on.
         if (index >= path.steps().size()) {
@@ -159,6 +207,8 @@ public class BreachGoal extends Goal {
                     nextHit = now() + HIT_INTERVAL;
                     mob.swing(InteractionHand.MAIN_HAND);
                     be.damage(Math.max(1, Math.round(attackDamage())));
+                    String sq = SquadPlans.squadOf(mob);
+                    if (sq != null && path.complete()) SquadPlans.prove(level, sq, path);
                 }
             } else if (!path.complete() || mob.getNavigation().isDone()) {
                 repathAt = Math.max(repathAt, now() + 100);
@@ -184,8 +234,13 @@ public class BreachGoal extends Goal {
         BreachPath.Step step = path.steps().get(index);
         // Event trigger: a cheap check ten times a second; the route is only re-planned when something changed,
         // here when a block that was open on the route became solid (placed wall, rebuilt gate).
+        // Squad trigger: a squadmate reached the target; its route now has priority, so switch to it.
+        if (plan == null && mob.tickCount % 20 == 0) {
+            String sq = SquadPlans.squadOf(mob);
+            if (sq != null && SquadPlans.hasBetter(level, sq, path)) repathAt = 0;
+        }
         // Another trigger: the nearest defense block changed (a Home Block was placed or fell), checked twice a second.
-        if (plan == null && mob.tickCount % 10 == 0 && target != null && !target.equals(nearestTarget(level))) repathAt = 0;
+        if (plan == null && mob.tickCount % 10 == 0 && target != null && SquadPlans.squadOf(mob) == null && !target.equals(nearestTarget(level))) repathAt = 0;
         if (plan == null && mob.tickCount % 2 == 0) {
             BlockPos f = step.feet();
             if ((BreachPathfinder.breakCost(level, f) > 0 && !step.breaks().contains(f))
