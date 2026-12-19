@@ -49,16 +49,13 @@ public final class HordeDirector {
     private static final int PASS_EVERY = 20;
     private static final int SPAWN_EVERY = 40;
     /** Spawn events per pass; one squad (5-10 mobs by tier) counts as one event. */
-    private static final int MAX_SPAWNS_PER_PASS = 5;
     /** No horde mob spawns closer than this to any Home Block or refractory. */
-    private static final int SAFE_RADIUS = 64;
     private static final int SPAWN_RING_MAX = 84;
     private static final int DAWN_TOD = 23000;
     private static final int DUSK_TOD = 13000;
     /** Skies are still bright at 13000, and zombies burn in daylight, so the night itself starts later. */
     public static final int NIGHT_TOD = 14000;
     /** Horde mobs glow so they can be seen (and counted) through walls while testing. */
-    private static final boolean GLOW = true;
     private static final int DAWN_BURN_TICKS = 600;
 
     /** Mobs still to spawn this night, per team key (owner or player uuid). Lost on restart by design. */
@@ -244,8 +241,8 @@ public final class HordeDirector {
         }
         for (Map.Entry<UUID, BlockPos> e : teams.entrySet()) {
             int queued = QUEUE.getOrDefault(e.getKey(), 0);
-            int room = NightPlan.LIVE_CAP - live.getOrDefault(e.getKey(), 0);
-            for (int k = 0; k < MAX_SPAWNS_PER_PASS && queued > 0 && room > 0; k++) {
+            int room = DirectorConfig.liveCap() - live.getOrDefault(e.getKey(), 0);
+            for (int k = 0; k < DirectorConfig.squadsPerPass() && queued > 0 && room > 0; k++) {
                 int size = Math.min(Math.min(NightPlan.squadSize(st.week), queued), room);
                 // Each squad aims at a random one of the team's defense blocks (Home Block or refractory), so
                 // refractories take attacks too. Teams without placed blocks use their fallback anchor.
@@ -269,13 +266,13 @@ public final class HordeDirector {
         BlockPos center = null;
         for (int attempt = 0; attempt < 12 && center == null; attempt++) {
             double ang = rnd.nextDouble() * Math.PI * 2;
-            double dist = SAFE_RADIUS + 2 + rnd.nextDouble() * (SPAWN_RING_MAX - SAFE_RADIUS);
+            double dist = DirectorConfig.safeRadius() + 2 + rnd.nextDouble() * (SPAWN_RING_MAX - DirectorConfig.safeRadius());
             BlockPos c = ground(level, anchor.getX() + (int) Math.round(Math.cos(ang) * dist),
                     anchor.getZ() + (int) Math.round(Math.sin(ang) * dist));
             if (c == null) continue;
             boolean ok = true;
             for (BlockPos d : safe) {
-                if (d.distSqr(c) < (double) SAFE_RADIUS * SAFE_RADIUS) { ok = false; break; }
+                if (d.distSqr(c) < (double) DirectorConfig.safeRadius() * DirectorConfig.safeRadius()) { ok = false; break; }
             }
             if (ok) center = c;
         }
@@ -311,7 +308,7 @@ public final class HordeDirector {
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
         mob.setPersistenceRequired();
         mob.addTag(TAG);
-        if (GLOW) mob.setGlowingTag(true);
+        if (DirectorConfig.glow()) mob.setGlowingTag(true);
         mob.addTag(TEAM_PREFIX + team);
         mob.getPersistentData().putInt(WEEK_KEY, st.week);
         applyDrift(mob, st.week);
