@@ -47,14 +47,16 @@ public class VillageFeature extends Feature<NoneFeatureConfiguration> {
             int x = ox + s[0];
             int z = oz + s[1];
             if (worldgen && !inReach(x, z, chunkX, chunkZ)) continue;
-            CrateKind kind = CrateKind.values()[rnd.nextInt(CrateKind.values().length)];
-            boolean complex = rnd.nextFloat() < 0.25f;
+            Building type = Building.pick(rnd);
+            CrateKind kind = type.kind() != null ? type.kind() : CrateKind.values()[rnd.nextInt(CrateKind.values().length)];
+            boolean complex = type == Building.HOUSE && rnd.nextFloat() < 0.25f;
             // Complexes stay on the 9x9 lot so the twin cannot tear down the first house's walls.
-            int floorY = HouseBuilder.build(level, x, z, kind, rnd, worldgen, !complex && rnd.nextBoolean());
+            int floorY = HouseBuilder.build(level, x, z, kind, type, rnd, worldgen,
+                    type == Building.HOUSE && !complex && rnd.nextBoolean());
             if (floorY == HouseBuilder.FAILED) continue;
             placed++;
             if (complex && (!worldgen || inReach(x + 8, z, chunkX, chunkZ))) {
-                int twin = HouseBuilder.build(level, x + 8, z, kind, rnd, worldgen, false);
+                int twin = HouseBuilder.build(level, x + 8, z, kind, Building.HOUSE, rnd, worldgen, false);
                 if (twin != HouseBuilder.FAILED) {
                     // Complex: a breezeway at x+4 joins the two houses (walls at x+3 and x+5).
                     HouseBuilder.connect(level, x + 3, x + 4, x + 5, z, floorY);

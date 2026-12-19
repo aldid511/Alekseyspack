@@ -31,8 +31,8 @@ public final class HouseBuilder {
      */
     public static final int FAILED = Integer.MIN_VALUE;
 
-    public static int build(LevelAccessor level, int cx, int cz, CrateKind kind, RandomSource rnd, boolean worldgen,
-                            boolean yard) {
+    public static int build(LevelAccessor level, int cx, int cz, CrateKind kind, Building type, RandomSource rnd,
+                            boolean worldgen, boolean yard) {
         int m = yard ? 6 : 4; // lot half-size: 13x13 with a fenced yard, else 9x9
         int floorY = surface(level, cx, cz, worldgen);
         for (int dx = -m; dx <= m; dx++) {
@@ -47,7 +47,9 @@ public final class HouseBuilder {
 
         boolean wood = rnd.nextBoolean();
         Style st = style(kind, wood);
-        BlockState wall = (wood ? Blocks.OAK_PLANKS : Blocks.COBBLESTONE).defaultBlockState();
+        BlockState wall = type == Building.CLINIC ? Blocks.WHITE_WOOL.defaultBlockState()
+                : type == Building.ARMORY ? Blocks.IRON_BLOCK.defaultBlockState()
+                : (wood ? Blocks.OAK_PLANKS : Blocks.COBBLESTONE).defaultBlockState();
         BlockState floor = Blocks.OAK_PLANKS.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
@@ -69,6 +71,7 @@ public final class HouseBuilder {
                 set(level, cx + dx, floorY + 4, cz + dz, dz == 0 ? st.roofMid() : floor); // roof
                 boolean edge = Math.abs(dx) == 3 || Math.abs(dz) == 3;
                 if (!edge) continue;
+                if (type == Building.GAS_STATION && dz == 3) continue; // open front
                 boolean isCorner = Math.abs(dx) == 3 && Math.abs(dz) == 3;
                 for (int y = floorY + 1; y <= floorY + 3; y++) {
                     set(level, cx + dx, y, cz + dz, isCorner ? st.corner() : wall);
@@ -83,6 +86,12 @@ public final class HouseBuilder {
         set(level, cx - 3, floorY + 2, cz, st.window());
         set(level, cx, floorY + 2, cz - 3, st.window());
         set(level, cx - 2, floorY + 1, cz - 2, Blocks.TORCH.defaultBlockState());
+        if (type == Building.GAS_STATION) { // fuel pump islands on the open front
+            for (int y = floorY + 1; y <= floorY + 2; y++) {
+                set(level, cx - 2, y, cz + 3, Blocks.SMOOTH_STONE.defaultBlockState());
+                set(level, cx + 2, y, cz + 3, Blocks.SMOOTH_STONE.defaultBlockState());
+            }
+        }
 
         // Furniture takes two interior spots; crates go on the rest, never on the furniture or the torch.
         set(level, cx + 2, floorY + 1, cz + 2, st.a());
