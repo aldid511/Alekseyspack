@@ -297,7 +297,7 @@ public final class HordeDirector {
     private static EntityType<?> typeFor(NightPlan.HordeClass cls, int tier, RandomSource rnd) {
         String id = switch (cls) {
             case CAVALRY -> "blighted_runner";
-            case TANK -> "blighted_brute";
+            case TANK -> tier >= 5 && rnd.nextInt(100) < 6 ? "blighted_juggernaut" : "blighted_brute";
             case SOLDIER -> tier >= 1 && rnd.nextInt(100) < 40 ? "blighted_armored" : "blighted_walker";
             case RANGED -> "blighted_spitter";
             case COMMANDER -> tier >= 4 && rnd.nextInt(100) < 40 ? "blighted_captain" : "blighted_screamer";
