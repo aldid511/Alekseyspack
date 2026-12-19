@@ -112,7 +112,21 @@ public final class BreachPathfinder {
         return new BreachPath(steps, target, back.complete());
     }
 
+    /** Stairs and single slabs: partial blocks a mob walks over (step height) instead of breaking or climbing around. */
+    private static boolean walkOver(ServerLevel level, BlockPos p) {
+        if (!level.isLoaded(p)) return false;
+        BlockState s = level.getBlockState(p);
+        if (s.getBlock() instanceof net.minecraft.world.level.block.StairBlock) return true;
+        return s.getBlock() instanceof net.minecraft.world.level.block.SlabBlock
+                && s.getValue(net.minecraft.world.level.block.SlabBlock.TYPE) != net.minecraft.world.level.block.state.properties.SlabType.DOUBLE;
+    }
+
     private static void tryLevel(ServerLevel level, Node n, BlockPos m, BlockPos target, PriorityQueue<Node> open, Map<Long, Float> best) {
+        // Walk up or down stairs and slabs: stand in the stair cell itself, no breaking.
+        if (walkOver(level, m) && breakCost(level, m.above()) == 0 && breakCost(level, m.above(2)) == 0) {
+            push(n, m, 1.2f, List.of(), target, open, best);
+            return;
+        }
         List<BlockPos> breaks = new ArrayList<>(2);
         float cost = 1;
         for (BlockPos p : new BlockPos[] {m, m.above()}) {

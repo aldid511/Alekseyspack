@@ -4,7 +4,9 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -15,6 +17,9 @@ import net.minecraft.world.entity.Mob;
  */
 public final class BreachDebug {
     private static final Set<UUID> WATCHERS = new HashSet<>();
+
+    private static final ParticleOptions RED = new DustParticleOptions(new org.joml.Vector3f(1f, 0.05f, 0.05f), 1.2f);
+    private static final ParticleOptions GREEN = new DustParticleOptions(new org.joml.Vector3f(0.1f, 1f, 0.1f), 1.2f);
 
     private BreachDebug() {}
 
@@ -39,8 +44,9 @@ public final class BreachDebug {
                 BreachPath.Step s = path.steps().get(i);
                 BlockPos f = s.feet();
                 level.sendParticles(p, ParticleTypes.HAPPY_VILLAGER, true, f.getX() + 0.5, f.getY() + 0.2, f.getZ() + 0.5, 1, 0, 0, 0, 0);
-                for (BlockPos b : s.breaks()) outline(level, p, b);
+                for (BlockPos b : s.breaks()) outline(level, p, b, RED);
             }
+            outline(level, p, path.target(), GREEN);
             if (!path.steps().isEmpty()) {
                 BlockPos t = path.steps().get(path.steps().size() - 1).feet();
                 for (int y = 0; y < 6; y++) {
@@ -50,15 +56,15 @@ public final class BreachDebug {
         }
     }
 
-    /** Draws the 12 edges of a block with flame so the block to break stands out. */
-    private static void outline(ServerLevel level, ServerPlayer p, BlockPos b) {
+    /** Draws the 12 edges of a block in the given dust colour: red = block to break, green = the target. */
+    private static void outline(ServerLevel level, ServerPlayer p, BlockPos b, ParticleOptions color) {
         for (int i = 0; i <= 2; i++) {
             double o = i * 0.5;
             for (int a = 0; a <= 1; a++) {
                 for (int c = 0; c <= 1; c++) {
-                    level.sendParticles(p, ParticleTypes.FLAME, true, b.getX() + o, b.getY() + a, b.getZ() + c, 1, 0, 0, 0, 0);
-                    level.sendParticles(p, ParticleTypes.FLAME, true, b.getX() + a, b.getY() + o, b.getZ() + c, 1, 0, 0, 0, 0);
-                    level.sendParticles(p, ParticleTypes.FLAME, true, b.getX() + a, b.getY() + c, b.getZ() + o, 1, 0, 0, 0, 0);
+                    level.sendParticles(p, color, true, b.getX() + o, b.getY() + a, b.getZ() + c, 1, 0, 0, 0, 0);
+                    level.sendParticles(p, color, true, b.getX() + a, b.getY() + o, b.getZ() + c, 1, 0, 0, 0, 0);
+                    level.sendParticles(p, color, true, b.getX() + a, b.getY() + c, b.getZ() + o, 1, 0, 0, 0, 0);
                 }
             }
         }

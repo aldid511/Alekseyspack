@@ -15,10 +15,10 @@ import net.minecraft.server.level.ServerLevel;
  */
 public final class RouteCache {
     /** A route is reused for this many ticks. */
-    public static final int TTL = 200;
+    public static final int TTL = 400;
     /** A mob this close (blocks) to any step of a cached route joins it. */
-    public static final double JOIN_RANGE = 6;
-    private static final int PER_TARGET = 4;
+    public static final double JOIN_RANGE = 14;
+    private static final int PER_TARGET = 8;
 
     private record Cached(BreachPath path, long made) {}
 
