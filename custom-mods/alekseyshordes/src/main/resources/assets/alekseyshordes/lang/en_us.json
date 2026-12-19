@@ -93,5 +93,6 @@
   "entity.alekseyshordes.blighted_juggernaut": "Blighted Juggernaut",
   "item.alekseyshordes.blighted_juggernaut_spawn_egg": "Blighted Juggernaut Spawn Egg",
   "entity.alekseyshordes.blighted_steed": "Blighted Steed",
-  "item.alekseyshordes.blighted_steed_spawn_egg": "Blighted Steed Spawn Egg"
+  "item.alekseyshordes.blighted_steed_spawn_egg": "Blighted Steed Spawn Egg",
+  "effect.alekseyshordes.infection": "Infection"
 }
