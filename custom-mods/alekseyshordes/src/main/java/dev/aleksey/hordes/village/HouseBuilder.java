@@ -185,7 +185,7 @@ public final class HouseBuilder {
      * Ground height. Worldgen uses the noise heightmap (trees not counted). Live placement scans down from the live
      * surface past logs and leaves, so a tree never counts as ground.
      */
-    private static int surface(LevelAccessor level, int x, int z, boolean worldgen) {
+    public static int surface(LevelAccessor level, int x, int z, boolean worldgen) {
         if (worldgen) return level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
         for (int y = top - 1; y > top - 40; y--) {
