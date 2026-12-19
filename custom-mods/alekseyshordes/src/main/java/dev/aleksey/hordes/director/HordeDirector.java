@@ -78,6 +78,7 @@ public final class HordeDirector {
         if (burnUntil > gt && gt % PASS_EVERY == 0) burnLeftovers(level);
         if (gt % PASS_EVERY != 0) return;
         sendHud(level, st);
+        updateAiInfo(level);
         if (!st.enabled) return;
 
         long dayTime = level.getDayTime();
@@ -346,6 +347,42 @@ public final class HordeDirector {
 
     private static void broadcast(MinecraftServer server, Component c) {
         server.getPlayerList().broadcastSystemMessage(c, false);
+    }
+
+    /** Fills the synced AI debug text of Blighted mobs within 32 blocks of a player (shown by the mob info overlay). */
+    private static void updateAiInfo(ServerLevel level) {
+        for (ServerPlayer p : level.players()) {
+            for (BlightedZombie z : level.getEntitiesOfClass(BlightedZombie.class, p.getBoundingBox().inflate(32))) {
+                z.setAiInfo(describe(z));
+            }
+        }
+    }
+
+    private static String describe(BlightedZombie z) {
+        if (dev.aleksey.hordes.sleep.Sleepers.isAsleep(z)) return "Asleep (den)|none";
+        String role = z.getTags().contains(TAG) ? "horde" : "den";
+        String state;
+        String target = "none";
+        var plan = dev.aleksey.hordes.swarm.Swarm.siegePlan(z);
+        var sm = (dev.aleksey.hordes.swarm.SwarmMob) z;
+        if (z.getTarget() != null) {
+            state = "Hunting";
+            target = z.getTarget().getName().getString();
+        } else if (plan != null) {
+            state = "Breaching in (group plan)";
+            BlockPos t = plan.target();
+            target = t.getX() + " " + t.getY() + " " + t.getZ();
+        } else if (sm.ah$known() != null && sm.ah$seenAt() > 0) {
+            BlockPos k = sm.ah$known();
+            state = "Searching last seen spot";
+            target = k.getX() + " " + k.getY() + " " + k.getZ();
+        } else if (z.getTags().contains(TAG)) {
+            state = "Marching home";
+            target = "Home Block";
+        } else {
+            state = "Idle";
+        }
+        return state + " (" + role + ", " + sm.ah$role().name().toLowerCase(java.util.Locale.ROOT) + ")|" + target;
     }
 
     /** Test: remove every horde mob. */

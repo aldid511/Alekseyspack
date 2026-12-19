@@ -46,6 +46,12 @@ public final class MobInfoOverlay {
                     100 * Math.min(dev.aleksey.hordes.WorldConfig.DAMAGE_CAP.get(), week * dev.aleksey.hordes.WorldConfig.WEEK_DAMAGE.get())));
         }
         lines.add("Abilities: " + String.join(", ", info.abilities()));
+        String ai = z.aiInfo();
+        if (!ai.isEmpty()) {
+            String[] parts = ai.split("\\|", 2);
+            lines.add("AI: " + parts[0]);
+            if (parts.length > 1) lines.add("Target: " + parts[1]);
+        }
         int w = 0;
         for (String s : lines) w = Math.max(w, mc.font.width(s));
         int x = g.guiWidth() / 2 + 14;

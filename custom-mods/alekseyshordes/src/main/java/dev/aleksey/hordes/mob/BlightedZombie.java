@@ -49,6 +49,8 @@ public class BlightedZombie extends Zombie implements GeoEntity {
 
     /** H tier of a world walker (0-5), synced for the info overlay. Stat ladder: +25% health, +15% damage, +1 armor per tier. */
     private static final EntityDataAccessor<Byte> TIER = SynchedEntityData.defineId(BlightedZombie.class, EntityDataSerializers.BYTE);
+    /** Debug text for the mob info overlay: "state|target", filled by the horde director for mobs near players. */
+    private static final EntityDataAccessor<String> AI_INFO = SynchedEntityData.defineId(BlightedZombie.class, EntityDataSerializers.STRING);
 
     private final BlightedKind kind;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -75,6 +77,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         super.defineSynchedData(builder);
         builder.define(SLEEP, (byte) 0);
         builder.define(TIER, (byte) 0);
+        builder.define(AI_INFO, "");
     }
 
     @Override
@@ -121,6 +124,12 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(TIER, tag.getByte("WorldTier"));
+    }
+
+    public String aiInfo() { return entityData.get(AI_INFO); }
+
+    public void setAiInfo(String info) {
+        if (!info.equals(entityData.get(AI_INFO))) entityData.set(AI_INFO, info);
     }
 
     public BlightedKind kind() {
