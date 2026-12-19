@@ -43,6 +43,18 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_RUNNER = blighted(BlightedKind.RUNNER, 0.6f, 1.8f, 1.6f);
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_BRUTE = blighted(BlightedKind.BRUTE, 1.2f, 2.3f, 2.0f);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_ARMORED = blighted(BlightedKind.ARMORED, 0.65f, 1.95f, 1.74f);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_MINER = blighted(BlightedKind.MINER, 0.6f, 1.95f, 1.74f);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_SPITTER = blighted(BlightedKind.SPITTER, 0.6f, 1.6f, 1.35f);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_BLOATER = blighted(BlightedKind.BLOATER, 0.95f, 1.75f, 1.5f);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_SCREAMER = blighted(BlightedKind.SCREAMER, 0.5f, 2.4f, 2.2f);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_CAPTAIN = blighted(BlightedKind.CAPTAIN, 0.6f, 1.95f, 1.74f);
+
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> PARCHED_WALKER = blighted(BlightedKind.PARCHED, 0.6f, 1.95f, 1.74f);
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> TATTERED_WALKER = blighted(BlightedKind.TATTERED, 0.6f, 1.95f, 1.74f);
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> FROSTBITTEN_WALKER = blighted(BlightedKind.FROSTBITTEN, 0.6f, 1.95f, 1.74f);
@@ -71,6 +83,18 @@ public final class ModEntities {
     public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_BRUTE_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_brute_spawn_egg",
             () -> new DeferredSpawnEggItem(BLIGHTED_BRUTE, 0x45503a, 0xd8d0b0, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_ARMORED_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_armored_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLIGHTED_ARMORED, 0x6b6443, 0x9c7a26, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_MINER_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_miner_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLIGHTED_MINER, 0xa99c5e, 0xd8b628, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_SPITTER_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_spitter_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLIGHTED_SPITTER, 0x45503a, 0xb8ff3a, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_BLOATER_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_bloater_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLIGHTED_BLOATER, 0xb0a46a, 0xe8641e, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_SCREAMER_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_screamer_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLIGHTED_SCREAMER, 0xbab5a8, 0xb02010, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_CAPTAIN_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_captain_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLIGHTED_CAPTAIN, 0x3d4a2c, 0xb08a2e, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> PARCHED_WALKER_SPAWN_EGG = ModRegistry.ITEMS.register("parched_walker_spawn_egg",
             () -> new DeferredSpawnEggItem(PARCHED_WALKER, 0x8b7b5c, 0xffa21a, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> TATTERED_WALKER_SPAWN_EGG = ModRegistry.ITEMS.register("tattered_walker_spawn_egg",
@@ -97,6 +121,12 @@ public final class ModEntities {
         event.put(BLIGHTED_WALKER.get(), BlightedKind.WALKER.attributes().build());
         event.put(BLIGHTED_RUNNER.get(), BlightedKind.RUNNER.attributes().build());
         event.put(BLIGHTED_BRUTE.get(), BlightedKind.BRUTE.attributes().build());
+        event.put(BLIGHTED_ARMORED.get(), BlightedKind.ARMORED.attributes().build());
+        event.put(BLIGHTED_MINER.get(), BlightedKind.MINER.attributes().build());
+        event.put(BLIGHTED_SPITTER.get(), BlightedKind.SPITTER.attributes().build());
+        event.put(BLIGHTED_BLOATER.get(), BlightedKind.BLOATER.attributes().build());
+        event.put(BLIGHTED_SCREAMER.get(), BlightedKind.SCREAMER.attributes().build());
+        event.put(BLIGHTED_CAPTAIN.get(), BlightedKind.CAPTAIN.attributes().build());
         event.put(PARCHED_WALKER.get(), BlightedKind.PARCHED.attributes().build());
         event.put(TATTERED_WALKER.get(), BlightedKind.TATTERED.attributes().build());
         event.put(FROSTBITTEN_WALKER.get(), BlightedKind.FROSTBITTEN.attributes().build());

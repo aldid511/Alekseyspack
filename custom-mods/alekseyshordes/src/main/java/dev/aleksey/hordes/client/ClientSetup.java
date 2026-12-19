@@ -18,6 +18,12 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.BLIGHTED_WALKER.get(), ctx -> new BlightedRenderer(ctx, "blighted_walker", 0.5f));
         event.registerEntityRenderer(ModEntities.BLIGHTED_RUNNER.get(), ctx -> new BlightedRenderer(ctx, "blighted_runner", 0.45f));
         event.registerEntityRenderer(ModEntities.BLIGHTED_BRUTE.get(), ctx -> new BlightedRenderer(ctx, "blighted_brute", 0.9f));
+        event.registerEntityRenderer(ModEntities.BLIGHTED_ARMORED.get(), ctx -> new BlightedRenderer(ctx, "blighted_armored", 0.52f));
+        event.registerEntityRenderer(ModEntities.BLIGHTED_MINER.get(), ctx -> new BlightedRenderer(ctx, "blighted_miner", 0.48f));
+        event.registerEntityRenderer(ModEntities.BLIGHTED_SPITTER.get(), ctx -> new BlightedRenderer(ctx, "blighted_spitter", 0.48f));
+        event.registerEntityRenderer(ModEntities.BLIGHTED_BLOATER.get(), ctx -> new BlightedRenderer(ctx, "blighted_bloater", 0.76f));
+        event.registerEntityRenderer(ModEntities.BLIGHTED_SCREAMER.get(), ctx -> new BlightedRenderer(ctx, "blighted_screamer", 0.40f));
+        event.registerEntityRenderer(ModEntities.BLIGHTED_CAPTAIN.get(), ctx -> new BlightedRenderer(ctx, "blighted_captain", 0.48f));
         event.registerEntityRenderer(ModEntities.PARCHED_WALKER.get(), ctx -> new BlightedRenderer(ctx, "parched_walker", 0.5f));
         event.registerEntityRenderer(ModEntities.TATTERED_WALKER.get(), ctx -> new BlightedRenderer(ctx, "tattered_walker", 0.5f));
         event.registerEntityRenderer(ModEntities.FROSTBITTEN_WALKER.get(), ctx -> new BlightedRenderer(ctx, "frostbitten_walker", 0.5f));

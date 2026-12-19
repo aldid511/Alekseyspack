@@ -1,4 +1,4 @@
-import { THREE, box, part, humanoid, PAL, skin, flat, metal, head, torso, arm, leg, blightSpots, veins, dark, faceGeo } from './lib.js';
+import { THREE, handMount, box, part, humanoid, PAL, skin, flat, metal, head, torso, arm, leg, blightSpots, veins, dark, faceGeo } from './lib.js';
 
 export const MOBS = {};
 
@@ -55,6 +55,7 @@ MOBS.armored = s => {
   const m = humanoid(s, {
     skin: PAL.tan, bodyW: 9, bodyD: 5, hunch: 10, headRot: [-4, -8, 0],
     armRot: side => side < 0 ? [-60, 0, 6] : [-20, 0, -12],
+    rigArmRot: side => side < 0 ? [-38, 0, 8] : [-52, 0, -10],
     headOpts: { oneEye: true, torn: 'L' },
     torsoOpts: { cloth: PAL.khaki, tears: 2 },
     armOpts: { cloth: PAL.khaki, sleeve: 6 },
@@ -70,7 +71,7 @@ MOBS.armored = s => {
   box(m.head, [9, 4, 9], [-4.5, 5.5, -4.5], metal(PAL.steel));
   box(m.head, [1, 1, 4], [4.5, 7.5, -2], flat(['#222', '#2a2a2a']));
   // rebar club in right hand
-  const c = part(m.arms[1], [0, -9, 0], [80, 0, 0]);
+  const c = handMount(m, 1, [80, 0, 0], [112, 0, 0]);
   box(c, [1.5, 14, 1.5], [-0.75, -2, -0.75], flat(PAL.rust));
   box(c, [3, 3, 3], [-1.5, 10, -1.5], (f, W, H, P) => P.noise(['#8a8a86', '#7b7b77', '#999993']));
 };
@@ -80,6 +81,7 @@ MOBS.miner = s => {
   const m = humanoid(s, {
     skin: PAL.jaundice, hunch: 18, headRot: [-10, 8, 0],
     armRot: side => side < 0 ? [-40, 0, 8] : [-150, 0, -10],
+    rigArmRot: side => side < 0 ? [-30, 0, 8] : [-45, 0, -10],
     headOpts: { torn: 'R' },
     torsoPaint: (f, W, H, P) => { P.noise(['#58554e', '#5f5c55']); P.noise(PAL.orange, 1, 4, W - 2, H - 4); if (f === 'front') { P.rect(1, 4, 1, 1, '#d0d0d0'); P.rect(W - 2, 4, 1, 1, '#d0d0d0'); P.rect(2, 7, 4, 1, '#e6e04a'); P.noise(PAL.jaundice, 4, 9, 3, 3); } if (f === 'back') P.rect(0, 6, W, 1, '#e6e04a'); },
     armOpts: { cloth: ['#58554e', '#5f5c55'], sleeve: 5, bone: true },
@@ -89,7 +91,7 @@ MOBS.miner = s => {
   box(m.head, [10, 0.8, 10.5], [-5, 6.5, -5], flat(['#c9a822', '#d8b628']));
   box(m.head, [2.5, 2, 1], [-1.25, 7, 4.5], (f, W, H, P) => { P.noise(['#555']); if (f === 'front') { P.grect(0, 0, W, H, '#fff2a0'); } });
   // pick
-  const p = part(m.arms[1], [0, -9, 0], [90, 0, 0]);
+  const p = handMount(m, 1, [90, 0, 0], [85, 0, 0]);
   box(p, [1.2, 13, 1.2], [-0.6, -3, -0.6], flat(['#6b4a2c', '#5d3f25']));
   box(p, [1.4, 1.6, 12], [-0.7, 9, -6], flat(PAL.steel));
 };
@@ -100,6 +102,7 @@ MOBS.spitter = s => {
     skin: PAL.deepGreen, hunch: 38, headRot: [-30, 0, 0], headFwd: 2, legH: 10,
     armRot: side => [-25, 0, side * 15],
     legRot: side => [side * 10 - 15, 0, side * 6],
+    rigLegRot: side => [-14, 0, side * 5],
     headOpts: { eye: '#c8ff40', noJaw: true, torn: 'L' },
     torsoOpts: { cloth: ['#3a3d33', '#41443a'], tears: 5, blight: 0 },
     legOpts: { cloth: ['#3a3d33', '#41443a'], cut: 6 },
@@ -157,6 +160,7 @@ MOBS.screamer = s => {
     bodyW: 7, bodyH: 14, bodyD: 3, armW: 3, armH: 16, armD: 3, legW: 3, legH: 15, legD: 3,
     skin: PAL.skinPale, hunch: -8, headRot: [-24, 0, 0], headFwd: 0, headS: [7, 10, 7],
     armRot: side => [-10, 0, side * 55],
+    rigArmRot: side => [-8, 0, side * 24],
     legRot: side => [0, 0, side * 4],
     headPaint: (f, W, H, P) => {
       P.noise(PAL.skinPale); P.noise(['#1b1a18', '#22211e', '#2a2824'], 0, 0, W, f === 'front' ? 2 : H - 1);
@@ -175,6 +179,7 @@ MOBS.captain = s => {
   const m = humanoid(s, {
     skin: PAL.greyGreen, bodyW: 9, bodyD: 5, hunch: 4, headRot: [-2, 14, 0],
     armRot: side => side < 0 ? [-10, 0, 10] : [-110, 30, 0],
+    rigArmRot: side => side < 0 ? [-14, 0, 10] : [-42, 8, -8],
     headOpts: { torn: 'L' },
     torsoPaint: (f, W, H, P) => { P.noise(PAL.olive); if (f === 'front') { for (let y = 1; y < H - 1; y += 3) { P.set(2, y, PAL.gold[0]); P.set(W - 3, y, PAL.gold[0]); } P.rect(0, 9, W, 1, PAL.leather[0]); P.set(4, 9, PAL.gold[1]); P.noise(PAL.greyGreen, 5, 2, 2, 3); } P.rect(0, 0, W, 1, PAL.red[0]); for (let x = 0; x < W; x++) if (P.r() < .4) P.set(x, H - 1, '#00000000'); },
     armOpts: { cloth: PAL.olive, sleeve: 9 },
@@ -192,7 +197,7 @@ MOBS.captain = s => {
   box(b, [1, 34, 1], [-0.5, 0, -0.5], flat(['#3b2a1e', '#43301f']));
   box(b, [9, 12, 0.6], [0.5, 20, -0.3], (f, W, H, P) => { P.noise(PAL.red); for (let y = 0; y < H; y++) if (P.r() < .4) P.set(W - 1, y, '#00000000'); P.grect(3, 3, 3, 3, '#ff5a1e'); P.set(4, 4, '#2a0a0a'); for (let i = 0; i < 4; i++) P.set(P.r() * W, H - 1, '#00000000'); });
   // saber
-  const sw = part(m.arms[1], [0, -9, 0], [0, 0, 0]);
+  const sw = handMount(m, 1, [0, 0, 0], [82, 0, 0]);
   box(sw, [0.8, 15, 2], [-0.4, -1, 0], flat(['#b8bcc2', '#a8acb2', '#c8ccd2']));
   box(sw, [2.5, 1, 3], [-1.25, -1, -0.5], flat(PAL.gold));
 };
@@ -330,6 +335,7 @@ MOBS.gravewarden = s => {
 MOBS.blighted_walker = MOBS.walker;
 MOBS.blighted_runner = MOBS.runner;
 MOBS.blighted_brute = MOBS.brute;
+for (const k of ['armored', 'miner', 'spitter', 'bloater', 'screamer', 'captain', 'juggernaut']) MOBS['blighted_' + k] = MOBS[k];
 
 // ---------------------------------------------------------------------------------------------
 // World walkers: the dulled-down, worn-out cousins of the Blighted walker that replace natural zombie spawns.
