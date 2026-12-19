@@ -67,28 +67,37 @@ public final class CaveSpawner {
                     || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) continue;
             if (level.canSeeSky(pos) || level.getBrightness(LightLayer.BLOCK, pos) > 7 || CaveScaling.blocksBelowSurface(level, pos) < CaveScaling.MIN_BELOW) continue;
             double depth = Math.min(1.0, CaveScaling.blocksBelowSurface(level, pos) / 100.0);
-            if (!(typeFor(week, depth, rnd).create(level) instanceof BlightedZombie mob)) return;
+            int tier = caveTier(week, depth);
+            if (!(typeFor(tier, rnd).create(level) instanceof BlightedZombie mob)) return;
             mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null);
+            mob.setWorldTier(tier); // the same stat ladder the horde uses
             mob.addTag(TAG);
-            var hp = mob.getAttribute(Attributes.MAX_HEALTH);
-            if (hp != null) {
-                double bonus = Math.max(0, week - 1) * 0.15 * (0.4 + depth);
-                hp.addPermanentModifier(new AttributeModifier(HP, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-                mob.setHealth(mob.getMaxHealth());
-            }
             level.addFreshEntity(mob);
             return;
         }
     }
 
-    private static EntityType<?> typeFor(int week, double depth, RandomSource rnd) {
-        int r = rnd.nextInt(100);
-        String id = "blighted_walker";
-        if (r < 15) id = "blighted_miner";
-        else if (week >= 3 && r < 35) id = "blighted_armored";
-        else if (week >= 4 && depth > 0.5 && r < 50) id = "blighted_brute";
-        else if (week >= 3 && r < 60) id = "blighted_spitter";
+    /** Kinds by the H tier they appear at (same classes as the horde). */
+    private static final String[][] BY_TIER = {
+        {"blighted_walker"},
+        {"blighted_runner", "blighted_armored", "blighted_miner"},
+        {"blighted_spitter", "blighted_armored"},
+        {"blighted_brute", "blighted_bloater", "blighted_screamer"},
+        {"blighted_captain", "blighted_steed", "blighted_brute"},
+        {"blighted_juggernaut", "blighted_captain"}};
+
+    /** Cave tier: the horde's current H tier plus a bonus for depth (up to +2), at most H5. */
+    static int caveTier(int week, double depth) {
+        int base = dev.aleksey.hordes.director.NightPlan.tier(week);
+        return Math.min(5, base + (depth > 0.7 ? 2 : depth > 0.35 ? 1 : 0));
+    }
+
+    private static EntityType<?> typeFor(int tier, RandomSource rnd) {
+        // Mostly the cave's own tier, sometimes one or two below it.
+        int t = Math.max(0, tier - (rnd.nextInt(3) == 0 ? 1 + rnd.nextInt(2) : 0));
+        String[] ids = BY_TIER[t];
+        String id = ids[rnd.nextInt(ids.length)];
         return BuiltInRegistries.ENTITY_TYPE.getOptional(AlekseysHordes.id(id))
                 .orElseGet(() -> BuiltInRegistries.ENTITY_TYPE.get(AlekseysHordes.id("blighted_walker")));
     }
