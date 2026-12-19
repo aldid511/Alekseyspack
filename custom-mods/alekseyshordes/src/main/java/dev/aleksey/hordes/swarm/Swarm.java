@@ -362,7 +362,7 @@ public final class Swarm {
         // so gunshots and a far-off player do not pull the horde away from the base.
         if (dist > 14 && mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)
                 && mob.level() instanceof ServerLevel sl
-                && dev.aleksey.hordes.defense.DefenseRegistry.get(sl.getServer()).nearest(sl, mob.position()) != null) return false;
+                && dev.aleksey.hordes.defense.DefenseRegistry.get(sl.getServer()).nearest(sl, mob.position()).isPresent()) return false;
         if (mob.getTarget() == player && mob.getSensing().hasLineOfSight(player)) return true;
         if (budget[1] <= 0) return dist <= CLOSE;
         budget[1]--;

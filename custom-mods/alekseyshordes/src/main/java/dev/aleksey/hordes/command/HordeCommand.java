@@ -65,6 +65,7 @@ public final class HordeCommand {
                 .then(Commands.literal("revive").then(Commands.argument("player", net.minecraft.commands.arguments.EntityArgument.player()).executes(c -> {
                     net.minecraft.server.level.ServerPlayer p = net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "player");
                     p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                    dev.aleksey.hordes.defense.DefenseRegistry.get(c.getSource().getServer()).clearLoss(p.getUUID());
                     p.removeEffect(dev.aleksey.hordes.ModEntities.INFECTION);
                     p.setHealth(p.getMaxHealth());
                     p.getFoodData().setFoodLevel(20);

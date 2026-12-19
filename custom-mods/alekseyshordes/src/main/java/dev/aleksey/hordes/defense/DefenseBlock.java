@@ -58,7 +58,11 @@ public class DefenseBlock extends Block implements EntityBlock {
         Player player = ctx.getPlayer();
         if (player instanceof ServerPlayer sp && ctx.getLevel() instanceof ServerLevel level) {
             DefenseRegistry reg = DefenseRegistry.get(level.getServer());
-            if (reg.hasLost(sp.getUUID())) return null;
+            if (reg.hasLost(sp.getUUID())) {
+                sp.displayClientMessage(Component.literal("Your base was destroyed, so you can't place a new one. (Test worlds: /alekseyshordes revive <player>)")
+                        .withStyle(ChatFormatting.RED), true);
+                return null;
+            }
             if (reg.owns(sp.getUUID(), kind)) {
                 sp.displayClientMessage(Component.translatable("message.alekseyshordes.already_placed",
                         getName()).withStyle(ChatFormatting.RED), true);
