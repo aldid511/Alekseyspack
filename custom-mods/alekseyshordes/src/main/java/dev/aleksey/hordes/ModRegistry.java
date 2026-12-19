@@ -123,10 +123,7 @@ public final class ModRegistry {
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
                         for (int t = 1; t <= Kits.MAX_TIER; t++) acceptSpecs(params, out, Kits.armor(t));
-                        out.accept(dev.aleksey.hordes.gear.MilitaryGear.HELMET.get());
-                        out.accept(dev.aleksey.hordes.gear.MilitaryGear.CHEST.get());
-                        out.accept(dev.aleksey.hordes.gear.MilitaryGear.LEGS.get());
-                        out.accept(dev.aleksey.hordes.gear.MilitaryGear.BOOTS.get());
+                        dev.aleksey.hordes.gear.MilitaryGear.all().forEach(i -> out.accept(i.get()));
                     })
                     .build());
 

@@ -1,6 +1,8 @@
 package dev.aleksey.hordes.gear;
 
 import dev.aleksey.hordes.ModRegistry;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
@@ -8,22 +10,40 @@ import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * Military armor set. Placeholder material (iron) until a custom ArmorMaterial and textures land.
- * Zombie hits ignore regular armor almost entirely and only partly respect this armor (see {@link GearDamage}).
+ * Military armor, 4 pieces per H tier (H1-H5). Placeholder material (iron) until custom textures land.
+ * Use {@link #piece(int, ArmorItem.Type)} to get a piece; tier is 1-based.
  */
 public final class MilitaryGear {
     private MilitaryGear() {}
 
-    public static final DeferredItem<ArmorItem> HELMET = reg("military_helmet", ArmorItem.Type.HELMET);
-    public static final DeferredItem<ArmorItem> CHEST = reg("military_chestplate", ArmorItem.Type.CHESTPLATE);
-    public static final DeferredItem<ArmorItem> LEGS = reg("military_leggings", ArmorItem.Type.LEGGINGS);
-    public static final DeferredItem<ArmorItem> BOOTS = reg("military_boots", ArmorItem.Type.BOOTS);
+    public static final int MAX_TIER = 5;
+    private static final ArmorItem.Type[] TYPES = {ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE,
+            ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS};
+    private static final String[] SUFFIX = {"helmet", "chestplate", "leggings", "boots"};
 
-    /** Called from ModRegistry so the items register with the rest of the mod. */
+    private static final List<DeferredItem<MilitaryArmorItem>> PIECES = new ArrayList<>();
+
+    static {
+        for (int t = 1; t <= MAX_TIER; t++) {
+            for (int i = 0; i < TYPES.length; i++) {
+                final int tier = t;
+                final ArmorItem.Type type = TYPES[i];
+                PIECES.add(ModRegistry.ITEMS.register("military_h" + t + "_" + SUFFIX[i],
+                        () -> new MilitaryArmorItem(ArmorMaterials.IRON, type, tier,
+                                new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1))));
+            }
+        }
+    }
+
+    /** Called from ModRegistry so the static block runs with the rest of the mod. */
     public static void init() {}
 
-    private static DeferredItem<ArmorItem> reg(String id, ArmorItem.Type type) {
-        return ModRegistry.ITEMS.register(id, () -> new ArmorItem(ArmorMaterials.IRON, type,
-                new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1)));
+    /** The military piece of the given tier and slot type. */
+    public static MilitaryArmorItem piece(int tier, ArmorItem.Type type) {
+        int idx = (tier - 1) * TYPES.length + List.of(TYPES).indexOf(type);
+        return PIECES.get(idx).get();
     }
+
+    /** All military pieces, for creative tabs. */
+    public static List<DeferredItem<MilitaryArmorItem>> all() { return PIECES; }
 }
