@@ -78,6 +78,7 @@ public final class HordeDirector {
         if (burnUntil > gt && gt % PASS_EVERY == 0) burnLeftovers(level);
         if (gt % PASS_EVERY != 0) return;
         sendHud(level, st);
+        updateAiInfo(level);
         if (!st.enabled) return;
 
         long dayTime = level.getDayTime();
@@ -88,7 +89,7 @@ public final class HordeDirector {
             if (day > st.nightDay || tod >= DAWN_TOD) endNight(level, st);
             else {
                 extinguish(level);
-                if (gt % SPAWN_EVERY == 0) spawnPass(level, st);
+                if (gt % SPAWN_EVERY == 0) { spawnPass(level, st); march(level); }
             }
             return;
         }
@@ -140,6 +141,32 @@ public final class HordeDirector {
         long day = level.getDayTime() / 24000L;
         st.nightDay = Math.max(st.nightDay + HordeState.DAYS_PER_WEEK, day + 1);
         st.touch();
+    }
+
+    /**
+     * Drives horde mobs home from far away: route searches are capped by follow range (about 30 blocks), so a mob
+     * 70 blocks out would stand still. Idle mobs with no target walk to a waypoint 24 blocks toward their team's
+     * Home Block; inside 14 blocks the breach and swarm AI take over.
+     */
+    private static void march(ServerLevel level) {
+        Map<UUID, BlockPos> teams = teams(level);
+        for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde)) {
+            if (z.getTarget() != null || !z.getNavigation().isDone()) continue;
+            BlockPos home = null;
+            for (String t : z.getTags()) {
+                if (!t.startsWith(TEAM_PREFIX)) continue;
+                try { home = teams.get(UUID.fromString(t.substring(TEAM_PREFIX.length()))); } catch (IllegalArgumentException ignored) {}
+            }
+            if (home == null) continue;
+            double dx = home.getX() + 0.5 - z.getX(), dz = home.getZ() + 0.5 - z.getZ();
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            if (dist < 14) continue;
+            double step = Math.min(24, dist - 8);
+            int wx = (int) Math.floor(z.getX() + dx / dist * step), wz = (int) Math.floor(z.getZ() + dz / dist * step);
+            if (level.getChunkSource().getChunkNow(wx >> 4, wz >> 4) == null) continue;
+            int wy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz);
+            z.getNavigation().moveTo(wx + 0.5, wy, wz + 0.5, 1.0);
+        }
     }
 
     /** During the night horde mobs must not catch fire from the sun at dusk. */
@@ -230,10 +257,15 @@ public final class HordeDirector {
 
     /** Standing spot at x,z in a loaded chunk, or null if the ground is water or blocked. */
     private static BlockPos ground(ServerLevel level, int x, int z) {
-        if (!level.hasChunk(x >> 4, z >> 4)) return null;
+        // Only fully generated chunks have a trustworthy heightmap (others read as bedrock level = underground spawns).
+        if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) return null;
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos pos = new BlockPos(x, y, z);
-        if (!level.getFluidState(pos.below()).isEmpty() || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return null;
+        if (y <= level.getMinBuildHeight() + 1) return null;
+        if (!level.getFluidState(pos.below()).isEmpty() || level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) return null;
+        if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) return null;
+        if (!level.canSeeSky(pos)) return null;
         return pos;
     }
 
@@ -315,6 +347,42 @@ public final class HordeDirector {
 
     private static void broadcast(MinecraftServer server, Component c) {
         server.getPlayerList().broadcastSystemMessage(c, false);
+    }
+
+    /** Fills the synced AI debug text of Blighted mobs within 32 blocks of a player (shown by the mob info overlay). */
+    private static void updateAiInfo(ServerLevel level) {
+        for (ServerPlayer p : level.players()) {
+            for (BlightedZombie z : level.getEntitiesOfClass(BlightedZombie.class, p.getBoundingBox().inflate(32))) {
+                z.setAiInfo(describe(z));
+            }
+        }
+    }
+
+    private static String describe(BlightedZombie z) {
+        if (dev.aleksey.hordes.sleep.Sleepers.isAsleep(z)) return "Asleep (den)|none";
+        String role = z.getTags().contains(TAG) ? "horde" : "den";
+        String state;
+        String target = "none";
+        var plan = dev.aleksey.hordes.swarm.Swarm.siegePlan(z);
+        var sm = (dev.aleksey.hordes.swarm.SwarmMob) z;
+        if (z.getTarget() != null) {
+            state = "Hunting";
+            target = z.getTarget().getName().getString();
+        } else if (plan != null) {
+            state = "Breaching in (group plan)";
+            BlockPos t = plan.target();
+            target = t.getX() + " " + t.getY() + " " + t.getZ();
+        } else if (sm.ah$known() != null && sm.ah$seenAt() > 0) {
+            BlockPos k = sm.ah$known();
+            state = "Searching last seen spot";
+            target = k.getX() + " " + k.getY() + " " + k.getZ();
+        } else if (z.getTags().contains(TAG)) {
+            state = "Marching home";
+            target = "Home Block";
+        } else {
+            state = "Idle";
+        }
+        return state + " (" + role + ", " + sm.ah$role().name().toLowerCase(java.util.Locale.ROOT) + ")|" + target;
     }
 
     /** Test: remove every horde mob. */
