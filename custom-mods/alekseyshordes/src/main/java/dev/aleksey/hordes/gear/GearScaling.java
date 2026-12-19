@@ -23,7 +23,7 @@ public final class GearScaling {
         if (event.getEntity().level().isClientSide()) return;
         var attacker = event.getSource().getEntity();
         if (attacker instanceof GravewardenEntity && event.getEntity() instanceof LivingEntity victim) {
-            event.setAmount(event.getAmount() * bossMultiplier(victim));
+            event.setAmount((float) (event.getAmount() * bossMultiplier(victim)));
         } else if (attacker instanceof Player player && event.getEntity() instanceof Zombie zombie) {
             int gunTier = gunTier(player.getMainHandItem());
             if (gunTier < 0) return;
