@@ -246,7 +246,9 @@ public final class Swarm {
                 if (d < best) { best = d; nearest = p; }
             }
             if (nearest == null) {
-                s.ah$set(Role.IDLE, FAR_INTERVAL);
+                // Horde-night mobs far from any survival player (or with only a creative tester around) still have a
+                // job, heading for the Home Block, so they think every few ticks instead of every two seconds.
+                s.ah$set(Role.IDLE, mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG) ? 4 : FAR_INTERVAL);
                 s.ah$setPlan(null);
                 limitRange(mob, s, 1);
                 idle++;
