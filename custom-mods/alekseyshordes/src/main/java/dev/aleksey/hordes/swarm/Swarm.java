@@ -309,13 +309,16 @@ public final class Swarm {
                     // Out of sight: no target, no live position. Walk to where it last saw the player, if near.
                     search++;
                     s.ah$set(Role.SEARCH, SEARCH_INTERVAL);
-                    limitRange(mob, s, 2);
+                    // Horde-night mobs keep their full follow range and walk to the last known spot even from far away;
+                    // once they reach it (or lose track) the director marches them home.
+                    boolean night = mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG);
+                    limitRange(mob, s, night ? 1 : 2);
                     if (HORDE.contains(mob)) continue; // The Hordes' own goal walks it toward its player
                     if (mob.getTarget() == player) mob.setTarget(null);
                     BlockPos known = s.ah$known();
                     if (known != null) {
                         double toKnown = Math.sqrt(mob.distanceToSqr(known.getX() + 0.5, known.getY(), known.getZ() + 0.5));
-                        if (toKnown > 2 && toKnown <= SEARCH_RANGE && route(s, now, budget)) {
+                        if (toKnown > 2 && toKnown <= (night ? CHASE_RANGE : SEARCH_RANGE) && route(s, now, budget)) {
                             mob.getNavigation().moveTo(known.getX() + 0.5, known.getY(), known.getZ() + 0.5, 1.0);
                         }
                     }
