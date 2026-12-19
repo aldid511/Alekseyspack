@@ -349,6 +349,11 @@ public class BreachGoal extends Goal {
             walker.getNavigation().stop();
             walker.getMoveControl().setWantedPosition(x, y, z, 1.0);
         } else {
+            // Keep walking the current path: only issue a new one when it is nearly finished (or 5 s old), so the
+            // mob does not restart its path every second.
+            var cur = walker.getNavigation().getPath();
+            if (cur != null && !walker.getNavigation().isDone() && cur.getNodeCount() - cur.getNextNodeIndex() > 3
+                    && now() < nextFarMove + 100) return;
             if (now() < nextFarMove || !BreachBudget.tryTake()) return;
             nextFarMove = now() + FAR_MOVE_INTERVAL;
             // Route searches are capped by follow range (about 30 blocks). For a far target, walk to a waypoint
