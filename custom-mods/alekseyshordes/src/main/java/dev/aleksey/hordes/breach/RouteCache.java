@@ -37,6 +37,12 @@ public final class RouteCache {
         return null;
     }
 
+    /** Forget every cached route to this target (a route block was sealed: the old routes lead nowhere). */
+    public static void invalidate(ServerLevel level, BlockPos target) {
+        Map<Long, List<Cached>> m = CACHE.get(level);
+        if (m != null) m.remove(target.asLong());
+    }
+
     public static void put(ServerLevel level, BreachPath path) {
         List<Cached> list = CACHE.computeIfAbsent(level, l -> new HashMap<>())
                 .computeIfAbsent(path.target().asLong(), k -> new ArrayList<>());

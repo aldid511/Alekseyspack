@@ -168,7 +168,16 @@ public class BreachGoal extends Goal {
                 vanillaCheck = now() + 40 + mob.getRandom().nextInt(20);
                 Mob walker = body() instanceof Mob m ? m : mob;
                 var vp = walker.getNavigation().createPath(target, 1);
+                boolean was = vanilla;
                 vanilla = vp != null && vp.canReach();
+                if (was && !vanilla) {
+                    // The walkable way just got sealed: stop walking, forget the dead routes and plan a breach.
+                    repathAt = 0;
+                    String sq = SquadPlans.squadOf(mob);
+                    if (sq != null) SquadPlans.drop(level, sq);
+                    RouteCache.invalidate(level, target);
+                    walker.getNavigation().stop();
+                }
                 if (vanilla && !closeTo(target) && !BreachPathfinder.reached(body().blockPosition(), target)) {
                     walker.getNavigation().moveTo(vp, 1.0);
                 }
@@ -246,6 +255,14 @@ public class BreachGoal extends Goal {
             if ((BreachPathfinder.breakCost(level, f) > 0 && !step.breaks().contains(f))
                     || (BreachPathfinder.breakCost(level, f.above()) > 0 && !step.breaks().contains(f.above()))) {
                 repathAt = 0;
+                // The way is sealed: the squad's and the cache's routes through it are dead. Drop them so the next
+                // plan breaks through the wall instead of joining a route that leads nowhere.
+                String sq = SquadPlans.squadOf(mob);
+                if (sq != null) SquadPlans.drop(level, sq);
+                if (target != null) RouteCache.invalidate(level, target);
+                vanilla = false;
+                vanillaCheck = 0;
+                mob.getNavigation().stop();
             }
         }
         BlockPos wall = firstStanding(level, step);
