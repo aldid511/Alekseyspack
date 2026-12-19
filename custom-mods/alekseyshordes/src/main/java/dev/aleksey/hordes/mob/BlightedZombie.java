@@ -227,6 +227,13 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         return hit;
     }
 
+    /** Plays the death animation (every kind has one); the renderer does not tip the corpse over. */
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        super.die(source);
+        if (!level().isClientSide) triggerAnim("actions", "death");
+    }
+
     // ---------------------------------------------------------------- vanilla zombie behaviour we drop
 
     @Override
@@ -328,6 +335,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         for (BlightedKind.Attack a : kind.attacks) actions.triggerableAnim(a.anim(), RawAnimation.begin().thenPlay(anim(a.anim())));
         if (kind.world()) actions.triggerableAnim("hurt", RawAnimation.begin().thenPlay(anim("hurt")));
         for (String x : kind.extras()) actions.triggerableAnim(x, RawAnimation.begin().thenPlay(anim(x)));
+        actions.triggerableAnim("death", RawAnimation.begin().thenPlayAndHold(anim("death")));
         actions.triggerableAnim("alert", RawAnimation.begin().thenPlay(anim("alert")));
         controllers.add(actions);
     }

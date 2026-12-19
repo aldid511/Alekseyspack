@@ -17,4 +17,10 @@ public class BlightedRenderer extends GeoEntityRenderer<BlightedZombie> {
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
         this.shadowRadius = shadow;
     }
+
+    /** The death animation lays the body down; don't tip it over like vanilla mobs. */
+    @Override
+    protected float getDeathMaxRotation(BlightedZombie entity) {
+        return 0;
+    }
 }
