@@ -47,6 +47,10 @@ public final class HordeDirector {
     private static final int MAX_PER_SPAWN_PASS = 10;
     private static final int DAWN_TOD = 23000;
     private static final int DUSK_TOD = 13000;
+    /** Skies are still bright at 13000, and zombies burn in daylight, so the night itself starts later. */
+    public static final int NIGHT_TOD = 14000;
+    /** Horde mobs glow so they can be seen (and counted) through walls while testing. */
+    private static final boolean GLOW = true;
     private static final int DAWN_BURN_TICKS = 600;
 
     /** Mobs still to spawn this night, per team key (owner or player uuid). Lost on restart by design. */
@@ -72,12 +76,15 @@ public final class HordeDirector {
 
         if (st.night) {
             if (day > st.nightDay || tod >= DAWN_TOD) endNight(level, st);
-            else if (gt % SPAWN_EVERY == 0) spawnPass(level, st);
+            else {
+                extinguish(level);
+                if (gt % SPAWN_EVERY == 0) spawnPass(level, st);
+            }
             return;
         }
         if (day > st.nightDay) { st.nightDay = day; st.touch(); } // slept or time-set past the night
         if (day == st.nightDay - 1 && tod >= DUSK_TOD && st.warnedFor != st.nightDay) warn(server, st);
-        if (day == st.nightDay && tod >= DUSK_TOD && tod < DAWN_TOD) startNight(level, st);
+        if (day == st.nightDay && tod >= NIGHT_TOD && tod < DAWN_TOD) startNight(level, st);
     }
 
     // ---- phases -------------------------------------------------------------------------------------------
@@ -123,6 +130,13 @@ public final class HordeDirector {
         long day = level.getDayTime() / 24000L;
         st.nightDay = Math.max(st.nightDay + HordeState.DAYS_PER_WEEK, day + 1);
         st.touch();
+    }
+
+    /** During the night horde mobs must not catch fire from the sun at dusk. */
+    private static void extinguish(ServerLevel level) {
+        for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde)) {
+            if (z.isOnFire()) z.clearFire();
+        }
     }
 
     private static void burnLeftovers(ServerLevel level) {
@@ -202,6 +216,7 @@ public final class HordeDirector {
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
             mob.setPersistenceRequired();
             mob.addTag(TAG);
+            if (GLOW) mob.setGlowingTag(true);
             mob.addTag(TEAM_PREFIX + team);
             mob.getPersistentData().putInt(WEEK_KEY, st.week);
             applyDrift(mob, st.week);

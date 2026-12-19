@@ -26,7 +26,7 @@ public final class HordeCommand {
                     st.week = IntegerArgumentType.getInteger(c, "n");
                     long dt = s.getLevel().getDayTime();
                     long day = dt / 24000L;
-                    st.nightDay = (dt % 24000L) < 13000 ? day : day + 1;
+                    st.nightDay = (dt % 24000L) < HordeDirector.NIGHT_TOD ? day : day + 1;
                     st.warnedFor = -1;
                     st.touch();
                     s.sendSuccess(() -> Component.literal("Next night: week " + st.week + " on day " + st.nightDay + "."), true);
@@ -46,7 +46,7 @@ public final class HordeCommand {
                             long day = dt / 24000L;
                             long tod = dt % 24000L;
                             st.nightDay = day;
-                            if (tod < 13000L || tod >= 23000L) l.setDayTime(day * 24000L + 13000L);
+                            if (tod < HordeDirector.NIGHT_TOD || tod >= 23000L) l.setDayTime(day * 24000L + HordeDirector.NIGHT_TOD);
                             HordeDirector.startNight(l, st);
                             return 1;
                         }))
