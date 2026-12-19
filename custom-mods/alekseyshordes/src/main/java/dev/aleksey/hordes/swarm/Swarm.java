@@ -358,6 +358,11 @@ public final class Swarm {
     private static boolean sees(Mob mob, ServerPlayer player, double dist, int[] budget, long now) {
         if (mob.getLastHurtByMob() == player && mob.tickCount - mob.getLastHurtByMobTimestamp() < 2 * PASS_EVERY) return true;
         if (dist > CHASE_RANGE) return false;
+        // Horde night: the Home Block comes first. The player only draws a squad in when close (or when it hit the mob),
+        // so gunshots and a far-off player do not pull the horde away from the base.
+        if (dist > 14 && mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)
+                && mob.level() instanceof ServerLevel sl
+                && dev.aleksey.hordes.defense.DefenseRegistry.get(sl.getServer()).nearest(sl, mob.position()) != null) return false;
         if (mob.getTarget() == player && mob.getSensing().hasLineOfSight(player)) return true;
         if (budget[1] <= 0) return dist <= CLOSE;
         budget[1]--;
@@ -366,6 +371,7 @@ public final class Swarm {
 
     /** A player who stays near where they were last seen is still heard by mobs nearby (they are holed up). */
     private static boolean heard(SwarmMob s, ServerPlayer player, double dist, long now) {
+        if (dist > 14 && s instanceof Mob m && m.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)) return false;
         BlockPos known = s.ah$known();
         return s.ah$seenAt() > 0 && now - s.ah$seenAt() <= LOSE_TRACK && known != null && dist <= HEAR_RANGE
                 && player.blockPosition().distManhattan(known) <= HIDING;
