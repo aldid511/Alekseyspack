@@ -284,6 +284,12 @@ export function humanoid(scene, o) {
   return { root, legs, shins, torso: T, head: Hd, headBox, arms, fores, hands, bw, bh, bd, aw, ah, ad, hs };
 }
 
+// weapon mount at the hand of arm i (0 = side -1, 1 = side +1): works in sketch and rig mode
+export function handMount(m, i, rot = [0, 0, 0], rigRot = rot) {
+  const y = RIG ? -(m.ah - Math.round(m.ah / 2)) + 1 : -(m.ah - 2) + 1;
+  return part(m.hands[i].g, [0, y, 0], RIG ? rigRot : rot);
+}
+
 // ---------- scene ----------
 export function stage(opts = {}) {
   const W = opts.w || 600, H = opts.h || 760;

@@ -96,6 +96,10 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("supply_crate", () -> BlockEntityType.Builder.of(
                     dev.aleksey.hordes.loot.SupplyCrateBlockEntity::new, SUPPLY_CRATE.get()).build(null));
 
+    public static final DeferredItem<dev.aleksey.hordes.gun.GunRepairKitItem> GUN_REPAIR_KIT =
+            ITEMS.register("gun_repair_kit", () -> new dev.aleksey.hordes.gun.GunRepairKitItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(16)));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.alekseyshordes"))
@@ -104,10 +108,17 @@ public final class ModRegistry {
                         DEFENSE_ITEMS.values().forEach(i -> out.accept(i.get()));
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
                         out.accept(SUPPLY_CRATE_ITEM.get());
+                        out.accept(GUN_REPAIR_KIT.get());
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_RUNNER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_BRUTE_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_ARMORED_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_MINER_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_SPITTER_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_BLOATER_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_SCREAMER_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_CAPTAIN_SPAWN_EGG.get());
                         out.accept(ModEntities.PARCHED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.TATTERED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.FROSTBITTEN_WALKER_SPAWN_EGG.get());
