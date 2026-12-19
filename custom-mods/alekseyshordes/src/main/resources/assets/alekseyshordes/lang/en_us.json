@@ -77,5 +77,17 @@
   "item.alekseyshordes.bandoleer": "Ammo Bandoleer",
   "tooltip.alekseyshordes.bandoleer": "Right-click: opens %s slots for TaCZ ammo.",
   "block.alekseyshordes.supply_crate": "Supply Crate",
+  "entity.alekseyshordes.blighted_armored": "Blighted Armored",
+  "item.alekseyshordes.blighted_armored_spawn_egg": "Blighted Armored Spawn Egg",
+  "entity.alekseyshordes.blighted_miner": "Blighted Miner",
+  "item.alekseyshordes.blighted_miner_spawn_egg": "Blighted Miner Spawn Egg",
+  "entity.alekseyshordes.blighted_spitter": "Blighted Spitter",
+  "item.alekseyshordes.blighted_spitter_spawn_egg": "Blighted Spitter Spawn Egg",
+  "entity.alekseyshordes.blighted_bloater": "Blighted Bloater",
+  "item.alekseyshordes.blighted_bloater_spawn_egg": "Blighted Bloater Spawn Egg",
+  "entity.alekseyshordes.blighted_screamer": "Blighted Screamer",
+  "item.alekseyshordes.blighted_screamer_spawn_egg": "Blighted Screamer Spawn Egg",
+  "entity.alekseyshordes.blighted_captain": "Blighted Captain",
+  "item.alekseyshordes.blighted_captain_spawn_egg": "Blighted Captain Spawn Egg",
   "item.alekseyshordes.gun_repair_kit": "Gun Repair Kit"
 }

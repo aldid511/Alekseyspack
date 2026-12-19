@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -220,7 +221,14 @@ public final class HordeDirector {
             int room = NightPlan.LIVE_CAP - live.getOrDefault(e.getKey(), 0);
             for (int k = 0; k < MAX_SPAWNS_PER_PASS && queued > 0 && room > 0; k++) {
                 int size = Math.min(Math.min(NightPlan.squadSize(st.week), queued), room);
-                int spawned = spawnSquad(level, st, e.getKey(), e.getValue(), safe, size, rnd);
+                // Each squad aims at a random one of the team's defense blocks (Home Block or refractory), so
+                // refractories take attacks too. Teams without placed blocks use their fallback anchor.
+                List<BlockPos> owned = new ArrayList<>();
+                for (DefenseRegistry.Entry en : DefenseRegistry.get(level.getServer()).ownedBy(e.getKey())) {
+                    if (en.dimension().equals(level.dimension())) owned.add(en.pos());
+                }
+                BlockPos anchor = owned.isEmpty() ? e.getValue() : owned.get(rnd.nextInt(owned.size()));
+                int spawned = spawnSquad(level, st, e.getKey(), anchor, safe, size, rnd);
                 if (spawned == 0) break;
                 queued -= spawned;
                 room -= spawned;
@@ -271,13 +279,8 @@ public final class HordeDirector {
 
     private static boolean spawnMob(ServerLevel level, HordeState st, UUID team, BlockPos pos, RandomSource rnd) {
         NightPlan.HordeClass cls = NightPlan.pick(st.week, rnd.nextInt(100));
-        EntityType<BlightedZombie> type = switch (cls) {
-            case CAVALRY -> ModEntities.BLIGHTED_RUNNER.get();
-            case TANK -> ModEntities.BLIGHTED_BRUTE.get();
-            default -> ModEntities.BLIGHTED_WALKER.get(); // Commander, Ranged, Breacher not built yet
-        };
-        BlightedZombie mob = type.create(level);
-        if (mob == null) return false;
+        EntityType<?> type = typeFor(cls, NightPlan.tier(st.week), rnd);
+        if (!(type.create(level) instanceof BlightedZombie mob)) return false;
         mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
         mob.setPersistenceRequired();
@@ -288,6 +291,21 @@ public final class HordeDirector {
         applyDrift(mob, st.week);
         level.addFreshEntity(mob);
         return true;
+    }
+
+    /** Mob type for a class at a tier. New kinds are looked up by id so the director works with or without them. */
+    private static EntityType<?> typeFor(NightPlan.HordeClass cls, int tier, RandomSource rnd) {
+        String id = switch (cls) {
+            case CAVALRY -> "blighted_runner";
+            case TANK -> "blighted_brute";
+            case SOLDIER -> tier >= 1 && rnd.nextInt(100) < 40 ? "blighted_armored" : "blighted_walker";
+            case RANGED -> "blighted_spitter";
+            case COMMANDER -> tier >= 4 && rnd.nextInt(100) < 40 ? "blighted_captain" : "blighted_screamer";
+            case BREACHER -> tier >= 2 && rnd.nextBoolean() ? "blighted_bloater" : "blighted_miner";
+        };
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(AlekseysHordes.id(id))
+                .or(() -> BuiltInRegistries.ENTITY_TYPE.getOptional(AlekseysHordes.id("blighted_walker")))
+                .orElseGet(() -> ModEntities.BLIGHTED_WALKER.get());
     }
 
     private static Map<UUID, Integer> liveByTeam(ServerLevel level) {

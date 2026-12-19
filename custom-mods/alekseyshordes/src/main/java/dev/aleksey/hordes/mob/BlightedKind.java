@@ -18,6 +18,27 @@ public enum BlightedKind {
     /** H3 brute: slow, tough, telegraphed hits that knock you back. */
     BRUTE("blighted_brute", 60, 9, 0.20, 6, 0.8, 1.2, 1.0f,
             new Attack("smash", 15, 28, 0.0f), new Attack("backhand", 10, 20, 0.8f)),
+    /** H1 soldier: scrap plates and a pot helmet. Plain armor, slower, club or shoulder shove. */
+    ARMORED("blighted_armored", 28, 5, 0.21, 8, 0.2, 0.0, 0.6f,
+            new Attack("club", 12, 24, 0.0f),
+            new Attack("shove", 7, 18, 0.9f)),
+    /** H1 breacher: hard hat and pickaxe, plays dig while breaking blocks. */
+    MINER("blighted_miner", 20, 5, 0.22, 1, 0.0, 0.0, 0.6f,
+            new Attack("pick_swing", 10, 20, 0.0f),
+            new Attack("pick_jab", 6, 16, 0.0f)),
+    /** H2 ranged: acid sac, plays spit to lob acid, claws up close. */
+    SPITTER("blighted_spitter", 16, 3, 0.23, 0, 0.0, 0.0, 0.5f,
+            new Attack("claw", 8, 18, 0.0f)),
+    /** H2 siege bomb: swollen and slow, plays burst for its 1.5 s fizz. */
+    BLOATER("blighted_bloater", 20, 6, 0.14, 0, 0.0, 0.0, 0.7f,
+            new Attack("flail", 11, 24, 0.4f)),
+    /** H3 commander: plays scream to rally squads and wake den mobs. */
+    SCREAMER("blighted_screamer", 30, 4, 0.26, 0, 0.0, 0.0, 0.5f,
+            new Attack("claw", 6, 16, 0.0f)),
+    /** H4 commander: officer coat and saber, plays rally to buff its squad. */
+    CAPTAIN("blighted_captain", 80, 8, 0.24, 6, 0.5, 0.0, 0.7f,
+            new Attack("saber", 9, 20, 0.0f),
+            new Attack("thrust", 12, 24, 0.7f)),
     // World walkers: natural zombie spawns, one look per biome family. Same animations as the Blighted walker but
     // duller: less health and damage, slower, long telegraphed attacks and recovery (about 2 s between swings). Animation times in
     // tools/mob-models/gen_blighted.py world_walker(); hit tick = hit seconds * 20.
@@ -57,6 +78,18 @@ public enum BlightedKind {
         this.attackKnockback = attackKnockback;
         this.reachSlack = reachSlack;
         this.attacks = attacks;
+    }
+
+    /** Extra triggerable animations (not melee attacks): the behaviours for these live in the night loop. */
+    public String[] extras() {
+        return switch (this) {
+            case MINER -> new String[]{"dig"};
+            case SPITTER -> new String[]{"spit"};
+            case BLOATER -> new String[]{"burst"};
+            case SCREAMER -> new String[]{"scream"};
+            case CAPTAIN -> new String[]{"rally"};
+            default -> new String[0];
+        };
     }
 
     /** True for the natural-spawn world walkers (they get weekly scaling and burn in sunlight like zombies). */

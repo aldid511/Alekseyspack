@@ -1,0 +1,100 @@
+package dev.aleksey.hordes.gear;
+
+import java.util.Map;
+
+/** Every balance number for military armor and zombie pierce in one place. */
+public final class GearTuning {
+    private GearTuning() {}
+
+    /** Share of vanilla armor absorb that zombies keep ignoring (0.95 = regular armor is almost useless). */
+    public static final double VANILLA_PIERCE = 0.95;
+    /** Share of military armor absorb that zombies ignore. */
+    public static final double MIL_PIERCE = 0.30;
+    /** Absorb per military piece at matching tier. */
+    public static final double MIL_PER_PIECE = 0.15;
+    /** Cap on total military absorb. */
+    public static final double MIL_CAP = 0.60;
+    /** Armor effectiveness lost per H tier the mob is above the armor (floored at 0). */
+    public static final double TIER_GAP_PENALTY = 0.25;
+    /** Mob tier used for non-horde zombies. */
+    public static final int VANILLA_MOB_TIER = 1;
+    /** Tier of gear on spawn until spawn gear is tied to the horde tier. */
+    public static final int SPAWN_GEAR_TIER = 1;
+    /** Boss damage taken through each armor tier's piece, 1.0 = full damage. Index = tier-1. */
+    public static final double[] BOSS_DAMAGE_BY_TIER = {1.0, 0.9, 0.8, 0.7, 0.6};
+    /** Extra gun damage per H tier a gun is above the mob it hits (+50% per tier). */
+    public static final double GUN_BONUS_PER_TIER = 0.5;
+    /** H tier of each TaCZ default gun id (pistols/shotguns H1, SMGs H2, rifles H3, DMRs/LMGs H4, heavy snipers H5). Unknown guns count as H1. */
+    public static final Map<String, Integer> GUN_TIERS = Map.ofEntries(
+            Map.entry("tacz:cz75", 1),
+            Map.entry("tacz:db_long", 1),
+            Map.entry("tacz:db_short", 1),
+            Map.entry("tacz:deagle", 1),
+            Map.entry("tacz:deagle_golden", 1),
+            Map.entry("tacz:glock_17", 1),
+            Map.entry("tacz:hk_mk23", 1),
+            Map.entry("tacz:m1866", 1),
+            Map.entry("tacz:m1897", 1),
+            Map.entry("tacz:m1911", 1),
+            Map.entry("tacz:m870", 1),
+            Map.entry("tacz:m1014", 1),
+            Map.entry("tacz:p320", 1),
+            Map.entry("tacz:rhino357", 1),
+            Map.entry("tacz:spas_12", 1),
+            Map.entry("tacz:taurus500", 1),
+            Map.entry("tacz:taurus943", 1),
+            Map.entry("tacz:timeless50", 1),
+            Map.entry("tacz:m9a4", 1),
+            Map.entry("tacz:aa12", 1),
+            Map.entry("tacz:springfield1873", 1),
+            Map.entry("tacz:b93r", 2),
+            Map.entry("tacz:tec_9", 2),
+            Map.entry("tacz:ump45", 2),
+            Map.entry("tacz:uzi", 2),
+            Map.entry("tacz:vector45", 2),
+            Map.entry("tacz:hk_mp5a5", 2),
+            Map.entry("tacz:hk_mp7a1", 2),
+            Map.entry("tacz:p90", 2),
+            Map.entry("tacz:urgi", 2),
+            Map.entry("tacz:fn_evolys", 2),
+            Map.entry("tacz:ak12", 3),
+            Map.entry("tacz:ak47", 3),
+            Map.entry("tacz:ak74m", 3),
+            Map.entry("tacz:aug", 3),
+            Map.entry("tacz:fn_fal", 3),
+            Map.entry("tacz:g36k", 3),
+            Map.entry("tacz:hk416d", 3),
+            Map.entry("tacz:hk_g3", 3),
+            Map.entry("tacz:m16a1", 3),
+            Map.entry("tacz:m16a4", 3),
+            Map.entry("tacz:mk18", 3),
+            Map.entry("tacz:qbz_191", 3),
+            Map.entry("tacz:qbz_95", 3),
+            Map.entry("tacz:scar_l", 3),
+            Map.entry("tacz:type_81", 3),
+            Map.entry("tacz:mcx_spear_lt", 3),
+            Map.entry("tacz:qr_24", 3),
+            Map.entry("tacz:hcar", 3),
+            Map.entry("tacz:hm50b", 3),
+            Map.entry("tacz:lonetrail", 3),
+            Map.entry("tacz:spr15hb", 3),
+            Map.entry("tacz:m4a1", 3),
+            Map.entry("tacz:mk14", 4),
+            Map.entry("tacz:scar_h", 4),
+            Map.entry("tacz:scar_mk20", 4),
+            Map.entry("tacz:sks_tactical", 4),
+            Map.entry("tacz:kar98", 4),
+            Map.entry("tacz:svd", 4),
+            Map.entry("tacz:m249", 4),
+            Map.entry("tacz:pkm", 4),
+            Map.entry("tacz:rpk", 4),
+            Map.entry("tacz:minigun", 4),
+            Map.entry("tacz:m320", 4),
+            Map.entry("tacz:ai_awp", 5),
+            Map.entry("tacz:m107", 5),
+            Map.entry("tacz:m95", 5),
+            Map.entry("tacz:mrad", 5),
+            Map.entry("tacz:m700", 5),
+            Map.entry("tacz:rpg7", 5));
+    public static final int DEFAULT_GUN_TIER = 1;
+}

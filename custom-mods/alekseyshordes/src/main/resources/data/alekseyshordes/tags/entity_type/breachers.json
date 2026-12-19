@@ -13,6 +13,12 @@
     "alekseyshordes:parched_walker",
     "alekseyshordes:tattered_walker",
     "alekseyshordes:frostbitten_walker",
-    "alekseyshordes:sodden_walker"
+    "alekseyshordes:sodden_walker",
+    "alekseyshordes:blighted_armored",
+    "alekseyshordes:blighted_miner",
+    "alekseyshordes:blighted_spitter",
+    "alekseyshordes:blighted_bloater",
+    "alekseyshordes:blighted_screamer",
+    "alekseyshordes:blighted_captain"
   ]
 }

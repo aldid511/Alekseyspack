@@ -18,10 +18,16 @@ public enum Building {
         return kind;
     }
 
+<<<<<<< HEAD
     /** Small village mix: houses 55%, clinic 15%, armory 15%, gas station 15%. */
     public static Building pick(RandomSource rnd, boolean large) {
         float r = rnd.nextFloat();
         if (large) return r < 0.35f ? HOUSE : r < 0.60f ? CLINIC : r < 0.85f ? ARMORY : GAS_STATION;
+=======
+    /** Houses 55%, clinic 15%, armory 15%, gas station 15%. */
+    public static Building pick(RandomSource rnd) {
+        float r = rnd.nextFloat();
+>>>>>>> origin/main
         return r < 0.55f ? HOUSE : r < 0.70f ? CLINIC : r < 0.85f ? ARMORY : GAS_STATION;
     }
 }

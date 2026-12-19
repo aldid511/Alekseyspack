@@ -132,6 +132,11 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         if (!info.equals(entityData.get(AI_INFO))) entityData.set(AI_INFO, info);
     }
 
+    /** Plays one of this kind's extra animations (dig, spit, burst, scream, rally) or any attack animation. */
+    public void play(String animName) {
+        if (!level().isClientSide) triggerAnim("actions", animName);
+    }
+
     public BlightedKind kind() {
         return kind;
     }
@@ -319,6 +324,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         AnimationController<BlightedZombie> actions = new AnimationController<>(this, "actions", 2, state -> PlayState.STOP);
         for (BlightedKind.Attack a : kind.attacks) actions.triggerableAnim(a.anim(), RawAnimation.begin().thenPlay(anim(a.anim())));
         if (kind.world()) actions.triggerableAnim("hurt", RawAnimation.begin().thenPlay(anim("hurt")));
+        for (String x : kind.extras()) actions.triggerableAnim(x, RawAnimation.begin().thenPlay(anim(x)));
         actions.triggerableAnim("alert", RawAnimation.begin().thenPlay(anim("alert")));
         controllers.add(actions);
     }
