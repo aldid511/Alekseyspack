@@ -52,8 +52,8 @@ public final class GearScaling {
 
     /** Tier of a TaCZ gun stack from its GunId, or -1 if the stack is not a gun. */
     public static int gunTier(ItemStack stack) {
-        if (!stack.is(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
-                net.minecraft.resources.ResourceLocation.parse("tacz:modern_kinetic_gun")).get())) return -1;
+        var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!key.equals(net.minecraft.resources.ResourceLocation.parse("tacz:modern_kinetic_gun"))) return -1;
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return GearTuning.DEFAULT_GUN_TIER;
         String id = data.copyTag().getString("GunId");
