@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Hand-drawn-by-code 16x16 art in the pack's gritty look (desaturated, dark outlines, grime) for:
-Bandoleer, Gun Repair Kit, vodka, cigarette, the six medicine crops (4 growth stages, produce, seeds),
+Bandoleer, Gun Repair Kit, vodka, cigarette, Field Hospital, Medicine Crate and crate shell, the six medicine crops (4 growth stages, produce, seeds),
 the four supply crates (by kind), the Home Block and the refractories R1-R7.
 Run from the repo root: python3 scripts/gen-gritty-art.py   (idempotent, fixed seeds)
 scripts/gen-med-crops.py and gen-placeholder-textures.py still make models/blockstates/placeholders but must not
@@ -254,6 +254,43 @@ def supply_crate(kind, seed):
     top.rect(2, 2, 12, 12, shade(wood[0], .85)); top.rect(2, 7, 12, 2, band); top.rect(6, 6, 4, 4, "#3a3a38"); top.set(7, 7, "#9a9a96"); top.set(8, 8, "#9a9a96")
     return side, top, bot
 
+
+# ------------------------------------------------------------------ field hospital and medicine crates
+OD = ["#4b5238", "#555c3e", "#444a32", "#4f5640"]
+def field_hospital():
+    side, top, bot = Img(501, OD[0]), Img(502, OD[0]), Img(503, OD[0])
+    for g in (side, top, bot):
+        g.rect(0, 0, 16, 16, OD); steel_frame(g, OD, "#9a9a96")
+        for _ in range(10): g.set(g.r.randrange(2, 14), g.r.randrange(2, 14), "#33382a")
+    side.rect(3, 3, 10, 7, "#d8d2c0"); side.rect(3, 3, 10, 1, "#a8a290"); side.rect(3, 9, 10, 1, "#a8a290")     # white panel
+    side.rect(7, 4, 2, 5, "#a02626"); side.rect(6, 5, 4, 3, "#a02626")                                          # red cross
+    side.rect(3, 11, 10, 1, "#1c1a18"); hazard(side, 12, 1, 3, 13)                                              # vent slot, hazard line
+    side.rect(3, 13, 10, 1, "#33382a")
+    for x in (4, 6, 8, 10, 12): side.set(x, 11, "#4a4a46")
+    top.rect(2, 2, 12, 12, "#d8d2c0"); top.rect(2, 2, 12, 1, "#a8a290"); top.rect(2, 13, 12, 1, "#a8a290")
+    top.rect(7, 4, 2, 8, "#a02626"); top.rect(4, 7, 8, 2, "#a02626"); top.set(2, 2, "#8a8a86"); top.set(13, 13, "#8a8a86")
+    for _ in range(8): top.set(top.r.randrange(3, 13), top.r.randrange(3, 13), "#b8b2a0")
+    bot.rect(2, 2, 12, 12, "#33382a")
+    return side, top, bot
+
+def crate_shell():
+    g = Img(511); sheet = ["#5a6040", "#636a46", "#52583a"]
+    g.rect(2, 6, 12, 8, sheet); g.rect(2, 6, 12, 1, shade("#636a46", 1.3)); g.rect(3, 7, 10, 5, "#23261a")        # open top: dark hollow
+    g.rect(3, 7, 10, 1, "#33382a"); g.rect(2, 13, 12, 1, shade("#52583a", .7))
+    g.line(1, 5, 3, 2, ["#6a7048", "#5a6040"]); g.line(14, 5, 12, 2, ["#6a7048", "#5a6040"]); g.rect(3, 2, 10, 1, ["#6a7048", "#5a6040"])   # lid propped open
+    g.set(3, 13, "#9a9a96"); g.set(12, 13, "#9a9a96"); g.rect(7, 4, 2, 1, "#2a2a28")
+    return g.outline().grime(6)
+
+def medicine_crate():
+    g = Img(512); sheet = ["#555c3e", "#5d6444", "#4b5238"]
+    g.rect(1, 4, 14, 10, sheet); g.rect(1, 4, 14, 1, shade("#5d6444", 1.3)); g.rect(1, 13, 14, 1, shade("#4b5238", .65))
+    g.rect(1, 8, 14, 1, "#3a4030")                                                                                # lid seam
+    g.rect(5, 9, 6, 4, "#d8d2c0"); g.rect(7, 9, 2, 4, "#a02626"); g.rect(6, 10, 4, 2, "#a02626")                     # label with red cross
+    g.rect(7, 7, 2, 2, "#9a9a96"); g.set(7, 8, "#2a2a28")                                                         # latch
+    g.rect(3, 5, 1, 2, "#2a2a28"); g.rect(12, 5, 1, 2, "#2a2a28")                                                    # carry straps
+    g.set(2, 5, "#9a9a96"); g.set(13, 5, "#9a9a96"); g.set(2, 12, "#9a9a96"); g.set(13, 12, "#9a9a96")
+    return g.outline().grime(6)
+
 def main():
     for n, fn in (("bandoleer", bandoleer), ("gun_repair_kit", gun_repair_kit), ("vodka", vodka), ("cigarette", cigarette)):
         fn().save("textures", "item", n + ".png")
@@ -273,6 +310,11 @@ def main():
         json.dump({"variants": {f"kind={k}": {"model": f"alekseyshordes:block/supply_crate_{k}"} for k in ("medical", "weapons", "food", "utility")}}, f, indent=2)
     with open(os.path.join(A, "models", "block", "supply_crate.json"), "w") as f:
         json.dump({"parent": "alekseyshordes:block/supply_crate_utility"}, f, indent=2)
+    s, t, b = field_hospital()
+    s.save("textures", "block", "field_hospital_side.png"); t.save("textures", "block", "field_hospital_top.png"); b.save("textures", "block", "field_hospital_bottom.png")
+    with open(os.path.join(A, "models", "block", "field_hospital.json"), "w") as f:
+        json.dump({"parent": "minecraft:block/cube_bottom_top", "textures": {"top": "alekseyshordes:block/field_hospital_top", "side": "alekseyshordes:block/field_hospital_side", "bottom": "alekseyshordes:block/field_hospital_bottom"}}, f, indent=2)
+    crate_shell().save("textures", "item", "crate_shell.png"); medicine_crate().save("textures", "item", "medicine_crate.png")
     with open(os.path.join(A, "models", "item", "gun_repair_kit.json"), "w") as f:
         json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": "alekseyshordes:item/gun_repair_kit"}}, f, indent=2)
 
