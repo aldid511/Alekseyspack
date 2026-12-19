@@ -9,6 +9,8 @@ fill ~-12 ~ ~-12 ~12 ~4 ~12 stone_bricks hollow
 fill ~-11 ~4 ~-11 ~11 ~4 ~11 oak_planks hollow
 fill ~-12 ~5 ~-12 ~12 ~5 ~12 stone_brick_wall hollow
 fill ~-11 ~5 ~-11 ~11 ~5 ~11 air
+# courtyard clear: hollow fills made a solid floor layer and a plank roof; open the courtyard
+fill ~-10 ~ ~-10 ~10 ~4 ~10 air
 # gate (3 wide, 3 high) north, gatehouse arch
 fill ~-1 ~ ~-12 ~1 ~2 ~-12 air
 fill ~-1 ~3 ~-12 ~1 ~3 ~-12 stone_brick_slab
@@ -25,6 +27,11 @@ fill ~-13 ~9 ~-13 ~-11 ~9 ~-11 air
 fill ~11 ~9 ~-13 ~13 ~9 ~-11 air
 fill ~-13 ~9 ~11 ~-11 ~9 ~13 air
 fill ~11 ~9 ~11 ~13 ~9 ~13 air
+# tower interiors: clear floor layer (hollow made one)
+fill ~-13 ~ ~-13 ~-11 ~7 ~-11 air
+fill ~11 ~ ~-13 ~13 ~7 ~-11 air
+fill ~-13 ~ ~11 ~-11 ~7 ~13 air
+fill ~11 ~ ~11 ~13 ~7 ~13 air
 fill ~-13 ~1 ~-12 ~-13 ~8 ~-12 ladder[facing=east]
 fill ~13 ~1 ~-12 ~13 ~8 ~-12 ladder[facing=west]
 fill ~-13 ~1 ~12 ~-13 ~8 ~12 ladder[facing=east]
