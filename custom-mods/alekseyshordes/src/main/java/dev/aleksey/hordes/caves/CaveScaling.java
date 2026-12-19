@@ -27,6 +27,14 @@ public final class CaveScaling {
     private static final ResourceLocation HP = AlekseysHordes.id("cave_hp");
     private static final ResourceLocation DMG = AlekseysHordes.id("cave_dmg");
 
+    /** How deep (blocks) a position is below the natural terrain surface; works on superflat and normal worlds. */
+    public static final int MIN_BELOW = 8;
+
+    public static int blocksBelowSurface(ServerLevel level, net.minecraft.core.BlockPos pos) {
+        int surface = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, pos.getX(), pos.getZ());
+        return surface - pos.getY();
+    }
+
     private CaveScaling() {}
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -38,10 +46,11 @@ public final class CaveScaling {
                 || type == MobSpawnType.COMMAND) return;
         if (!(event.getLevel().getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         int y = (int) Math.floor(event.getY());
-        if (y >= 48 || level.canSeeSky(mob.blockPosition())) return;
+        int below = blocksBelowSurface(level, mob.blockPosition());
+        if (below < MIN_BELOW || level.canSeeSky(mob.blockPosition())) return;
         int week = HordeState.get(level.getServer()).week;
         if (week <= 1) return;
-        double depth = Math.min(1.0, (48 - y) / 108.0);
+        double depth = Math.min(1.0, below / 100.0);
         double bonus = (week - 1) * 0.15 * (0.4 + depth);
         add(mob.getAttribute(Attributes.MAX_HEALTH), HP, bonus);
         add(mob.getAttribute(Attributes.ATTACK_DAMAGE), DMG, Math.min(0.6, bonus * 0.5));
