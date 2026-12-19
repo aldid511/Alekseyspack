@@ -44,6 +44,9 @@ public class BreachGoal extends Goal {
     private long nextHit;
     private long repathAt;
     private long stuckSince = -1;
+    /** Vanilla navigation can reach the target: it walks the mob instead of the step planner. */
+    private boolean vanilla;
+    private long vanillaCheck;
     private long nextFarMove;
     private int checkIn;
     private Vec3 lastPos = Vec3.ZERO;
@@ -156,6 +159,38 @@ public class BreachGoal extends Goal {
             stuckSince = -1;
         }
         if (BreachDebug.anyWatching(level, mob)) BreachDebug.show(level, mob, path, index);
+
+        // Vanilla walking first: when the planned route needs no wall breaking (or no complete route was found) but
+        // ordinary navigation can reach the target (stairs, ramps, doors), let it walk the mob there. It handles
+        // stairs and odd terrain better than the step planner. Checked once a second.
+        if (plan == null && target != null && (path.blocksToBreak() == 0 || !path.complete())) {
+            if (now() >= vanillaCheck) {
+                vanillaCheck = now() + 20;
+                Mob walker = body() instanceof Mob m ? m : mob;
+                var vp = walker.getNavigation().createPath(target, 1);
+                vanilla = vp != null && vp.canReach();
+                if (vanilla && !closeTo(target) && !BreachPathfinder.reached(body().blockPosition(), target)) {
+                    walker.getNavigation().moveTo(vp, 1.0);
+                }
+            }
+            if (vanilla) {
+                if (closeTo(target) || BreachPathfinder.reached(body().blockPosition(), target)) {
+                    dismount();
+                    mob.getNavigation().stop();
+                    mob.getLookControl().setLookAt(Vec3.atCenterOf(target));
+                    if (now() >= nextHit && level.getBlockEntity(target) instanceof DefenseBlockEntity be) {
+                        nextHit = now() + HIT_INTERVAL;
+                        mob.swing(InteractionHand.MAIN_HAND);
+                        be.damage(Math.max(1, Math.round(attackDamage())));
+                        String sq = SquadPlans.squadOf(mob);
+                        if (sq != null) SquadPlans.prove(level, sq, path);
+                    }
+                }
+                return;
+            }
+        } else {
+            vanilla = false;
+        }
 
         // At the end of the route: hit the defense block, or (siege) fight the player we broke in on.
         if (index >= path.steps().size()) {
