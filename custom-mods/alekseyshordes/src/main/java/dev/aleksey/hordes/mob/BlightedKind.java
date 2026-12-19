@@ -52,16 +52,16 @@ public enum BlightedKind {
     // tools/mob-models/gen_blighted.py world_walker(); hit tick = hit seconds * 20.
     /** Desert, badlands, savanna: husk-like, does not burn. */
     PARCHED("parched_walker", 20, 3, 0.19, 0, 0.0, 0.0, 0.5f,
-            new Attack("grab_bite", 18, 44, 0.0f), new Attack("lunge", 22, 48, 0.3f)),
+            new Attack("bite", 10, 20, 0.0f), new Attack("claw", 8, 16, 0.0f)),
     /** Plains, forest and everywhere else. */
     TATTERED("tattered_walker", 20, 3, 0.20, 0, 0.0, 0.0, 0.5f,
-            new Attack("grab_bite", 18, 44, 0.0f), new Attack("swipe", 14, 38, 0.0f)),
+            new Attack("bite", 10, 20, 0.0f), new Attack("claw", 8, 16, 0.0f)),
     /** Snow, ice and cold taiga: a bit tougher, slowest. */
     FROSTBITTEN("frostbitten_walker", 24, 3, 0.18, 1, 0.1, 0.0, 0.5f,
-            new Attack("slam", 20, 48, 0.0f), new Attack("swipe", 14, 38, 0.0f)),
+            new Attack("bite", 10, 20, 0.0f), new Attack("claw", 8, 16, 0.0f)),
     /** Swamp, jungle, mangrove. */
     SODDEN("sodden_walker", 22, 3, 0.19, 0, 0.0, 0.0, 0.5f,
-            new Attack("lunge", 22, 48, 0.3f), new Attack("grab_bite", 18, 44, 0.0f));
+            new Attack("bite", 10, 20, 0.0f), new Attack("claw", 8, 16, 0.0f));
 
     /**
      * One attack: animation name, tick the hit lands, total ticks before the next attack, and extra

@@ -322,7 +322,7 @@ def world_walker():
     """Blighted walker idle/walk/alert plus slow, readable world-walker attacks and a hurt flinch.
     Times must match BlightedKind.java (hit tick = hit seconds * 20)."""
     A = walker()
-    for k in ("bite", "claw"): A.pop(k)
+    # Aleksey 2026-12-19: world walkers use the Blighted walker bite and claw (same timings); the slow attacks below stay unused.
     # Grab and bite: rears back, both hands reach, jaw snaps at 0.9 s.
     A["grab_bite"] = once(1.6,
         torso=bone(rotation=[(0, (0, 0)), (0.6, (-14, 0)), (0.9, (26, 0)), (1.1, (22, 0)), (1.6, (0, 0))]),
