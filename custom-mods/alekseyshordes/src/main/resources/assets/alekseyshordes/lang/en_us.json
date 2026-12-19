@@ -76,5 +76,6 @@
   "item.alekseyshordes.sodden_walker_spawn_egg": "Sodden Walker Spawn Egg",
   "item.alekseyshordes.bandoleer": "Ammo Bandoleer",
   "tooltip.alekseyshordes.bandoleer": "Right-click: opens %s slots for TaCZ ammo.",
-  "block.alekseyshordes.supply_crate": "Supply Crate"
+  "block.alekseyshordes.supply_crate": "Supply Crate",
+  "item.alekseyshordes.gun_repair_kit": "Gun Repair Kit"
 }
