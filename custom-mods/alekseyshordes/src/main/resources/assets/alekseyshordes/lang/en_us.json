@@ -89,5 +89,6 @@
   "item.alekseyshordes.blighted_screamer_spawn_egg": "Blighted Screamer Spawn Egg",
   "entity.alekseyshordes.blighted_captain": "Blighted Captain",
   "item.alekseyshordes.blighted_captain_spawn_egg": "Blighted Captain Spawn Egg",
-  "item.alekseyshordes.gun_repair_kit": "Gun Repair Kit"
+  "item.alekseyshordes.gun_repair_kit": "Gun Repair Kit",
+  "effect.alekseyshordes.infection": "Infection"
 }

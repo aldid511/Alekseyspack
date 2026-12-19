@@ -36,7 +36,8 @@ public final class Revenant {
     @SubscribeEvent
     public static void onDrops(LivingDropsEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && player.level() instanceof ServerLevel level
-                && event.getSource().getEntity() instanceof BlightedZombie) {
+                && (event.getSource().getEntity() instanceof BlightedZombie
+                    || player.getPersistentData().getBoolean(Infection.TURNED))) {
             ListTag items = new ListTag();
             for (ItemEntity ie : event.getDrops()) {
                 ItemStack s = ie.getItem();
@@ -46,7 +47,9 @@ public final class Revenant {
             rise(level, player, items);
         } else if (event.getEntity() instanceof BlightedZombie z && z.getTags().contains(TAG)
                 && z.level() instanceof ServerLevel level) {
-            for (Tag t : z.getPersistentData().getList(ITEMS, Tag.TAG_COMPOUND)) {
+            ListTag stored = RevenantVault.get(level.getServer()).take(z.getUUID());
+            if (stored == null) stored = z.getPersistentData().getList(ITEMS, Tag.TAG_COMPOUND);
+            for (Tag t : stored) {
                 ItemStack.parse(level.registryAccess(), (CompoundTag) t)
                         .ifPresent(s -> event.getDrops().add(new ItemEntity(level, z.getX(), z.getY() + 0.3, z.getZ(), s)));
             }
@@ -67,6 +70,7 @@ public final class Revenant {
         if (hp != null) hp.addPermanentModifier(new AttributeModifier(TOUGH, 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         z.setHealth(z.getMaxHealth());
         z.getPersistentData().put(ITEMS, items);
+        RevenantVault.get(level.getServer()).put(z.getUUID(), items);
         level.addFreshEntity(z);
         player.sendSystemMessage(Component.literal("You rose as a Revenant at " + player.blockPosition().toShortString()
                 + ". Kill it to get your items back.").withStyle(ChatFormatting.GRAY));
