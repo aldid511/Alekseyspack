@@ -26,6 +26,9 @@ public final class WorldWalkers {
     private static final TagKey<Biome> DRY = tag("c:is_desert"), BADLANDS = tag("c:is_badlands"), SAVANNA = tag("c:is_savanna"),
             COLD = tag("c:is_cold"), SNOWY = tag("c:is_snowy"), SWAMP = tag("c:is_swamp"), JUNGLE = tag("c:is_jungle");
 
+    /** Block light at or above this counts as a lit area (a torch lights about 8 blocks around it). */
+    static final int LIT_BLOCK_LIGHT = 5;
+
     private WorldWalkers() {}
 
     private static TagKey<Biome> tag(String id) {
@@ -65,6 +68,12 @@ public final class WorldWalkers {
         MobSpawnType spawn = event.getSpawnType();
         if (spawn != MobSpawnType.NATURAL && spawn != MobSpawnType.CHUNK_GENERATION) return;
         ServerLevelAccessor level = event.getLevel();
+        // Player-lit compounds are safe: no natural zombie ever spawns where placed lights shine.
+        if (spawn == MobSpawnType.NATURAL
+                && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, mob.blockPosition()) >= LIT_BLOCK_LIGHT) {
+            event.setSpawnCancelled(true);
+            return;
+        }
         BlightedZombie walker = typeFor(level.getBiome(mob.blockPosition())).create(level.getLevel());
         if (walker == null) return;
         walker.moveTo(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), 0);

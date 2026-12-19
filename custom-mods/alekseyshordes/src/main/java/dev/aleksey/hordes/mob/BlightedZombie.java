@@ -250,10 +250,10 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
     }
 
-    /** Blighted mobs never burn; world walkers burn at dawn like zombies, except the husk-like parched walker. */
+    /** Blighted mobs never burn in daylight, world walkers included. */
     @Override
     protected boolean isSunSensitive() {
-        return kind.world() && kind != BlightedKind.PARCHED;
+        return false;
     }
 
     private static final net.minecraft.resources.ResourceLocation WEEK_HEALTH = dev.aleksey.hordes.AlekseysHordes.id("week_health");
