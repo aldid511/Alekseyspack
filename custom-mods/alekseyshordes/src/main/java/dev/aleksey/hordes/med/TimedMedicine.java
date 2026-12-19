@@ -84,7 +84,7 @@ public final class TimedMedicine {
         if (player.getCooldowns().isOnCooldown(stack.getItem()) || player.isUsingItem()) return;
         if (player instanceof ServerPlayer sp && !TriageBridge.hasWork(sp, kind)) {
             // Let Triage say why ("nothing to treat", creative, ...) and stop the client's animation.
-            TriageBridge.treat(sp, kind, event.getHand());
+            TriageBridge.refuse(sp, kind, event.getHand());
             sp.getCooldowns().addCooldown(stack.getItem(), 20);
             PacketDistributor.sendToPlayer(sp, StopTreatmentPayload.INSTANCE);
             return;

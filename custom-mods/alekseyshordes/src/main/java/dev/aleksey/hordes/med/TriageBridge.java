@@ -23,6 +23,8 @@ public final class TriageBridge {
     private static Method hasWork;     // Medicine.hasWork(BodyHealth, MedicineKind)
     private static Method bodyOf;      // Body.of(Player) -> BodyHealth
     private static Method tracks;      // Body.tracks(Player)
+    private static Method autoTarget;  // Medicine.autoTarget(BodyHealth, MedicineKind) -> BodyPart
+    private static Method applyTo;     // Medicine.applyTo(healer, patient, kind, part, stack, quality)
     private static Method begin;       // Treatments.begin(ServerPlayer, ServerPlayer, MedicineKind, InteractionHand)
 
     private TriageBridge() {}
@@ -40,6 +42,8 @@ public final class TriageBridge {
             tracks = body.getMethod("tracks", Player.class);
             hasWork = find(medicine, "hasWork", 2);
             begin = find(treatments, "begin", 4);
+            autoTarget = find(medicine, "autoTarget", 2);
+            applyTo = find(medicine, "applyTo", 6);
             ok = hasWork != null && begin != null;
         } catch (ReflectiveOperationException | LinkageError e) {
             ok = false;
@@ -77,13 +81,34 @@ public final class TriageBridge {
         }
     }
 
-    /** Runs Triage's own treatment (instant when its minigame is off) on the player themself. */
+    /**
+     * Treats the player themself on the part that needs the medicine most, WITHOUT Triage's
+     * "Pick a part" screen, whatever the world's Triage config says (existing worlds keep their
+     * own copy of it, with the minigame on). Falls back to Triage's own flow if its API moved.
+     */
     public static void treat(ServerPlayer player, Enum<?> kind, InteractionHand hand) {
+        if (!init()) return;
+        try {
+            ItemStack stack = player.getItemInHand(hand);
+            if (autoTarget != null && applyTo != null && kind(stack) == kind) {
+                Object body = bodyOf.invoke(null, player);
+                Object part = autoTarget.invoke(null, body, kind);
+                applyTo.invoke(null, player, player, kind, part, stack, 1.0F);
+                return;
+            }
+            begin.invoke(null, player, player, kind, hand);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOG.warn("[alekseyshordes] Triage treatment failed", e);
+        }
+    }
+
+    /** Triage's own right-click path: with nothing to treat it just explains why (message, no screen). */
+    public static void refuse(ServerPlayer player, Enum<?> kind, InteractionHand hand) {
         if (!init()) return;
         try {
             begin.invoke(null, player, player, kind, hand);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            LOG.warn("[alekseyshordes] Triage treatment failed", e);
+            LOG.warn("[alekseyshordes] Triage refusal failed", e);
         }
     }
 }
