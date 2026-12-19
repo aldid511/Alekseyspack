@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "alekseyshordes:item/military_h2_leggings"
+  }
+}

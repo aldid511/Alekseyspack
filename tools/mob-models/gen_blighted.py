@@ -653,6 +653,49 @@ def steed():
         A[k] = slump
     return A
 
+
+# ------------------------------------------------------------------ death animations (played once, hold the last frame)
+DEATH_STYLE = {"blighted_runner": "face", "blighted_miner": "face", "blighted_screamer": "face", "blighted_brute": "heavy",
+               "blighted_juggernaut": "heavy", "tattered_walker": "face", "sodden_walker": "face"}
+
+def death(name, r):
+    """Dies in 0.85 s (under the 1 s the game keeps the body): 'back' staggers and falls backwards, 'face' falls forwards,
+    'heavy' drops to the knees first then topples forwards. Root pivots at the feet; the lift keeps the body on the ground."""
+    st, d, L = DEATH_STYLE.get(name, "back"), r["depth"], 0.85
+    sign = -1 if st == "back" else 1
+    lift = (0, d / 2 + (1 if sign > 0 else 0), 0)
+    if st == "heavy":
+        root = bone(rotation=[(0, (0,)), (0.4, (6,)), (0.85, (90,))],
+                    position=[(0, (0, 0, 0)), (0.4, (0, -r["legH"] * 0.55, 1)), (0.85, lift)])
+        legs = dict(leg_r=bone(rotation=[(0, (0,)), (0.4, (-70,)), (0.85, (-10,))]), leg_l=bone(rotation=[(0, (0,)), (0.4, (-60,)), (0.85, (-5,))]),
+                    shin_r=bone(rotation=[(0, (0,)), (0.4, (95,)), (0.85, (20,))]), shin_l=bone(rotation=[(0, (0,)), (0.4, (90,)), (0.85, (15,))]))
+    else:
+        root = bone(rotation=[(0, (0,)), (0.25, (sign * -8,)), (0.85, (sign * 90,))],
+                    position=[(0, (0, 0, 0)), (0.25, (0, 0, -sign * 1)), (0.85, lift)])
+        legs = dict(leg_r=bone(rotation=[(0, (0,)), (0.25, (-24,)), (0.85, (-8,))]), leg_l=bone(rotation=[(0, (0,)), (0.25, (14,)), (0.85, (6,))]),
+                    shin_r=bone(rotation=[(0, (0,)), (0.25, (36,)), (0.85, (10,))]), shin_l=bone(rotation=[(0, (0,)), (0.25, (20,)), (0.85, (8,))]))
+    return once(L, root=root,
+        torso=bone(rotation=[(0, (0, 0)), (0.25, (sign * -12, 6)), (0.85, (sign * -4, 4))]),
+        head=bone(rotation=[(0, (0, 0, 0)), (0.25, (-sign * 18, 10, 0)), (0.85, (sign * 8, -14, 6))]),
+        jaw=bone(rotation=[(0, (0,)), (0.25, (30,)), (0.85, (24,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.25, (-40, 0, -35)), (0.85, (-10, 0, -50))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.25, (-30, 0, 35)), (0.85, (-5, 0, 45))]),
+        **legs)
+
+def steed_death():
+    """Collapses onto its side, rider thrown over its neck."""
+    return once(0.9,
+        root=bone(rotation=[(0, (0, 0, 0)), (0.3, (0, 0, 10)), (0.9, (0, 0, 84))], position=[(0, (0, 0, 0)), (0.9, (0, 7, 0))]),
+        neck=bone(rotation=[(0, (0,)), (0.3, (-20,)), (0.9, (-10,))]),
+        head=bone(rotation=[(0, (0,)), (0.9, (-20,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.3, (40,)), (0.9, (30,))]),
+        leg_fr=bone(rotation=[(0, (0,)), (0.3, (-50,)), (0.9, (-20,))]), leg_fl=bone(rotation=[(0, (0,)), (0.3, (-40,)), (0.9, (10,))]),
+        shin_fr=bone(rotation=[(0, (0,)), (0.3, (50,)), (0.9, (30,))]), shin_fl=bone(rotation=[(0, (0,)), (0.3, (60,)), (0.9, (30,))]),
+        rtorso=bone(rotation=[(0, (0, 0)), (0.3, (-20, 0)), (0.9, (40, 20))]),
+        rhead=bone(rotation=[(0, (0,)), (0.9, (-30,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.9, (-60, 0, -40))]), arm_l=bone(rotation=[(0, (0, 0, 0)), (0.9, (-40, 0, 40))]),
+        tail=bone(rotation=[(0, (0, 0, 0)), (0.9, (-20, 0, 0))]))
+
 REST = {
     "blighted_walker": dict(hunch=16, arm_r=-50, arm_l=-28, depth=4, shoulder=8, legH=12),
     "blighted_runner": dict(hunch=32, arm_r=-36, arm_l=-36, depth=3, shoulder=6, legH=13),
@@ -677,8 +720,11 @@ if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "exp"
     for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)] + [(n, world_walker) for n in WORLD] + list(NEW.items()):
         A = fn()
-        if name == "blighted_steed": pass
-        else: A.update(sleeps(REST[name]))
+        if name == "blighted_steed":
+            A["death"] = steed_death()
+        else:
+            A.update(sleeps(REST[name]))
+            A["death"] = death(name, REST[name])
         if name in ("blighted_runner", "blighted_screamer", "blighted_juggernaut"):  # no jaw bone
             for a in A.values(): a["bones"].pop("jaw", None)
         write(name, A, out)
