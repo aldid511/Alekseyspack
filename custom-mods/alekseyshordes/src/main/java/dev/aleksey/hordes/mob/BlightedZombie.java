@@ -165,6 +165,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         super.aiStep();
         if (level().isClientSide) return;
         if (alertCooldown > 0) alertCooldown--;
+        Abilities.tick(this);
         if (attack == null) return;
         attackTicks++;
         LivingEntity t = attackTarget;
