@@ -32,12 +32,6 @@
     "max_spawns": 2
   },
   {
-    "entity": "minecraft:skeleton",
-    "weight": 8,
-    "first_day": 28,
-    "last_day": 0
-  },
-  {
     "entity": "minecraft:drowned",
     "weight": 5,
     "first_day": 28,
@@ -56,13 +50,6 @@
     "first_day": 49,
     "last_day": 0,
     "max_spawns": 2
-  },
-  {
-    "entity": "minecraft:skeleton_horse",
-    "weight": 4,
-    "first_day": 49,
-    "last_day": 0,
-    "nbt": "{Tame:1b,Passengers:[{id:\"minecraft:skeleton\"}]}"
   },
   {
     "entity": "minecraft:zombie",
