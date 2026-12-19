@@ -377,11 +377,168 @@ def world_walker():
     )
     return A
 
+
+# ------------------------------------------------------------------ horde roster, part 2
+# These share the walker's idle / walk / alert (all use the same humanoid bones) and add their own attacks.
+# Weapon arm is arm_l (model side +1). Hit ticks must match BlightedKind.java.
+def _base(*keys):
+    w = walker()
+    return {k: w[k] for k in keys}
+
+def armored():
+    A = _base("idle", "walk", "alert")
+    # Overhead rebar club. Hit at 0.6 s.
+    A["club"] = once(1.1,
+        torso=bone(rotation=[(0, (0, 0)), (0.4, (-12, 14)), (0.6, (18, -12)), (0.85, (14, -8)), (1.1, (0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.4, (-100, 0, 12)), (0.6, (-8, 0, -4)), (0.85, (-4, 0, -4)), (1.1, (0, 0, 0))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.4, (-45,)), (0.6, (0,)), (1.1, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.4, (20, 0, 8)), (0.6, (-10, 0, -6)), (1.1, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.4, (-10,)), (0.6, (8,)), (1.1, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.4, (25,)), (0.6, (8,)), (1.1, (0,))]),
+    )
+    # Plate-first shoulder shove, knocks back. Hit at 0.35 s.
+    A["shove"] = once(0.9,
+        torso=bone(rotation=[(0, (0, 0)), (0.2, (-6, 18)), (0.35, (22, -14)), (0.55, (18, -10)), (0.9, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.2, (-30, 0, 20)), (0.35, (-30, 0, -22)), (0.9, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.35, (-10, 0, 8)), (0.9, (0, 0, 0))]),
+        root=bone(position=[(0, (0, 0, 0)), (0.2, (0, 0, -1)), (0.35, (0, -0.5, 3)), (0.9, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.35, (12,)), (0.9, (0,))]),
+    )
+    return A
+
+def miner():
+    A = _base("idle", "walk", "alert")
+    # Overhead pickaxe chop. Hit at 0.5 s.
+    A["pick_swing"] = once(1.0,
+        torso=bone(rotation=[(0, (0, 0)), (0.35, (-14, 10)), (0.5, (20, -8)), (0.75, (16, -6)), (1.0, (0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.35, (-115, 0, 10)), (0.5, (-5, 0, -3)), (0.75, (0, 0, -3)), (1.0, (0, 0, 0))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.35, (-40,)), (0.5, (0,)), (1.0, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.35, (-30, 0, 10)), (0.5, (-20, 0, 0)), (1.0, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.35, (-12,)), (0.5, (10,)), (1.0, (0,))]),
+    )
+    # Quick short stab. Hit at 0.3 s.
+    A["pick_jab"] = once(0.8,
+        torso=bone(rotation=[(0, (0, 0)), (0.15, (-4, 8)), (0.3, (14, -10)), (0.8, (0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.15, (10, 0, 14)), (0.3, (-50, 0, -6)), (0.5, (-40, 0, -6)), (0.8, (0, 0, 0))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.15, (-60,)), (0.3, (-4,)), (0.8, (0,))]),
+        root=bone(position=[(0, (0, 0, 0)), (0.3, (0, 0, 2)), (0.8, (0, 0, 0))]),
+    )
+    # Chipping at a wall or block (the breach goal plays this); loops while digging.
+    A["dig"] = loop(0.8,
+        torso=bone(rotation=[(0, (4, 6)), (0.4, (14, -4)), (0.8, (4, 6))]),
+        arm_l=bone(rotation=[(0, (-110, 0, 6)), (0.4, (-30, 0, 0)), (0.8, (-110, 0, 6))]),
+        fore_l=bone(rotation=[(0, (-35,)), (0.4, (-4,)), (0.8, (-35,))]),
+        arm_r=bone(rotation=[(0, (-30, 0, 6)), (0.4, (-20, 0, 6)), (0.8, (-30, 0, 6))]),
+        head=bone(rotation=[(0, (-8,)), (0.4, (8,)), (0.8, (-8,))]),
+    )
+    return A
+
+def spitter():
+    A = _base("idle", "walk", "alert")
+    # Low claw swipe, the melee fallback. Hit at 0.4 s.
+    A["claw"] = once(0.9,
+        torso=bone(rotation=[(0, (0, 0)), (0.25, (-6, 25)), (0.4, (10, -28)), (0.9, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.25, (-50, 0, -35)), (0.4, (-30, 0, 30)), (0.9, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.4, (-20, 0, -10)), (0.9, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0, 0)), (0.25, (-10, 14)), (0.4, (6, -16)), (0.9, (0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (0.25, (35,)), (0.9, (0,))]),
+    )
+    # Throws its head back, swells the throat sac, then spits. Acid leaves at 0.55 s.
+    A["spit"] = once(1.1,
+        torso=bone(rotation=[(0, (0,)), (0.45, (-22,)), (0.55, (14,)), (0.8, (10,)), (1.1, (0,))]),
+        head=bone(rotation=[(0, (0,)), (0.45, (-42,)), (0.55, (18,)), (0.8, (12,)), (1.1, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.3, (30,)), (0.45, (55,)), (0.6, (50,)), (0.9, (10,)), (1.1, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.45, (-15, 0, -30)), (0.55, (10, 0, 0)), (1.1, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.45, (-15, 0, 30)), (0.55, (10, 0, 0)), (1.1, (0, 0, 0))]),
+    )
+    return A
+
+def bloater():
+    A = _base("idle", "walk", "alert")
+    # Flailing belly shove with both arms. Hit at 0.55 s.
+    A["flail"] = once(1.2,
+        torso=bone(rotation=[(0, (0, 0)), (0.4, (-10, 0)), (0.55, (16, 0)), (0.8, (12, 0)), (1.2, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.4, (-70, 0, -50)), (0.55, (-30, 0, 20)), (1.2, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.4, (-70, 0, 50)), (0.55, (-30, 0, -20)), (1.2, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.4, (-14,)), (0.55, (10,)), (1.2, (0,))]),
+        root=bone(position=[(0, (0, 0, 0)), (0.55, (0, 0, 2)), (1.2, (0, 0, 0))]),
+    )
+    # Fizz and swell for 1.5 s, shaking harder; the burst hits at 1.5 s (the entity is removed then).
+    A["burst"] = once(1.6,
+        torso=bone(rotation=[(0, (0, 0)), (0.5, (-4, 3)), (1.0, (-6, -4)), (1.5, (-8, 5))],
+                   scale=[(0, (1,)), (0.5, (1.12,)), (1.0, (1.28,)), (1.5, (1.5,)), (1.6, (1.8,))]),
+        head=bone(rotation=[(0, (0,)), (0.8, (-14,)), (1.5, (-24,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.8, (30,)), (1.5, (50,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (1.5, (-10, 0, -55))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (1.5, (-10, 0, 55))]),
+        root=bone(position=[(0, (0, 0)), (0.3, (0.4, 0)), (0.4, (-0.4, 0)), (0.5, (0.5, 0)), (0.6, (-0.5, 0)), (0.7, (0.6, 0)), (0.8, (-0.6, 0)), (1.5, (0.8, 0))]),
+    )
+    return A
+
+def screamer():
+    A = _base("idle", "walk", "alert")
+    # Wild double claw. Hit at 0.3 s.
+    A["claw"] = once(0.8,
+        torso=bone(rotation=[(0, (0, 0)), (0.15, (-8, 20)), (0.3, (12, -20)), (0.8, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.15, (-90, 0, -30)), (0.3, (-20, 0, 25)), (0.8, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.2, (-90, 0, 30)), (0.35, (-20, 0, -25)), (0.8, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.15, (-8,)), (0.3, (6,)), (0.8, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.15, (40,)), (0.8, (0,))]),
+    )
+    # The scream: head thrown back, jaw wide, body trembling, arms out (2 s). Rally effect at 0.5 s.
+    A["scream"] = once(2.0,
+        torso=bone(rotation=[(0, (0, 0)), (0.4, (-12, 0)), (0.6, (-14, 3)), (0.8, (-14, -3)), (1.0, (-14, 3)), (1.2, (-14, -3)), (1.6, (-12, 0)), (2.0, (0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.4, (-20,)), (1.7, (-18,)), (2.0, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.4, (60,)), (1.7, (58,)), (2.0, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.4, (-20, 0, -38)), (1.7, (-20, 0, -38)), (2.0, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.4, (-20, 0, 38)), (1.7, (-20, 0, 38)), (2.0, (0, 0, 0))]),
+        root=bone(position=[(0, (0, 0)), (0.5, (0.3, 0)), (0.6, (-0.3, 0)), (0.7, (0.3, 0)), (0.8, (-0.3, 0)), (0.9, (0.3, 0)), (1.0, (-0.3, 0)), (1.7, (0.3, 0)), (2.0, (0, 0))]),
+    )
+    return A
+
+def captain():
+    A = _base("idle", "walk", "alert")
+    # Diagonal saber slash. Hit at 0.45 s.
+    A["saber"] = once(1.0,
+        torso=bone(rotation=[(0, (0, 0)), (0.3, (-6, 26)), (0.45, (12, -24)), (0.65, (10, -18)), (1.0, (0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.3, (-105, 0, 40)), (0.45, (-35, 0, -30)), (0.65, (-30, 0, -30)), (1.0, (0, 0, 0))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.3, (-25,)), (0.45, (-4,)), (1.0, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.3, (20, 0, 14)), (0.45, (-10, 0, -8)), (1.0, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0, 0)), (0.3, (-4, 14)), (0.45, (6, -14)), (1.0, (0, 0))]),
+    )
+    # Straight lunging thrust, knocks back. Hit at 0.6 s.
+    A["thrust"] = once(1.2,
+        torso=bone(rotation=[(0, (0, 0)), (0.4, (-8, 20)), (0.6, (20, -6)), (0.85, (16, -4)), (1.2, (0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.4, (-50, 0, 20)), (0.6, (-85, 0, 0)), (0.85, (-80, 0, 0)), (1.2, (0, 0, 0))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.4, (-80,)), (0.6, (0,)), (1.2, (0,))]),
+        leg_r=bone(rotation=[(0, (0,)), (0.4, (10,)), (0.6, (-30,)), (1.2, (0,))]),
+        leg_l=bone(rotation=[(0, (0,)), (0.6, (20,)), (1.2, (0,))]),
+        root=bone(position=[(0, (0, 0, 0)), (0.4, (0, 0, -1)), (0.6, (0, -1, 3.5)), (1.2, (0, 0, 0))]),
+    )
+    # Saber raised, rallying the squad (1.4 s). Buff applies at 0.6 s.
+    A["rally"] = once(1.4,
+        torso=bone(rotation=[(0, (0,)), (0.4, (-12,)), (1.1, (-12,)), (1.4, (0,))]),
+        head=bone(rotation=[(0, (0,)), (0.4, (-24,)), (1.1, (-24,)), (1.4, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.4, (35,)), (1.1, (35,)), (1.4, (0,))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.4, (-150, 0, 14)), (1.1, (-155, 0, 14)), (1.4, (0, 0, 0))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.4, (-10,)), (1.4, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.4, (-20, 0, -30)), (1.1, (-20, 0, -30)), (1.4, (0, 0, 0))]),
+    )
+    return A
+
 REST = {
     "blighted_walker": dict(hunch=16, arm_r=-50, arm_l=-28, depth=4, shoulder=8, legH=12),
     "blighted_runner": dict(hunch=32, arm_r=-36, arm_l=-36, depth=3, shoulder=6, legH=13),
     "blighted_brute": dict(hunch=22, arm_r=-20, arm_l=-45, depth=8, shoulder=14, legH=13),
+    "blighted_armored": dict(hunch=10, arm_r=-38, arm_l=-52, depth=5, shoulder=9, legH=12),
+    "blighted_miner": dict(hunch=18, arm_r=-30, arm_l=-45, depth=4, shoulder=8, legH=12),
+    "blighted_spitter": dict(hunch=38, arm_r=-25, arm_l=-25, depth=4, shoulder=8, legH=10),
+    "blighted_bloater": dict(hunch=4, arm_r=-10, arm_l=-10, depth=12, shoulder=14, legH=9),
+    "blighted_screamer": dict(hunch=-8, arm_r=-8, arm_l=-8, depth=3, shoulder=7, legH=15),
+    "blighted_captain": dict(hunch=4, arm_r=-14, arm_l=-42, depth=5, shoulder=9, legH=12),
 }
+NEW = dict(blighted_armored=armored, blighted_miner=miner, blighted_spitter=spitter, blighted_bloater=bloater,
+           blighted_screamer=screamer, blighted_captain=captain)
 # World walkers (natural spawns) reuse the Blighted walker animations with an upright rest pose.
 WORLD = ["parched_walker", "tattered_walker", "frostbitten_walker", "sodden_walker"]
 for _n in WORLD:
@@ -389,10 +546,10 @@ for _n in WORLD:
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "exp"
-    for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)] + [(n, world_walker) for n in WORLD]:
+    for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)] + [(n, world_walker) for n in WORLD] + list(NEW.items()):
         A = fn()
         A.update(sleeps(REST[name]))
-        if name == "blighted_runner":  # hood, no jaw bone
+        if name in ("blighted_runner", "blighted_screamer"):  # no jaw bone
             for a in A.values(): a["bones"].pop("jaw", None)
         write(name, A, out)
         print(name, ", ".join(A.keys()))
