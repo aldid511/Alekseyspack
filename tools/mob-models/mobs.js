@@ -208,6 +208,7 @@ MOBS.juggernaut = s => {
     bodyW: 16, bodyH: 16, bodyD: 9, armW: 7, armH: 19, armD: 7, legW: 7, legH: 14, legD: 7,
     hunch: 14, headRot: [4, -6, 0], headFwd: 2, headS: [9, 8, 9],
     armRot: side => side < 0 ? [-30, 0, 14] : [-15, 0, -16],
+    rigArmRot: side => side < 0 ? [-28, 0, 10] : [-40, 0, -12],
     headPaint: (f, W, H, P) => { P.noise(['#2c2f33', '#33373c', '#282b2f']); for (let i = 0; i < 6; i++) P.set(P.r() * W, P.r() * H, P.pick(PAL.rust)); if (f === 'front') { P.rect(1, 3, W - 2, 1, '#080808'); P.glow(2, 3, '#ff3a12'); P.glow(W - 3, 3, '#ff3a12'); P.rect(2, 5, W - 4, 1, '#151515'); for (let x = 2; x < W - 2; x += 2) P.set(x, 6, '#151515'); } },
     torsoPaint: (f, W, H, P) => { P.noise(['#2c2f33', '#33373c', '#282b2f']); for (let i = 0; i < 20; i++) P.set(P.r() * W, P.r() * H, P.pick(PAL.rust)); if (f === 'front') { P.rect(2, 3, W - 4, 1, '#1a1a1a'); P.rect(2, 8, W - 4, 1, '#1a1a1a'); P.grect(7, 5, 2, 2, '#ff5a1e'); for (let y = 10; y < H - 1; y++) P.set(5 + (y % 2), y, '#d0b020'); } if (f === 'back') { P.noise(PAL.blight, 4, 4, 8, 6); for (let i = 0; i < 6; i++) P.glow(4 + P.r() * 8, 4 + P.r() * 6, PAL.blightGlow[0]); } },
     armPaint: () => (f, W, H, P) => { P.noise(['#2c2f33', '#33373c']); for (let y = 0; y < H; y += 5) P.rect(0, y, W, 1, '#1a1a1a'); for (let i = 0; i < 8; i++) P.set(P.r() * W, P.r() * H, P.pick(PAL.rust)); },
@@ -215,12 +216,12 @@ MOBS.juggernaut = s => {
   });
   m.head.position.y -= 3;
   // riot shield on left arm
-  box(m.arms[0], [2, 20, 14], [3, -18, -7], (f, W, H, P) => { P.noise(['#3a4048', '#434a52', '#353a42']); for (let i = 0; i < 25; i++) P.set(P.r() * W, P.r() * H, P.pick(PAL.rust)); if (f === 'right') { P.rect(1, 8, W - 2, 1, '#d0b020'); P.rect(2, 2, W - 4, 4, '#1c2a3a'); for (let i = 0; i < 5; i++) P.set(1 + P.r() * (W - 2), P.r() * H, '#1a1a1a'); } }, { rot: [0, 10, 0] });
+  box(m.hands[0].g, [2, 20, 14], [3, -18 + m.hands[0].dy, -7], (f, W, H, P) => { P.noise(['#3a4048', '#434a52', '#353a42']); for (let i = 0; i < 25; i++) P.set(P.r() * W, P.r() * H, P.pick(PAL.rust)); if (f === 'right') { P.rect(1, 8, W - 2, 1, '#d0b020'); P.rect(2, 2, W - 4, 4, '#1c2a3a'); for (let i = 0; i < 5; i++) P.set(1 + P.r() * (W - 2), P.r() * H, '#1a1a1a'); } }, { rot: [0, 10, 0] });
   // shoulder plates
   box(m.arms[1], [9, 4, 9], [-4.5, -0.5, -4.5], metal(['#2c2f33', '#33373c']));
   box(m.arms[0], [9, 4, 9], [-4.5, -0.5, -4.5], metal(['#2c2f33', '#33373c']));
   // sledge hammer
-  const h = part(m.arms[1], [0, -15, 0], [100, 0, 0]);
+  const h = handMount(m, 1, [100, 0, 0], [112, 0, 0]);
   box(h, [1.6, 20, 1.6], [-0.8, -4, -0.8], flat(['#3b2a1e', '#43301f']));
   box(h, [5, 5, 10], [-2.5, 14, -5], metal(['#4a4f56', '#53585f']));
   // blight tubes on back

@@ -526,6 +526,32 @@ def captain():
     )
     return A
 
+def juggernaut():
+    b = brute()
+    A = {k: b[k] for k in ("idle", "walk", "alert")}
+    # Sledgehammer in arm_l, riot shield in arm_r.
+    # Two-hand-height overhead hammer smash. Hit at 0.8 s.
+    A["hammer"] = once(1.5,
+        torso=bone(rotation=[(0, (0,)), (0.6, (-20,)), (0.8, (28,)), (1.1, (24,)), (1.5, (0,))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.6, (-150, 0, 14)), (0.7, (-158, 0, 14)), (0.8, (-30, 0, 6)), (1.1, (-25, 0, 6)), (1.5, (0, 0, 0))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.6, (-25,)), (0.8, (0,)), (1.5, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.6, (-20, 0, -10)), (0.8, (10, 0, -6)), (1.5, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.6, (-14,)), (0.8, (10,)), (1.5, (0,))]),
+        root=bone(position=[(0, (0, 0)), (0.6, (0, 1)), (0.8, (0, -3)), (1.1, (0, -2.5)), (1.5, (0, 0))]),
+        leg_r=bone(rotation=[(0, (0,)), (0.8, (-16,)), (1.5, (0,))]),
+        shin_r=bone(rotation=[(0, (0,)), (0.8, (22,)), (1.5, (0,))]),
+    )
+    # Shield bash: shield arm slams forward, shoulder behind it, big knockback. Hit at 0.5 s.
+    A["shield_bash"] = once(1.1,
+        torso=bone(rotation=[(0, (0, 0)), (0.3, (-4, -22)), (0.5, (16, 14)), (0.75, (12, 10)), (1.1, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.3, (-30, 0, 30)), (0.5, (-75, 0, -12)), (0.75, (-70, 0, -12)), (1.1, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.3, (-50,)), (0.5, (-6,)), (1.1, (0,))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.3, (20, 0, -8)), (0.5, (-10, 0, 6)), (1.1, (0, 0, 0))]),
+        root=bone(position=[(0, (0, 0, 0)), (0.3, (0, 0, -1)), (0.5, (0, -0.5, 2.5)), (1.1, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.5, (8,)), (1.1, (0,))]),
+    )
+    return A
+
 REST = {
     "blighted_walker": dict(hunch=16, arm_r=-50, arm_l=-28, depth=4, shoulder=8, legH=12),
     "blighted_runner": dict(hunch=32, arm_r=-36, arm_l=-36, depth=3, shoulder=6, legH=13),
@@ -535,10 +561,11 @@ REST = {
     "blighted_spitter": dict(hunch=38, arm_r=-25, arm_l=-25, depth=4, shoulder=8, legH=10),
     "blighted_bloater": dict(hunch=4, arm_r=-10, arm_l=-10, depth=12, shoulder=14, legH=9),
     "blighted_screamer": dict(hunch=-8, arm_r=-8, arm_l=-8, depth=3, shoulder=7, legH=15),
+    "blighted_juggernaut": dict(hunch=14, arm_r=-28, arm_l=-40, depth=9, shoulder=16, legH=14),
     "blighted_captain": dict(hunch=4, arm_r=-14, arm_l=-42, depth=5, shoulder=9, legH=12),
 }
 NEW = dict(blighted_armored=armored, blighted_miner=miner, blighted_spitter=spitter, blighted_bloater=bloater,
-           blighted_screamer=screamer, blighted_captain=captain)
+           blighted_screamer=screamer, blighted_captain=captain, blighted_juggernaut=juggernaut)
 # World walkers (natural spawns) reuse the Blighted walker animations with an upright rest pose.
 WORLD = ["parched_walker", "tattered_walker", "frostbitten_walker", "sodden_walker"]
 for _n in WORLD:
@@ -549,7 +576,7 @@ if __name__ == "__main__":
     for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)] + [(n, world_walker) for n in WORLD] + list(NEW.items()):
         A = fn()
         A.update(sleeps(REST[name]))
-        if name in ("blighted_runner", "blighted_screamer"):  # no jaw bone
+        if name in ("blighted_runner", "blighted_screamer", "blighted_juggernaut"):  # no jaw bone
             for a in A.values(): a["bones"].pop("jaw", None)
         write(name, A, out)
         print(name, ", ".join(A.keys()))
