@@ -36,7 +36,8 @@ public final class Abilities {
             case SPITTER -> spitter(z, level, d, t, cd);
             case BLOATER -> bloater(z, level, d, t);
             case SCREAMER -> buffer(z, level, d, t, cd, "scream", 10, 400, 24, 160, 0);
-            case CAPTAIN -> buffer(z, level, d, t, cd, "rally", 12, 300, 16, 200, 1);
+            case CAPTAIN -> { buffer(z, level, d, t, cd, "rally", 12, 300, 16, 200, 1); squad(z, level); }
+            case MINER -> miner(z, level);
             default -> { }
         }
     }
@@ -112,6 +113,33 @@ public final class Abilities {
         if (event.getEntity() instanceof BlightedZombie z && z.kind() == BlightedKind.BLOATER
                 && z.level() instanceof ServerLevel level && z.getPersistentData().getInt(T) == 0) {
             burst(z, level);
+        }
+    }
+
+    // ---- miner: digs through whatever blocks its way toward the target ------------------------------------------
+    private static void miner(BlightedZombie z, ServerLevel level) {
+        if (z.tickCount % 10 != 0) return;
+        LivingEntity target = z.getTarget();
+        if (target == null) return;
+        boolean stuck = z.getNavigation().isDone() || z.getDeltaMovement().horizontalDistanceSqr() < 0.0004;
+        if (!stuck) return;
+        net.minecraft.world.phys.Vec3 dir = target.position().subtract(z.position()).multiply(1, 0, 1).normalize();
+        BlockPos feet = BlockPos.containing(z.getX() + dir.x * 1.2, z.getY(), z.getZ() + dir.z * 1.2);
+        boolean dug = false;
+        for (BlockPos q : new BlockPos[] {feet, feet.above()}) {
+            if (!level.getBlockState(q).getCollisionShape(level, q).isEmpty()) { BlockDamage.hit(level, q, 45f); dug = true; }
+        }
+        if (dug) z.play("dig");
+    }
+
+    // ---- captain: the squad around it follows it ----------------------------------------------------------------
+    private static void squad(BlightedZombie captain, ServerLevel level) {
+        if (captain.tickCount % 40 != 0) return;
+        for (BlightedZombie ally : level.getEntitiesOfClass(BlightedZombie.class, captain.getBoundingBox().inflate(24))) {
+            if (ally == captain || ally.getTarget() != null || ally.kind() == BlightedKind.CAPTAIN) continue;
+            if (ally.distanceToSqr(captain) > 6 * 6 && ally.getNavigation().isDone()) {
+                ally.getNavigation().moveTo(captain, 1.0);
+            }
         }
     }
 
