@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:hopper",
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:smoker",
+    "minecraft:dispenser",
+    "minecraft:dropper",
+    "minecraft:piston",
+    "minecraft:sticky_piston",
+    "minecraft:observer",
+    "minecraft:comparator",
+    "minecraft:repeater",
+    "minecraft:redstone_lamp",
+    "minecraft:beacon"
+  ]
+}
