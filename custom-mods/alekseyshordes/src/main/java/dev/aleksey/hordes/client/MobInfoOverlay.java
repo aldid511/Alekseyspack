@@ -39,6 +39,12 @@ public final class MobInfoOverlay {
         lines.add(info.type() + "  (H" + info.tier() + ", " + cap(info.cls().name()) + ")");
         lines.add(String.format(Locale.ROOT, "HP %.0f / %.0f", z.getHealth(), z.getMaxHealth()));
         lines.add(String.format(Locale.ROOT, "Armor %.0f   Attack %.1f", z.getAttributeValue(Attributes.ARMOR), z.getAttributeValue(Attributes.ATTACK_DAMAGE)));
+        if (z.kind().world()) {
+            long week = mc.level == null ? 0 : mc.level.getDayTime() / 24000L / 7L;
+            lines.add(String.format(Locale.ROOT, "Week %d  (+%.0f%% HP, +%.0f%% dmg)", week + 1,
+                    100 * week * dev.aleksey.hordes.WorldConfig.WEEK_HEALTH.get(),
+                    100 * Math.min(dev.aleksey.hordes.WorldConfig.DAMAGE_CAP.get(), week * dev.aleksey.hordes.WorldConfig.WEEK_DAMAGE.get())));
+        }
         lines.add("Abilities: " + String.join(", ", info.abilities()));
         int w = 0;
         for (String s : lines) w = Math.max(w, mc.font.width(s));

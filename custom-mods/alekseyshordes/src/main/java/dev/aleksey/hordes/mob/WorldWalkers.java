@@ -41,6 +41,7 @@ public final class WorldWalkers {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onFinalize(FinalizeSpawnEvent event) {
+        if (!dev.aleksey.hordes.WorldConfig.REPLACE_NATURAL.get()) return;
         Mob mob = event.getEntity();
         EntityType<?> t = mob.getType();
         if (t != EntityType.ZOMBIE && t != EntityType.HUSK && t != EntityType.ZOMBIE_VILLAGER) return;

@@ -317,6 +317,66 @@ def sleeps(r):
     )
     return A
 
+# ------------------------------------------------------------------ world walkers
+def world_walker():
+    """Blighted walker idle/walk/alert plus slow, readable world-walker attacks and a hurt flinch.
+    Times must match BlightedKind.java (hit tick = hit seconds * 20)."""
+    A = walker()
+    for k in ("bite", "claw"): A.pop(k)
+    # Grab and bite: rears back, both hands reach, jaw snaps at 0.9 s.
+    A["grab_bite"] = once(1.6,
+        torso=bone(rotation=[(0, (0, 0)), (0.6, (-14, 0)), (0.9, (26, 0)), (1.1, (22, 0)), (1.6, (0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.6, (-26,)), (0.9, (16,)), (1.1, (12,)), (1.6, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.6, (45,)), (0.85, (45,)), (0.9, (0,)), (1.1, (14,)), (1.6, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.6, (-40, 0, -22)), (0.9, (-70, 0, 8)), (1.2, (-60, 0, 6)), (1.6, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.6, (-55, 0, 22)), (0.9, (-80, 0, -8)), (1.2, (-70, 0, -6)), (1.6, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.6, (-20,)), (0.9, (-30,)), (1.6, (0,))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.6, (-20,)), (0.9, (-30,)), (1.6, (0,))]),
+        root=bone(position=[(0, (0, 0, 0)), (0.6, (0, 0, -1)), (0.9, (0, -0.4, 2)), (1.6, (0, 0, 0))]),
+    )
+    # Wide backhand swipe with the right arm, hit at 0.7 s.
+    A["swipe"] = once(1.4,
+        torso=bone(rotation=[(0, (0, 0)), (0.55, (-4, 34)), (0.7, (8, -30)), (0.9, (6, -24)), (1.4, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.55, (-40, 0, -85)), (0.7, (-30, 0, 70)), (0.9, (-20, 0, 60)), (1.4, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.55, (-40,)), (0.7, (-4,)), (1.4, (0,))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.55, (10, 0, 14)), (0.7, (-14, 0, -10)), (1.4, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0, 0)), (0.55, (-6, 22)), (0.7, (6, -22)), (1.4, (0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (0.55, (24,)), (0.7, (10,)), (1.4, (0,))]),
+    )
+    # Crouch and spring: both arms out, root surges forward, hit at 1.1 s.
+    A["lunge"] = once(1.8,
+        torso=bone(rotation=[(0, (0, 0)), (0.7, (24, 0)), (1.1, (34, 0)), (1.4, (26, 0)), (1.8, (0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.7, (-30,)), (1.1, (4,)), (1.8, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.7, (30,)), (1.1, (42,)), (1.4, (10,)), (1.8, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.7, (24, 0, -12)), (1.1, (-88, 0, 6)), (1.5, (-70, 0, 4)), (1.8, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.7, (24, 0, 12)), (1.1, (-92, 0, -6)), (1.5, (-74, 0, -4)), (1.8, (0, 0, 0))]),
+        leg_r=bone(rotation=[(0, (0,)), (0.7, (-34,)), (1.1, (28,)), (1.8, (0,))]),
+        leg_l=bone(rotation=[(0, (0,)), (0.7, (30,)), (1.1, (-30,)), (1.8, (0,))]),
+        shin_r=bone(rotation=[(0, (0,)), (0.7, (40,)), (1.1, (10,)), (1.8, (0,))]),
+        shin_l=bone(rotation=[(0, (0,)), (0.7, (36,)), (1.1, (6,)), (1.8, (0,))]),
+        root=bone(position=[(0, (0, 0, 0)), (0.7, (0, -2.4, -1.5)), (1.1, (0, -0.6, 4)), (1.5, (0, 0, 2.5)), (1.8, (0, 0, 0))]),
+    )
+    # Two-fisted overhead slam, hit at 1.0 s.
+    A["slam"] = once(1.8,
+        torso=bone(rotation=[(0, (0, 0)), (0.9, (-20, 0)), (1.0, (30, 0)), (1.3, (28, 0)), (1.8, (0, 0))]),
+        head=bone(rotation=[(0, (0,)), (0.9, (-22,)), (1.0, (14,)), (1.8, (0,))]),
+        jaw=bone(rotation=[(0, (0,)), (0.9, (40,)), (1.0, (6,)), (1.8, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.9, (-160, 0, -10)), (1.0, (-20, 0, 6)), (1.4, (-18, 0, 6)), (1.8, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.9, (-165, 0, 10)), (1.0, (-24, 0, -6)), (1.4, (-20, 0, -6)), (1.8, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.9, (-30,)), (1.0, (-6,)), (1.8, (0,))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.9, (-30,)), (1.0, (-6,)), (1.8, (0,))]),
+        root=bone(position=[(0, (0, 0, 0)), (0.9, (0, 0.4, -0.6)), (1.0, (0, -1.2, 1.2)), (1.8, (0, 0, 0))]),
+    )
+    # Hit reaction: flinch back and flail (0.5 s).
+    A["hurt"] = once(0.5,
+        torso=bone(rotation=[(0, (0, 0)), (0.1, (-14, 6)), (0.5, (0, 0))]),
+        head=bone(rotation=[(0, (0, 0)), (0.1, (-20, -10)), (0.5, (0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (0.1, (30,)), (0.5, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.1, (14, 0, -24)), (0.5, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.1, (18, 0, 24)), (0.5, (0, 0, 0))]),
+    )
+    return A
+
 REST = {
     "blighted_walker": dict(hunch=16, arm_r=-50, arm_l=-28, depth=4, shoulder=8, legH=12),
     "blighted_runner": dict(hunch=32, arm_r=-36, arm_l=-36, depth=3, shoulder=6, legH=13),
@@ -329,7 +389,7 @@ for _n in WORLD:
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "exp"
-    for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)] + [(n, walker) for n in WORLD]:
+    for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)] + [(n, world_walker) for n in WORLD]:
         A = fn()
         A.update(sleeps(REST[name]))
         if name == "blighted_runner":  # hood, no jaw bone
