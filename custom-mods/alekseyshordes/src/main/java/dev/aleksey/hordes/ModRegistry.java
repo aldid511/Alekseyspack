@@ -200,6 +200,7 @@ public final class ModRegistry {
     static void register(IEventBus modBus) {
         dev.aleksey.hordes.crops.MedCrops.init();
         dev.aleksey.hordes.gear.MilitaryGear.init();
+        dev.aleksey.hordes.gear.MilitaryMaterials.MATERIALS.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);

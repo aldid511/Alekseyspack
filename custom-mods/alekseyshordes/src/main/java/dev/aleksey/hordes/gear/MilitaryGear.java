@@ -4,13 +4,12 @@ import dev.aleksey.hordes.ModRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * Military armor, 4 pieces per H tier (H1-H5). Placeholder material (iron) until custom textures land.
+ * Military armor, 4 pieces per H tier (H1-H5). Each tier has its own material and textures (see {@link MilitaryMaterials}).
  * Use {@link #piece(int, ArmorItem.Type)} to get a piece; tier is 1-based.
  */
 public final class MilitaryGear {
@@ -29,7 +28,7 @@ public final class MilitaryGear {
                 final int tier = t;
                 final ArmorItem.Type type = TYPES[i];
                 PIECES.add(ModRegistry.ITEMS.register("military_h" + t + "_" + SUFFIX[i],
-                        () -> new MilitaryArmorItem(ArmorMaterials.IRON, type, tier,
+                        () -> new MilitaryArmorItem(MilitaryMaterials.of(tier), type, tier,
                                 new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1))));
             }
         }
