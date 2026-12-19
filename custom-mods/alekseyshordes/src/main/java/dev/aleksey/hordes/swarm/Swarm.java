@@ -420,7 +420,7 @@ public final class Swarm {
         }
         BreachPath plan = null;
         if (lead != null) {
-            BreachPath route = BreachPathfinder.findSiege(level, lead.getRootVehicle().blockPosition(), target);
+            BreachPath route = BreachPathfinder.findSiege(level, lead.getRootVehicle().blockPosition(), target, BreachPathfinder.fitsLadder(lead));
             if (route.blocksToBreak() > 0) plan = route;
             lastPlan = String.format("lead %s at %.1f blocks; route %d steps, %d blocks to break, %s",
                     lead.getRootVehicle().blockPosition().toShortString(), lead.distanceTo(player), route.steps().size(),

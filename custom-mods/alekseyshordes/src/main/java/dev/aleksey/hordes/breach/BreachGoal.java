@@ -126,11 +126,13 @@ public class BreachGoal extends Goal {
         } else if (path == null || now() >= repathAt) {
             BlockPos nearest = nearestTarget(level);
             if (nearest == null) { target = null; return; }
-            BreachPath shared = RouteCache.find(level, body().blockPosition(), nearest);
+            boolean climbs = BreachPathfinder.fitsLadder(body());
+            // Routes shared through the cache may use ladders, so wide mobs (brutes) search on their own.
+            BreachPath shared = climbs ? RouteCache.find(level, body().blockPosition(), nearest) : null;
             if (shared == null) {
                 if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
-                shared = BreachPathfinder.findSiege(level, body().blockPosition(), nearest);
-                RouteCache.put(level, shared);
+                shared = BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs);
+                if (climbs) RouteCache.put(level, shared);
                 index = 0;
             } else {
                 index = Math.max(0, RouteCache.nearestStep(shared, body().blockPosition()));
