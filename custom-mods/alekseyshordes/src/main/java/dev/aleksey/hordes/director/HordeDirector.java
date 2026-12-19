@@ -85,11 +85,23 @@ public final class HordeDirector {
         long tod = dayTime % 24000L;
 
         if (st.night) {
-            boolean pending = DirectorConfig.holdNight() && tod >= DAWN_TOD - 200 && day == st.nightDay && hordePending(level);
+            if (!holdAnnounced) holdStartGt = gt;
+            // Safety: never hold longer than 20 minutes (e.g. a squad that cannot find ground to spawn on).
+            boolean pending = DirectorConfig.holdNight() && tod >= DAWN_TOD - 200 && day == st.nightDay
+                    && (!holdAnnounced || gt - holdStartGt < 24000) && hordePending(level);
             if (pending) {
                 // The night holds until the horde is dead: keep the clock just before dawn.
                 level.setDayTime(day * 24000L + DAWN_TOD - 200);
                 if (!holdAnnounced) { holdAnnounced = true; broadcast(server, Component.literal("The night will not end until the horde is dead.").withStyle(ChatFormatting.DARK_RED)); }
+            }
+            if (spawnedThisNight && gt - nightStartGt > 400 && day == st.nightDay && !hordePending(level)) {
+                // The last horde mob is dead and nothing is left to spawn: the night is won right now.
+                holdAnnounced = false;
+                spawnedThisNight = false;
+                broadcast(server, Component.literal("Horde cleared! Week " + st.week + " survived.").withStyle(ChatFormatting.GREEN));
+                endNight(level, st);
+                if (tod < DAWN_TOD) level.setDayTime(day * 24000L + DAWN_TOD);
+                return;
             }
             if (day > st.nightDay || (tod >= DAWN_TOD && !pending)) { holdAnnounced = false; endNight(level, st); }
             else {
@@ -119,6 +131,8 @@ public final class HordeDirector {
         MinecraftServer server = level.getServer();
         st.night = true;
         st.touch();
+        spawnedThisNight = false;
+        nightStartGt = level.getGameTime();
         QUEUE.clear();
         int total = NightPlan.count(st.week);
         for (UUID team : teams(level).keySet()) QUEUE.put(team, total);
@@ -201,7 +215,8 @@ public final class HordeDirector {
         return best;
     }
 
-    private static boolean holdAnnounced;
+    private static boolean holdAnnounced, spawnedThisNight;
+    private static long nightStartGt, holdStartGt;
 
     /** Horde mobs still alive, or still waiting to spawn. */
     private static boolean hordePending(ServerLevel level) {
@@ -331,6 +346,7 @@ public final class HordeDirector {
         mob.getPersistentData().putInt(WEEK_KEY, st.week);
         applyDrift(mob, st.week);
         level.addFreshEntity(mob);
+        spawnedThisNight = true;
         return true;
     }
 
