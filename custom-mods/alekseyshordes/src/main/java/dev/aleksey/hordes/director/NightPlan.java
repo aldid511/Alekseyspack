@@ -33,8 +33,11 @@ public final class NightPlan {
     };
     private static final String[] ENDLESS_THEMES = {"Rush", "Acid rain", "Bloat night", "Heavies", "Warband", "Juggernaut", "Screaming night"};
 
-    /** Hard cap on live horde mobs per team so a big night stays inside the tick budget. */
-    public static final int LIVE_CAP = 60;
+    /** Hard cap on live horde mobs per team (100) so a big night stays inside the tick budget. */
+    public static final int LIVE_CAP = 100;
+
+    /** Squad size 5-10 by tier (H0 5 .. H5 10). One squad is one spawn event. */
+    public static int squadSize(int week) { return Math.min(10, 5 + tier(week)); }
 
     public static boolean isEndless(int week) { return week > CAMPAIGN_WEEKS; }
 

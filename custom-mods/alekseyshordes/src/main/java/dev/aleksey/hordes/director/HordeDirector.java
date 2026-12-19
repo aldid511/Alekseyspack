@@ -4,7 +4,9 @@ import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.ModEntities;
 import dev.aleksey.hordes.defense.DefenseKind;
 import dev.aleksey.hordes.defense.DefenseRegistry;
+import dev.aleksey.hordes.hud.HordeStatusPayload;
 import dev.aleksey.hordes.mob.BlightedZombie;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,6 +32,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The horde night director (design: docs/HORDE-NIGHT.md). Every 7th day evening a night starts: warning the evening
@@ -44,7 +47,11 @@ public final class HordeDirector {
     private static final String WEEK_KEY = "ah_week";
     private static final int PASS_EVERY = 20;
     private static final int SPAWN_EVERY = 40;
-    private static final int MAX_PER_SPAWN_PASS = 10;
+    /** Spawn events per pass; one squad (5-10 mobs by tier) counts as one event. */
+    private static final int MAX_SPAWNS_PER_PASS = 5;
+    /** No horde mob spawns closer than this to any Home Block or refractory. */
+    private static final int SAFE_RADIUS = 64;
+    private static final int SPAWN_RING_MAX = 84;
     private static final int DAWN_TOD = 23000;
     private static final int DUSK_TOD = 13000;
     /** Skies are still bright at 13000, and zombies burn in daylight, so the night itself starts later. */
@@ -56,6 +63,7 @@ public final class HordeDirector {
     /** Mobs still to spawn this night, per team key (owner or player uuid). Lost on restart by design. */
     private static final Map<UUID, Integer> QUEUE = new LinkedHashMap<>();
     private static long burnUntil = -1;
+    private static final Map<UUID, HordeStatusPayload> LAST_SENT = new HashMap<>();
 
     private HordeDirector() {}
 
@@ -68,7 +76,9 @@ public final class HordeDirector {
         MinecraftServer server = level.getServer();
         HordeState st = HordeState.get(server);
         if (burnUntil > gt && gt % PASS_EVERY == 0) burnLeftovers(level);
-        if (gt % PASS_EVERY != 0 || !st.enabled) return;
+        if (gt % PASS_EVERY != 0) return;
+        sendHud(level, st);
+        if (!st.enabled) return;
 
         long dayTime = level.getDayTime();
         long day = dayTime / 24000L;
@@ -172,6 +182,83 @@ public final class HordeDirector {
 
     private static void spawnPass(ServerLevel level, HordeState st) {
         Map<UUID, BlockPos> teams = teams(level);
+        Map<UUID, Integer> live = liveByTeam(level);
+        RandomSource rnd = level.getRandom();
+        List<BlockPos> safe = new ArrayList<>();
+        for (DefenseRegistry.Entry en : DefenseRegistry.get(level.getServer()).entries()) {
+            if (en.dimension().equals(level.dimension())) safe.add(en.pos());
+        }
+        for (Map.Entry<UUID, BlockPos> e : teams.entrySet()) {
+            int queued = QUEUE.getOrDefault(e.getKey(), 0);
+            int room = NightPlan.LIVE_CAP - live.getOrDefault(e.getKey(), 0);
+            for (int k = 0; k < MAX_SPAWNS_PER_PASS && queued > 0 && room > 0; k++) {
+                int size = Math.min(Math.min(NightPlan.squadSize(st.week), queued), room);
+                int spawned = spawnSquad(level, st, e.getKey(), e.getValue(), safe, size, rnd);
+                if (spawned == 0) break;
+                queued -= spawned;
+                room -= spawned;
+            }
+            QUEUE.put(e.getKey(), queued);
+        }
+    }
+
+    /** One squad: a centre 64+ blocks from every defense block, members within 3 blocks of it. */
+    private static int spawnSquad(ServerLevel level, HordeState st, UUID team, BlockPos anchor, List<BlockPos> safe,
+                                  int size, RandomSource rnd) {
+        BlockPos center = null;
+        for (int attempt = 0; attempt < 12 && center == null; attempt++) {
+            double ang = rnd.nextDouble() * Math.PI * 2;
+            double dist = SAFE_RADIUS + 2 + rnd.nextDouble() * (SPAWN_RING_MAX - SAFE_RADIUS);
+            BlockPos c = ground(level, anchor.getX() + (int) Math.round(Math.cos(ang) * dist),
+                    anchor.getZ() + (int) Math.round(Math.sin(ang) * dist));
+            if (c == null) continue;
+            boolean ok = true;
+            for (BlockPos d : safe) {
+                if (d.distSqr(c) < (double) SAFE_RADIUS * SAFE_RADIUS) { ok = false; break; }
+            }
+            if (ok) center = c;
+        }
+        if (center == null) return 0;
+        int spawned = 0;
+        for (int i = 0; i < size; i++) {
+            BlockPos p = ground(level, center.getX() + rnd.nextInt(7) - 3, center.getZ() + rnd.nextInt(7) - 3);
+            if (p == null) p = center;
+            if (spawnMob(level, st, team, p, rnd)) spawned++;
+        }
+        return spawned;
+    }
+
+    /** Standing spot at x,z in a loaded chunk, or null if the ground is water or blocked. */
+    private static BlockPos ground(ServerLevel level, int x, int z) {
+        if (!level.hasChunk(x >> 4, z >> 4)) return null;
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        BlockPos pos = new BlockPos(x, y, z);
+        if (!level.getFluidState(pos.below()).isEmpty() || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return null;
+        return pos;
+    }
+
+    private static boolean spawnMob(ServerLevel level, HordeState st, UUID team, BlockPos pos, RandomSource rnd) {
+        NightPlan.HordeClass cls = NightPlan.pick(st.week, rnd.nextInt(100));
+        EntityType<BlightedZombie> type = switch (cls) {
+            case CAVALRY -> ModEntities.BLIGHTED_RUNNER.get();
+            case TANK -> ModEntities.BLIGHTED_BRUTE.get();
+            default -> ModEntities.BLIGHTED_WALKER.get(); // Commander, Ranged, Breacher not built yet
+        };
+        BlightedZombie mob = type.create(level);
+        if (mob == null) return false;
+        mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
+        mob.setPersistenceRequired();
+        mob.addTag(TAG);
+        if (GLOW) mob.setGlowingTag(true);
+        mob.addTag(TEAM_PREFIX + team);
+        mob.getPersistentData().putInt(WEEK_KEY, st.week);
+        applyDrift(mob, st.week);
+        level.addFreshEntity(mob);
+        return true;
+    }
+
+    private static Map<UUID, Integer> liveByTeam(ServerLevel level) {
         Map<UUID, Integer> live = new HashMap<>();
         for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde)) {
             for (String t : z.getTags()) {
@@ -180,50 +267,19 @@ public final class HordeDirector {
                 }
             }
         }
-        RandomSource rnd = level.getRandom();
-        for (Map.Entry<UUID, BlockPos> e : teams.entrySet()) {
-            int queued = QUEUE.getOrDefault(e.getKey(), 0);
-            if (queued <= 0) continue;
-            int room = NightPlan.LIVE_CAP - live.getOrDefault(e.getKey(), 0);
-            int n = Math.min(Math.min(queued, room), MAX_PER_SPAWN_PASS);
-            int spawned = 0;
-            for (int i = 0; i < n; i++) {
-                if (spawnOne(level, st, e.getKey(), e.getValue(), rnd)) spawned++;
-            }
-            QUEUE.put(e.getKey(), queued - spawned);
-        }
+        return live;
     }
 
-    private static boolean spawnOne(ServerLevel level, HordeState st, UUID team, BlockPos anchor, RandomSource rnd) {
-        NightPlan.HordeClass cls = NightPlan.pick(st.week, rnd.nextInt(100));
-        EntityType<BlightedZombie> type = switch (cls) {
-            case CAVALRY -> ModEntities.BLIGHTED_RUNNER.get();
-            case TANK -> ModEntities.BLIGHTED_BRUTE.get();
-            default -> ModEntities.BLIGHTED_WALKER.get(); // Commander, Ranged, Breacher not built yet
-        };
-        for (int attempt = 0; attempt < 8; attempt++) {
-            double ang = rnd.nextDouble() * Math.PI * 2;
-            double dist = 40 + rnd.nextDouble() * 30;
-            int x = anchor.getX() + (int) Math.round(Math.cos(ang) * dist);
-            int z = anchor.getZ() + (int) Math.round(Math.sin(ang) * dist);
-            if (!level.hasChunk(x >> 4, z >> 4)) continue;
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos pos = new BlockPos(x, y, z);
-            if (!level.getFluidState(pos.below()).isEmpty() || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) continue;
-            BlightedZombie mob = type.create(level);
-            if (mob == null) return false;
-            mob.moveTo(x + 0.5, y, z + 0.5, rnd.nextFloat() * 360f, 0f);
-            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
-            mob.setPersistenceRequired();
-            mob.addTag(TAG);
-            if (GLOW) mob.setGlowingTag(true);
-            mob.addTag(TEAM_PREFIX + team);
-            mob.getPersistentData().putInt(WEEK_KEY, st.week);
-            applyDrift(mob, st.week);
-            level.addFreshEntity(mob);
-            return true;
+    /** Sends each player their team's "THE HORDE" counter (alive, still to spawn); inactive when no night runs. */
+    private static void sendHud(ServerLevel level, HordeState st) {
+        Map<UUID, Integer> live = st.night ? liveByTeam(level) : Map.of();
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
+            UUID id = p.getUUID();
+            HordeStatusPayload payload = st.night
+                    ? new HordeStatusPayload(true, live.getOrDefault(id, 0), QUEUE.getOrDefault(id, 0))
+                    : new HordeStatusPayload(false, 0, 0);
+            if (!payload.equals(LAST_SENT.put(id, payload))) PacketDistributor.sendToPlayer(p, payload);
         }
-        return false;
     }
 
     /** Endless stat drift: HP no cap, armor +1 per two weeks, damage capped (resistance is applied on hurt). */
