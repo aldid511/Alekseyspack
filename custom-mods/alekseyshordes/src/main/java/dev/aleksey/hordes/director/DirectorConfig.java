@@ -9,6 +9,7 @@ public final class DirectorConfig {
     private static final ModConfigSpec.IntValue SAFE_RADIUS;
     private static final ModConfigSpec.IntValue MAX_SPAWNS_PER_PASS;
     private static final ModConfigSpec.BooleanValue GLOW;
+    private static final ModConfigSpec.DoubleValue BLOCK_DAMAGE;
     private static final ModConfigSpec.BooleanValue HOLD_NIGHT;
     private static final ModConfigSpec.DoubleValue DEFENSE_DAMAGE;
 
@@ -20,6 +21,7 @@ public final class DirectorConfig {
         GLOW = b.comment("Highlight horde mobs with the glowing outline").define("glow", true);
         DEFENSE_DAMAGE = b.comment("Multiplier on all damage to Home Blocks and refractories. 1 = normal, 0 = invulnerable (for tests)").defineInRange("defenseDamage", 1.0, 0.0, 10.0);
         HOLD_NIGHT = b.comment("Night does not turn to day until every horde mob is dead").define("holdNight", true);
+        BLOCK_DAMAGE = b.comment("Multiplier on the damage horde mobs do to walls (on top of their attack damage)").defineInRange("blockDamageMultiplier", 3.0, 0.1, 50.0);
         SPEC = b.build();
     }
 
@@ -30,5 +32,6 @@ public final class DirectorConfig {
     public static int squadsPerPass() { return SPEC.isLoaded() ? MAX_SPAWNS_PER_PASS.get() : 5; }
     public static double defenseDamage() { return SPEC.isLoaded() ? DEFENSE_DAMAGE.get() : 1.0; }
     public static boolean holdNight() { return !SPEC.isLoaded() || HOLD_NIGHT.get(); }
+    public static double blockDamageMult() { return SPEC.isLoaded() ? BLOCK_DAMAGE.get() : 3.0; }
     public static boolean glow() { return !SPEC.isLoaded() || GLOW.get(); }
 }

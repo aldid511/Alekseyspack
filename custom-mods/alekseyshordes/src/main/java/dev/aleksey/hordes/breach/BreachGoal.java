@@ -1,5 +1,6 @@
 package dev.aleksey.hordes.breach;
 
+import dev.aleksey.hordes.director.DirectorConfig;
 import dev.aleksey.hordes.defense.DefenseBlockEntity;
 import dev.aleksey.hordes.defense.DefenseRegistry;
 import dev.aleksey.hordes.swarm.Swarm;
@@ -136,9 +137,15 @@ public class BreachGoal extends Goal {
             if (squad != null) {
                 // Squad brain: join the leader's route and target; if its target is gone, plan anew.
                 BreachPath sp = SquadPlans.get(level, squad);
-                if (sp != null && level.getBlockEntity(sp.target()) instanceof DefenseBlockEntity) {
+                int ns = sp == null ? -1 : RouteCache.nearestStep(sp, body().blockPosition());
+                boolean onRoute = ns >= 0 && sp.steps().get(ns).feet().distSqr(body().blockPosition()) <= 12 * 12;
+                if (sp != null && level.getBlockEntity(sp.target()) instanceof DefenseBlockEntity && onRoute) {
                     shared = sp;
                     nearest = sp.target();
+                } else if (sp != null && !onRoute) {
+                    // Far from the squad route (e.g. it was sealed or this mob wandered off): plan from here instead of
+                    // walking back to the start of a route that was made somewhere else.
+                    shared = null;
                 } else if (sp != null) {
                     SquadPlans.drop(level, squad);
                 }
@@ -168,7 +175,16 @@ public class BreachGoal extends Goal {
                 vanillaCheck = now() + 40 + mob.getRandom().nextInt(20);
                 Mob walker = body() instanceof Mob m ? m : mob;
                 var vp = walker.getNavigation().createPath(target, 1);
+                boolean was = vanilla;
                 vanilla = vp != null && vp.canReach();
+                if (was && !vanilla) {
+                    // The walkable way just got sealed: stop walking, forget the dead routes and plan a breach.
+                    repathAt = 0;
+                    String sq = SquadPlans.squadOf(mob);
+                    if (sq != null) SquadPlans.drop(level, sq);
+                    RouteCache.invalidate(level, target);
+                    walker.getNavigation().stop();
+                }
                 if (vanilla && !closeTo(target) && !BreachPathfinder.reached(body().blockPosition(), target)) {
                     walker.getNavigation().moveTo(vp, 1.0);
                 }
@@ -246,6 +262,14 @@ public class BreachGoal extends Goal {
             if ((BreachPathfinder.breakCost(level, f) > 0 && !step.breaks().contains(f))
                     || (BreachPathfinder.breakCost(level, f.above()) > 0 && !step.breaks().contains(f.above()))) {
                 repathAt = 0;
+                // The way is sealed: the squad's and the cache's routes through it are dead. Drop them so the next
+                // plan breaks through the wall instead of joining a route that leads nowhere.
+                String sq = SquadPlans.squadOf(mob);
+                if (sq != null) SquadPlans.drop(level, sq);
+                if (target != null) RouteCache.invalidate(level, target);
+                vanilla = false;
+                vanillaCheck = 0;
+                mob.getNavigation().stop();
             }
         }
         BlockPos wall = firstStanding(level, step);
@@ -255,16 +279,19 @@ public class BreachGoal extends Goal {
             // Break the next block in the way, standing where we are.
             mob.getNavigation().stop();
             mob.getLookControl().setLookAt(Vec3.atCenterOf(wall));
-            if (mob.position().distanceToSqr(Vec3.atCenterOf(wall)) > 3.5 * 3.5) {
+            if (mob.position().distanceToSqr(Vec3.atCenterOf(wall)) > REACH * REACH) {
                 BlockPos stand = index > 0 ? path.steps().get(index - 1).feet() : mob.blockPosition();
-                moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+                // Spread out along the wall: each mob takes its own slot beside the standing cell, so a crowd hits the
+                // wall block together instead of queuing behind the two zombies that fit in front of it.
+                BlockPos slotted = slotted(level, stand, wall);
+                moveTo(slotted.getX() + 0.5, slotted.getY(), slotted.getZ() + 0.5);
                 trackStuck();
                 return;
             }
             if (now() >= nextHit) {
                 nextHit = now() + HIT_INTERVAL;
                 mob.swing(InteractionHand.MAIN_HAND);
-                BlockDamage.hit(level, wall, attackDamage());
+                BlockDamage.hit(level, wall, (float) (attackDamage() * DirectorConfig.blockDamageMult()));
             }
             stuckSince = -1;
             return;
@@ -314,7 +341,7 @@ public class BreachGoal extends Goal {
         if (now() >= nextHit) {
             nextHit = now() + HIT_INTERVAL;
             mob.swing(InteractionHand.MAIN_HAND);
-            BlockDamage.hit(level, block, attackDamage());
+            BlockDamage.hit(level, block, (float) (attackDamage() * DirectorConfig.blockDamageMult()));
         }
     }
 
@@ -402,6 +429,21 @@ public class BreachGoal extends Goal {
             if (BreachPathfinder.breakCost(level, p) != 0) return p;
         }
         return null;
+    }
+
+    /** How far a mob can hit a wall block from (blocks). */
+    private static final double REACH = 4.4;
+
+    /** A standing cell next to {@code stand}, along the wall, chosen by the mob's id; falls back to {@code stand}. */
+    private BlockPos slotted(ServerLevel level, BlockPos stand, BlockPos wall) {
+        int dx = Integer.signum(wall.getX() - stand.getX()), dz = Integer.signum(wall.getZ() - stand.getZ());
+        if (dx != 0 && dz != 0) return stand;
+        int slot = Math.floorMod(mob.getId(), 7) - 3; // -3..3
+        if (slot == 0) return stand;
+        BlockPos c = stand.offset(dz * slot, 0, dx * slot); // perpendicular to the wall direction
+        boolean free = BreachPathfinder.breakCost(level, c) == 0 && BreachPathfinder.breakCost(level, c.above()) == 0
+                && BreachPathfinder.solid(level, c.below());
+        return free && c.distSqr(wall) <= REACH * REACH - 1 ? c : stand;
     }
 
     private float attackDamage() {
