@@ -114,5 +114,8 @@
   "block.alekseyshordes.medicinal_poppy_crop": "Medicinal Poppy Crop",
   "item.alekseyshordes.tobacco": "Tobacco Leaf",
   "item.alekseyshordes.tobacco_seeds": "Tobacco Seeds",
-  "block.alekseyshordes.tobacco_crop": "Tobacco Crop"
+  "block.alekseyshordes.tobacco_crop": "Tobacco Crop",
+  "block.alekseyshordes.field_hospital": "Field Hospital",
+  "item.alekseyshordes.crate_shell": "Crate Shell",
+  "item.alekseyshordes.medicine_crate": "Medicine Crate"
 }
