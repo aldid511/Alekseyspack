@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class TimedMedicine {
-    /** Use time in ticks per Triage medicine kind. Kinds not listed keep Triage's own behaviour. */
+    /** Use time in ticks per Triage medicine kind. Every other kind is held for DEFAULT_TICKS. */
     private static final Map<String, Integer> TICKS = Map.ofEntries(
             Map.entry("BANDAGE", 50),
             Map.entry("TOURNIQUET", 50),
@@ -49,6 +49,8 @@ public final class TimedMedicine {
             Map.entry("SPLINT", 100),
             Map.entry("SURGERY", 240));
 
+    private static final int DEFAULT_TICKS = 40;
+
     private static final ResourceLocation ROOT_ID = AlekseysHordes.id("treatment_root");
     private static final AttributeModifier ROOT_SPEED =
             new AttributeModifier(ROOT_ID, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -57,10 +59,13 @@ public final class TimedMedicine {
 
     private TimedMedicine() {}
 
-    /** The timed kind name for this stack, or null if it isn't a timed Triage medicine. */
+    /** The Triage kind for this stack (every Triage medicine is hold-to-use), or null if it isn't one. */
     static @Nullable Enum<?> timedKind(ItemStack stack) {
-        Enum<?> kind = TriageBridge.kind(stack);
-        return kind != null && TICKS.containsKey(kind.name()) ? kind : null;
+        return TriageBridge.kind(stack);
+    }
+
+    static int ticks(Enum<?> kind) {
+        return TICKS.getOrDefault(kind.name(), DEFAULT_TICKS);
     }
 
     static boolean rooted(Enum<?> kind) {
@@ -95,7 +100,7 @@ public final class TimedMedicine {
     public static void onStart(LivingEntityUseItemEvent.Start event) {
         if (!(event.getEntity() instanceof Player)) return;
         Enum<?> kind = timedKind(event.getItem());
-        if (kind != null) event.setDuration(TICKS.get(kind.name()));
+        if (kind != null) event.setDuration(ticks(kind));
     }
 
     @SubscribeEvent
@@ -105,12 +110,12 @@ public final class TimedMedicine {
         if (kind == null) return;
         if (rooted(kind)) root(player, true);
         if (player instanceof ServerPlayer sp && event.getDuration() % 5 == 0) {
-            int total = TICKS.get(kind.name());
+            int total = ticks(kind);
             int done = total - event.getDuration();
             int filled = Math.round(10F * done / total);
             Component bar = Component.literal("▌".repeat(filled)).withStyle(ChatFormatting.GREEN)
                     .append(Component.literal("▌".repeat(10 - filled)).withStyle(ChatFormatting.DARK_GRAY));
-            sp.displayClientMessage(Component.translatable("alekseyshordes.treat." + kind.name().toLowerCase())
+            sp.displayClientMessage(Component.translatableWithFallback("alekseyshordes.treat." + kind.name().toLowerCase(), "Using")
                     .append(" ").append(bar), true);
         }
     }
