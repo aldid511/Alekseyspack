@@ -161,7 +161,22 @@ public class BreachGoal extends Goal {
                     be.damage(Math.max(1, Math.round(attackDamage())));
                 }
             } else if (!path.complete() || mob.getNavigation().isDone()) {
-                repathAt = 0;
+                repathAt = Math.max(repathAt, now() + 100);
+                // No way to the target (a floating fort): chew at the nearest block of the structure overhead or
+                // beside the mob instead of standing in a clump, so the base takes damage and may open a way.
+                if (!path.complete() && now() >= nextHit) {
+                    BlockPos b = body().blockPosition();
+                    for (BlockPos q : new BlockPos[] {b.above(2), b.above(3), b.north(), b.south(), b.east(), b.west(),
+                            b.above().north(), b.above().south(), b.above().east(), b.above().west()}) {
+                        if (BreachPathfinder.breakCost(level, q) > 0) {
+                            nextHit = now() + HIT_INTERVAL;
+                            mob.swing(InteractionHand.MAIN_HAND);
+                            mob.getLookControl().setLookAt(Vec3.atCenterOf(q));
+                            BlockDamage.hit(level, q, attackDamage());
+                            break;
+                        }
+                    }
+                }
             }
             return;
         }
