@@ -9,6 +9,7 @@ import java.util.PriorityQueue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 
@@ -22,9 +23,26 @@ public final class BreachPathfinder {
     public static final float HP_PER_STEP = 10f;
     private static final int MAX_NODES = 6000;
     private static final int MAX_FALL = 3;
+    /** Longest ladder shaft a route may descend. */
+    private static final int MAX_CLIMB_DOWN = 40;
     private static final Direction[] HORIZONTAL = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
 
+    /** Set while searching a route for a mob wider than one block: ladders are then ordinary blocks to it. */
+    private static final ThreadLocal<Boolean> NO_LADDERS = ThreadLocal.withInitial(() -> false);
+
     private BreachPathfinder() {}
+
+    private static boolean climbOk(BlockState s) { return !NO_LADDERS.get() && s.is(BlockTags.CLIMBABLE); }
+
+    /** Siege route that only uses ladders when the walker fits a 1x1 shaft. */
+    public static BreachPath findSiege(ServerLevel level, BlockPos lead, BlockPos target, boolean canClimb) {
+        if (canClimb) return findSiege(level, lead, target);
+        NO_LADDERS.set(true);
+        try { return findSiege(level, lead, target); } finally { NO_LADDERS.set(false); }
+    }
+
+    /** Mobs up to one block wide fit a ladder shaft. */
+    public static boolean fitsLadder(net.minecraft.world.entity.Entity e) { return e.getBbWidth() <= 1.0f; }
 
     private static final class Node {
         final BlockPos pos;
@@ -61,6 +79,11 @@ public final class BreachPathfinder {
             float nh = h(n.pos, target);
             if (nh < closestH) { closestH = nh; closest = n; }
 
+            // Ladders and other climbables: go up the column (down is handled as a fall through climbable cells).
+            if (isClimbable(level, n.pos)) {
+                BlockPos up = n.pos.above();
+                if (breakCost(level, up) == 0) push(n, up, 1f, List.of(), target, open, best);
+            }
             for (Direction dir : HORIZONTAL) {
                 BlockPos m = n.pos.relative(dir);
                 // Walk (or break through) at the same height.
@@ -104,13 +127,16 @@ public final class BreachPathfinder {
         // Open floor: fall to the first solid block below, if the drop is short.
         if (!breaks.isEmpty()) return;
         BlockPos land = m;
-        for (int i = 0; i < MAX_FALL; i++) {
+        int fall = 0;
+        for (int i = 0; i < MAX_CLIMB_DOWN; i++) {
             land = land.below();
             if (!loadedOpen(level, land)) return;
             if (solid(level, land.below())) {
                 push(n, land, cost + i + 1, breaks, target, open, best);
                 return;
             }
+            // Climbable cells (ladders) are walked down for free of fall limits; plain air counts as a fall.
+            if (!isClimbable(level, land) && ++fall > MAX_FALL) return;
         }
     }
 
@@ -140,7 +166,7 @@ public final class BreachPathfinder {
         if (!level.isLoaded(p)) return -1;
         BlockState s = level.getBlockState(p);
         if (s.getFluidState().is(Fluids.LAVA) || s.getFluidState().is(Fluids.FLOWING_LAVA)) return -1;
-        if (s.getCollisionShape(level, p).isEmpty()) return 0;
+        if (s.getCollisionShape(level, p).isEmpty() || climbOk(s)) return 0;
         int hp = BlockHealth.INSTANCE.hp(s);
         if (hp < 0) return -1;
         // Already damaged blocks are cheaper to break through, so the horde reuses weak spots.
@@ -152,7 +178,14 @@ public final class BreachPathfinder {
     }
 
     static boolean solid(ServerLevel level, BlockPos p) {
-        return level.isLoaded(p) && !level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+        if (!level.isLoaded(p)) return false;
+        BlockState s = level.getBlockState(p);
+        return !climbOk(s) && !s.getCollisionShape(level, p).isEmpty();
+    }
+
+    /** Ladder, vines, scaffolding: a block mobs that fit one block can climb. */
+    static boolean isClimbable(ServerLevel level, BlockPos p) {
+        return level.isLoaded(p) && climbOk(level.getBlockState(p));
     }
 
     /** Close enough to hit the target block. */

@@ -17,7 +17,22 @@ public enum BlightedKind {
             new Attack("slash", 5, 12, 0.0f), new Attack("pounce", 9, 18, 0.4f)),
     /** H3 brute: slow, tough, telegraphed hits that knock you back. */
     BRUTE("blighted_brute", 60, 9, 0.20, 6, 0.8, 1.2, 1.0f,
-            new Attack("smash", 15, 28, 0.0f), new Attack("backhand", 10, 20, 0.8f));
+            new Attack("smash", 15, 28, 0.0f), new Attack("backhand", 10, 20, 0.8f)),
+    // World walkers: natural zombie spawns, one look per biome family. Same animations as the Blighted walker but
+    // duller: less health and damage, slower, long telegraphed attacks and recovery (about 2 s between swings). Animation times in
+    // tools/mob-models/gen_blighted.py world_walker(); hit tick = hit seconds * 20.
+    /** Desert, badlands, savanna: husk-like, does not burn. */
+    PARCHED("parched_walker", 20, 3, 0.19, 0, 0.0, 0.0, 0.5f,
+            new Attack("grab_bite", 18, 44, 0.0f), new Attack("lunge", 22, 48, 0.3f)),
+    /** Plains, forest and everywhere else. */
+    TATTERED("tattered_walker", 20, 3, 0.20, 0, 0.0, 0.0, 0.5f,
+            new Attack("grab_bite", 18, 44, 0.0f), new Attack("swipe", 14, 38, 0.0f)),
+    /** Snow, ice and cold taiga: a bit tougher, slowest. */
+    FROSTBITTEN("frostbitten_walker", 24, 3, 0.18, 1, 0.1, 0.0, 0.5f,
+            new Attack("slam", 20, 48, 0.0f), new Attack("swipe", 14, 38, 0.0f)),
+    /** Swamp, jungle, mangrove. */
+    SODDEN("sodden_walker", 22, 3, 0.19, 0, 0.0, 0.0, 0.5f,
+            new Attack("lunge", 22, 48, 0.3f), new Attack("grab_bite", 18, 44, 0.0f));
 
     /**
      * One attack: animation name, tick the hit lands, total ticks before the next attack, and extra
@@ -42,6 +57,11 @@ public enum BlightedKind {
         this.attackKnockback = attackKnockback;
         this.reachSlack = reachSlack;
         this.attacks = attacks;
+    }
+
+    /** True for the natural-spawn world walkers (they get weekly scaling and burn in sunlight like zombies). */
+    public boolean world() {
+        return ordinal() >= PARCHED.ordinal();
     }
 
     public AttributeSupplier.Builder attributes() {

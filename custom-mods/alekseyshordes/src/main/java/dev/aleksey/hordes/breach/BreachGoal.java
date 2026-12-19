@@ -6,6 +6,7 @@ import dev.aleksey.hordes.swarm.Swarm;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -125,11 +126,13 @@ public class BreachGoal extends Goal {
         } else if (path == null || now() >= repathAt) {
             BlockPos nearest = nearestTarget(level);
             if (nearest == null) { target = null; return; }
-            BreachPath shared = RouteCache.find(level, body().blockPosition(), nearest);
+            boolean climbs = BreachPathfinder.fitsLadder(body());
+            // Routes shared through the cache may use ladders, so wide mobs (brutes) search on their own.
+            BreachPath shared = climbs ? RouteCache.find(level, body().blockPosition(), nearest) : null;
             if (shared == null) {
                 if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
-                shared = BreachPathfinder.findSiege(level, body().blockPosition(), nearest);
-                RouteCache.put(level, shared);
+                shared = BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs);
+                if (climbs) RouteCache.put(level, shared);
                 index = 0;
             } else {
                 index = Math.max(0, RouteCache.nearestStep(shared, body().blockPosition()));
@@ -267,6 +270,17 @@ public class BreachGoal extends Goal {
         } else {
             if (now() < nextFarMove || !BreachBudget.tryTake()) return;
             nextFarMove = now() + FAR_MOVE_INTERVAL;
+            // Route searches are capped by follow range (about 30 blocks). For a far target, walk to a waypoint
+            // 24 blocks along the straight line first, so horde squads spawned 66+ blocks out still come in.
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            if (dist > 30 && walker.level() instanceof ServerLevel wl) {
+                int wx = Mth.floor(walker.getX() - dx / dist * 24), wz = Mth.floor(walker.getZ() - dz / dist * 24);
+                if (wl.hasChunk(wx >> 4, wz >> 4)) {
+                    x = wx + 0.5;
+                    z = wz + 0.5;
+                    y = wl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz);
+                }
+            }
             var nav = walker.getNavigation();
             var route = nav.createPath(BlockPos.containing(x, y, z), 0);
             if (route != null) nav.moveTo(route, 1.0);
