@@ -418,12 +418,15 @@ public final class Swarm {
         for (Ranked r : aware) {
             // The nearest breacher that is not already at the player: mobs that got in fight normally, and the plan
             // is for everyone still outside. If the way in is open by now, the plan has nothing to break.
-            if (r.dist > CLOSE && r.mob.getType().is(BreachEvents.BREACHERS) && !r.mob.getType().is(BreachEvents.CLIMBERS)) { lead = r.mob; break; }
+            if ((r.dist > CLOSE || Math.abs(r.mob.getY() - player.getY()) >= 2) && r.mob.getType().is(BreachEvents.BREACHERS) && !r.mob.getType().is(BreachEvents.CLIMBERS)) { lead = r.mob; break; }
         }
         BreachPath plan = null;
         if (lead != null) {
             BreachPath route = BreachPathfinder.findSiege(level, lead.getRootVehicle().blockPosition(), target, BreachPathfinder.fitsLadder(lead));
-            if (route.blocksToBreak() > 0) plan = route;
+            // A walkable route counts too when the player stands higher than the mob: vanilla navigation clumps
+            // mobs under a raised spot instead of finding the stairs or ladder up to it.
+            boolean elevated = player.getY() - lead.getY() >= 2;
+            if (route.blocksToBreak() > 0 || (elevated && route.complete() && route.steps().size() > 2)) plan = route;
             lastPlan = String.format("lead %s at %.1f blocks; route %d steps, %d blocks to break, %s",
                     lead.getRootVehicle().blockPosition().toShortString(), lead.distanceTo(player), route.steps().size(),
                     route.blocksToBreak(), route.complete() ? "complete" : "partial");
