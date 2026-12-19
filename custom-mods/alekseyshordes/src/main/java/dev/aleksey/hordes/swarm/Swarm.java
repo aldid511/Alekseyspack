@@ -424,6 +424,9 @@ public final class Swarm {
         if (range != null) {
             range.removeModifier(RANGE_LIMIT);
             double cap = sight == 2 ? SEARCH_RANGE : CHASE_RANGE;
+            // Horde-night mobs spawn 66+ blocks from the base: their follow range must cover the whole way, or vanilla
+            // navigation cannot path home and they fall back to slow step-by-step walking.
+            if (mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)) cap = Math.max(cap, 110);
             double value = range.getValue();
             if (value > cap) {
                 range.addTransientModifier(new AttributeModifier(RANGE_LIMIT, cap - value, AttributeModifier.Operation.ADD_VALUE));
