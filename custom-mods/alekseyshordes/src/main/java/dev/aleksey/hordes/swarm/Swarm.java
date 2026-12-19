@@ -413,7 +413,7 @@ public final class Swarm {
     private static BreachPath siegePlan(ServerLevel level, ServerPlayer player, List<Ranked> aware, long now) {
         BlockPos target = player.blockPosition();
         Siege old = SIEGES.get(player.getUUID());
-        if (old != null && now - old.planned < SIEGE_CHECK && old.target.distManhattan(target) <= 3) return old.plan;
+        if (old != null && now - old.planned < SIEGE_CHECK * 2 && old.target.distManhattan(target) <= 3) return old.plan;
         Mob lead = null;
         for (Ranked r : aware) {
             // The nearest breacher that is not already at the player: mobs that got in fight normally, and the plan
