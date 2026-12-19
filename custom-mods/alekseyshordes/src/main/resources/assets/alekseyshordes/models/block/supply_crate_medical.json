@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "alekseyshordes:block/supply_crate_medical_top",
+    "side": "alekseyshordes:block/supply_crate_medical_side",
+    "bottom": "alekseyshordes:block/supply_crate_medical_bottom"
+  }
+}

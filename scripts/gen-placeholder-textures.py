@@ -85,16 +85,22 @@ def home(rng):
     return side, top
 
 
+def keep(img, path):
+    """Placeholders only fill gaps: real art from scripts/gen-gritty-art.py is never overwritten."""
+    if not path.exists():
+        img.save(path)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     rng = random.Random(511)
     s, t = home(rng)
-    s.save(OUT / "home_block_side.png")
-    t.save(OUT / "home_block_top.png")
+    keep(s, OUT / "home_block_side.png")
+    keep(t, OUT / "home_block_top.png")
     for tier in TIERS:
         s, t = refractory(tier, rng)
-        s.save(OUT / f"refractory_r{tier}_side.png")
-        t.save(OUT / f"refractory_r{tier}_top.png")
+        keep(s, OUT / f"refractory_r{tier}_side.png")
+        keep(t, OUT / f"refractory_r{tier}_top.png")
     print("wrote", len(list(OUT.glob("*.png"))), "textures to", OUT)
 
 
