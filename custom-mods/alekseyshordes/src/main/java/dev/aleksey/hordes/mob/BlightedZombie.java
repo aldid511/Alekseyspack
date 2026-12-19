@@ -68,7 +68,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         this.kind = kind;
         this.idle = RawAnimation.begin().thenLoop(anim("idle"));
         this.walk = RawAnimation.begin().thenLoop(anim("walk"));
-        this.run = RawAnimation.begin().thenLoop(anim(kind == BlightedKind.RUNNER ? "run" : "walk"));
+        this.run = RawAnimation.begin().thenLoop(anim(kind == BlightedKind.RUNNER || kind == BlightedKind.STEED ? "run" : "walk"));
         for (int i = 0; i < SLEEP_ANIMS.length; i++) sleepAnims[i] = RawAnimation.begin().thenLoop(anim(SLEEP_ANIMS[i]));
     }
 
@@ -286,6 +286,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         float base = switch (kind) {
             case BRUTE -> 0.65f;
             case RUNNER -> 1.2f;
+            case STEED -> 0.7f;
             default -> 0.9f;
         };
         return base + (getRandom().nextFloat() - 0.5f) * 0.15f;
@@ -293,7 +294,8 @@ public class BlightedZombie extends Zombie implements GeoEntity {
 
     @Override
     protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
-        if (kind == BlightedKind.BRUTE) playSound(net.minecraft.sounds.SoundEvents.RAVAGER_STEP, 0.35f, 1.2f);
+        if (kind == BlightedKind.STEED) playSound(net.minecraft.sounds.SoundEvents.HORSE_STEP, 0.5f, 0.8f);
+        else if (kind == BlightedKind.BRUTE) playSound(net.minecraft.sounds.SoundEvents.RAVAGER_STEP, 0.35f, 1.2f);
         else super.playStepSound(pos, state);
     }
 
