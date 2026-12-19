@@ -166,9 +166,36 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
     }
 
+    /** Blighted mobs never burn; world walkers burn at dawn like zombies, except the husk-like parched walker. */
     @Override
     protected boolean isSunSensitive() {
-        return false;
+        return kind.world() && kind != BlightedKind.PARCHED;
+    }
+
+    private static final net.minecraft.resources.ResourceLocation WEEK_HEALTH = dev.aleksey.hordes.AlekseysHordes.id("week_health");
+    private static final net.minecraft.resources.ResourceLocation WEEK_DAMAGE = dev.aleksey.hordes.AlekseysHordes.id("week_damage");
+
+    /** World walkers get slightly stronger each week of world time: health +10% per week, damage +4% per week (cap +60%). */
+    @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
+            DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType type,
+            @Nullable net.minecraft.world.entity.SpawnGroupData data) {
+        net.minecraft.world.entity.SpawnGroupData result = super.finalizeSpawn(level, difficulty, type, data);
+        if (kind.world()) {
+            long week = level.getLevel().getDayTime() / 24000L / 7L;
+            var hp = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+            var dmg = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            if (hp != null && week > 0 && !hp.hasModifier(WEEK_HEALTH)) {
+                hp.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(WEEK_HEALTH, 0.10 * week,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                setHealth(getMaxHealth());
+            }
+            if (dmg != null && week > 0 && !dmg.hasModifier(WEEK_DAMAGE)) {
+                dmg.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(WEEK_DAMAGE, Math.min(0.60, 0.04 * week),
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
+        }
+        return result;
     }
 
     @Override

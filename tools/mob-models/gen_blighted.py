@@ -322,10 +322,14 @@ REST = {
     "blighted_runner": dict(hunch=32, arm_r=-36, arm_l=-36, depth=3, shoulder=6, legH=13),
     "blighted_brute": dict(hunch=22, arm_r=-20, arm_l=-45, depth=8, shoulder=14, legH=13),
 }
+# World walkers (natural spawns) reuse the Blighted walker animations with an upright rest pose.
+WORLD = ["parched_walker", "tattered_walker", "frostbitten_walker", "sodden_walker"]
+for _n in WORLD:
+    REST[_n] = dict(hunch=8, arm_r=-45, arm_l=-30, depth=4, shoulder=8, legH=12)
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "exp"
-    for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)]:
+    for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)] + [(n, walker) for n in WORLD]:
         A = fn()
         A.update(sleeps(REST[name]))
         if name == "blighted_runner":  # hood, no jaw bone

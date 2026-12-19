@@ -1,0 +1,57 @@
+package dev.aleksey.hordes.mob;
+
+import dev.aleksey.hordes.AlekseysHordes;
+import dev.aleksey.hordes.ModEntities;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+
+/**
+ * Natural zombie spawns (night spawns, chunk generation) become the world walker that fits the biome:
+ * parched (dry), frostbitten (cold), sodden (wet) or tattered (everything else). Spawns from commands, spawn eggs,
+ * structures (dens), the horde director and reinforcements are left alone.
+ */
+@EventBusSubscriber(modid = AlekseysHordes.MODID)
+public final class WorldWalkers {
+    private static final TagKey<Biome> DRY = tag("c:is_desert"), BADLANDS = tag("c:is_badlands"), SAVANNA = tag("c:is_savanna"),
+            COLD = tag("c:is_cold"), SNOWY = tag("c:is_snowy"), SWAMP = tag("c:is_swamp"), JUNGLE = tag("c:is_jungle");
+
+    private WorldWalkers() {}
+
+    private static TagKey<Biome> tag(String id) {
+        return TagKey.create(Registries.BIOME, ResourceLocation.parse(id));
+    }
+
+    static EntityType<BlightedZombie> typeFor(Holder<Biome> biome) {
+        if (biome.is(DRY) || biome.is(BADLANDS) || biome.is(SAVANNA)) return ModEntities.PARCHED_WALKER.get();
+        if (biome.is(COLD) || biome.is(SNOWY)) return ModEntities.FROSTBITTEN_WALKER.get();
+        if (biome.is(SWAMP) || biome.is(JUNGLE)) return ModEntities.SODDEN_WALKER.get();
+        return ModEntities.TATTERED_WALKER.get();
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onFinalize(FinalizeSpawnEvent event) {
+        Mob mob = event.getEntity();
+        EntityType<?> t = mob.getType();
+        if (t != EntityType.ZOMBIE && t != EntityType.HUSK && t != EntityType.ZOMBIE_VILLAGER) return;
+        MobSpawnType spawn = event.getSpawnType();
+        if (spawn != MobSpawnType.NATURAL && spawn != MobSpawnType.CHUNK_GENERATION) return;
+        ServerLevelAccessor level = event.getLevel();
+        BlightedZombie walker = typeFor(level.getBiome(mob.blockPosition())).create(level.getLevel());
+        if (walker == null) return;
+        walker.moveTo(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), 0);
+        walker.finalizeSpawn(level, event.getDifficulty(), spawn, null);
+        level.addFreshEntity(walker);
+        event.setSpawnCancelled(true);
+    }
+}

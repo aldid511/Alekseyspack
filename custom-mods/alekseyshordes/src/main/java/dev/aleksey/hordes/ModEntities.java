@@ -43,6 +43,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_RUNNER = blighted(BlightedKind.RUNNER, 0.6f, 1.8f, 1.6f);
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_BRUTE = blighted(BlightedKind.BRUTE, 1.2f, 2.3f, 2.0f);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> PARCHED_WALKER = blighted(BlightedKind.PARCHED, 0.6f, 1.95f, 1.74f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> TATTERED_WALKER = blighted(BlightedKind.TATTERED, 0.6f, 1.95f, 1.74f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> FROSTBITTEN_WALKER = blighted(BlightedKind.FROSTBITTEN, 0.6f, 1.95f, 1.74f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> SODDEN_WALKER = blighted(BlightedKind.SODDEN, 0.6f, 1.95f, 1.74f);
+
     private static DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> blighted(BlightedKind kind, float w, float h, float eye) {
         return ENTITY_TYPES.register(kind.id, () -> EntityType.Builder.<BlightedZombie>of((type, level) -> new BlightedZombie(type, level, kind), MobCategory.MONSTER)
                 .sized(w, h)
@@ -66,6 +71,15 @@ public final class ModEntities {
     public static final DeferredItem<DeferredSpawnEggItem> BLIGHTED_BRUTE_SPAWN_EGG = ModRegistry.ITEMS.register("blighted_brute_spawn_egg",
             () -> new DeferredSpawnEggItem(BLIGHTED_BRUTE, 0x45503a, 0xd8d0b0, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> PARCHED_WALKER_SPAWN_EGG = ModRegistry.ITEMS.register("parched_walker_spawn_egg",
+            () -> new DeferredSpawnEggItem(PARCHED_WALKER, 0x8b7b5c, 0xffa21a, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> TATTERED_WALKER_SPAWN_EGG = ModRegistry.ITEMS.register("tattered_walker_spawn_egg",
+            () -> new DeferredSpawnEggItem(TATTERED_WALKER, 0x76806a, 0xc8e6a0, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> FROSTBITTEN_WALKER_SPAWN_EGG = ModRegistry.ITEMS.register("frostbitten_walker_spawn_egg",
+            () -> new DeferredSpawnEggItem(FROSTBITTEN_WALKER, 0x7d8c92, 0x9ee4ff, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> SODDEN_WALKER_SPAWN_EGG = ModRegistry.ITEMS.register("sodden_walker_spawn_egg",
+            () -> new DeferredSpawnEggItem(SODDEN_WALKER, 0x5c6e52, 0x5affc8, new Item.Properties()));
+
     /** Trophy dropped by the Gravewarden. */
     public static final DeferredItem<Item> GRAVEWARDEN_HEART = ModRegistry.ITEMS.registerSimpleItem("gravewarden_heart",
             new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant());
@@ -83,5 +97,9 @@ public final class ModEntities {
         event.put(BLIGHTED_WALKER.get(), BlightedKind.WALKER.attributes().build());
         event.put(BLIGHTED_RUNNER.get(), BlightedKind.RUNNER.attributes().build());
         event.put(BLIGHTED_BRUTE.get(), BlightedKind.BRUTE.attributes().build());
+        event.put(PARCHED_WALKER.get(), BlightedKind.PARCHED.attributes().build());
+        event.put(TATTERED_WALKER.get(), BlightedKind.TATTERED.attributes().build());
+        event.put(FROSTBITTEN_WALKER.get(), BlightedKind.FROSTBITTEN.attributes().build());
+        event.put(SODDEN_WALKER.get(), BlightedKind.SODDEN.attributes().build());
     }
 }

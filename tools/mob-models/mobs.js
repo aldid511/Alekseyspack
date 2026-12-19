@@ -330,3 +330,71 @@ MOBS.gravewarden = s => {
 MOBS.blighted_walker = MOBS.walker;
 MOBS.blighted_runner = MOBS.runner;
 MOBS.blighted_brute = MOBS.brute;
+
+// ---------------------------------------------------------------------------------------------
+// World walkers: the dulled-down, worn-out cousins of the Blighted walker that replace natural zombie spawns.
+// Same rig and animations as the Blighted walker. One look per biome family; grey-green rot, no blight, dim eyes.
+// Mood refs: dry desiccated skin, tattered clothes, hooded burlap wraps, glowing eyes (original designs, not copies).
+const WW = {
+  rest: { hunch: 8, rigArm: side => side < 0 ? [-45, 4, 6] : [-30, -3, -6] },
+};
+function worldWalker(s, o) {
+  const m = humanoid(s, {
+    skin: o.skin, hunch: 8, headRot: [-4, 5, 0], headFwd: 1,
+    armRot: side => side < 0 ? [-62, 6, 8] : [-30, 0, -8],
+    legRot: side => [side * 10, 0, side],
+    rigArmRot: WW.rest.rigArm,
+    headOpts: { pal: o.skin, eye: o.eye, torn: o.torn || 'R', hair: o.hair, noJaw: false },
+    torsoOpts: { cloth: o.shirt, skin: o.skin, tears: o.tears ?? 4, ribs: o.ribs, blood: 0 },
+    armOpts: { cloth: o.sleeve || o.shirt, skin: o.skin, sleeve: o.sleeveLen ?? 5 },
+    legOpts: { cloth: o.pants, skin: o.skin, tear: true, feet: o.feet },
+  });
+  return m;
+}
+const patchy = (pal, n) => (f, W, H, P) => { P.noise(pal); for (let i = 0; i < n; i++) P.rect((P.r() * W) | 0, (P.r() * H) | 0, 2, 1, P.pick(dark(pal, 0.75))); };
+const WGREY = ['#76806a', '#7e8872', '#6e7862', '#848e78', '#66705c'];
+
+// Parched walker (desert, badlands, savanna): cracked leathery skin, burlap hood and wraps, amber eyes.
+MOBS.parched_walker = s => {
+  const skin = ['#8b7b5c', '#948365', '#80704f', '#9b8a6b', '#76674a'];
+  const burlap = ['#8a6a44', '#94724a', '#7e5f3c', '#9c7a50'];
+  const m = worldWalker(s, { skin, eye: '#ffa21a', shirt: ['#7c6a4a', '#86744f', '#705f42'], pants: ['#4a4036', '#52473b', '#42392f'],
+    hair: null, feet: '#3a3126', ribs: 'L', tears: 6, sleeveLen: 3 });
+  // hood: top, back, two sides (open face), draped over shoulders
+  box(m.head, [9, 1.5, 9.4], [-4.5, 8, -4.7], patchy(burlap, 5));
+  box(m.head, [9, 8, 1.2], [-4.5, 0.2, -4.8], patchy(burlap, 6));
+  box(m.head, [1.2, 7.5, 9], [-5.1, 0.5, -4.5], patchy(burlap, 4));
+  box(m.head, [1.2, 7.5, 9], [3.9, 0.5, -4.5], patchy(burlap, 4));
+  box(m.torso, [11, 2.2, 6.4], [-5.5, 10, -3.2], patchy(burlap, 6));       // shoulder drape
+  box(m.torso, [9.4, 3, 4.8], [-4.7, 6.4, -2.4], patchy(burlap, 6), { rot: [0, 0, 4] }); // chest wrap
+  box(m.torso, [9.2, 1.2, 4.7], [-4.6, 3, -2.35], flat(['#5a4a34', '#4e402c']));    // rope belt
+};
+// Tattered walker (plains, forest, hills, taiga floor): worn work shirt and trousers, grey-green skin, pale eyes.
+MOBS.tattered_walker = s => {
+  const m = worldWalker(s, { skin: WGREY, eye: '#c8e6a0', shirt: ['#5a6a5e', '#617266', '#546458', '#6a7a6e'], pants: ['#3e4258', '#444960', '#383c50'],
+    hair: ['#2a2620', '#332e26', '#3a342a'], feet: '#2c2620', ribs: 'R', tears: 5 });
+  box(m.torso, [3, 1, 4.4], [1, 11.4, -2.2], patchy(['#4a5a30', '#53653a', '#3f4e2a'], 3));   // moss on shoulder
+  box(m.torso, [1.4, 7, 0.8], [-0.7, 2.2, 1.7], flat(['#3a4540', '#323c37']));                 // open placket strip
+};
+// Frostbitten walker (snow, ice, cold taiga): blue-grey frozen skin, frost crust, fur-trim coat, pale blue eyes.
+MOBS.frostbitten_walker = s => {
+  const skin = ['#7d8c92', '#86969c', '#738288', '#8e9ea4', '#6c7a80'];
+  const m = worldWalker(s, { skin, eye: '#9ee4ff', shirt: ['#5a5048', '#635850', '#4f463f'], pants: ['#454a54', '#4b505b', '#3f444d'],
+    hair: ['#d8e2e6', '#c8d4da'], feet: '#2c2824', torn: 'L', tears: 4 });
+  box(m.torso, [10, 2.4, 6], [-5, 9.8, -3], flat(['#c9c2b4', '#d4cdbf', '#bbb4a5']));            // fur collar
+  box(m.head, [8.6, 1.2, 8.6], [-4.3, 7.8, -4.3], flat(['#eef4f7', '#e2ecf0', '#f6fafc']));      // frost crust
+  box(m.torso, [4, 1, 5], [-5, 11.6, -2.5], flat(['#eef4f7', '#e2ecf0']));                         // snow on shoulder
+  box(m.arms[0], [1, 3, 1], [-2.6, -9, 1], flat(['#cfe8f2', '#e4f4fa']));                          // icicle
+};
+// Sodden walker (swamp, jungle, mangrove, rivers): dark wet-green skin, moss and algae, hanging weeds, teal eyes.
+MOBS.sodden_walker = s => {
+  const skin = ['#5c6e52', '#64765a', '#546649', '#6c7e62', '#4e5f44'];
+  const m = worldWalker(s, { skin, eye: '#5affc8', shirt: ['#3f4a3a', '#465242', '#384233'], pants: ['#2f3a30', '#364236', '#2a342b'],
+    hair: ['#2c3a26', '#364630'], feet: '#26301f', torn: 'L', tears: 5 });
+  const mud = ['#4a3b28', '#55442e', '#40331f'], weed = ['#3a5a26', '#446830', '#2f4a20'];
+  box(m.torso, [8.4, 3, 4.4], [-4.2, 0.2, -2.2], patchy(mud, 7));
+  box(m.torso, [5, 0.6, 5], [-1, 11.8, -2.5], flat(['#4f7a2e', '#58863a', '#467028']), { rot: [0, 20, 6] }); // lily pad
+  for (const [x, h] of [[-3.5, 7], [-1.2, 9], [2.2, 8]]) box(m.torso, [0.8, h, 0.8], [x, 4 - h, 2.6], flat(weed));  // hanging weed
+  box(m.head, [8.4, 1.2, 8.4], [-4.2, 7.9, -4.2], patchy(weed, 8));                                // algae cap
+  box(m.arms[1], [4.4, 1.2, 4.4], [-2.2, -6, -2.2], patchy(weed, 3));
+};
