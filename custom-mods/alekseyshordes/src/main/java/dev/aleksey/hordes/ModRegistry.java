@@ -98,6 +98,12 @@ public final class ModRegistry {
                         out.accept(ModEntities.BLIGHTED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_RUNNER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_BRUTE_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_ARMORED_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_MINER_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_SPITTER_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_BLOATER_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_SCREAMER_SPAWN_EGG.get());
+                        out.accept(ModEntities.BLIGHTED_CAPTAIN_SPAWN_EGG.get());
                         out.accept(ModEntities.PARCHED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.TATTERED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.FROSTBITTEN_WALKER_SPAWN_EGG.get());
