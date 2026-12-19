@@ -164,8 +164,8 @@ public class BreachGoal extends Goal {
         // ordinary navigation can reach the target (stairs, ramps, doors), let it walk the mob there. It handles
         // stairs and odd terrain better than the step planner. Checked once a second.
         if (plan == null && target != null && (path.blocksToBreak() == 0 || !path.complete())) {
-            if (now() >= vanillaCheck) {
-                vanillaCheck = now() + 20;
+            if (now() >= vanillaCheck && BreachBudget.tryTake()) {
+                vanillaCheck = now() + 40 + mob.getRandom().nextInt(20);
                 Mob walker = body() instanceof Mob m ? m : mob;
                 var vp = walker.getNavigation().createPath(target, 1);
                 vanilla = vp != null && vp.canReach();
