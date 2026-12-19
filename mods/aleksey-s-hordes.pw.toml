@@ -1,8 +1,8 @@
 name = "Aleksey's Hordes"
-filename = "alekseyshordes-0.7.20.jar"
+filename = "alekseyshordes-0.7.21.jar"
 side = "both"
 
 [download]
-url = "https://github.com/aldid511/Alekseyspack/releases/download/alekseyshordes-v0.7.20/alekseyshordes-0.7.20.jar"
+url = "https://github.com/aldid511/Alekseyspack/releases/download/alekseyshordes-v0.7.21/alekseyshordes-0.7.21.jar"
 hash-format = "sha256"
-hash = "b52fa6f4c2a62fe6f6ec2e6c84867d21725074c6aba361608b2b9b938b227a03"
+hash = "f53951c87ab00c24d54a777d85a67d478fce5b3f3783261748d5e6f363bb4724"
