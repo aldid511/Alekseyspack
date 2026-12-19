@@ -20,6 +20,7 @@ public final class MobInfo {
             case BLOATER -> new Info("Bloater", 2, NightPlan.HordeClass.TANK, List.of("Bursts at walls", "Poison cloud", "Slow"));
             case SCREAMER -> new Info("Screamer", 3, NightPlan.HordeClass.COMMANDER, List.of("Scream rallies the horde", "Wakes den mobs", "Priority target"));
             case CAPTAIN -> new Info("Captain", 4, NightPlan.HordeClass.COMMANDER, List.of("Leads a squad", "Rally buff", "Saber and thrust"));
+            case JUGGERNAUT -> new Info("Juggernaut", 5, NightPlan.HordeClass.TANK, List.of("Knockback immune", "Sledgehammer", "Riot shield bash"));
             case PARCHED -> new Info("Parched Walker", 0, NightPlan.HordeClass.SOLDIER, List.of("Grab and bite", "Pouncing lunge", "Does not burn"));
             case TATTERED -> new Info("Tattered Walker", 0, NightPlan.HordeClass.SOLDIER, List.of("Grab and bite", "Backhand swipe"));
             case FROSTBITTEN -> new Info("Frostbitten Walker", 0, NightPlan.HordeClass.SOLDIER, List.of("Two-fisted slam", "Backhand swipe", "Frozen hide"));
