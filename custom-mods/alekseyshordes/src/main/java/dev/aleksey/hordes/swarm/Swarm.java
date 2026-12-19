@@ -333,6 +333,8 @@ public final class Swarm {
                                 && !onTrack(mob, s, now, known.getX() + 0.5, known.getY(), known.getZ() + 0.5) && route(s, now, budget)) {
                             mob.getNavigation().moveTo(known.getX() + 0.5, known.getY(), known.getZ() + 0.5, 1.0);
                         }
+                        // Stuck on the way to the last spot it saw the player: break what is in the way.
+                        if (toKnown > 2.5) ChaseUnstick.tick(mob, new net.minecraft.world.phys.Vec3(known.getX() + 0.5, known.getY(), known.getZ() + 0.5), null);
                     }
                     continue;
                 }
