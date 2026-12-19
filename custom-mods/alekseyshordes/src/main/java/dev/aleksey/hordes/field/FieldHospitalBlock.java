@@ -8,7 +8,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -18,7 +23,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Field hospital: feed it medicine crates and it treats hurt players within 8 blocks. */
+@EventBusSubscriber(modid = dev.aleksey.hordes.AlekseysHordes.MODID)
 public class FieldHospitalBlock extends BaseEntityBlock {
+    /** Advancement earned by killing a den boss: placing a field hospital needs it. */
+    public static final ResourceLocation UNLOCK = dev.aleksey.hordes.AlekseysHordes.id("den_cleared");
+
+    @SubscribeEvent
+    public static void onPlace(BlockEvent.EntityPlaceEvent event) {
+        if (!event.getPlacedBlock().is(ModRegistry.FIELD_HOSPITAL.get())) return;
+        if (!(event.getEntity() instanceof ServerPlayer p) || p.isCreative()) return;
+        var adv = p.server.getAdvancements().get(UNLOCK);
+        if (adv != null && !p.getAdvancements().getOrStartProgress(adv).isDone()) {
+            event.setCanceled(true);
+            p.displayClientMessage(Component.literal("Clear a den (kill its boss) to learn how to run a field hospital."), true);
+        }
+    }
+
     public static final MapCodec<FieldHospitalBlock> CODEC = simpleCodec(FieldHospitalBlock::new);
 
     public FieldHospitalBlock(Properties props) { super(props); }
