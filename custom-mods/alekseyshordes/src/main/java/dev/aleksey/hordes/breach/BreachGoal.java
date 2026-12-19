@@ -291,7 +291,7 @@ public class BreachGoal extends Goal {
             if (now() >= nextHit) {
                 nextHit = now() + HIT_INTERVAL;
                 mob.swing(InteractionHand.MAIN_HAND);
-                BlockDamage.hit(level, wall, attackDamage() * DirectorConfig.blockDamageMult());
+                BlockDamage.hit(level, wall, (float) (attackDamage() * DirectorConfig.blockDamageMult()));
             }
             stuckSince = -1;
             return;
@@ -341,7 +341,7 @@ public class BreachGoal extends Goal {
         if (now() >= nextHit) {
             nextHit = now() + HIT_INTERVAL;
             mob.swing(InteractionHand.MAIN_HAND);
-            BlockDamage.hit(level, block, attackDamage() * DirectorConfig.blockDamageMult());
+            BlockDamage.hit(level, block, (float) (attackDamage() * DirectorConfig.blockDamageMult()));
         }
     }
 
