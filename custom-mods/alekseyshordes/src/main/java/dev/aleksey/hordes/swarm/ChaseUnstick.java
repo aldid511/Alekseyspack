@@ -21,11 +21,31 @@ public final class ChaseUnstick {
 
     private ChaseUnstick() {}
 
+    /**
+     * Each zombie may place exactly one block in its life: when the player is 2+ blocks above and close, it jumps
+     * and sets a cobblestone block under its feet. Later zombies climb the earlier ones' blocks and add their own,
+     * so how high the horde reaches depends on how many zombies there are.
+     */
+    private static void pillar(Mob mob, ServerLevel level, Player player, CompoundTag data) {
+        if (data.getBoolean("cu_placed") || player.getY() - mob.getY() < 2 || Math.hypot(player.getX() - mob.getX(), player.getZ() - mob.getZ()) > 6) return;
+        if (mob.onGround()) {
+            mob.getJumpControl().jump();
+            return;
+        }
+        if (mob.getDeltaMovement().y > 0.05) return; // wait for the top of the jump
+        BlockPos under = mob.blockPosition().below();
+        if (!level.getBlockState(under).canBeReplaced() || level.getBlockState(under.below()).canBeReplaced()
+                || !level.getBlockState(mob.blockPosition().above()).canBeReplaced()) return;
+        level.setBlock(under, net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState(), 3);
+        data.putBoolean("cu_placed", true);
+    }
+
     public static void tick(Mob mob, Player player) {
         if (!(mob.level() instanceof ServerLevel level)) return;
         double d = mob.distanceTo(player);
         if (d < 2.5 || d > 20) return;
         CompoundTag data = mob.getPersistentData();
+        pillar(mob, level, player, data);
         long now = level.getGameTime();
         if (now - data.getLong(T) < 40) return;
         double moved = Math.hypot(mob.getX() - data.getDouble(X), mob.getZ() - data.getDouble(Z));

@@ -85,7 +85,13 @@ public final class HordeDirector {
         long tod = dayTime % 24000L;
 
         if (st.night) {
-            if (day > st.nightDay || tod >= DAWN_TOD) endNight(level, st);
+            boolean pending = DirectorConfig.holdNight() && tod >= DAWN_TOD - 200 && day == st.nightDay && hordePending(level);
+            if (pending) {
+                // The night holds until the horde is dead: keep the clock just before dawn.
+                level.setDayTime(day * 24000L + DAWN_TOD - 200);
+                if (!holdAnnounced) { holdAnnounced = true; broadcast(server, Component.literal("The night will not end until the horde is dead.").withStyle(ChatFormatting.DARK_RED)); }
+            }
+            if (day > st.nightDay || (tod >= DAWN_TOD && !pending)) { holdAnnounced = false; endNight(level, st); }
             else {
                 extinguish(level);
                 if (gt % SPAWN_EVERY == 0) spawnPass(level, st);
@@ -193,6 +199,14 @@ public final class HordeDirector {
             if (d < bd) { bd = d; best = e.pos(); }
         }
         return best;
+    }
+
+    private static boolean holdAnnounced;
+
+    /** Horde mobs still alive, or still waiting to spawn. */
+    private static boolean hordePending(ServerLevel level) {
+        for (int q : QUEUE.values()) if (q > 0) return true;
+        return !level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde).isEmpty();
     }
 
     /** During the night horde mobs must not catch fire from the sun at dusk. */
