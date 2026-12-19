@@ -74,6 +74,15 @@ public final class Abilities {
         if (t > 0) {
             z.getNavigation().stop();
             d.putInt(T, t + 1);
+            if (t == 1) level.playSound(null, z.blockPosition(), net.minecraft.sounds.SoundEvents.CREEPER_PRIMED,
+                    net.minecraft.sounds.SoundSource.HOSTILE, 1.2f, 0.7f);
+            // Fuse: the swelling body leaks slime and smoke, faster and denser as it nears the burst.
+            if (t % 2 == 0) {
+                double r = 0.3 + t * 0.02;
+                level.sendParticles(ParticleTypes.ITEM_SLIME, z.getX(), z.getY() + 1.0, z.getZ(), 2 + t / 6, r, 0.6, r, 0.02);
+                if (t >= 15) level.sendParticles(ParticleTypes.SMOKE, z.getX(), z.getY() + 1.6, z.getZ(), 2, 0.3, 0.2, 0.3, 0.01);
+                if (t >= 24) level.sendParticles(ParticleTypes.FLAME, z.getX(), z.getY() + 1.0, z.getZ(), 3, 0.4, 0.5, 0.4, 0.01);
+            }
             if (t >= 30) burst(z, level);
             return;
         }
@@ -95,6 +104,10 @@ public final class Abilities {
     /** The burst: block damage in 3 blocks (defense blocks take a big hit), poison for living things, then it is gone. */
     static void burst(BlightedZombie z, ServerLevel level) {
         BlockPos p = z.blockPosition();
+        level.playSound(null, p, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
+                net.minecraft.sounds.SoundSource.HOSTILE, 1.5f, 0.9f);
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, z.getX(), z.getY() + 1, z.getZ(), 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.EXPLOSION, z.getX(), z.getY() + 1, z.getZ(), 8, 1.5, 0.8, 1.5, 0);
         level.sendParticles(ParticleTypes.POOF, z.getX(), z.getY() + 1, z.getZ(), 30, 1.2, 0.8, 1.2, 0.05);
         level.sendParticles(ParticleTypes.ITEM_SLIME, z.getX(), z.getY() + 1, z.getZ(), 40, 1.5, 0.8, 1.5, 0.1);
         for (BlockPos q : BlockPos.betweenClosed(p.offset(-3, -1, -3), p.offset(3, 3, 3))) {
