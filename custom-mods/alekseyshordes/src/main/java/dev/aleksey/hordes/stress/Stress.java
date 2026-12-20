@@ -41,6 +41,7 @@ public final class Stress {
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
+        if (!dev.aleksey.hordes.WorldConfig.STRESS_ENABLED.get()) return;
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 20 != 0 || p.isCreative() || p.isSpectator()) return;
         float d;
         int light = p.level().getMaxLocalRawBrightness(p.blockPosition());
@@ -55,12 +56,14 @@ public final class Stress {
 
     @SubscribeEvent
     public static void onHurt(LivingDamageEvent.Post event) {
+        if (!dev.aleksey.hordes.WorldConfig.STRESS_ENABLED.get()) return;
         if (!(event.getEntity() instanceof ServerPlayer p) || p.isCreative()) return;
         add(p, event.getSource().getEntity() instanceof BlightedZombie ? 5f : 2f);
     }
 
     @SubscribeEvent
     public static void onWake(PlayerWakeUpEvent event) {
+        if (!dev.aleksey.hordes.WorldConfig.STRESS_ENABLED.get()) return;
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         add(p, -40f);
         p.sendSystemMessage(Component.literal("You slept well. Stress eased.").withStyle(ChatFormatting.GRAY));

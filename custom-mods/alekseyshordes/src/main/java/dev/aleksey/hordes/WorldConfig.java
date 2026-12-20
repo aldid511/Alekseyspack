@@ -9,12 +9,15 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  */
 public final class WorldConfig {
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.BooleanValue REPLACE_NATURAL;
+    public static final ModConfigSpec.BooleanValue REPLACE_NATURAL, STRESS_ENABLED;
     public static final ModConfigSpec.DoubleValue HEALTH_MULT, DAMAGE_MULT, SPEED_MULT, ATTACK_RECOVERY_MULT;
     public static final ModConfigSpec.DoubleValue WEEK_HEALTH, WEEK_DAMAGE, DAMAGE_CAP;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        b.comment("Stress meter").push("stress");
+        STRESS_ENABLED = b.comment("Turn the stress meter on (off for now: no gain, no weakness, no HUD bar)").define("enabled", false);
+        b.pop();
         b.comment("World walkers: biome zombies that replace natural zombie spawns").push("world_walkers");
         REPLACE_NATURAL = b.comment("Replace natural zombie, husk and zombie villager spawns with world walkers")
                 .define("replaceNaturalZombies", true);
