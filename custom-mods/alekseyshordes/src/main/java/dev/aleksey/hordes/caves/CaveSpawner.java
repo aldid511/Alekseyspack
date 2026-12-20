@@ -56,7 +56,7 @@ public final class CaveSpawner {
         }
         int week = HordeState.get(level.getServer()).week;
         for (ServerPlayer p : level.players()) {
-            if (p.isSpectator() || p.isCreative()) continue;
+            if (p.isSpectator()) continue;
             BlockPos pp = p.blockPosition();
             if (CaveScaling.blocksBelowSurface(level, pp) < CaveScaling.MIN_BELOW || level.canSeeSky(pp)) continue;
             int cap = Math.min(10, 4 + week / 2);

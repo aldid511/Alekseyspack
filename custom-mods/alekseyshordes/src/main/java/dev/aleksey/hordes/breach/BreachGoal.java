@@ -232,7 +232,7 @@ public class BreachGoal extends Goal {
         if (index >= path.steps().size()) {
             if (plan != null) {
                 Player victim = level.getNearestPlayer(mob, 6);
-                if (victim != null && !victim.isCreative() && !victim.isSpectator()) mob.setTarget(victim);
+                if (victim != null && !victim.isSpectator()) mob.setTarget(victim);
                 return;
             }
             if (BreachPathfinder.reached(body().blockPosition(), target) || closeTo(target)) {
