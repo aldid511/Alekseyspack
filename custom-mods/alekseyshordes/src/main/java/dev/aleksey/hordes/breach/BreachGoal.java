@@ -99,6 +99,7 @@ public class BreachGoal extends Goal {
         if (mob instanceof dev.aleksey.hordes.mob.BlightedZombie bz) {
             switch (bz.kind()) {
                 case BRUTE: return 32;
+                case STEED: return 50;
                 case RUNNER: case SCREAMER: return 12;
                 default: break;
             }
@@ -307,6 +308,8 @@ public class BreachGoal extends Goal {
                 nextHit = now() + wallInterval();
                 mob.swing(InteractionHand.MAIN_HAND);
                 float dmg = (float) (attackDamage() * DirectorConfig.blockDamageMult());
+                boolean steed = mob instanceof dev.aleksey.hordes.mob.BlightedZombie sz0 && sz0.kind() == dev.aleksey.hordes.mob.BlightedKind.STEED;
+                if (steed) dmg *= 1.5f;
                 BlockDamage.hit(level, wall, dmg);
                 if (mob instanceof dev.aleksey.hordes.mob.BlightedZombie bz && bz.kind() == dev.aleksey.hordes.mob.BlightedKind.BRUTE) {
                     // Brutes smash an area: the blocks around the one they hit take 60%, in the wall's plane.
@@ -316,6 +319,21 @@ public class BreachGoal extends Goal {
                             if (dy == 0 && dh == 0) continue;
                             BlockPos q = alongX ? wall.offset(0, dy, dh) : wall.offset(dh, dy, 0);
                             if (BreachPathfinder.breakCost(level, q) > 0) BlockDamage.hit(level, q, dmg * 0.6f);
+                        }
+                    }
+                }
+                if (mob instanceof dev.aleksey.hordes.mob.BlightedZombie st && st.kind() == dev.aleksey.hordes.mob.BlightedKind.STEED) {
+                    // Cavalry crash through walls: a slow, heavy blow 3 wide, 2 high and 2 deep, 1.5x damage (already in dmg) on every block.
+                    boolean alongX = Math.abs(wall.getX() + 0.5 - mob.getX()) > Math.abs(wall.getZ() + 0.5 - mob.getZ());
+                    int sx = Integer.signum((int) Math.signum(wall.getX() + 0.5 - mob.getX())),
+                        sz = Integer.signum((int) Math.signum(wall.getZ() + 0.5 - mob.getZ()));
+                    for (int depth = 0; depth <= 1; depth++) {
+                        for (int dy = 0; dy <= 1; dy++) {
+                            for (int dh = -1; dh <= 1; dh++) {
+                                if (depth == 0 && dy == 0 && dh == 0) continue; // already hit above
+                                BlockPos q = alongX ? wall.offset(depth * sx, dy, dh) : wall.offset(dh, dy, depth * sz);
+                                if (BreachPathfinder.breakCost(level, q) > 0) BlockDamage.hit(level, q, dmg);
+                            }
                         }
                     }
                 }
