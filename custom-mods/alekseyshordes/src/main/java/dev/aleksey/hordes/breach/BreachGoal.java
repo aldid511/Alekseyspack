@@ -148,7 +148,7 @@ public class BreachGoal extends Goal {
             if (nearest == null) { target = null; return; }
             boolean climbs = BreachPathfinder.fitsLadder(body());
             // Routes shared through the cache may use ladders, so wide mobs (brutes) search on their own.
-            String squad = climbs ? SquadPlans.squadOf(mob) : null;
+            String squad = climbs && BreachPathfinder.cellsTall(body()) <= 2 ? SquadPlans.squadOf(mob) : null;
             BreachPath shared = null;
             if (squad != null) {
                 // Squad brain: join the leader's route and target; if its target is gone, plan anew.
@@ -166,12 +166,15 @@ public class BreachGoal extends Goal {
                     SquadPlans.drop(level, squad);
                 }
             }
-            if (shared == null && climbs) shared = RouteCache.find(level, body().blockPosition(), nearest);
+            int tall = BreachPathfinder.cellsTall(body());
+            // Shared routes are planned for ordinary 2-high mobs; taller ones (screamers, brutes) plan their own.
+            boolean shareable = climbs && tall <= 2;
+            if (shared == null && shareable) shared = RouteCache.find(level, body().blockPosition(), nearest);
             if (shared == null) {
                 if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
-                shared = BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs);
-                if (climbs) RouteCache.put(level, shared);
-                if (squad != null) SquadPlans.put(level, squad, shared);
+                shared = BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs, tall);
+                if (shareable) RouteCache.put(level, shared);
+                if (squad != null && tall <= 2) SquadPlans.put(level, squad, shared);
                 index = 0;
             } else {
                 index = Math.max(0, RouteCache.nearestStep(shared, body().blockPosition()));
