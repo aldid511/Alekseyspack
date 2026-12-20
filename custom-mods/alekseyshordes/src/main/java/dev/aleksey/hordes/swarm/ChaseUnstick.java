@@ -86,7 +86,8 @@ public final class ChaseUnstick {
         for (double dist = 0.9; dist <= 3.0; dist += 0.5) {
             for (double y : new double[] {0.1, 1.1}) {
                 BlockPos ahead = BlockPos.containing(mob.getX() + dir.x * dist, mob.getY() + y, mob.getZ() + dir.z * dist);
-                if (BreachPathfinder.breakCost(level, ahead) > 0) {
+                if (BreachPathfinder.breakCost(level, ahead) > 0 && !dev.aleksey.hordes.breach.BreakClaims.takenByOther(ahead, mob.getId(), now)) {
+                    dev.aleksey.hordes.breach.BreakClaims.claim(ahead, mob.getId(), now);
                     mob.getLookControl().setLookAt(Vec3.atCenterOf(ahead));
                     mob.swing(InteractionHand.MAIN_HAND);
                     BlockDamage.hit(level, ahead, (float) (dmg * 4));

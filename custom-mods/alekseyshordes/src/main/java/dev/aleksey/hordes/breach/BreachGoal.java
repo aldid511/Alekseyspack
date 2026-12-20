@@ -314,6 +314,7 @@ public class BreachGoal extends Goal {
                 float dmg = (float) (attackDamage() * DirectorConfig.blockDamageMult());
                 boolean steed = mob instanceof dev.aleksey.hordes.mob.BlightedZombie sz0 && sz0.kind() == dev.aleksey.hordes.mob.BlightedKind.STEED;
                 if (steed) dmg *= 1.5f;
+                BreakClaims.claim(wall, mob.getId(), now());
                 BlockDamage.hit(level, wall, dmg);
                 if (mob instanceof dev.aleksey.hordes.mob.BlightedZombie bz && bz.kind() == dev.aleksey.hordes.mob.BlightedKind.BRUTE) {
                     // Brutes smash an area: the blocks around the one they hit take 60%, in the wall's plane.
@@ -504,11 +505,14 @@ public class BreachGoal extends Goal {
     }
 
     @Nullable
-    private static BlockPos firstStanding(ServerLevel level, BreachPath.Step step) {
+    private BlockPos firstStanding(ServerLevel level, BreachPath.Step step) {
+        BlockPos fallback = null;
         for (BlockPos p : step.breaks()) {
-            if (BreachPathfinder.breakCost(level, p) != 0) return p;
+            if (BreachPathfinder.breakCost(level, p) == 0) continue;
+            if (!BreakClaims.takenByOther(p, mob.getId(), now())) return p;
+            if (fallback == null) fallback = p;
         }
-        return null;
+        return fallback; // every block of this step is being broken by someone else: join in rather than stand idle
     }
 
     /** How far a mob can hit a wall block from (blocks). */
