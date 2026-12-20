@@ -41,11 +41,22 @@ public final class CaveSpawner {
                 e -> e.getTags().contains(TAG))) {
             ServerPlayer near = null;
             for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceToSqr(z) < 80 * 80) { near = p; break; }
-            if (near == null || z.tickCount > 12000) z.discard();
+            boolean onSurface = level.canSeeSky(z.blockPosition())
+                    || level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, z.getBlockX(), z.getBlockZ()) - z.getBlockY() < 4;
+            boolean watched = false;
+            if (onSurface) for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceToSqr(z) < 24 * 24) { watched = true; break; }
+            // Cave mobs that wandered up to the surface go away once no player is close.
+            // Also after 30 s on the surface unless it is fighting someone close, so they never pile up at a base.
+            var pd = z.getPersistentData();
+            if (!onSurface) pd.putLong("cave_surf", 0);
+            else if (pd.getLong("cave_surf") == 0) pd.putLong("cave_surf", level.getGameTime());
+            boolean stale = onSurface && pd.getLong("cave_surf") > 0 && level.getGameTime() - pd.getLong("cave_surf") > 600
+                    && (z.getTarget() == null || z.distanceToSqr(z.getTarget()) > 64);
+            if (near == null || z.tickCount > 12000 || (onSurface && !watched) || stale) z.discard();
         }
         int week = HordeState.get(level.getServer()).week;
         for (ServerPlayer p : level.players()) {
-            if (p.isSpectator() || p.isCreative()) continue;
+            if (p.isSpectator()) continue;
             BlockPos pp = p.blockPosition();
             if (CaveScaling.blocksBelowSurface(level, pp) < CaveScaling.MIN_BELOW || level.canSeeSky(pp)) continue;
             int cap = Math.min(10, 4 + week / 2);
@@ -66,6 +77,8 @@ public final class CaveSpawner {
             if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
                     || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) continue;
             if (level.canSeeSky(pos) || level.getBrightness(LightLayer.BLOCK, pos) > 7 || CaveScaling.blocksBelowSurface(level, pos) < CaveScaling.MIN_BELOW) continue;
+            // The real current surface (hills, builds) must be well above the spot too, not just the natural terrain height.
+            if (level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) - pos.getY() < 8) continue;
             double depth = Math.min(1.0, CaveScaling.blocksBelowSurface(level, pos) / 100.0);
             int tier = caveTier(week, depth);
             if (!(typeFor(tier, rnd).create(level) instanceof BlightedZombie mob)) return;

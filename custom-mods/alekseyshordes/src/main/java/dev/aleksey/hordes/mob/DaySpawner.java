@@ -38,7 +38,7 @@ public final class DaySpawner {
             if (!near || z.tickCount > 12000) z.discard();
         }
         for (ServerPlayer p : level.players()) {
-            if (p.isSpectator() || p.isCreative()) continue;
+            if (p.isSpectator()) continue;
             BlockPos pp = p.blockPosition();
             if (!level.canSeeSky(pp)) continue; // underground has its own spawner
             int n = level.getEntitiesOfClass(BlightedZombie.class, new AABB(pp).inflate(80), z -> z.getTags().contains(TAG)).size();
