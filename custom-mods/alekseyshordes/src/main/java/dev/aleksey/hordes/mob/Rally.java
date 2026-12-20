@@ -41,6 +41,8 @@ public final class Rally {
         for (Zombie m : level.getEntitiesOfClass(Zombie.class, box)) {
             if (m == screamer || !m.isAlive()) continue;
             if (m.getTags().contains("den_asleep")) continue;
+            // Busy mobs are not interrupted: ones that already have a target, and horde-night mobs (their target is the Home Block).
+            if (m.getTarget() != null || m.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)) continue;
             AttributeInstance fr = m.getAttribute(Attributes.FOLLOW_RANGE);
             if (fr != null && !fr.hasModifier(FOLLOW)) {
                 fr.addTransientModifier(new AttributeModifier(FOLLOW, RANGE + 40, AttributeModifier.Operation.ADD_VALUE));
@@ -59,13 +61,13 @@ public final class Rally {
             Entity ent = level.getEntity(e.getKey());
             if (ent == null) continue; // another dimension or unloaded: keep until it expires below
             Entity sc = level.getEntity(e.getValue().screamer());
-            if (!(ent instanceof Mob mob) || !mob.isAlive() || sc == null || !sc.isAlive() || level.getGameTime() > e.getValue().until()
+            if (!(ent instanceof Mob mob) || !mob.isAlive() || mob.getTarget() != null || sc == null || !sc.isAlive() || level.getGameTime() > e.getValue().until()
                     || mob.distanceToSqr(sc) < DONE * DONE) {
                 release(ent);
                 it.remove();
                 continue;
             }
-            if (mob.getTarget() == null && moved < 40) {
+            if (moved < 40) {
                 moved++;
                 mob.getNavigation().moveTo(sc.getX(), sc.getY(), sc.getZ(), 1.0);
             }
