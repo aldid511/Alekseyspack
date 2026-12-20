@@ -42,9 +42,43 @@ public final class BreachPathfinder {
 
     /** Like {@link #findSiege(ServerLevel, BlockPos, BlockPos, boolean)} for a mob that needs {@code tall} cells of headroom. */
     public static BreachPath findSiege(ServerLevel level, BlockPos lead, BlockPos target, boolean canClimb, int tall) {
-        if (tall <= 2) return findSiege(level, lead, target, canClimb);
+        return findSiege(level, lead, target, canClimb, tall, false);
+    }
+
+    /** As above, and {@code wide} mobs (more than a block wide) also clear a second column beside their path. */
+    public static BreachPath findSiege(ServerLevel level, BlockPos lead, BlockPos target, boolean canClimb, int tall, boolean wide) {
+        if (tall <= 2 && !wide) return findSiege(level, lead, target, canClimb);
         TALL.set(tall);
-        try { return findSiege(level, lead, target, canClimb); } finally { TALL.set(2); }
+        WIDE.set(wide);
+        try { return findSiege(level, lead, target, canClimb); } finally { TALL.set(2); WIDE.set(false); }
+    }
+
+    public static boolean isWide(net.minecraft.world.entity.Entity e) { return e.getBbWidth() > 1.0f; }
+
+    /** Set while routing a mob wider than one block: it needs a second column beside the one it walks through. */
+    private static final ThreadLocal<Boolean> WIDE = ThreadLocal.withInitial(() -> false);
+
+    /** Cheapest extra column (left or right of the step) a wide mob must clear, added to {@code breaks}. Returns the cost, or -1 if neither side can be cleared. */
+    private static float widen(ServerLevel level, BlockPos from, BlockPos m, List<BlockPos> breaks) {
+        boolean alongX = m.getX() != from.getX();
+        BlockPos left = alongX ? m.north() : m.west(), right = alongX ? m.south() : m.east();
+        float best = Float.MAX_VALUE;
+        List<BlockPos> pick = null;
+        for (BlockPos side : new BlockPos[] {left, right}) {
+            float cost = 0;
+            List<BlockPos> list = new ArrayList<>(3);
+            boolean ok = true;
+            for (int i = 0; i < TALL.get(); i++) {
+                BlockPos p = side.above(i);
+                float c = breakCost(level, p);
+                if (c < 0) { ok = false; break; }
+                if (c > 0) { cost += c; list.add(p); }
+            }
+            if (ok && cost < best) { best = cost; pick = list; }
+        }
+        if (pick == null) return -1;
+        breaks.addAll(pick);
+        return best;
     }
 
     private static boolean clearAbove(ServerLevel level, BlockPos base, int from) {
@@ -154,6 +188,11 @@ public final class BreachPathfinder {
             float c = breakCost(level, p);
             if (c < 0) return;
             if (c > 0) { cost += c; breaks.add(p); }
+        }
+        if (WIDE.get()) {
+            float extra = widen(level, n.pos, m, breaks);
+            if (extra < 0) return;
+            cost += extra;
         }
         if (solid(level, m.below())) {
             push(n, m, cost, breaks, target, open, best);
