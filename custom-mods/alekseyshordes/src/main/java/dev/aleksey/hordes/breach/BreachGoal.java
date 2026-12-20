@@ -314,8 +314,15 @@ public class BreachGoal extends Goal {
                 float dmg = (float) (attackDamage() * DirectorConfig.blockDamageMult());
                 boolean steed = mob instanceof dev.aleksey.hordes.mob.BlightedZombie sz0 && sz0.kind() == dev.aleksey.hordes.mob.BlightedKind.STEED;
                 if (steed) dmg *= 1.5f;
-                BreakClaims.claim(wall, mob.getId(), now());
-                BlockDamage.hit(level, wall, dmg);
+                // Someone else is already on this block: hit a neighbouring wall block instead, which widens the opening
+                // so the crowd spreads along the wall instead of all working on one block.
+                BlockPos hitAt = wall;
+                if (BreakClaims.takenByOther(wall, mob.getId(), now())) {
+                    BlockPos alt = neighbourWall(level, wall);
+                    if (alt != null) hitAt = alt;
+                }
+                BreakClaims.claim(hitAt, mob.getId(), now());
+                BlockDamage.hit(level, hitAt, dmg);
                 if (mob instanceof dev.aleksey.hordes.mob.BlightedZombie bz && bz.kind() == dev.aleksey.hordes.mob.BlightedKind.BRUTE) {
                     // Brutes smash an area: the blocks around the one they hit take 60%, in the wall's plane.
                     boolean alongX = Math.abs(wall.getX() + 0.5 - mob.getX()) > Math.abs(wall.getZ() + 0.5 - mob.getZ());
@@ -505,6 +512,23 @@ public class BreachGoal extends Goal {
     }
 
     @Nullable
+    /** A breakable, unclaimed block beside {@code wall} in the wall's plane that this mob can reach, or null. */
+    @Nullable
+    private BlockPos neighbourWall(ServerLevel level, BlockPos wall) {
+        boolean alongX = Math.abs(wall.getX() + 0.5 - mob.getX()) > Math.abs(wall.getZ() + 0.5 - mob.getZ());
+        int[] sides = {1, -1, 2, -2};
+        int[] ups = {0, 1, -1};
+        for (int dh : sides) {
+            for (int dy : ups) {
+                BlockPos q = alongX ? wall.offset(0, dy, dh) : wall.offset(dh, dy, 0);
+                if (BreachPathfinder.breakCost(level, q) <= 0 || BreakClaims.takenByOther(q, mob.getId(), now())) continue;
+                if (mob.distanceToSqr(Vec3.atCenterOf(q)) > REACH * REACH) continue;
+                return q;
+            }
+        }
+        return null;
+    }
+
     private BlockPos firstStanding(ServerLevel level, BreachPath.Step step) {
         BlockPos fallback = null;
         for (BlockPos p : step.breaks()) {
