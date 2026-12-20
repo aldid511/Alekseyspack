@@ -46,7 +46,13 @@ public final class CaveSpawner {
             boolean watched = false;
             if (onSurface) for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceToSqr(z) < 24 * 24) { watched = true; break; }
             // Cave mobs that wandered up to the surface go away once no player is close.
-            if (near == null || z.tickCount > 12000 || (onSurface && !watched)) z.discard();
+            // Also after 30 s on the surface unless it is fighting someone close, so they never pile up at a base.
+            var pd = z.getPersistentData();
+            if (!onSurface) pd.putLong("cave_surf", 0);
+            else if (pd.getLong("cave_surf") == 0) pd.putLong("cave_surf", level.getGameTime());
+            boolean stale = onSurface && pd.getLong("cave_surf") > 0 && level.getGameTime() - pd.getLong("cave_surf") > 600
+                    && (z.getTarget() == null || z.distanceToSqr(z.getTarget()) > 64);
+            if (near == null || z.tickCount > 12000 || (onSurface && !watched) || stale) z.discard();
         }
         int week = HordeState.get(level.getServer()).week;
         for (ServerPlayer p : level.players()) {
