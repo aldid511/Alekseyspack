@@ -30,7 +30,61 @@ public final class BreachPathfinder {
     /** Set while searching a route for a mob wider than one block: ladders are then ordinary blocks to it. */
     private static final ThreadLocal<Boolean> NO_LADDERS = ThreadLocal.withInitial(() -> false);
 
+    /** Cells of headroom the mob being routed needs (2 for a person, 3 for a 2.4-block screamer). */
+    private static final ThreadLocal<Integer> TALL = ThreadLocal.withInitial(() -> 2);
+
     private BreachPathfinder() {}
+
+    /** Cells a mob of this height needs to stand in: its body size decides which doorways it fits through. */
+    public static int cellsTall(net.minecraft.world.entity.Entity e) {
+        return Math.max(2, (int) Math.ceil(e.getBbHeight() - 0.02));
+    }
+
+    /** Like {@link #findSiege(ServerLevel, BlockPos, BlockPos, boolean)} for a mob that needs {@code tall} cells of headroom. */
+    public static BreachPath findSiege(ServerLevel level, BlockPos lead, BlockPos target, boolean canClimb, int tall) {
+        return findSiege(level, lead, target, canClimb, tall, false);
+    }
+
+    /** As above, and {@code wide} mobs (more than a block wide) also clear a second column beside their path. */
+    public static BreachPath findSiege(ServerLevel level, BlockPos lead, BlockPos target, boolean canClimb, int tall, boolean wide) {
+        if (tall <= 2 && !wide) return findSiege(level, lead, target, canClimb);
+        TALL.set(tall);
+        WIDE.set(wide);
+        try { return findSiege(level, lead, target, canClimb); } finally { TALL.set(2); WIDE.set(false); }
+    }
+
+    public static boolean isWide(net.minecraft.world.entity.Entity e) { return e.getBbWidth() > 1.0f; }
+
+    /** Set while routing a mob wider than one block: it needs a second column beside the one it walks through. */
+    private static final ThreadLocal<Boolean> WIDE = ThreadLocal.withInitial(() -> false);
+
+    /** Cheapest extra column (left or right of the step) a wide mob must clear, added to {@code breaks}. Returns the cost, or -1 if neither side can be cleared. */
+    private static float widen(ServerLevel level, BlockPos from, BlockPos m, List<BlockPos> breaks) {
+        boolean alongX = m.getX() != from.getX();
+        BlockPos left = alongX ? m.north() : m.west(), right = alongX ? m.south() : m.east();
+        float best = Float.MAX_VALUE;
+        List<BlockPos> pick = null;
+        for (BlockPos side : new BlockPos[] {left, right}) {
+            float cost = 0;
+            List<BlockPos> list = new ArrayList<>(3);
+            boolean ok = true;
+            for (int i = 0; i < TALL.get(); i++) {
+                BlockPos p = side.above(i);
+                float c = breakCost(level, p);
+                if (c < 0) { ok = false; break; }
+                if (c > 0) { cost += c; list.add(p); }
+            }
+            if (ok && cost < best) { best = cost; pick = list; }
+        }
+        if (pick == null) return -1;
+        breaks.addAll(pick);
+        return best;
+    }
+
+    private static boolean clearAbove(ServerLevel level, BlockPos base, int from) {
+        for (int i = from; i < TALL.get(); i++) if (breakCost(level, base.above(i)) != 0) return false;
+        return true;
+    }
 
     private static boolean climbOk(BlockState s) { return !NO_LADDERS.get() && s.is(BlockTags.CLIMBABLE); }
 
@@ -123,16 +177,22 @@ public final class BreachPathfinder {
 
     private static void tryLevel(ServerLevel level, Node n, BlockPos m, BlockPos target, PriorityQueue<Node> open, Map<Long, Float> best) {
         // Walk up or down stairs and slabs: stand in the stair cell itself, no breaking.
-        if (walkOver(level, m) && breakCost(level, m.above()) == 0 && breakCost(level, m.above(2)) == 0) {
+        if (walkOver(level, m) && clearAbove(level, m, 1) && breakCost(level, m.above(TALL.get())) == 0) {
             push(n, m, 1.2f, List.of(), target, open, best);
             return;
         }
         List<BlockPos> breaks = new ArrayList<>(2);
         float cost = 1;
-        for (BlockPos p : new BlockPos[] {m, m.above()}) {
+        for (int i = 0; i < TALL.get(); i++) {
+            BlockPos p = m.above(i);
             float c = breakCost(level, p);
             if (c < 0) return;
             if (c > 0) { cost += c; breaks.add(p); }
+        }
+        if (WIDE.get()) {
+            float extra = widen(level, n.pos, m, breaks);
+            if (extra < 0) return;
+            cost += extra;
         }
         if (solid(level, m.below())) {
             push(n, m, cost, breaks, target, open, best);
@@ -159,7 +219,10 @@ public final class BreachPathfinder {
         BlockPos up = m.above();
         List<BlockPos> breaks = new ArrayList<>(3);
         float cost = 1.5f;
-        for (BlockPos p : new BlockPos[] {n.pos.above(2), up, up.above()}) {
+        java.util.List<BlockPos> cells = new ArrayList<>();
+        cells.add(n.pos.above(TALL.get()));
+        for (int i = 0; i < TALL.get(); i++) cells.add(up.above(i));
+        for (BlockPos p : cells) {
             float c = breakCost(level, p);
             if (c < 0) return;
             if (c > 0) { cost += c; breaks.add(p); }

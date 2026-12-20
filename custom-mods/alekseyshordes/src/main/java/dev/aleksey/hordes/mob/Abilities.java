@@ -247,6 +247,7 @@ public final class Abilities {
             z.getNavigation().stop();
             d.putInt(T, t + 1);
             if (t == hitTick) {
+                if (z.kind() == BlightedKind.SCREAMER) Rally.call(level, z);
                 for (BlightedZombie ally : level.getEntitiesOfClass(BlightedZombie.class, z.getBoundingBox().inflate(radius))) {
                     if (ally == z) continue;
                     ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, buffTicks, amplifier));
