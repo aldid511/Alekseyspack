@@ -14,6 +14,10 @@ public final class HudState {
     private static volatile boolean hordeServer;
 
     static void updateStress(StressPayload p) { stress = p.stress(); }
+    private static volatile int blockLeft, blockMax;
+    static void updateBlockHp(BlockHpPayload p) { blockLeft = p.left(); blockMax = p.max(); }
+    public static int blockLeft() { return blockLeft; }
+    public static int blockMax() { return blockMax; }
     public static int stress() { return stress; }
     public static boolean hordeServerActive() { return hordeServer; }
     public static void setHordeServerActive(boolean on) { hordeServer = on; }
