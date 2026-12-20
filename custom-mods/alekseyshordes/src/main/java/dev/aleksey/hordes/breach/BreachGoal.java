@@ -511,7 +511,6 @@ public class BreachGoal extends Goal {
         }
     }
 
-    @Nullable
     /** A breakable, unclaimed block beside {@code wall} in the wall's plane that this mob can reach, or null. */
     @Nullable
     private BlockPos neighbourWall(ServerLevel level, BlockPos wall) {
