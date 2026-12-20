@@ -40,6 +40,7 @@ public final class StressOverlay {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null || mc.player.isCreative() || mc.getDebugOverlay().showDebugScreen()) return;
         int s = HudState.stress();
+        if (s <= 0) return; // stress is off (or fully calm): no bar
         int x = 4, y = g.guiHeight() - 30, w = 80;
         g.drawString(mc.font, "Stress", x, y - 10, 0xFFE0E0E0, true);
         g.fill(x, y, x + w, y + 5, 0xFF333333);
