@@ -365,6 +365,16 @@ public class BreachGoal extends Goal {
             stuckSince = -1;
             return;
         }
+        // On a ladder (or vines) with the next step above: climb it directly. Vanilla zombies never climb on their own,
+        // and a path-less mob only jumps, which does not carry it up a shaft.
+        if (body instanceof Mob climberMob && c.y > body.getY() + 0.3 && BreachPathfinder.fitsLadder(body)
+                && level.getBlockState(body.blockPosition()).is(net.minecraft.tags.BlockTags.CLIMBABLE)) {
+            Vec3 mv = climberMob.getDeltaMovement();
+            climberMob.getNavigation().stop();
+            climberMob.setDeltaMovement(mv.x * 0.5 + (c.x - body.getX()) * 0.15, 0.22, mv.z * 0.5 + (c.z - body.getZ()) * 0.15);
+            stuckSince = -1;
+            return;
+        }
         moveTo(c.x, c.y, c.z);
         trackStuck();
     }
