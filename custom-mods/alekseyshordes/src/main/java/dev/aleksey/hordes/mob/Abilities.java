@@ -39,7 +39,90 @@ public final class Abilities {
             case CAPTAIN -> { buffer(z, level, d, t, cd, "rally", 12, 300, 16, 200, 1); squad(z, level); }
             case MINER -> miner(z, level);
             case STEED -> charge(z, level, d, t, cd);
+            case BRUTE -> rockThrow(z, level, d, t, cd);
             default -> { }
+        }
+    }
+
+    // ---- brute: slow wind-up, tears a rock from the ground (no blocks are destroyed) and throws it a short way -------
+    private record Rock(ServerLevel level, net.minecraft.world.phys.Vec3[] pos, net.minecraft.world.phys.Vec3 vel,
+                        BlightedZombie owner, net.minecraft.world.level.block.state.BlockState chunk, int[] age) {}
+
+    private static final java.util.List<Rock> ROCKS = new java.util.ArrayList<>();
+    private static final int ROCK_WINDUP = 32, ROCK_COOLDOWN = 160;
+
+    private static void rockThrow(BlightedZombie z, ServerLevel level, CompoundTag d, int t, int cd) {
+        LivingEntity target = z.getTarget();
+        if (t > 0) {
+            z.getNavigation().stop();
+            d.putInt(T, t + 1);
+            net.minecraft.world.level.block.state.BlockState ground = level.getBlockState(z.blockPosition().below());
+            if (!ground.isAir() && t % 4 == 0) {
+                // The rock is pulled out of the ground in front of it: chips and a grinding sound, nothing is removed.
+                level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground),
+                        z.getX(), z.getY() + 0.2, z.getZ(), 6, 0.4, 0.1, 0.4, 0.05);
+                level.playSound(null, z.blockPosition(), ground.getSoundType().getBreakSound(), net.minecraft.sounds.SoundSource.HOSTILE, 0.7f, 0.6f);
+            }
+            if (t == ROCK_WINDUP && target != null && target.isAlive() && z.distanceToSqr(target) < 16 * 16) {
+                net.minecraft.world.phys.Vec3 from = z.getEyePosition().add(0, 0.4, 0);
+                net.minecraft.world.phys.Vec3 to = target.getEyePosition().add(0, -0.2, 0);
+                net.minecraft.world.phys.Vec3 dir = to.subtract(from);
+                net.minecraft.world.phys.Vec3 v = dir.normalize().scale(0.95).add(0, dir.length() * 0.015, 0);
+                net.minecraft.world.level.block.state.BlockState chunk = ground.isAir() ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState() : ground;
+                ROCKS.add(new Rock(level, new net.minecraft.world.phys.Vec3[] {from}, v, z, chunk, new int[1]));
+                level.playSound(null, z.blockPosition(), net.minecraft.sounds.SoundEvents.RAVAGER_ATTACK, net.minecraft.sounds.SoundSource.HOSTILE, 1.0f, 0.6f);
+            }
+            if (t >= ROCK_WINDUP + 8) { d.putInt(T, 0); d.putInt(CD, ROCK_COOLDOWN); }
+            return;
+        }
+        if (cd > 0 || target == null || !target.isAlive() || !z.hasLineOfSight(target)) return;
+        double dist = z.distanceTo(target);
+        // A short throw, to answer players who rush a brute with shotguns: 6 to 13 blocks.
+        if (dist > 6 && dist <= 13) {
+            z.play("smash"); // the heavy overhead animation doubles as the wind-up
+            d.putInt(T, 1);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRockTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (ROCKS.isEmpty()) return;
+        java.util.Iterator<Rock> it = ROCKS.iterator();
+        while (it.hasNext()) {
+            Rock r = it.next();
+            ServerLevel level = r.level();
+            net.minecraft.world.phys.Vec3 p = r.pos()[0];
+            int age = ++r.age()[0];
+            net.minecraft.world.phys.Vec3 v = r.vel().add(0, -0.03 * age, 0); // heavy: it drops fast
+            net.minecraft.world.phys.Vec3 next = p.add(v);
+            net.minecraft.world.phys.BlockHitResult hit = level.clip(new net.minecraft.world.level.ClipContext(p, next,
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, r.owner()));
+            net.minecraft.world.phys.Vec3 end = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? next : hit.getLocation();
+            LivingEntity victim = null;
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(p, end).inflate(0.7))) {
+                if (e instanceof BlightedZombie || e instanceof net.minecraft.world.entity.monster.Enemy) continue;
+                if (e instanceof Player pl && (pl.isCreative() || pl.isSpectator())) continue;
+                victim = e;
+                break;
+            }
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, r.chunk()), p.x, p.y, p.z, 3, 0.1, 0.1, 0.1, 0.02);
+            if (victim != null || hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS || age > 40) {
+                net.minecraft.world.phys.Vec3 at = victim != null ? victim.position().add(0, 1, 0) : end;
+                level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, r.chunk()), at.x, at.y, at.z, 24, 0.3, 0.3, 0.3, 0.1);
+                level.playSound(null, net.minecraft.core.BlockPos.containing(at), r.chunk().getSoundType().getBreakSound(),
+                        net.minecraft.sounds.SoundSource.HOSTILE, 1.2f, 0.7f);
+                if (victim != null) {
+                    victim.hurt(r.owner().damageSources().mobAttack(r.owner()), 9f);
+                    net.minecraft.world.phys.Vec3 push = v.multiply(1, 0, 1).normalize();
+                    victim.push(push.x * 1.4, 0.45, push.z * 1.4);
+                    victim.hurtMarked = true;
+                    victim.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0));
+                    victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                }
+                it.remove();
+            } else {
+                r.pos()[0] = next;
+            }
         }
     }
 
