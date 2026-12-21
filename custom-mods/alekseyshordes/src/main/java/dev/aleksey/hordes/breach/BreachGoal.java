@@ -399,6 +399,23 @@ public class BreachGoal extends Goal {
             return;
         }
 
+        {
+            // Walking straight lines (lookahead) can pass beside several steps without touching their centres: if we are
+            // already at a later step of the next few, jump the index there instead of turning back for the earlier ones.
+            Entity b0 = body();
+            var all = path.steps();
+            int reach = 0;
+            while (reach < 4 && index + reach + 1 < all.size() && all.get(index + reach + 1).breaks().isEmpty()) reach++;
+            for (int k = reach; k >= 1; k--) {
+                Vec3 sc = Vec3.atBottomCenterOf(all.get(index + k).feet());
+                double ddx = b0.getX() - sc.x, ddz = b0.getZ() - sc.z;
+                if (ddx * ddx + ddz * ddz < 1.0 && Math.abs(b0.getY() - sc.y) < 1.2) {
+                    index += k;
+                    stuckSince = -1;
+                    return;
+                }
+            }
+        }
         BlockPos feet = step.feet();
         Vec3 c = Vec3.atBottomCenterOf(feet);
         Entity body = body();
