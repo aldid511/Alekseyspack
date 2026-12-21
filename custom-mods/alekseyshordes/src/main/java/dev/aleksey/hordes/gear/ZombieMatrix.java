@@ -3,7 +3,10 @@ package dev.aleksey.hordes.gear;
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.mob.BlightedKind;
 import dev.aleksey.hordes.mob.BlightedZombie;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -36,6 +39,10 @@ public final class ZombieMatrix {
             return;
         }
         event.setAmount((float) (event.getAmount() * mult));
+        // Brutes hit by an explosion (RPG, grenade) are crippled: slowed for a while.
+        if (source.is(DamageTypeTags.IS_EXPLOSION) && zombieClass(z) == BRUTE && z.level() instanceof ServerLevel) {
+            z.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, GearTuning.BRUTE_CRIPPLE_TICKS, GearTuning.BRUTE_CRIPPLE_LEVEL));
+        }
     }
 
     /** Zombie class: brutes and juggernauts are BRUTE; 3-4 military pieces or a captain are HEAVY; 1-2 pieces or an armored kind are ARMORED. */
