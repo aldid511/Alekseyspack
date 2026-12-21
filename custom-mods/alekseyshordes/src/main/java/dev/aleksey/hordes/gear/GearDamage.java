@@ -61,4 +61,14 @@ public final class GearDamage {
         }
         return sum;
     }
+
+    /** Number of military armor pieces the entity wears. */
+    public static int militaryPieces(LivingEntity e) {
+        int n = 0;
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            if (e.getItemBySlot(slot).getItem() instanceof MilitaryArmorItem) n++;
+        }
+        return n;
+    }
 }
