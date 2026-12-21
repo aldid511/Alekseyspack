@@ -9,7 +9,7 @@ guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.j
   * Headshots: H4+ guns get head_shot_multiplier of at least HEAD_HEAVY; shotguns at least HEAD_SHOTGUN.
 
 Usage: python3 tools/gunpack/gen_gunpack.py <tacz_default_gun_dir> <out_dir>
-  tacz_default_gun_dir = .../tacz/tacz_default_gun/data/tacz/guns
+  tacz_default_gun_dir = the folder holding the *_data.json files (device: .../tacz/tacz_default_gun/data/tacz/data/guns)
   out_dir              = tacz/horde_gunpack (the folder packwiz will track)
 Run with -I so nothing in the current folder can shadow a module.
 """
@@ -32,7 +32,7 @@ TIERS_JAVA = os.path.join(ROOT, "custom-mods", "alekseyshordes", "src", "main", 
 
 
 def strip_json5(text):
-    """Remove // line comments outside strings and trailing commas, so json can parse it."""
+    """Remove // and /* */ comments outside strings, and trailing commas, so json can parse it."""
     out, in_str, i = [], False, 0
     while i < len(text):
         c = text[i]
@@ -50,6 +50,11 @@ def strip_json5(text):
         elif c == "/" and text[i:i + 2] == "//":
             while i < len(text) and text[i] != "\n":
                 i += 1
+            continue
+        elif c == "/" and text[i:i + 2] == "/*":
+            end = text.find("*/", i + 2)
+            i = len(text) if end < 0 else end + 2
+            out.append(" ")
             continue
         else:
             out.append(c)
