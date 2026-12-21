@@ -97,4 +97,12 @@ public final class GearTuning {
             Map.entry("tacz:m700", 5),
             Map.entry("tacz:rpg7", 5));
     public static final int DEFAULT_GUN_TIER = 1;
+    /** Revenant damage taken from melee, 1.5 = 50% more (zombies hit it harder than bullets). */
+    public static final double REVENANT_MELEE_MULT = 1.5;
+    /** Bleed-out window (ticks) for a full set of H3 military armor. */
+    public static final int BLEED_T3_TICKS = 100;
+    /** Bleed-out window (ticks) for a full set of H4 military armor. */
+    public static final int BLEED_T4_TICKS = 300;
+    /** Full set of H5 keeps Triage's own bleed-out time (no cap). */
+    public static final int BLEED_UNCAPPED = -1;
 }
