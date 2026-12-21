@@ -109,4 +109,7 @@ public final class GearTuning {
     public static final double[] MATRIX_EXPLOSION = {1.5, 1.0, 0.6, 1.0};
     public static final double[] MATRIX_FIRE = {1.0, 1.0, 1.0, 0.2};
     public static final double[] MATRIX_BULLET = {1.0, 0.9, 0.6, 0.3};
+    /** Brute cripple from an explosion: slowness duration (ticks) and amplifier (0 = Slowness I). */
+    public static final int BRUTE_CRIPPLE_TICKS = 100;
+    public static final int BRUTE_CRIPPLE_LEVEL = 1;
 }
