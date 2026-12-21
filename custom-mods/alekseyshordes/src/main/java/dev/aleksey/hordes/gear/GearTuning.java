@@ -105,4 +105,8 @@ public final class GearTuning {
     public static final int BLEED_T4_TICKS = 300;
     /** Full set of H5 keeps Triage's own bleed-out time (no cap). */
     public static final int BLEED_UNCAPPED = -1;
+    /** Zombie classes for the damage matrix: 0 unarmored, 1 armored, 2 heavy, 3 brute. */
+    public static final double[] MATRIX_EXPLOSION = {1.5, 1.0, 0.6, 1.0};
+    public static final double[] MATRIX_FIRE = {1.0, 1.0, 1.0, 0.2};
+    public static final double[] MATRIX_BULLET = {1.0, 0.9, 0.6, 0.3};
 }
