@@ -97,4 +97,6 @@ public final class GearTuning {
             Map.entry("tacz:m700", 5),
             Map.entry("tacz:rpg7", 5));
     public static final int DEFAULT_GUN_TIER = 1;
+    /** Revenant damage taken from melee, 1.5 = 50% more (zombies hit it harder than bullets). */
+    public static final double REVENANT_MELEE_MULT = 1.5;
 }

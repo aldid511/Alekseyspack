@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -69,6 +70,20 @@ public final class Revenant {
         var hp = z.getAttribute(Attributes.MAX_HEALTH);
         if (hp != null) hp.addPermanentModifier(new AttributeModifier(TOUGH, 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         z.setHealth(z.getMaxHealth());
+        ListTag kept = new ListTag();
+        for (Tag t : items) {
+            ItemStack s = ItemStack.parse(level.registryAccess(), (CompoundTag) t).orElse(ItemStack.EMPTY);
+            if (s.getItem() instanceof dev.aleksey.hordes.gear.MilitaryArmorItem ai) {
+                EquipmentSlot slot = ai.getEquipmentSlot();
+                if (z.getItemBySlot(slot).isEmpty()) {
+                    z.setItemSlot(slot, s);
+                    z.setDropChance(slot, 1.0F);
+                    continue;
+                }
+            }
+            kept.add(t);
+        }
+        items = kept;
         z.getPersistentData().put(ITEMS, items);
         RevenantVault.get(level.getServer()).put(z.getUUID(), items);
         level.addFreshEntity(z);
