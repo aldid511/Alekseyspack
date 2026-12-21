@@ -94,6 +94,16 @@ public class BreachGoal extends Goal {
         lastPos = mob.position();
     }
 
+    private boolean horde() {
+        return mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG);
+    }
+
+    /** The squad's key; on horde night each squad splits into 6 route groups that plan differently, so it spreads over the base. */
+    private String squadKey() {
+        String sq = SquadPlans.squadOf(mob);
+        return sq != null && horde() ? sq + "#" + (mob.getId() % 6) : sq;
+    }
+
     /** Ticks between wall hits: brutes swing slowly, runners and screamers fast. */
     private int wallInterval() {
         if (mob instanceof dev.aleksey.hordes.mob.BlightedZombie bz) {
@@ -148,7 +158,7 @@ public class BreachGoal extends Goal {
             if (nearest == null) { target = null; return; }
             boolean climbs = BreachPathfinder.fitsLadder(body());
             // Routes shared through the cache may use ladders, so wide mobs (brutes) search on their own.
-            String squad = climbs && BreachPathfinder.cellsTall(body()) <= 2 && !BreachPathfinder.isWide(body()) ? SquadPlans.squadOf(mob) : null;
+            String squad = climbs && BreachPathfinder.cellsTall(body()) <= 2 && !BreachPathfinder.isWide(body()) ? squadKey() : null;
             BreachPath shared = null;
             if (squad != null) {
                 // Squad brain: join the leader's route and target; if its target is gone, plan anew.
@@ -169,11 +179,13 @@ public class BreachGoal extends Goal {
             int tall = BreachPathfinder.cellsTall(body());
             // Shared routes are planned for ordinary 2-high mobs; taller ones (screamers, brutes) plan their own.
             boolean wide = BreachPathfinder.isWide(body());
-            boolean shareable = climbs && tall <= 2 && !wide;
+            boolean shareable = climbs && tall <= 2 && !wide && !horde();
             if (shared == null && shareable) shared = RouteCache.find(level, body().blockPosition(), nearest);
             if (shared == null) {
                 if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
-                shared = BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs, tall, wide);
+                shared = horde()
+                        ? BreachPathfinder.findSiegeSpread(level, body().blockPosition(), nearest, climbs, tall, wide, mob.getId() % 6)
+                        : BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs, tall, wide);
                 if (shareable) RouteCache.put(level, shared);
                 if (squad != null && tall <= 2 && !wide) SquadPlans.put(level, squad, shared);
                 index = 0;
@@ -200,7 +212,7 @@ public class BreachGoal extends Goal {
                 if (was && !vanilla) {
                     // The walkable way just got sealed: stop walking, forget the dead routes and plan a breach.
                     repathAt = 0;
-                    String sq = SquadPlans.squadOf(mob);
+                    String sq = squadKey();
                     if (sq != null) SquadPlans.drop(level, sq);
                     RouteCache.invalidate(level, target);
                     walker.getNavigation().stop();
@@ -218,7 +230,7 @@ public class BreachGoal extends Goal {
                         nextHit = now() + HIT_INTERVAL;
                         mob.swing(InteractionHand.MAIN_HAND);
                         be.damage(Math.max(1, Math.round(attackDamage())));
-                        String sq = SquadPlans.squadOf(mob);
+                        String sq = squadKey();
                         if (sq != null) SquadPlans.prove(level, sq, path);
                     }
                 }
@@ -243,7 +255,7 @@ public class BreachGoal extends Goal {
                     nextHit = now() + HIT_INTERVAL;
                     mob.swing(InteractionHand.MAIN_HAND);
                     be.damage(Math.max(1, Math.round(attackDamage())));
-                    String sq = SquadPlans.squadOf(mob);
+                    String sq = squadKey();
                     if (sq != null && path.complete()) SquadPlans.prove(level, sq, path);
                 }
             } else if (!path.complete() || mob.getNavigation().isDone()) {
@@ -272,11 +284,11 @@ public class BreachGoal extends Goal {
         // here when a block that was open on the route became solid (placed wall, rebuilt gate).
         // Squad trigger: a squadmate reached the target; its route now has priority, so switch to it.
         if (plan == null && mob.tickCount % 20 == 0) {
-            String sq = SquadPlans.squadOf(mob);
+            String sq = squadKey();
             if (sq != null && SquadPlans.hasBetter(level, sq, path)) repathAt = 0;
         }
         // Another trigger: the nearest defense block changed (a Home Block was placed or fell), checked twice a second.
-        if (plan == null && mob.tickCount % 10 == 0 && target != null && SquadPlans.squadOf(mob) == null && !target.equals(nearestTarget(level))) repathAt = 0;
+        if (plan == null && mob.tickCount % 10 == 0 && target != null && squadKey() == null && !target.equals(nearestTarget(level))) repathAt = 0;
         if (plan == null && mob.tickCount % 2 == 0) {
             BlockPos f = step.feet();
             if ((BreachPathfinder.breakCost(level, f) > 0 && !step.breaks().contains(f))
@@ -284,7 +296,7 @@ public class BreachGoal extends Goal {
                 repathAt = 0;
                 // The way is sealed: the squad's and the cache's routes through it are dead. Drop them so the next
                 // plan breaks through the wall instead of joining a route that leads nowhere.
-                String sq = SquadPlans.squadOf(mob);
+                String sq = squadKey();
                 if (sq != null) SquadPlans.drop(level, sq);
                 if (target != null) RouteCache.invalidate(level, target);
                 vanilla = false;
