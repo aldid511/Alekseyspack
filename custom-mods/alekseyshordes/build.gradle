@@ -15,10 +15,16 @@ repositories {
         forRepository { maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' } }
         filter { includeGroup 'software.bernie.geckolib' }
     }
+    // Jade, only to compile the block HP tooltip plugin (the pack ships the real mod). Version id of Jade 15.11.0 on Modrinth.
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    compileOnly "maven.modrinth:jade:${jade_version_id}"
 }
 
 neoForge {
