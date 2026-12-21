@@ -94,6 +94,20 @@ public class BreachGoal extends Goal {
         lastPos = mob.position();
     }
 
+    private static final String TOLD = "ah_told";
+    private long seenTold;
+    private boolean keepIfNotMuchShorter;
+    private static final int TELL_RANGE = 8, TELL_COUNT = 8;
+
+    /** A zombie broke a block: tell the nearest few horde zombies within 8 blocks to look for a shorter way. */
+    private void tellNearby(ServerLevel level, BlockPos broken) {
+        var near = level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(broken).inflate(TELL_RANGE),
+                m -> m != mob && m.isAlive() && m.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG));
+        near.sort(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(Vec3.atCenterOf(broken))));
+        long t = now();
+        for (int i = 0; i < Math.min(TELL_COUNT, near.size()); i++) near.get(i).getPersistentData().putLong(TOLD, t);
+    }
+
     private boolean horde() {
         return mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG);
     }
@@ -136,6 +150,15 @@ public class BreachGoal extends Goal {
     @Override
     public void tick() {
         ServerLevel level = (ServerLevel) mob.level();
+        long told = mob.getPersistentData().getLong(TOLD);
+        if (told > seenTold) {
+            // A zombie nearby broke through: look again for a much shorter way, unless the current one is almost as good.
+            seenTold = told;
+            keepIfNotMuchShorter = true;
+            repathAt = 0;
+            String sq0 = squadKey();
+            if (sq0 != null) SquadPlans.drop(level, sq0);
+        }
         CrowdControl.tick(mob, target);
         if (CrowdControl.yielding(mob)) { bestAt = now(); return; }
         watchdog(level);
@@ -180,6 +203,7 @@ public class BreachGoal extends Goal {
             // Shared routes are planned for ordinary 2-high mobs; taller ones (screamers, brutes) plan their own.
             boolean wide = BreachPathfinder.isWide(body());
             boolean shareable = climbs && tall <= 2 && !wide && !horde();
+            int index0 = path == null ? -1 : index; // where this mob was on its old route
             if (shared == null && shareable) shared = RouteCache.find(level, body().blockPosition(), nearest);
             if (shared == null) {
                 if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
@@ -193,6 +217,15 @@ public class BreachGoal extends Goal {
                 index = Math.max(0, RouteCache.nearestStep(shared, body().blockPosition()));
             }
             target = nearest;
+            if (keepIfNotMuchShorter) {
+                keepIfNotMuchShorter = false;
+                // Only switch for a breach that opened a significantly shorter way (under 70% of what is left).
+                if (path != null && path != shared && index0 >= 0 && shared.steps().size() >= 0.7 * Math.max(1, path.steps().size() - index0)) {
+                    index = index0;
+                    repathAt = now() + 60;
+                    return;
+                }
+            }
             path = shared;
             repathAt = now() + REPATH_INTERVAL + mob.getRandom().nextInt(40);
             stuckSince = -1;
@@ -334,7 +367,7 @@ public class BreachGoal extends Goal {
                     if (alt != null) hitAt = alt;
                 }
                 BreakClaims.claim(hitAt, mob.getId(), now());
-                BlockDamage.hit(level, hitAt, dmg);
+                if (BlockDamage.hit(level, hitAt, dmg) && horde()) tellNearby(level, hitAt);
                 if (mob instanceof dev.aleksey.hordes.mob.BlightedZombie bz && bz.kind() == dev.aleksey.hordes.mob.BlightedKind.BRUTE) {
                     // Brutes smash an area: the blocks around the one they hit take 60%, in the wall's plane.
                     boolean alongX = Math.abs(wall.getX() + 0.5 - mob.getX()) > Math.abs(wall.getZ() + 0.5 - mob.getZ());
