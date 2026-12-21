@@ -232,7 +232,7 @@ public class BreachGoal extends Goal {
         if (index >= path.steps().size()) {
             if (plan != null) {
                 Player victim = level.getNearestPlayer(mob, 6);
-                if (victim != null && !victim.isSpectator()) mob.setTarget(victim);
+                if (victim != null && !victim.isSpectator() && !victim.isCreative()) mob.setTarget(victim);
                 return;
             }
             if (BreachPathfinder.reached(body().blockPosition(), target) || closeTo(target)) {
@@ -375,8 +375,39 @@ public class BreachGoal extends Goal {
             stuckSince = -1;
             return;
         }
-        moveTo(c.x, c.y, c.z);
+        Vec3 aim = lookahead(level, body, c);
+        moveTo(aim.x, aim.y, aim.z);
         trackStuck();
+    }
+
+    /**
+     * Routes step along block edges (north, east, south, west), so a diagonal trip is a staircase and a mob that
+     * walks to each step centre zig-zags. Aim instead at a step up to 4 ahead when the straight line to it is clear
+     * (flat, nothing to break, solid floor), so the mob holds a straight diagonal.
+     */
+    private Vec3 lookahead(ServerLevel level, Entity body, Vec3 current) {
+        var steps = path.steps();
+        int best = -1;
+        for (int k = 1; k <= 4 && index + k < steps.size(); k++) {
+            BreachPath.Step st = steps.get(index + k);
+            if (!st.breaks().isEmpty() || st.feet().getY() != steps.get(index).feet().getY()) break;
+            if (!clearLine(level, body.position(), Vec3.atBottomCenterOf(st.feet()))) break;
+            best = index + k;
+        }
+        return best < 0 ? current : Vec3.atBottomCenterOf(steps.get(best).feet());
+    }
+
+    private static boolean clearLine(ServerLevel level, Vec3 from, Vec3 to) {
+        int n = (int) Math.ceil(from.distanceTo(to) * 3);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int i = 1; i <= n; i++) {
+            double f = i / (double) n;
+            int x = Mth.floor(from.x + (to.x - from.x) * f), z = Mth.floor(from.z + (to.z - from.z) * f);
+            m.set(x, Mth.floor(from.y + 0.1), z);
+            if (BreachPathfinder.breakCost(level, m) != 0 || BreachPathfinder.breakCost(level, m.above()) != 0) return false;
+            if (!BreachPathfinder.solid(level, m.below())) return false;
+        }
+        return true;
     }
 
     /**

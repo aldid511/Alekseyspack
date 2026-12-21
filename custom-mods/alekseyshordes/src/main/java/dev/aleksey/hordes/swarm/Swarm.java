@@ -226,7 +226,7 @@ public final class Swarm {
         long now = level.getGameTime();
 
         List<ServerPlayer> players = new ArrayList<>();
-        for (ServerPlayer p : level.players()) if (p.isAlive() && !p.isSpectator()) players.add(p);
+        for (ServerPlayer p : level.players()) if (p.isAlive() && !p.isSpectator() && !p.isCreative()) players.add(p);
 
         Map<ServerPlayer, List<Ranked>> groups = new HashMap<>();
         int idle = 0, inactive = 0;
