@@ -33,7 +33,38 @@ public final class BreachPathfinder {
     /** Cells of headroom the mob being routed needs (2 for a person, 3 for a 2.4-block screamer). */
     private static final ThreadLocal<Integer> TALL = ThreadLocal.withInitial(() -> 2);
 
+    /**
+     * Horde night routes ignore how tough walls are and differ a little per mob: seed 0-5 picks one of six slightly
+     * different route preferences, so a squad spreads over the whole base instead of all taking the single best
+     * route. -1 is the normal hit-point-weighted search.
+     */
+    private static final ThreadLocal<Integer> SEED = ThreadLocal.withInitial(() -> -1);
+
     private BreachPathfinder() {}
+
+    /** 1.0 to 1.6, fixed for a seed and a cell: the personal "taste" of one route group. */
+    private static float taste(BlockPos p) {
+        int sd = SEED.get();
+        if (sd < 0) return 1f;
+        int h = (p.getX() * 73856093) ^ (p.getZ() * 19349663) ^ (sd * 83492791);
+        h ^= h >>> 13;
+        h *= 0x5bd1e995;
+        h ^= h >>> 15;
+        return 1f + 0.6f * ((h & 0xffff) / 65535f);
+    }
+
+    /** Break cost of a cell for the current search: the real one, or a flat 2.5 with taste on horde night. */
+    private static float bc(ServerLevel level, BlockPos p) {
+        float c = breakCost(level, p);
+        if (c > 0 && SEED.get() >= 0) return 2.5f * taste(p);
+        return c;
+    }
+
+    /** Like the 6-argument findSiege, for a horde-night mob: seed 0-5, flat break cost, per-group route taste. */
+    public static BreachPath findSiegeSpread(ServerLevel level, BlockPos lead, BlockPos target, boolean canClimb, int tall, boolean wide, int seed) {
+        SEED.set(seed);
+        try { return findSiege(level, lead, target, canClimb, tall, wide); } finally { SEED.set(-1); }
+    }
 
     /** Cells a mob of this height needs to stand in: its body size decides which doorways it fits through. */
     public static int cellsTall(net.minecraft.world.entity.Entity e) {
@@ -70,7 +101,7 @@ public final class BreachPathfinder {
             boolean ok = true;
             for (int i = 0; i < TALL.get(); i++) {
                 BlockPos p = side.above(i);
-                float c = breakCost(level, p);
+                float c = bc(level, p);
                 if (c < 0) { ok = false; break; }
                 if (c > 0) { cost += c; list.add(p); }
             }
@@ -182,10 +213,10 @@ public final class BreachPathfinder {
             return;
         }
         List<BlockPos> breaks = new ArrayList<>(2);
-        float cost = 1;
+        float cost = taste(m);
         for (int i = 0; i < TALL.get(); i++) {
             BlockPos p = m.above(i);
-            float c = breakCost(level, p);
+            float c = bc(level, p);
             if (c < 0) return;
             if (c > 0) { cost += c; breaks.add(p); }
         }
@@ -218,12 +249,12 @@ public final class BreachPathfinder {
         if (!solid(level, m)) return;
         BlockPos up = m.above();
         List<BlockPos> breaks = new ArrayList<>(3);
-        float cost = 1.5f;
+        float cost = 1.5f * taste(m);
         java.util.List<BlockPos> cells = new ArrayList<>();
         cells.add(n.pos.above(TALL.get()));
         for (int i = 0; i < TALL.get(); i++) cells.add(up.above(i));
         for (BlockPos p : cells) {
-            float c = breakCost(level, p);
+            float c = bc(level, p);
             if (c < 0) return;
             if (c > 0) { cost += c; breaks.add(p); }
         }
