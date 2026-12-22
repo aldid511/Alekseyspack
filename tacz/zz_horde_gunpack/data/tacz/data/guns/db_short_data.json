@@ -14,16 +14,16 @@
       "head_shot_multiplier": 1.8,
       "damage_adjust": [
         {
-          "distance": 5,
-          "damage": 32.0
+          "distance": 4,
+          "damage": 40.0
         },
         {
-          "distance": 9,
-          "damage": 14.4
+          "distance": 8,
+          "damage": 11.2
         },
         {
           "distance": "infinite",
-          "damage": 5.6
+          "damage": 4.8
         }
       ]
     },
