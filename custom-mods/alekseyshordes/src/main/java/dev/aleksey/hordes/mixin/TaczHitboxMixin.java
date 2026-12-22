@@ -17,7 +17,8 @@ public class TaczHitboxMixin {
     @Inject(method = "getFixedBoundingBox", at = @At("RETURN"), cancellable = true, require = 0)
     private static void ah$fitModel(Entity entity, Entity owner, CallbackInfoReturnable<AABB> cir) {
         if (entity instanceof BlightedZombie zombie && zombie.isAlive()) {
-            cir.setReturnValue(HitShape.of(zombie, cir.getReturnValue()));
+            cir.setReturnValue(HitShape.of(zombie, cir.getReturnValue(),
+                    owner == null ? null : owner.getEyePosition()));
         }
     }
 }

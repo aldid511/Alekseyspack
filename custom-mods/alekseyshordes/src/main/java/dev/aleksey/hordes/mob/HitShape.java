@@ -16,8 +16,9 @@ public final class HitShape extends AABB {
 
     private final AABB core, turned;
     private final double x, z, sin, cos;
+    private final Vec3 muzzle;
 
-    private HitShape(AABB around, AABB core, AABB turned, double x, double z, double sin, double cos) {
+    private HitShape(AABB around, AABB core, AABB turned, double x, double z, double sin, double cos, Vec3 muzzle) {
         super(around.minX, around.minY, around.minZ, around.maxX, around.maxY, around.maxZ);
         this.core = core;
         this.turned = turned;
@@ -25,6 +26,7 @@ public final class HitShape extends AABB {
         this.z = z;
         this.sin = sin;
         this.cos = cos;
+        this.muzzle = muzzle;
     }
 
     private static Reach reach(BlightedKind kind) {
@@ -43,8 +45,9 @@ public final class HitShape extends AABB {
         };
     }
 
-    /** @param box the box TaCZ would use, which may be shifted from the collision box to make up for movement. */
-    public static AABB of(BlightedZombie zombie, AABB box) {
+    /** @param box the box TaCZ would use, which may be shifted from the collision box to make up for movement.
+     * @param muzzle the shooter's eye, or null if the shooter is unknown. */
+    public static AABB of(BlightedZombie zombie, AABB box, Vec3 muzzle) {
         Reach r = reach(zombie.kind());
         Vec3 centre = box.getCenter();
         double yaw = Math.toRadians(zombie.yBodyRot), sin = Math.sin(yaw), cos = Math.cos(yaw);
@@ -57,23 +60,24 @@ public final class HitShape extends AABB {
                 around = around.minmax(new AABB(px, turned.minY, pz, px, turned.maxY, pz));
             }
         }
-        return new HitShape(around, box, turned, centre.x, centre.z, sin, cos);
+        return new HitShape(around, box, turned, centre.x, centre.z, sin, cos, muzzle);
     }
 
     @Override
     public Optional<Vec3> clip(Vec3 from, Vec3 to) {
-        Vec3 localFrom = toLocal(from), localTo = toLocal(to);
-        Optional<Vec3> model;
-        if (turned.contains(localFrom)) {
-            // Muzzle already inside the shape (point blank): count the point where the shot passes the body.
+        Vec3 localFrom = toLocal(from);
+        if (core.contains(from) || turned.contains(localFrom)) {
+            // A piercing bullet whose last tick ended inside has already hit, so only a shot fired from in
+            // here (point blank) counts.
+            if (muzzle == null || from.distanceToSqr(muzzle) > 1) return Optional.empty();
+            // Count the point where the shot passes the body.
             Vec3 dir = to.subtract(from);
             double flat = dir.x * dir.x + dir.z * dir.z;
             double t = flat < 1.0e-6 ? 0 : ((x - from.x) * dir.x + (z - from.z) * dir.z) / flat;
             Vec3 passing = from.add(dir.scale(Math.max(0, Math.min(1, t))));
-            model = t > 0 && turned.contains(toLocal(passing)) ? Optional.of(passing) : Optional.empty();
-        } else {
-            model = turned.clip(localFrom, localTo).map(this::toWorld);
+            return t > 0 && (core.contains(passing) || turned.contains(toLocal(passing))) ? Optional.of(passing) : Optional.empty();
         }
+        Optional<Vec3> model = turned.clip(localFrom, toLocal(to)).map(this::toWorld);
         Optional<Vec3> body = core.clip(from, to);
         if (model.isEmpty()) return body;
         if (body.isEmpty() || model.get().distanceToSqr(from) <= body.get().distanceToSqr(from)) return model;
