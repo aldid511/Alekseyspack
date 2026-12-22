@@ -77,6 +77,20 @@ public final class BlockDamage extends SavedData {
         return false;
     }
 
+    /**
+     * Splash damage (acid, explosions): like {@link #hit}, but it skips floor-like blocks, ones with open air above and
+     * solid ground below, so splashes do not leave crack marks all over the ground and fort floors.
+     */
+    public static boolean splash(ServerLevel level, BlockPos pos, float amount) {
+        BlockPos up = pos.above();
+        if (level.getBlockState(up).getCollisionShape(level, up).isEmpty() && solidAt(level, pos.below())) return false;
+        return hit(level, pos, amount);
+    }
+
+    private static boolean solidAt(ServerLevel level, BlockPos p) {
+        return !level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+    }
+
     /** Removes all damage within {@code radius} blocks of {@code center} (cleans up stray cracks). Returns how many blocks were reset. */
     public static int clearNear(ServerLevel level, BlockPos center, int radius) {
         BlockDamage data = get(level);
