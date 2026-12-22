@@ -39,30 +39,30 @@ public final class ModEntities {
                     .build("cement_pallet"));
 
     /** Blighted horde zombies (GeckoLib models from tools/mob-models, stats in BlightedKind). */
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_WALKER = blighted(BlightedKind.WALKER, 0.6f, 1.95f, 1.74f);
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_RUNNER = blighted(BlightedKind.RUNNER, 0.6f, 1.8f, 1.6f);
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_BRUTE = blighted(BlightedKind.BRUTE, 1.2f, 2.3f, 2.0f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_WALKER = blighted(BlightedKind.WALKER, 0.6f, 2.0f, 1.8f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_RUNNER = blighted(BlightedKind.RUNNER, 0.6f, 2.0f, 1.85f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_BRUTE = blighted(BlightedKind.BRUTE, 1.4f, 2.2f, 2.0f);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_ARMORED = blighted(BlightedKind.ARMORED, 0.65f, 1.95f, 1.74f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_ARMORED = blighted(BlightedKind.ARMORED, 0.7f, 2.1f, 1.9f);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_MINER = blighted(BlightedKind.MINER, 0.6f, 1.95f, 1.74f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_MINER = blighted(BlightedKind.MINER, 0.6f, 2.05f, 1.85f);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_SPITTER = blighted(BlightedKind.SPITTER, 0.6f, 1.6f, 1.35f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_SPITTER = blighted(BlightedKind.SPITTER, 0.6f, 1.9f, 1.7f);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_BLOATER = blighted(BlightedKind.BLOATER, 0.95f, 1.75f, 1.5f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_BLOATER = blighted(BlightedKind.BLOATER, 1.1f, 1.8f, 1.55f);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_SCREAMER = blighted(BlightedKind.SCREAMER, 0.5f, 2.4f, 2.2f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_SCREAMER = blighted(BlightedKind.SCREAMER, 0.6f, 2.45f, 2.2f);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_CAPTAIN = blighted(BlightedKind.CAPTAIN, 0.6f, 1.95f, 1.74f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_CAPTAIN = blighted(BlightedKind.CAPTAIN, 0.6f, 2.1f, 1.9f);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_JUGGERNAUT = blighted(BlightedKind.JUGGERNAUT, 1.3f, 2.4f, 2.1f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_JUGGERNAUT = blighted(BlightedKind.JUGGERNAUT, 1.6f, 2.2f, 2.0f);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_STEED = blighted(BlightedKind.STEED, 1.4f, 2.6f, 2.3f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_STEED = blighted(BlightedKind.STEED, 1.6f, 3.2f, 2.8f);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> PARCHED_WALKER = blighted(BlightedKind.PARCHED, 0.6f, 1.95f, 1.74f);
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> TATTERED_WALKER = blighted(BlightedKind.TATTERED, 0.6f, 1.95f, 1.74f);
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> FROSTBITTEN_WALKER = blighted(BlightedKind.FROSTBITTEN, 0.6f, 1.95f, 1.74f);
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> SODDEN_WALKER = blighted(BlightedKind.SODDEN, 0.6f, 1.95f, 1.74f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> PARCHED_WALKER = blighted(BlightedKind.PARCHED, 0.6f, 2.0f, 1.8f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> TATTERED_WALKER = blighted(BlightedKind.TATTERED, 0.6f, 2.0f, 1.8f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> FROSTBITTEN_WALKER = blighted(BlightedKind.FROSTBITTEN, 0.6f, 2.0f, 1.8f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> SODDEN_WALKER = blighted(BlightedKind.SODDEN, 0.6f, 2.0f, 1.8f);
 
     private static DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> blighted(BlightedKind kind, float w, float h, float eye) {
         return ENTITY_TYPES.register(kind.id, () -> EntityType.Builder.<BlightedZombie>of((type, level) -> new BlightedZombie(type, level, kind), MobCategory.MONSTER)
