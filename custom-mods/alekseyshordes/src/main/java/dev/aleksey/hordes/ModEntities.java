@@ -49,7 +49,7 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_SPITTER = blighted(BlightedKind.SPITTER, 0.6f, 1.9f, 1.45f);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_BLOATER = blighted(BlightedKind.BLOATER, 0.95f, 1.8f, 1.6f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_BLOATER = blighted(BlightedKind.BLOATER, 0.7f, 1.8f, 1.6f);
 
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> BLIGHTED_SCREAMER = blighted(BlightedKind.SCREAMER, 0.6f, 2.45f, 2.2f);
 
@@ -64,8 +64,8 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> FROSTBITTEN_WALKER = blighted(BlightedKind.FROSTBITTEN, 0.6f, 1.95f, 1.7f);
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> SODDEN_WALKER = blighted(BlightedKind.SODDEN, 0.6f, 1.95f, 1.7f);
 
-    // Collision boxes (w, h, eye). Keep human-sized mobs at 1.95 or less and narrower than 1.0, or they stop
-    // fitting 2-high, 1-wide gaps. What can be shot is larger: see mob.HitShape. Eye height sets TaCZ's headshot band.
+    // Collision boxes (w, h, eye). Keep human-sized mobs at 1.95 or less and well under 1.0 wide (the bloater at 0.95
+    // jammed at the mouth of gaps), or they stop fitting 2-high, 1-wide gaps. What can be shot is larger: see mob.HitShape. Eye height sets TaCZ's headshot band.
     private static DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> blighted(BlightedKind kind, float w, float h, float eye) {
         return ENTITY_TYPES.register(kind.id, () -> EntityType.Builder.<BlightedZombie>of((type, level) -> new BlightedZombie(type, level, kind), MobCategory.MONSTER)
                 .sized(w, h)
