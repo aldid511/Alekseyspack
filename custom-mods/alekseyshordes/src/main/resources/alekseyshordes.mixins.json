@@ -4,7 +4,8 @@
   "package": "dev.aleksey.hordes.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "MobMixin"
+    "MobMixin",
+    "TaczHitboxMixin"
   ],
   "injectors": {
     "defaultRequire": 1

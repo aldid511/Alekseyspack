@@ -83,6 +83,7 @@ public final class CaveSpawner {
             int tier = caveTier(week, depth);
             if (!(typeFor(tier, rnd).create(level) instanceof BlightedZombie mob)) return;
             mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
+            if (!level.noCollision(mob)) continue; // big kinds need more room than the 2-block check above
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null);
             mob.setWorldTier(tier); // the same stat ladder the horde uses
             mob.addTag(TAG);

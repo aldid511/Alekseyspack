@@ -137,6 +137,12 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         if (!level().isClientSide) triggerAnim("actions", animName);
     }
 
+    /** Melee crosshair slack so arms and a leaning head can be targeted (bullets use HitShape). */
+    @Override
+    public float getPickRadius() {
+        return 0.25f;
+    }
+
     public BlightedKind kind() {
         return kind;
     }
