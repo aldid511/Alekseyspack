@@ -3,8 +3,8 @@
 Reads TaCZ's default gun data (JSON5 with // comments), writes a folder pack that overrides only the
 guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.java):
 
-  * Falloff: shotguns (bullet_amount > 1) and slow bullets (speed <= SLOW_SPEED) get steeper damage_adjust.
-    Each step's damage is scaled by FALLOFF[i] / FALLOFF[0].
+  * Shotguns (bullet_amount > 1): damage_adjust becomes 125% out to 4 blocks, 35% to 8 blocks, 15% beyond.
+  * Slow bullets (speed <= SLOW_SPEED): each step's damage is scaled by FALLOFF[i] / FALLOFF[0].
   * Armor piercing: H4+ guns get extra_damage.armor_ignore of at least AP_ARMOR_IGNORE.
   * Penetration: H3+ guns get bullet.pierce of at least 2 (H3) or 3 (H4+), so bullets pass through several zombies.
   * Headshots: H4+ guns get head_shot_multiplier of at least HEAD_HEAVY; shotguns at least HEAD_SHOTGUN.
@@ -28,6 +28,11 @@ AP_ARMOR_IGNORE = 0.5
 HEAD_HEAVY = 2.0
 HEAD_SHOTGUN = 1.8
 HEAVY_TIER = 4
+SHOTGUN_CLOSE_BLOCKS = 4
+SHOTGUN_MID_BLOCKS = 8
+SHOTGUN_CLOSE_MULT = 1.25
+SHOTGUN_MID_MULT = 0.35
+SHOTGUN_FAR_MULT = 0.15
 PIERCE_TIER = 3       # H3+ rifles
 PIERCE_RIFLE = 2      # entities a bullet passes through, H3 rifles
 PIERCE_HEAVY = 3      # H4+ DMRs, LMGs and snipers
@@ -81,7 +86,17 @@ def apply_rules(gun, tier):
     extra = bullet.setdefault("extra_damage", {})
     pellets = bullet.get("bullet_amount", 1)
     speed = bullet.get("speed", 0)
-    if pellets > 1 or speed <= SLOW_SPEED:
+    if pellets > 1:
+        # Shotguns: very strong up close, gone within a few blocks.
+        steps = extra.get("damage_adjust")
+        if isinstance(steps, list) and steps and "damage" in steps[0]:
+            base = steps[0]["damage"]
+            extra["damage_adjust"] = [
+                {"distance": SHOTGUN_CLOSE_BLOCKS, "damage": round(base * SHOTGUN_CLOSE_MULT, 3)},
+                {"distance": SHOTGUN_MID_BLOCKS, "damage": round(base * SHOTGUN_MID_MULT, 3)},
+                {"distance": "infinite", "damage": round(base * SHOTGUN_FAR_MULT, 3)},
+            ]
+    elif speed <= SLOW_SPEED:
         steps = extra.get("damage_adjust")
         if isinstance(steps, list):
             for i, step in enumerate(steps[:len(FALLOFF)]):
