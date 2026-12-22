@@ -98,12 +98,12 @@ public class BreachGoal extends Goal {
     private static final String TOLD = "ah_told";
     private long seenTold;
     private boolean keepIfNotMuchShorter;
-    private static final int TELL_RANGE = 8, TELL_COUNT = 8;
+    private static final int TELL_RANGE = 5, TELL_COUNT = 8;
 
-    /** A zombie broke a block: tell the nearest few horde zombies within 8 blocks to look for a shorter way. */
+    /** A zombie broke a block: tell the nearest few horde zombies within 5 blocks to look for a shorter way. */
     private void tellNearby(ServerLevel level, BlockPos broken) {
         var near = level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(broken).inflate(TELL_RANGE),
-                m -> m != mob && m.isAlive() && m.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG));
+                m -> m != mob && m.distanceToSqr(Vec3.atCenterOf(broken)) <= TELL_RANGE * TELL_RANGE && m.isAlive() && m.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG));
         near.sort(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(Vec3.atCenterOf(broken))));
         long t = now();
         for (int i = 0; i < Math.min(TELL_COUNT, near.size()); i++) near.get(i).getPersistentData().putLong(TOLD, t);
@@ -612,20 +612,25 @@ public class BreachGoal extends Goal {
         }
     }
 
+    /** How far a zombie notices a way through a fresh breach (blocks). */
+    private static final int NOTICE = 5;
+
     /** An open way through the wall being walked to, the direction through it, and when to give up on it. */
     @Nullable private BlockPos gap;
     private int gapDx, gapDz;
     private long gapUntil, noGapUntil;
 
     /**
-     * Looks up to 3 blocks to either side of the wall spot {@code wallFeet} (entered in direction dx,dz) for an opening
-     * this mob fits through and can walk straight to. If there is one, starts walking through it.
+     * Looks along the wall at {@code wallFeet} (entered in direction dx,dz) for an opening within {@link #NOTICE} blocks
+     * of this mob that it fits through and can walk straight to. If there is one, starts walking through it.
+     * Breaches farther away change nothing, so zombies along the rest of the wall keep their own spot.
      */
     private boolean useGap(ServerLevel level, BlockPos wallFeet, int dx, int dz) {
         if (now() < noGapUntil || Math.abs(dx) + Math.abs(dz) != 1 || BreachPathfinder.isWide(body())) return false;
         int tall = BreachPathfinder.cellsTall(body());
-        for (int k : new int[] {0, 1, -1, 2, -2, 3, -3}) {
+        for (int k : new int[] {0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5}) {
             BlockPos c = wallFeet.offset(dz * k, 0, dx * k);
+            if (body().position().distanceToSqr(Vec3.atBottomCenterOf(c)) > NOTICE * NOTICE) continue;
             BlockPos before = c.offset(-dx, 0, -dz);
             if (!openCell(level, before, tall) || !openCell(level, c, tall) || !openCell(level, c.offset(dx, 0, dz), tall)) continue;
             if (!clearLine(level, body().position(), Vec3.atBottomCenterOf(before))) continue;
