@@ -62,7 +62,7 @@
       "block": false
     },
     "ignite_entity_time": 2,
-    "pierce": 1
+    "pierce": 2
   },
   "fire_sound": {
     "fire_multiplier": 1.0,

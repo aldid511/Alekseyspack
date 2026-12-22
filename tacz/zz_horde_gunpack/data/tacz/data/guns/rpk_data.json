@@ -58,7 +58,7 @@
     "friction": 0.02,
     "ignite": false,
     "ignite_entity_time": 2,
-    "pierce": 2,
+    "pierce": 3,
     "explosion": {
       "explode": false,
       "damage": 22,
