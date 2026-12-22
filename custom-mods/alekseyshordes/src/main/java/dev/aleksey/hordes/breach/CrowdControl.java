@@ -8,13 +8,13 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Anti-collision for zombies crowding a narrow gap: when a mob is packed in with others and is not at the front
- * (it is farther from the target than at least two of them), it holds back and steps off for a second so the ones
+ * (it is farther from the target than at least two of them), it pauses for half a second so the ones
  * at the front can get through, instead of everyone stacking in the opening. A mob standing on another zombie's
  * head is nudged off to the side.
  */
 public final class CrowdControl {
     private static final String UNTIL = "ah_yield";
-    private static final int CHECK_EVERY = 10, YIELD_TICKS = 25;
+    private static final int CHECK_EVERY = 10, YIELD_TICKS = 10;
 
     private CrowdControl() {}
 
@@ -44,13 +44,10 @@ public final class CrowdControl {
             mob.hurtMarked = true;
             return;
         }
-        if (packed >= 3 && closer >= 2) {
+        if (packed >= 4 && closer >= 3) {
             CompoundTag d = mob.getPersistentData();
             d.putLong(UNTIL, mob.level().getGameTime() + YIELD_TICKS);
             mob.getNavigation().stop();
-            Vec3 away = new Vec3(mob.getX() - t.x, 0, mob.getZ() - t.z).normalize().scale(0.18);
-            mob.setDeltaMovement(away.x, mob.getDeltaMovement().y, away.z);
-            mob.hurtMarked = true;
         }
     }
 }

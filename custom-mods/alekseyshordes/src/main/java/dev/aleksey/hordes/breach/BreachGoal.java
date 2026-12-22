@@ -85,6 +85,7 @@ public class BreachGoal extends Goal {
 
     @Override
     public void start() {
+        gap = null;
         path = null;
         index = 0;
         repathAt = 0;
@@ -97,12 +98,12 @@ public class BreachGoal extends Goal {
     private static final String TOLD = "ah_told";
     private long seenTold;
     private boolean keepIfNotMuchShorter;
-    private static final int TELL_RANGE = 8, TELL_COUNT = 8;
+    private static final int TELL_RANGE = 5, TELL_COUNT = 8;
 
-    /** A zombie broke a block: tell the nearest few horde zombies within 8 blocks to look for a shorter way. */
+    /** A zombie broke a block: tell the nearest few horde zombies within 5 blocks to look for a shorter way. */
     private void tellNearby(ServerLevel level, BlockPos broken) {
         var near = level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(broken).inflate(TELL_RANGE),
-                m -> m != mob && m.isAlive() && m.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG));
+                m -> m != mob && m.distanceToSqr(Vec3.atCenterOf(broken)) <= TELL_RANGE * TELL_RANGE && m.isAlive() && m.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG));
         near.sort(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(Vec3.atCenterOf(broken))));
         long t = now();
         for (int i = 0; i < Math.min(TELL_COUNT, near.size()); i++) near.get(i).getPersistentData().putLong(TOLD, t);
@@ -161,7 +162,9 @@ public class BreachGoal extends Goal {
         }
         CrowdControl.tick(mob, target);
         if (CrowdControl.yielding(mob)) { bestAt = now(); return; }
+        if (gap != null && walkGap(level)) return;
         watchdog(level);
+        if (gap != null) return;
         if (climber) {
             tickClimber(level);
             return;
@@ -339,6 +342,9 @@ public class BreachGoal extends Goal {
         }
         BlockPos wall = firstStanding(level, step);
         if (wall != null) {
+            // Already an open way through beside this spot: walk through it instead of widening it.
+            BlockPos from = index > 0 ? path.steps().get(index - 1).feet() : mob.blockPosition();
+            if (useGap(level, step.feet(), Integer.signum(step.feet().getX() - from.getX()), Integer.signum(step.feet().getZ() - from.getZ()))) return;
             // Riders get off at the wall and break in on foot.
             dismount();
             // Break the next block in the way, standing where we are.
@@ -589,6 +595,11 @@ public class BreachGoal extends Goal {
         }
         if (now - bestAt < 40 || now < chewAt) return;
         Vec3 dir = new Vec3(t.x - mob.getX(), 0, t.z - mob.getZ()).normalize();
+        boolean alongX = Math.abs(dir.x) > Math.abs(dir.z);
+        BlockPos front = mob.blockPosition().offset(alongX ? (int) Math.signum(dir.x) : 0, 0, alongX ? 0 : (int) Math.signum(dir.z));
+        if (BreachPathfinder.breakCost(level, front) > 0 || BreachPathfinder.breakCost(level, front.above()) > 0) {
+            if (useGap(level, front, front.getX() - mob.getBlockX(), front.getZ() - mob.getBlockZ())) return;
+        }
         for (double y : new double[] {0.1, 1.1}) {
             BlockPos ahead = BlockPos.containing(mob.getX() + dir.x * 0.9, mob.getY() + y, mob.getZ() + dir.z * 0.9);
             if (BreachPathfinder.breakCost(level, ahead) > 0) {
@@ -599,6 +610,63 @@ public class BreachGoal extends Goal {
                 return;
             }
         }
+    }
+
+    /** How far a zombie notices a way through a fresh breach (blocks). */
+    private static final int NOTICE = 5;
+
+    /** An open way through the wall being walked to, the direction through it, and when to give up on it. */
+    @Nullable private BlockPos gap;
+    private int gapDx, gapDz;
+    private long gapUntil, noGapUntil;
+
+    /**
+     * Looks along the wall at {@code wallFeet} (entered in direction dx,dz) for an opening within {@link #NOTICE} blocks
+     * of this mob that it fits through and can walk straight to. If there is one, starts walking through it.
+     * Breaches farther away change nothing, so zombies along the rest of the wall keep their own spot.
+     */
+    private boolean useGap(ServerLevel level, BlockPos wallFeet, int dx, int dz) {
+        if (now() < noGapUntil || Math.abs(dx) + Math.abs(dz) != 1 || BreachPathfinder.isWide(body())) return false;
+        int tall = BreachPathfinder.cellsTall(body());
+        for (int k : new int[] {0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5}) {
+            BlockPos c = wallFeet.offset(dz * k, 0, dx * k);
+            if (body().position().distanceToSqr(Vec3.atBottomCenterOf(c)) > NOTICE * NOTICE) continue;
+            BlockPos before = c.offset(-dx, 0, -dz);
+            if (!openCell(level, before, tall) || !openCell(level, c, tall) || !openCell(level, c.offset(dx, 0, dz), tall)) continue;
+            if (!clearLine(level, body().position(), Vec3.atBottomCenterOf(before))) continue;
+            gap = c;
+            gapDx = dx;
+            gapDz = dz;
+            gapUntil = now() + 60;
+            stuckSince = -1;
+            return walkGap(level);
+        }
+        return false;
+    }
+
+    private static boolean openCell(ServerLevel level, BlockPos feet, int tall) {
+        for (int i = 0; i < tall; i++) if (BreachPathfinder.breakCost(level, feet.above(i)) != 0) return false;
+        return BreachPathfinder.solid(level, feet.below());
+    }
+
+    /** Walk up to the opening, then straight through it. False once through (or given up): normal routing resumes. */
+    private boolean walkGap(ServerLevel level) {
+        Entity b = body();
+        Vec3 mid = Vec3.atBottomCenterOf(gap);
+        double along = (b.getX() - mid.x) * gapDx + (b.getZ() - mid.z) * gapDz;
+        double side = Math.abs((b.getX() - mid.x) * gapDz + (b.getZ() - mid.z) * gapDx);
+        boolean sealed = !openCell(level, gap, BreachPathfinder.cellsTall(b));
+        if (along > 0.8 || sealed || now() > gapUntil) {
+            if (along <= 0.8) noGapUntil = now() + 100;
+            gap = null;
+            repathAt = 0; // plan afresh from here
+            bestDist = Double.MAX_VALUE;
+            return false;
+        }
+        // Line up in front of the opening first, so the mob does not snag on its edges.
+        double ahead = side > 0.3 && along < -0.6 ? -1 : 1;
+        moveTo(mid.x + gapDx * ahead, mid.y, mid.z + gapDz * ahead);
+        return true;
     }
 
     private void trackStuck() {

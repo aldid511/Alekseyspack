@@ -1,0 +1,19 @@
+{
+  "weight": 0.6,
+  "ads": {
+    "addend": 0.02
+  },
+  "pierce": {
+    "function": "y = x + 1"
+  },
+  "armor_ignore": {
+    "function": "y = x + (1 - x) * 0.35"
+  },
+  "damage": {
+    "multiplier": 0.9
+  },
+  "ammo_speed": {
+    "multiplier": 1.1
+  },
+  "extended_mag_level": 3
+}
