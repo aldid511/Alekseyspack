@@ -4,7 +4,9 @@ import dev.aleksey.hordes.director.DirectorConfig;
 import dev.aleksey.hordes.defense.DefenseBlockEntity;
 import dev.aleksey.hordes.defense.DefenseRegistry;
 import dev.aleksey.hordes.swarm.Swarm;
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -344,13 +346,28 @@ public class BreachGoal extends Goal {
         if (wall != null) {
             // Already an open way through beside this spot: walk through it instead of widening it.
             BlockPos from = index > 0 ? path.steps().get(index - 1).feet() : mob.blockPosition();
-            if (useGap(level, step.feet(), Integer.signum(step.feet().getX() - from.getX()), Integer.signum(step.feet().getZ() - from.getZ()))) return;
+            int gx = Integer.signum(step.feet().getX() - from.getX()), gz = Integer.signum(step.feet().getZ() - from.getZ());
+            if (useGap(level, step.feet(), gx, gz)) return;
+            // Horde zombies each take their own column of this wall instead of all queuing for the route's one spot.
+            BreachPath.Step lane = from.getY() == step.feet().getY() ? lane(level, step.feet(), gx, gz) : null;
+            if (lane != null) wall = firstStanding(level, lane);
             // Riders get off at the wall and break in on foot.
             dismount();
             // Break the next block in the way, standing where we are.
             mob.getNavigation().stop();
             mob.getLookControl().setLookAt(Vec3.atCenterOf(wall));
-            if (mob.position().distanceToSqr(Vec3.atCenterOf(wall)) > REACH * REACH) {
+            boolean outOfReach = mob.position().distanceToSqr(Vec3.atCenterOf(wall)) > REACH * REACH;
+            if (lane != null) {
+                // Walk right up to its own column, hitting it on the way once in reach, rather than stopping 4 blocks
+                // back behind the others.
+                if (outOfReach || !atLane(lane.feet())) {
+                    moveTo(lane.feet().getX() + 0.5, lane.feet().getY(), lane.feet().getZ() + 0.5);
+                }
+                if (outOfReach) {
+                    trackStuck();
+                    return;
+                }
+            } else if (outOfReach) {
                 BlockPos stand = index > 0 ? path.steps().get(index - 1).feet() : mob.blockPosition();
                 // Spread out along the wall: each mob takes its own slot beside the standing cell, so a crowd hits the
                 // wall block together instead of queuing behind the two zombies that fit in front of it.
@@ -610,6 +627,52 @@ public class BreachGoal extends Goal {
                 return;
             }
         }
+    }
+
+    /** Places along a wall, as offsets from the route's crossing: thickest in the middle, out to 4 either side. */
+    private static final int[] LANES = {0, 0, 1, -1, 1, -1, 2, -2, 3, -3, 4, -4};
+    private Vec3 lanePos = Vec3.ZERO;
+    private long laneMovedAt, laneOffUntil;
+
+    /**
+     * This horde mob's own column of the wall crossed at {@code wallFeet} (entered in direction dx,dz), as a step whose
+     * feet are where to stand and whose breaks are the blocks to hit. Null if there is no wall to break there or the
+     * mob can't walk straight to it: it then works on the route's own blocks.
+     */
+    @Nullable
+    private BreachPath.Step lane(ServerLevel level, BlockPos wallFeet, int dx, int dz) {
+        if (!horde() || now() < laneOffUntil || Math.abs(dx) + Math.abs(dz) != 1 || BreachPathfinder.isWide(body())) return null;
+        int k = LANES[Math.floorMod(mob.getId(), LANES.length)];
+        int tall = BreachPathfinder.cellsTall(body());
+        // Thick walls: the column may already be dug a block or two in.
+        for (int depth = 0; depth <= 2; depth++) {
+            BlockPos at = wallFeet.offset(dz * k + dx * depth, 0, dx * k + dz * depth);
+            BlockPos stand = at.offset(-dx, 0, -dz);
+            if (!openCell(level, stand, tall)) return null;
+            List<BlockPos> cells = new ArrayList<>(tall);
+            for (int i = 0; i < tall; i++) {
+                float c = BreachPathfinder.breakCost(level, at.above(i));
+                if (c < 0) return null;
+                if (c > 0) cells.add(at.above(i));
+            }
+            if (cells.isEmpty()) continue;
+            return clearLine(level, body().position(), Vec3.atBottomCenterOf(stand)) ? new BreachPath.Step(stand, cells) : null;
+        }
+        return null;
+    }
+
+    /** Standing at its column. A mob that has not moved for 2 s on the way gives up on the column for 10 s. */
+    private boolean atLane(BlockPos stand) {
+        Vec3 c = Vec3.atBottomCenterOf(stand);
+        Entity b = body();
+        if (Math.hypot(b.getX() - c.x, b.getZ() - c.z) <= 0.8) return true;
+        if (b.position().distanceToSqr(lanePos) > 0.25 || now() - laneMovedAt > 100) {
+            lanePos = b.position();
+            laneMovedAt = now();
+        } else if (now() - laneMovedAt > 40) {
+            laneOffUntil = now() + 200;
+        }
+        return false;
     }
 
     /** How far a zombie notices a way through a fresh breach (blocks). */
