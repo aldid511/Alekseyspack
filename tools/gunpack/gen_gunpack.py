@@ -3,7 +3,7 @@
 Reads TaCZ's default gun data (JSON5 with // comments), writes a folder pack that overrides only the
 guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.java):
 
-  * Shotguns (bullet_amount > 1): damage_adjust becomes 125% out to 4 blocks, 35% to 8 blocks, 15% beyond.
+  * Shotguns (bullet_amount > 1): 125% out to 4 blocks, then falling by a step per block from 100% at 4 to 50% at 8, 15% beyond.
   * Slow bullets (speed <= SLOW_SPEED): each step's damage is scaled by FALLOFF[i] / FALLOFF[0].
   * Armor piercing: H4+ guns get extra_damage.armor_ignore of at least AP_ARMOR_IGNORE.
   * Penetration: H3+ guns get bullet.pierce of at least 2 (H3) or 3 (H4+), so bullets pass through several zombies.
@@ -31,7 +31,6 @@ HEAVY_TIER = 4
 SHOTGUN_CLOSE_BLOCKS = 4
 SHOTGUN_MID_BLOCKS = 8
 SHOTGUN_CLOSE_MULT = 1.25
-SHOTGUN_MID_MULT = 0.35
 SHOTGUN_FAR_MULT = 0.15
 PIERCE_TIER = 3       # H3+ rifles
 PIERCE_RIFLE = 2      # entities a bullet passes through, H3 rifles
@@ -91,11 +90,14 @@ def apply_rules(gun, tier):
         steps = extra.get("damage_adjust")
         if isinstance(steps, list) and steps and "damage" in steps[0]:
             base = steps[0]["damage"]
-            extra["damage_adjust"] = [
-                {"distance": SHOTGUN_CLOSE_BLOCKS, "damage": round(base * SHOTGUN_CLOSE_MULT, 3)},
-                {"distance": SHOTGUN_MID_BLOCKS, "damage": round(base * SHOTGUN_MID_MULT, 3)},
-                {"distance": "infinite", "damage": round(base * SHOTGUN_FAR_MULT, 3)},
-            ]
+            # 125% out to 4 blocks, then one step per block falling linearly from 100% at 4 to 50% at 8.
+            steps = [{"distance": SHOTGUN_CLOSE_BLOCKS, "damage": round(base * SHOTGUN_CLOSE_MULT, 3)}]
+            span = SHOTGUN_MID_BLOCKS - SHOTGUN_CLOSE_BLOCKS
+            for d in range(SHOTGUN_CLOSE_BLOCKS + 1, SHOTGUN_MID_BLOCKS + 1):
+                mult = 1.0 - 0.5 * (d - SHOTGUN_CLOSE_BLOCKS) / span
+                steps.append({"distance": d, "damage": round(base * mult, 3)})
+            steps.append({"distance": "infinite", "damage": round(base * SHOTGUN_FAR_MULT, 3)})
+            extra["damage_adjust"] = steps
     elif speed <= SLOW_SPEED:
         steps = extra.get("damage_adjust")
         if isinstance(steps, list):
