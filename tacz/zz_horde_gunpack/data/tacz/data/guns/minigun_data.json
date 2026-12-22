@@ -31,7 +31,7 @@
     "gravity": 0.15,
     "knockback": 0.1,
     "friction": 0.025,
-    "pierce": 2
+    "pierce": 3
   },
   "heat": {
     "max": 500,

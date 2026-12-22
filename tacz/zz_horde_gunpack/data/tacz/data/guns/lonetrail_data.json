@@ -37,7 +37,7 @@
     "knockback": 0.25,
     "friction": 0.02,
     "ignite": false,
-    "pierce": 1
+    "pierce": 2
   },
   "reload": {
     "type": "magazine",
