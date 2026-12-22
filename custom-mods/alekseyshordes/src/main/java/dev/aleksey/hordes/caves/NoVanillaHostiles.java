@@ -8,6 +8,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 
 /**
@@ -17,6 +18,8 @@ import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class NoVanillaHostiles {
+    private static final String CAVE_ZOMBIE = "zombie_variants:cave_zombie";
+
     private NoVanillaHostiles() {}
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -29,5 +32,19 @@ public final class NoVanillaHostiles {
                 || t == MobSpawnType.REINFORCEMENT) {
             event.setSpawnCancelled(true);
         }
+    }
+
+    /**
+     * Zombie Variants' cave zombie treats a superflat surface (very low Y) as underground. Caves already use the horde
+     * classes (CaveSpawner), so it only appears from spawn eggs, commands and spawners. Checked on join, which also
+     * removes ones already saved in a world.
+     */
+    @SubscribeEvent
+    public static void onJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)) return;
+        if (!CAVE_ZOMBIE.equals(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString())) return;
+        MobSpawnType t = mob.getSpawnType();
+        if (t == MobSpawnType.SPAWN_EGG || t == MobSpawnType.COMMAND || t == MobSpawnType.SPAWNER) return;
+        event.setCanceled(true);
     }
 }
