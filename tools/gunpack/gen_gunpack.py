@@ -4,27 +4,30 @@ Reads TaCZ's default gun data (JSON5 with // comments), writes a folder pack tha
 guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.java):
 
   * Shotguns (bullet_amount > 1): 125% out to 4 blocks, then falling by a step per block from 100% at 4 to 50% at 8, 15% beyond.
-  * Slow bullets (speed <= SLOW_SPEED): each step's damage is scaled by FALLOFF[i] / FALLOFF[0].
-  * Armor piercing: H4+ guns get extra_damage.armor_ignore of at least AP_ARMOR_IGNORE.
-  * Penetration: H3+ guns get bullet.pierce of at least 2 (H3) or 3 (H4+), so bullets pass through several zombies.
+  * Slow bullets (real muzzle velocity below SLOW_MPS): each step's damage is scaled by FALLOFF[i] / FALLOFF[0].
+  * Armor piercing (extra_damage.armor_ignore) and penetration (bullet.pierce) come from the real bullet mass,
+    diameter and muzzle velocity in CALIBERS and MUZZLE_MPS, not from the gun tier. Explosive rounds are left alone.
+    pierce is the total number of zombies one bullet can hit: 1 stops in the first, 3 passes through two into a third.
+  * FMJ magazines: one more zombie, and FMJ_AP of the remaining armor ignored (TaCZ's own FMJ only adds pierce
+    to guns that already have 3 or more).
   * Headshots: H4+ guns get head_shot_multiplier of at least HEAD_HEAVY; shotguns at least HEAD_SHOTGUN.
 
 Usage: python3 tools/gunpack/gen_gunpack.py <tacz_default_gun_dir> <out_dir>
   tacz_default_gun_dir = the folder holding the *_data.json files (device: .../tacz/tacz_default_gun/data/tacz/data/guns)
-  out_dir              = tacz/zz_horde_gunpack. The name starts with zz so it loads after tacz_default_gun
-                         (TaCZ reads gun packs in name order, so a later pack wins). Layout matches the default pack:
-                         gunpack.meta.json plus data/tacz/data/guns/<id>_data.json.
+  out_dir              = tacz/aa_horde_gunpack. The name MUST sort before tacz_default_gun: when two packs hold the
+                         same file, TaCZ uses the first pack in folder order (DelegatingPackResources). Layout matches
+                         the default pack: gunpack.meta.json plus data/tacz/data/{guns,attachments}/<id>_data.json.
 Run with -I so nothing in the current folder can shadow a module.
 """
 import copy
 import json
+import math
 import os
 import re
 import sys
 
 FALLOFF = [1.0, 0.6, 0.35, 0.2]
-SLOW_SPEED = 250
-AP_ARMOR_IGNORE = 0.5
+SLOW_MPS = 600
 HEAD_HEAVY = 2.0
 HEAD_SHOTGUN = 1.8
 HEAVY_TIER = 4
@@ -32,9 +35,67 @@ SHOTGUN_CLOSE_BLOCKS = 4
 SHOTGUN_MID_BLOCKS = 8
 SHOTGUN_CLOSE_MULT = 1.25
 SHOTGUN_FAR_MULT = 0.15
-PIERCE_TIER = 3       # H3+ rifles
-PIERCE_RIFLE = 2      # entities a bullet passes through, H3 rifles
-PIERCE_HEAVY = 3      # H4+ DMRs, LMGs and snipers
+
+# Real ammo: bullet mass (g), bullet diameter (mm), AP factor. The factor is 1 for ordinary ball; 5.7 and 4.6 fire
+# hard-cored bullets designed to defeat body armor, so their energy counts for more against armor.
+CALIBERS = {
+    "tacz:12g": (3.5, 8.4, 1.0),         # one 00 buckshot pellet
+    "tacz:22wmr": (2.6, 5.7, 1.0),
+    "tacz:45acp": (14.9, 11.5, 1.0),
+    "tacz:9mm": (8.0, 9.03, 1.0),
+    "tacz:357mag": (10.2, 9.07, 1.0),
+    "tacz:50ae": (19.4, 12.7, 1.0),
+    "tacz:500mag": (25.9, 12.7, 1.0),
+    "tacz:45_70": (26.2, 11.6, 1.0),
+    "tacz:57x28": (2.02, 5.7, 3.0),
+    "tacz:46x30": (2.0, 4.65, 2.5),
+    "tacz:300blk": (8.1, 7.82, 1.0),
+    "tacz:762x39": (7.97, 7.9, 1.0),
+    "tacz:545x39": (3.43, 5.6, 1.0),
+    "tacz:556x45": (4.0, 5.7, 1.0),
+    "tacz:58x42": (4.6, 6.0, 1.0),
+    "tacz:308": (9.5, 7.82, 1.0),
+    "tacz:30_06": (9.7, 7.82, 1.0),
+    "tacz:762x54": (9.6, 7.92, 1.0),
+    "tacz:792x57": (12.8, 8.2, 1.0),
+    "tacz:338": (16.2, 8.6, 1.0),
+    "tacz:50bmg": (42.8, 12.95, 1.0),
+}
+
+# Approximate real muzzle velocity (m/s) of each gun with its usual barrel. Guns marked "est." are fictional or have
+# no published figure, so theirs is estimated from the caliber and barrel length.
+MUZZLE_MPS = {
+    "aa12": 380, "db_long": 390, "db_short": 340, "m1014": 385, "m1897": 385, "m870": 385, "spas_12": 385,
+    "taurus943": 330,
+    "hk_mk23": 270, "m1866": 300, "m1911": 253, "p320": 250, "ump45": 285, "vector45": 265,     # m1866: est.
+    "b93r": 375, "cz75": 365, "m9a4": 370, "glock_17": 365, "hk_mp5a5": 400, "tec_9": 360, "uzi": 400,
+    "deagle_golden": 430, "rhino357": 410,
+    "deagle": 448, "timeless50": 440,                                                           # timeless50: est.
+    "taurus500": 500,
+    "springfield1873": 411,
+    "p90": 715,
+    "hk_mp7a1": 720,
+    "mcx_spear_lt": 655,                                                                        # est. (short barrel)
+    "ak47": 715, "type_81": 730, "rpk": 745, "sks_tactical": 735,
+    "ak12": 890, "ak74m": 900, "qr_24": 880,                                                    # qr_24: est.
+    "mk18": 762, "g36k": 850, "scar_l": 870, "hk416d": 878, "m4a1": 878, "urgi": 899, "m249": 915,
+    "spr15hb": 930, "aug": 940, "m16a4": 948, "m16a1": 960,
+    "qbz_191": 900, "qbz_95": 930,                                                              # qbz_191: est.
+    "fn_evolys": 800, "hk_g3": 800, "scar_h": 802, "fn_fal": 840, "scar_mk20": 845,             # fn_evolys: est.
+    "mk14": 853, "minigun": 853,
+    "lonetrail": 700, "hcar": 790, "m700": 870,                                                 # lonetrail, hcar: est.
+    "pkm": 825, "svd": 830,
+    "kar98": 760,
+    "ai_awp": 900, "mrad": 905,
+    "hm50b": 850, "m107": 853, "m95": 854,                                                      # hm50b: est.
+}
+EXPLOSIVE_AMMO = {"tacz:40mm", "tacz:rpg_rocket"}
+
+# Zombies hit by one bullet, by muzzle energy per mm of bullet diameter (J/mm).
+PIERCE_STEPS = [(1000, 7), (600, 5), (350, 4), (180, 3), (35, 2), (0, 1)]
+# armor_ignore = d / (d + AP_HALF), where d is muzzle energy per mm2 of bullet cross-section times the AP factor.
+AP_HALF = 60.0
+FMJ_AP = 0.35
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TIERS_JAVA = os.path.join(ROOT, "custom-mods", "alekseyshordes", "src", "main", "java",
@@ -79,12 +140,28 @@ def load_tiers():
             for m in re.finditer(r'Map\.entry\("tacz:([a-z0-9_]+)",\s*(\d)\)', src)}
 
 
-def apply_rules(gun, tier):
+def penetration(gun_id, ammo):
+    """(pierce, armor_ignore) of a gun from its caliber and real muzzle velocity."""
+    mass, dia, ap_factor = CALIBERS[ammo]
+    energy = 0.5 * mass / 1000 * MUZZLE_MPS[gun_id] ** 2
+    pierce = next(n for limit, n in PIERCE_STEPS if energy / dia >= limit)
+    density = energy / (math.pi * dia * dia / 4) * ap_factor
+    return pierce, round(density / (density + AP_HALF), 3)
+
+
+def fmj_rules(att):
+    a = copy.deepcopy(att)
+    a["pierce"] = {"function": "y = x + 1"}
+    a["armor_ignore"] = {"function": f"y = x + (1 - x) * {FMJ_AP}"}
+    return a
+
+
+def apply_rules(gun, tier, gun_id):
     g = copy.deepcopy(gun)
     bullet = g.setdefault("bullet", {})
     extra = bullet.setdefault("extra_damage", {})
     pellets = bullet.get("bullet_amount", 1)
-    speed = bullet.get("speed", 0)
+    explosive = gun["ammo"] in EXPLOSIVE_AMMO
     if pellets > 1:
         # Shotguns: very strong up close, gone within a few blocks.
         steps = extra.get("damage_adjust")
@@ -98,16 +175,15 @@ def apply_rules(gun, tier):
                 steps.append({"distance": d, "damage": round(base * mult, 3)})
             steps.append({"distance": "infinite", "damage": round(base * SHOTGUN_FAR_MULT, 3)})
             extra["damage_adjust"] = steps
-    elif speed <= SLOW_SPEED:
+    elif not explosive and MUZZLE_MPS[gun_id] < SLOW_MPS:
         steps = extra.get("damage_adjust")
         if isinstance(steps, list):
-            for i, step in enumerate(steps[:len(FALLOFF)]):
+            for i, step in enumerate(steps):
                 if "damage" in step:
-                    step["damage"] = round(step["damage"] * FALLOFF[i] / FALLOFF[0], 3)
-    if "pierce" in bullet and tier >= PIERCE_TIER:
-        bullet["pierce"] = max(bullet["pierce"], PIERCE_HEAVY if tier >= HEAVY_TIER else PIERCE_RIFLE)
+                    step["damage"] = round(step["damage"] * FALLOFF[min(i, len(FALLOFF) - 1)] / FALLOFF[0], 3)
+    if not explosive:
+        bullet["pierce"], extra["armor_ignore"] = penetration(gun_id, gun["ammo"])
     if tier >= HEAVY_TIER:
-        extra["armor_ignore"] = max(extra.get("armor_ignore", 0.0), AP_ARMOR_IGNORE)
         extra["head_shot_multiplier"] = max(extra.get("head_shot_multiplier", 1.0), HEAD_HEAVY)
     if pellets > 1:
         extra["head_shot_multiplier"] = max(extra.get("head_shot_multiplier", 1.0), HEAD_SHOTGUN)
@@ -128,11 +204,18 @@ def main():
         gun_id = name[:-len("_data.json")]
         with open(os.path.join(src, name), encoding="utf-8") as f:
             gun = json.loads(strip_json5(f.read()))
-        new = apply_rules(gun, tiers.get(gun_id, 1))
+        new = apply_rules(gun, tiers.get(gun_id, 1), gun_id)
         with open(os.path.join(dst, name), "w", encoding="utf-8") as f:
             json.dump(new, f, indent=2)
             f.write("\n")
         count += 1
+    fmj = os.path.join("attachments", "ammo_mod_fmj_data.json")
+    with open(os.path.join(src, "..", fmj), encoding="utf-8") as f:
+        att = json.loads(strip_json5(f.read()))
+    os.makedirs(os.path.join(dst, "..", "attachments"), exist_ok=True)
+    with open(os.path.join(dst, "..", fmj), "w", encoding="utf-8") as f:
+        json.dump(fmj_rules(att), f, indent=2)
+        f.write("\n")
     with open(os.path.join(out, "gunpack.meta.json"), "w", encoding="utf-8") as f:
         json.dump({"namespace": "tacz",
                    "dependencies": {"minecraft": "[1.21.1]"}}, f, indent=2)
