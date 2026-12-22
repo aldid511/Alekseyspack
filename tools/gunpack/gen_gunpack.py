@@ -3,14 +3,17 @@
 Reads TaCZ's default gun data (JSON5 with // comments), writes a folder pack that overrides only the
 guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.java):
 
-  * Falloff: shotguns (bullet_amount > 1) and slow bullets (speed <= SLOW_SPEED) get steeper damage_adjust.
-    Each step's damage is scaled by FALLOFF[i] / FALLOFF[0].
+  * Shotguns (bullet_amount > 1): damage_adjust becomes 125% out to 4 blocks, 35% to 8 blocks, 15% beyond.
+  * Slow bullets (speed <= SLOW_SPEED): each step's damage is scaled by FALLOFF[i] / FALLOFF[0].
   * Armor piercing: H4+ guns get extra_damage.armor_ignore of at least AP_ARMOR_IGNORE.
+  * Penetration: H3+ guns get bullet.pierce of at least 2 (H3) or 3 (H4+), so bullets pass through several zombies.
   * Headshots: H4+ guns get head_shot_multiplier of at least HEAD_HEAVY; shotguns at least HEAD_SHOTGUN.
 
 Usage: python3 tools/gunpack/gen_gunpack.py <tacz_default_gun_dir> <out_dir>
   tacz_default_gun_dir = the folder holding the *_data.json files (device: .../tacz/tacz_default_gun/data/tacz/data/guns)
-  out_dir              = tacz/horde_gunpack (the folder packwiz will track)
+  out_dir              = tacz/zz_horde_gunpack. The name starts with zz so it loads after tacz_default_gun
+                         (TaCZ reads gun packs in name order, so a later pack wins). Layout matches the default pack:
+                         gunpack.meta.json plus data/tacz/data/guns/<id>_data.json.
 Run with -I so nothing in the current folder can shadow a module.
 """
 import copy
@@ -25,6 +28,14 @@ AP_ARMOR_IGNORE = 0.5
 HEAD_HEAVY = 2.0
 HEAD_SHOTGUN = 1.8
 HEAVY_TIER = 4
+SHOTGUN_CLOSE_BLOCKS = 4
+SHOTGUN_MID_BLOCKS = 8
+SHOTGUN_CLOSE_MULT = 1.25
+SHOTGUN_MID_MULT = 0.35
+SHOTGUN_FAR_MULT = 0.15
+PIERCE_TIER = 3       # H3+ rifles
+PIERCE_RIFLE = 2      # entities a bullet passes through, H3 rifles
+PIERCE_HEAVY = 3      # H4+ DMRs, LMGs and snipers
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TIERS_JAVA = os.path.join(ROOT, "custom-mods", "alekseyshordes", "src", "main", "java",
@@ -75,12 +86,24 @@ def apply_rules(gun, tier):
     extra = bullet.setdefault("extra_damage", {})
     pellets = bullet.get("bullet_amount", 1)
     speed = bullet.get("speed", 0)
-    if pellets > 1 or speed <= SLOW_SPEED:
+    if pellets > 1:
+        # Shotguns: very strong up close, gone within a few blocks.
+        steps = extra.get("damage_adjust")
+        if isinstance(steps, list) and steps and "damage" in steps[0]:
+            base = steps[0]["damage"]
+            extra["damage_adjust"] = [
+                {"distance": SHOTGUN_CLOSE_BLOCKS, "damage": round(base * SHOTGUN_CLOSE_MULT, 3)},
+                {"distance": SHOTGUN_MID_BLOCKS, "damage": round(base * SHOTGUN_MID_MULT, 3)},
+                {"distance": "infinite", "damage": round(base * SHOTGUN_FAR_MULT, 3)},
+            ]
+    elif speed <= SLOW_SPEED:
         steps = extra.get("damage_adjust")
         if isinstance(steps, list):
             for i, step in enumerate(steps[:len(FALLOFF)]):
                 if "damage" in step:
                     step["damage"] = round(step["damage"] * FALLOFF[i] / FALLOFF[0], 3)
+    if "pierce" in bullet and tier >= PIERCE_TIER:
+        bullet["pierce"] = max(bullet["pierce"], PIERCE_HEAVY if tier >= HEAVY_TIER else PIERCE_RIFLE)
     if tier >= HEAVY_TIER:
         extra["armor_ignore"] = max(extra.get("armor_ignore", 0.0), AP_ARMOR_IGNORE)
         extra["head_shot_multiplier"] = max(extra.get("head_shot_multiplier", 1.0), HEAD_HEAVY)
@@ -94,7 +117,7 @@ def main():
         sys.exit(__doc__)
     src, out = sys.argv[1], sys.argv[2]
     tiers = load_tiers()
-    dst = os.path.join(out, "data", "tacz", "guns")
+    dst = os.path.join(out, "data", "tacz", "data", "guns")
     os.makedirs(dst, exist_ok=True)
     count = 0
     for name in sorted(os.listdir(src)):
@@ -108,9 +131,9 @@ def main():
             json.dump(new, f, indent=2)
             f.write("\n")
         count += 1
-    with open(os.path.join(out, "pack.mcmeta"), "w", encoding="utf-8") as f:
-        json.dump({"pack": {"pack_format": 15,
-                            "description": "Horde gun overrides: falloff, armor piercing, headshots"}}, f, indent=2)
+    with open(os.path.join(out, "gunpack.meta.json"), "w", encoding="utf-8") as f:
+        json.dump({"namespace": "tacz",
+                   "dependencies": {"minecraft": "[1.21.1]"}}, f, indent=2)
         f.write("\n")
     print(f"wrote {count} gun overrides to {out}")
 

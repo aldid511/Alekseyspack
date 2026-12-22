@@ -199,7 +199,7 @@ public final class Abilities {
                     e.hurt(level.damageSources().mobAttack(sp.owner()), 4f);
                     e.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
                 }
-                BlockDamage.hit(level, net.minecraft.core.BlockPos.containing(end.add(v.normalize().scale(0.3))), 20f);
+                BlockDamage.splash(level, net.minecraft.core.BlockPos.containing(end.add(v.normalize().scale(0.3))), 20f);
                 done = true;
             }
             sp.pos()[0] = end;
@@ -251,7 +251,7 @@ public final class Abilities {
         level.sendParticles(ParticleTypes.ITEM_SLIME, z.getX(), z.getY() + 1, z.getZ(), 40, 1.5, 0.8, 1.5, 0.1);
         for (BlockPos q : BlockPos.betweenClosed(p.offset(-3, -1, -3), p.offset(3, 3, 3))) {
             if (level.getBlockEntity(q) instanceof DefenseBlockEntity be) be.damage(150);
-            else BlockDamage.hit(level, q.immutable(), 80f);
+            else BlockDamage.splash(level, q.immutable(), 80f);
         }
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, z.getBoundingBox().inflate(4))) {
             if (e == z || e instanceof BlightedZombie) continue;
@@ -283,7 +283,7 @@ public final class Abilities {
             }
             for (int i = 1; i <= 2; i++) {
                 BlockPos q = BlockPos.containing(z.getX() + look.x * (1.5 + i), z.getY() + 0.5, z.getZ() + look.z * (1.5 + i));
-                BlockDamage.hit(level, q, 30f);
+                BlockDamage.splash(level, q, 30f);
             }
             if (t >= 40) { d.putInt(T, 0); d.putInt(CD, 160); }
             return;

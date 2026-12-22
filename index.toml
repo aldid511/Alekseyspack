@@ -922,285 +922,285 @@ file = "saves/HordeTest/serverconfig/triage-server.toml"
 hash = "f29148063c43e88c8c82a43e6507f9c22b9566cfa46b52a59d4d7522cce671c2"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/aa12_data.json"
-hash = "8a5d95ad8956b26fff5d04f187f235c6f0f3a380b50ea22cde5e051355ab4e58"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/aa12_data.json"
+hash = "5b185d7fedfdafc98f7a10b90688bd43335e2282a6631db1831a156631590b34"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/ai_awp_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/ai_awp_data.json"
 hash = "b3d7d72228c109461e33e08e5ac147d50cfeb37aa5fcbde363d281b5fb961b1c"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/ak12_data.json"
-hash = "be827c55d39f574abd498435baff9cb37150d430d3a88d5ff5f01d0e7efe098a"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/ak12_data.json"
+hash = "92d02c8fdd90da42751e31943ed3965b345edcdc0ea9ce7df8b26a3045f6c5d3"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/ak47_data.json"
-hash = "a637f73cc2ededb5629d9bfc6b0d87fd3632fd7b254ec4e5c3fba7174d6f9b97"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/ak47_data.json"
+hash = "ec785e22391fb91b7a0a8d5f13a0f431fcfe8a398719ed3b7014aee46e95a199"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/ak74m_data.json"
-hash = "df5b956335173cc4ba3baeae867e225e0343cee57c6d882cff8420073259bbde"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/ak74m_data.json"
+hash = "a12aa20433a7f39384131edb548ae272046fad8ef85b130bb1676b874b2b7f23"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/aug_data.json"
-hash = "cad32e80e596f9a8093aa6e7e26a294c9a6dfa66c23788b1c4dad56d19144dd3"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/aug_data.json"
+hash = "abea604b6f16a8fe73040ba28cd8558a2a3845fb30ad72defad6392ba5647af0"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/b93r_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/b93r_data.json"
 hash = "430ddbc27356dd6fa3441f8e074d90d786cf885118ac96ad668af8abc621f7c4"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/cz75_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/cz75_data.json"
 hash = "21d611add9acf1f6a4bd316109135a51501544b8c4f54f95c39df06ff518e8f6"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/db_long_data.json"
-hash = "c4f320847dca1b36ed5be170659515b50cc071f0109abce703789528fbbc143c"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/db_long_data.json"
+hash = "d5d79e426d4732af448a30b69f0570f2b197e0de8dc7e3c46a7e36b55cfc724b"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/db_short_data.json"
-hash = "ec35c00301fb83ceb2500c3ffffc9bf7e7a6849a3dcc5fc00cd4fa4aff5b20e7"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/db_short_data.json"
+hash = "dd4d967a124308a9cd34f4908ce29dc0df861edc6772527db6d4b280eaa232ee"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/deagle_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/deagle_data.json"
 hash = "4cfa97576778718dbc3131ebd25097f410c9feeb1073e31ceec4279719d21c5e"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/deagle_golden_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/deagle_golden_data.json"
 hash = "2fee7abcca720752699fbb164244042e34d572ff46e396e1994cfff05f1b69ef"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/fn_evolys_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/fn_evolys_data.json"
 hash = "653bf44f0cbec031072cbc9c2b6eecb7798ed7e8f8eb6959dc0e1f0d014e368c"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/fn_fal_data.json"
-hash = "4bc891bf90b54e16e0ffdbd649a9ca1b80d903aabcba9b6c9e6e548e31312fa8"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/fn_fal_data.json"
+hash = "281f5930c263f56b66af5c89b8c355800236cd46e68b11657b281e41ce4bc6b8"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/g36k_data.json"
-hash = "c9dce95b3bc46042849834100c3a98c941e42453c1a909cb048bc3838eca166f"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/g36k_data.json"
+hash = "18b18dfc84981aaee3efbb189ec0d437eda3583b2fcf487870c1cc508c2822d7"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/glock_17_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/glock_17_data.json"
 hash = "72af1da4f8c5a8481b18f1064ee28fbc14bd424608c763e35f151bc3dd4d2cc8"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/hcar_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/hcar_data.json"
 hash = "93cce32cb075f5ff051d0353c9196634652195304fcc77412d190c439b746b3c"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/hk416d_data.json"
-hash = "8b6cf517c09bb84c714c1ebd6a7d820cff9448e9663f1652479b2802eaa259c4"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/hk416d_data.json"
+hash = "b2ae00b9e7c713dbaa824fafea19738866742c8dbc96c1c3e8f3151d77965a29"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/hk_g3_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/hk_g3_data.json"
 hash = "6afda8da63e3411b80406c61dd915fad03643435946417b2c88099862f5ceb25"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/hk_mk23_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/hk_mk23_data.json"
 hash = "741608df32ff682af77f0a72e8056294380d7fcde0d87f8c326b702e394d3e78"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/hk_mp5a5_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/hk_mp5a5_data.json"
 hash = "b589691e2268d368f2e88ccf44b51b2fe527e5489673982145f54e766a6656c8"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/hk_mp7a1_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/hk_mp7a1_data.json"
 hash = "a55b8b6bfd69fd617843dc2cdc137a94048d280c3f2823dadd8ec239ef9406d5"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/hm50b_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/hm50b_data.json"
 hash = "31893c934130efecb8f7db23cd352681cd523d9cc9868a2e5454af864f80a22a"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/kar98_data.json"
-hash = "c85318101f29c63f3ea26142a3067fe0252448ffed0c92398961b771656f0dcf"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/kar98_data.json"
+hash = "f507f46061ab19edab36c2d4968631d3974892176f848b0ab39351bc38c61f38"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/lonetrail_data.json"
-hash = "873adadddbcc0602854939dd2e92799235b743a963a289b414bd8bfb85776481"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/lonetrail_data.json"
+hash = "acddde1b072d92bce11781fe1ea1ed2aae1357a82af6ef56155d45db7f613983"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m1014_data.json"
-hash = "4a0f6f8b6d042737c1c747c744c50bca56adfdc4bd06e6983172dfc46dd50604"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m1014_data.json"
+hash = "eded363eb6bbff50506a8c0c8234304b08d3dc22e351b1d5c8a57954bcf8cfc2"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m107_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m107_data.json"
 hash = "ea537163e7561d1bdcbdd6544dc3ad4cac62846c0cf1d72c86c7dc58b5c1218b"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m16a1_data.json"
-hash = "f79cd6afe2b1edcd1800ef40944119ecbe42dea76a3f4e67b73c3976910c54aa"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m16a1_data.json"
+hash = "6d77da51efe4393c1fb59ca8c004b092079cf2082f034c8924cb40533169716c"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m16a4_data.json"
-hash = "4195028da229d21f239263ee0c616713298d3bad7d5dc9ef67afc0b5bdb26d7e"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m16a4_data.json"
+hash = "c96f3ebd7fd982a007b5bd1850ac19ef20714fc4160d6431ebd6023dc089ac92"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m1866_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m1866_data.json"
 hash = "d3bf2bfbffd9fb1a8806fab04c3884b7651e120265ac47fd5534b3490f223273"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m1897_data.json"
-hash = "caa1b985e02d452b7fd2d758d0dee7c4887f61138475ddae2139ee4292c2e5e1"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m1897_data.json"
+hash = "d3981b553e542ca97a80cc87521ba7e3aa1d7e2ccbfd3699c5b72a570b847ff3"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m1911_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m1911_data.json"
 hash = "b6896b3319692d48b1b50a83e492e9663203e272e5851d31022cd10f30b9de11"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m249_data.json"
-hash = "a8412635126f8f34ec2f128afc07e2f535f614e07a5667fca125e242c0b134e0"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m249_data.json"
+hash = "99593e2d76f9e3c208f4da71650c430b7ccc11f444dd29685b53b13b266a69b7"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m320_data.json"
-hash = "9ec13b4e5d6363e1fbb5e9dade7f096b51b0299921c5ffbb019b1496faac7e6d"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m320_data.json"
+hash = "c2684a39e43a231177706e521ab8114582c6bae6f2cd567d8de411d7eb48485b"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m4a1_data.json"
-hash = "5fecbdb9f2027d7cdd1fcc5bde7828538647ab3ebdf025323ef4e3a44746ade9"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m4a1_data.json"
+hash = "57999018028d108fa794147c367a9ced39ec91777cfa1929afc2ceb18dd1a881"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m700_data.json"
-hash = "0f63b340745eaf2d17c683ca08ee7172c7abe672fbbb0ef554efceb027c672fb"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m700_data.json"
+hash = "2807823f10fe1123ae473a030e55f202b0b11a43ef17c10c22cabe2753586d29"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m870_data.json"
-hash = "1e9bd4fa8c6bb1c79a0fd9477f9cea7590744a618c50e94e6dec70e68c763281"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m870_data.json"
+hash = "251d667ee43cbaf607d50f3801207260523085e7f4a3c5b9d97dc202d0ddf722"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m95_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m95_data.json"
 hash = "b40730ad62c60c43643977fc44ac50b317eb9f3d3258c9e4242d8f47e7848218"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/m9a4_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/m9a4_data.json"
 hash = "4044344a4a8b9ed04a7e66a9453c2c6ba2a9097df9804dd6edf7e2390c09a647"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/mcx_spear_lt_data.json"
-hash = "25315d31232c5e8f439569d9ea32057e03e52e66e08a836a219966f1d81aa5d7"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/mcx_spear_lt_data.json"
+hash = "a062afe6e5af125ce3ead3913b35c779770b41c07101429fe51e6d791fdc7382"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/minigun_data.json"
-hash = "d5c7e23136eb362f2e776ec50fe531ae5f3733dddcedd9f9f19c01ec771d4752"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/minigun_data.json"
+hash = "f48cdadf7517fc06929807777daaca772fcd48f5273cc0d84d6c297477f558c3"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/mk14_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/mk14_data.json"
 hash = "5ecb7e968614b1f82e35a62ed154ef6276fab46aebcd82144fef8562f7063934"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/mk18_data.json"
-hash = "028921aa49dfe66b96fca0e6d905925d526c414d88dc59d7ead2c6db508071b9"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/mk18_data.json"
+hash = "cdf46925da72f22309bc8e4b94a40ec9af3f363de0eb54fa786069ca8a065361"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/mrad_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/mrad_data.json"
 hash = "ccf024b575016ec94cb4618db5b9af596ee747063ededbbe316979920ffcf9ce"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/p320_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/p320_data.json"
 hash = "9912a94f49a94cf66ba2d63454f85350b291095c93ccf6d9821cee6c8f583c9b"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/p90_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/p90_data.json"
 hash = "f8a9011baf08332750c7e91b613cb7bcba327843f60896716518e828094f69f1"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/pkm_data.json"
-hash = "2a3e2d399597dcca151381b79cb8a9c98bc3f3f2ec58897e0a7e97c189483ef5"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/pkm_data.json"
+hash = "78fd9ac38d5a63d8ffe81e7e488d002571fabcd9b71b8b2ff14614bffb12a47b"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/qbz_191_data.json"
-hash = "1096ee5a2d07795e76855a8827141c10f3504e42090c41d12f926fdf307f3482"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/qbz_191_data.json"
+hash = "4225f1dc8fcf2a46d307e5a79f1d8c71168ff671fde2dc337e2d823b8cd2ceee"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/qbz_95_data.json"
-hash = "4990d2e91a9c9f10ea82a5470f67327bc0ad754730bd0efd6f9e1d1932944036"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/qbz_95_data.json"
+hash = "67cc1c93cc5a642bb84b271addd9f41db052257e6e9d20dc6d13d0dd41d2acad"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/qr_24_data.json"
-hash = "5b1439fc5f262f92c1f3723ba248d1108df65c149c670529c38f9db585441504"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/qr_24_data.json"
+hash = "ae9a26389d97b422f27617a0c7a9e000d6e5dcb985798eaec9db805932558820"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/rhino357_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/rhino357_data.json"
 hash = "6b4c50e87dca43e333f2cec462e32bd0ccece5ec22b834a8ad9cd48283fc68e1"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/rpg7_data.json"
-hash = "37ad1c7415867909cda96114df76f93198d1be606381191749bd0bec46846842"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/rpg7_data.json"
+hash = "399764c4c8d56caf17644123f03f0366a4fe31fcbc8760ac19fe97200609e150"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/rpk_data.json"
-hash = "ee811f99f9a36f1c02eea2af371eccbcaa2bcbd282c8b4d5c82602eb19bd90fe"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/rpk_data.json"
+hash = "ab73a1ea03c2abe527b5163ad0454fa1701cd467c69c640e35cd393276fef329"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/scar_h_data.json"
-hash = "dc233467f9885e08b1f5381c24727f42a5c2400ee40431729087d2db429b00de"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/scar_h_data.json"
+hash = "5489d7d5b78b6cb7475d37618dd9744fef9f56c77ea5bdb5898fd8b393b605c6"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/scar_l_data.json"
-hash = "b558cce842d8d8efb6669cd45ed8ec7e13cd48f616a67d178fd9e8bda596c65d"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/scar_l_data.json"
+hash = "edf426cab15b2b3168bc25dde90d793d0a86cfe85ae51ead72d5c59a68704559"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/scar_mk20_data.json"
-hash = "717827cac86ca73c2f19b89269121e052c27830d65e322059f6450c239b45631"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/scar_mk20_data.json"
+hash = "8a2505dcd950c512c2e6eb825d6eac452473fa81f785bd28903941869f34c7b2"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/sks_tactical_data.json"
-hash = "3e8a80ca694c94fb0766e4aa294b946a5ed5d7b22e6bd4038f44eb93d61dccf8"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/sks_tactical_data.json"
+hash = "f1c0a1823bd90258d50a61b7f95b732fd28b6afd19fae554c11306bf5cfb1c0c"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/spas_12_data.json"
-hash = "5e9ff24e48114212569571253561d32dd56f6b801fa5a2d832a571721644b7bc"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/spas_12_data.json"
+hash = "aee8614524fa8d30c0b58fe9289a13aadb950f9d8cd023e3ac2491e837aae132"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/spr15hb_data.json"
-hash = "25e7bc50c3d7278aab07fcc4b924764e725fb5c9fedcc3e57ef2da19a80402aa"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/spr15hb_data.json"
+hash = "aaa598a20967f6382c4e60cc0b702f321cefa8dadfff71a08bf4fd6ae11b063d"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/springfield1873_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/springfield1873_data.json"
 hash = "aa94c94cf4bf8b7a1f0eb85aebb9e5b4272d0fc2d0866cb1047747006609114f"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/svd_data.json"
-hash = "ceb8818e5cf3e5b2c0349dbcc579b1cb20a5b72bf92bda1959095e0946650755"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/svd_data.json"
+hash = "0403973401ef77461d48ef2ca6be3066b52dc2951765f5633edef71ebecfcd78"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/taurus500_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/taurus500_data.json"
 hash = "97b5f9a9a5805cd97eb02bcc8f003598867d9aa7725bc1f61d5685a2d43e3760"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/taurus943_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/taurus943_data.json"
 hash = "3d62c73d73b67bae078ce55a5fe999ca46f5238890ca9c956d612ce068ff3cce"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/tec_9_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/tec_9_data.json"
 hash = "81d730c4d81cb95eb43ff8cb3b7d62e10574c05fff1eafa8fa943898435aaffd"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/timeless50_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/timeless50_data.json"
 hash = "81f0e52979d5b1e4740408d86c955ed34cb2cacb54a1b6ab07914e852221ada1"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/type_81_data.json"
-hash = "43fbfbd15a43c4367c8f407503c50147a7841c86e00df4f530a908c8051c9cc1"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/type_81_data.json"
+hash = "1e90c4e0fe4e846db533c2d805c747b19da1661c0006d990cd007f610faafac9"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/ump45_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/ump45_data.json"
 hash = "6800d4deb21861844c456bba83e6448da228894ae3fefa67c3a1c45fcf734f56"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/urgi_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/urgi_data.json"
 hash = "40ed4c8e1f77ea832f4d7a990290e13a89a913b8f0b9bd59226abfa93661a25e"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/uzi_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/uzi_data.json"
 hash = "21de15935083e743359bb538071fff765cf7c89873f6d0e9d29f62c5086be4ce"
 
 [[files]]
-file = "tacz/horde_gunpack/data/tacz/guns/vector45_data.json"
+file = "tacz/zz_horde_gunpack/data/tacz/data/guns/vector45_data.json"
 hash = "3880383e52d6f2ab555fd9d26bdf2e4cf9f85b37db3f6bc9c5b39da0145dfca8"
 
 [[files]]
-file = "tacz/horde_gunpack/pack.mcmeta"
-hash = "77baed9216179b9acc7f6964eddc1b1a1f553b48a3995d6be25083747f59cdb4"
+file = "tacz/zz_horde_gunpack/gunpack.meta.json"
+hash = "c01bc85bd49a0c95bb16dad9fa6c303421807932baf7972d268a173d132b19e8"
