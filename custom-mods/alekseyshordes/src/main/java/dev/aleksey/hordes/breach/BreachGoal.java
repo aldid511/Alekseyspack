@@ -375,6 +375,7 @@ public class BreachGoal extends Goal {
                         for (int dh = -1; dh <= 1; dh++) {
                             if (dy == 0 && dh == 0) continue;
                             BlockPos q = alongX ? wall.offset(0, dy, dh) : wall.offset(dh, dy, 0);
+                            if (q.getY() < mob.blockPosition().getY()) continue; // never the ground it stands on
                             if (BreachPathfinder.breakCost(level, q) > 0) BlockDamage.hit(level, q, dmg * 0.6f);
                         }
                     }
@@ -623,6 +624,7 @@ public class BreachGoal extends Goal {
         for (int dh : sides) {
             for (int dy : ups) {
                 BlockPos q = alongX ? wall.offset(0, dy, dh) : wall.offset(dh, dy, 0);
+                if (q.getY() < mob.blockPosition().getY()) continue; // not the ground
                 if (BreachPathfinder.breakCost(level, q) <= 0 || BreakClaims.takenByOther(q, mob.getId(), now())) continue;
                 if (mob.distanceToSqr(Vec3.atCenterOf(q)) > REACH * REACH) continue;
                 return q;

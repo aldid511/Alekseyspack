@@ -73,6 +73,13 @@ public final class DefenseCommands {
                             ctx.getSource().sendSuccess(() -> Component.literal("Horde route view " + (on ? "on" : "off")), false);
                             return 1;
                         }))
+                        .then(Commands.literal("clear")
+                                .then(Commands.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 128)).executes(ctx -> {
+                                    int r = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius");
+                                    int n = BlockDamage.clearNear(ctx.getSource().getLevel(), BlockPos.containing(ctx.getSource().getPosition()), r);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("Cleared damage on " + n + " blocks."), true);
+                                    return n;
+                                })))
                         .then(Commands.literal("hp")
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(ctx -> {
                                     BlockPos pos = BlockPosArgument.getLoadedBlockPos(ctx, "pos");

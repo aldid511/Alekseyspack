@@ -77,6 +77,23 @@ public final class BlockDamage extends SavedData {
         return false;
     }
 
+    /** Removes all damage within {@code radius} blocks of {@code center} (cleans up stray cracks). Returns how many blocks were reset. */
+    public static int clearNear(ServerLevel level, BlockPos center, int radius) {
+        BlockDamage data = get(level);
+        int n = 0;
+        var it = data.damage.entrySet().iterator();
+        while (it.hasNext()) {
+            var me = it.next();
+            BlockPos pos = BlockPos.of(me.getKey());
+            if (pos.distSqr(center) > (double) radius * radius) continue;
+            level.destroyBlockProgress(breakerId(pos), pos, -1);
+            it.remove();
+            n++;
+        }
+        if (n > 0) data.setDirty();
+        return n;
+    }
+
     /** Repairs up to {@code amount} hit points. Returns the hit points actually restored. */
     public static float repair(ServerLevel level, BlockPos pos, float amount) {
         float done = damageAt(level, pos);
