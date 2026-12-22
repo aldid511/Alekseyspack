@@ -6,6 +6,7 @@ guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.j
   * Falloff: shotguns (bullet_amount > 1) and slow bullets (speed <= SLOW_SPEED) get steeper damage_adjust.
     Each step's damage is scaled by FALLOFF[i] / FALLOFF[0].
   * Armor piercing: H4+ guns get extra_damage.armor_ignore of at least AP_ARMOR_IGNORE.
+  * Penetration: H3+ guns get bullet.pierce of at least 2 (H3) or 3 (H4+), so bullets pass through several zombies.
   * Headshots: H4+ guns get head_shot_multiplier of at least HEAD_HEAVY; shotguns at least HEAD_SHOTGUN.
 
 Usage: python3 tools/gunpack/gen_gunpack.py <tacz_default_gun_dir> <out_dir>
@@ -27,6 +28,9 @@ AP_ARMOR_IGNORE = 0.5
 HEAD_HEAVY = 2.0
 HEAD_SHOTGUN = 1.8
 HEAVY_TIER = 4
+PIERCE_TIER = 3       # H3+ rifles
+PIERCE_RIFLE = 2      # entities a bullet passes through, H3 rifles
+PIERCE_HEAVY = 3      # H4+ DMRs, LMGs and snipers
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TIERS_JAVA = os.path.join(ROOT, "custom-mods", "alekseyshordes", "src", "main", "java",
@@ -83,6 +87,8 @@ def apply_rules(gun, tier):
             for i, step in enumerate(steps[:len(FALLOFF)]):
                 if "damage" in step:
                     step["damage"] = round(step["damage"] * FALLOFF[i] / FALLOFF[0], 3)
+    if "pierce" in bullet and tier >= PIERCE_TIER:
+        bullet["pierce"] = max(bullet["pierce"], PIERCE_HEAVY if tier >= HEAVY_TIER else PIERCE_RIFLE)
     if tier >= HEAVY_TIER:
         extra["armor_ignore"] = max(extra.get("armor_ignore", 0.0), AP_ARMOR_IGNORE)
         extra["head_shot_multiplier"] = max(extra.get("head_shot_multiplier", 1.0), HEAD_HEAVY)
