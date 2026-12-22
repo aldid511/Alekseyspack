@@ -16,8 +16,20 @@
           "damage": 37.5
         },
         {
+          "distance": 5,
+          "damage": 26.25
+        },
+        {
+          "distance": 6,
+          "damage": 22.5
+        },
+        {
+          "distance": 7,
+          "damage": 18.75
+        },
+        {
           "distance": 8,
-          "damage": 10.5
+          "damage": 15.0
         },
         {
           "distance": "infinite",
