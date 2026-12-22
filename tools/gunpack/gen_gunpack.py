@@ -10,7 +10,9 @@ guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.j
 
 Usage: python3 tools/gunpack/gen_gunpack.py <tacz_default_gun_dir> <out_dir>
   tacz_default_gun_dir = the folder holding the *_data.json files (device: .../tacz/tacz_default_gun/data/tacz/data/guns)
-  out_dir              = tacz/horde_gunpack (the folder packwiz will track)
+  out_dir              = tacz/zz_horde_gunpack. The name starts with zz so it loads after tacz_default_gun
+                         (TaCZ reads gun packs in name order, so a later pack wins). Layout matches the default pack:
+                         gunpack.meta.json plus data/tacz/data/guns/<id>_data.json.
 Run with -I so nothing in the current folder can shadow a module.
 """
 import copy
@@ -94,7 +96,7 @@ def main():
         sys.exit(__doc__)
     src, out = sys.argv[1], sys.argv[2]
     tiers = load_tiers()
-    dst = os.path.join(out, "data", "tacz", "guns")
+    dst = os.path.join(out, "data", "tacz", "data", "guns")
     os.makedirs(dst, exist_ok=True)
     count = 0
     for name in sorted(os.listdir(src)):
@@ -108,9 +110,9 @@ def main():
             json.dump(new, f, indent=2)
             f.write("\n")
         count += 1
-    with open(os.path.join(out, "pack.mcmeta"), "w", encoding="utf-8") as f:
-        json.dump({"pack": {"pack_format": 15,
-                            "description": "Horde gun overrides: falloff, armor piercing, headshots"}}, f, indent=2)
+    with open(os.path.join(out, "gunpack.meta.json"), "w", encoding="utf-8") as f:
+        json.dump({"namespace": "tacz",
+                   "dependencies": {"minecraft": "[1.21.1]"}}, f, indent=2)
         f.write("\n")
     print(f"wrote {count} gun overrides to {out}")
 
