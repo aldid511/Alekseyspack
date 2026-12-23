@@ -1,3 +1,5 @@
+		spark 1.10.124 (spark)
+		SuperMartijn642's Config Library 1.1.8 (supermartijn642configlib)
 		SuperMartijn642's Core Lib 1.1.28 (supermartijn642corelib)
 		TACZ Turrets 4.6.0 (tacz_turrets)
 		Tainted Dirt 1.0.0 (tainted_dirt)
@@ -11,208 +13,208 @@
 		Xaero's World Map 1.47.0 (xaeroworldmap)
 		XaeroLib 1.7.3 (xaerolib)
 		Zombie Variants 1.0.3 (zombie_variants) 
-[m[32m[21:59:12.553] [main/INFO] [loading.FMLServiceProvider/CORE]: Loading coremod script-engine for [xaeroworldmap, xaerominimap] 
-[m[32m[21:59:14.443] [main/INFO] [mixin/]: Compatibility level set to JAVA_17 
-[m[32m[21:59:14.448] [main/INFO] [mixin/]: Compatibility level set to JAVA_21 
-[m[32m[21:59:14.601] [main/INFO] [LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserver' with arguments [nogui] 
-[m[33m[21:59:14.652] [main/WARN] [mixin/]: Reference map 'cucumber.refmap.json' for cucumber.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:14.655] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[32m[21:59:14.719] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching.suffocation' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching.suffocation=false'. 
-[m[32m[21:59:14.719] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching.block_support' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching.block_support=false'. 
-[m[32m[21:59:14.719] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching.block_touching' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching.block_touching=false'. 
-[m[32m[21:59:14.719] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching=false'. 
-[m[32m[21:59:14.720] [main/INFO] [Lithium/]: Loaded configuration file for Lithium: 148 options available, 0 override(s) found 
-[m[33m[21:59:14.727] [main/WARN] [mixin/]: Reference map 'xaerolib.refmap.json' for xaerolib.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:14.733] [main/WARN] [mixin/]: Reference map 'tacz.refmap.json' for tacz.compat.acceleratedrendering.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:14.737] [main/WARN] [mixin/]: Reference map 'satako.refmap.json' for satako.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:14.738] [main/WARN] [mixin/]: Reference map 'clumps.refmap.json' for clumps.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:14.738] [main/WARN] [mixin/]: Reference map 'xaeroworldmap.refmap.json' for xaeroworldmap.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[32m[21:59:14.927] [main/INFO] [ModernFix/]: Loaded configuration file for ModernFix 5.28.0+mc1.21.1: 94 options available, 0 override(s) found 
-[m[32m[21:59:14.927] [main/INFO] [ModernFix/]: Applying Nashorn fix 
-[m[33m[21:59:14.937] [main/WARN] [mixin/]: Reference map 'electrodynamics.refmap.json' for electrodynamics.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.024] [main/WARN] [mixin/]: Reference map 'mixins.mekanism_turrets.refmap.json' for mixins.mekanism_turrets.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.048] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.058] [main/WARN] [mixin/]: Reference map 'simplebedrockmodel.refmap.json' for simplebedrockmodel.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.058] [main/WARN] [mixin/]: Reference map 'xaerominimap.refmap.json' for xaerohud.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.062] [main/WARN] [mixin/]: Reference map 'xaerominimap.refmap.json' for xaerominimap.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.062] [main/WARN] [mixin/]: Reference map 'securitycraft.refmap.json' for securitycraft.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.063] [main/WARN] [mixin/]: Reference map 'worldedit-neoforge.mixins.refmap.json' for worldedit-neoforge.mixins.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.103] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.predicates.mixin.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.107] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.fastmap.mixin.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.108] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.mrl.mixin.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.109] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.dedupmultipart.mixin.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.113] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.blockstatecache.mixin.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.114] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.dedupbakedquad.mixin.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.115] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.threaddetec.mixin.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.118] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.modelsides.mixin.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.119] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.datacomponents.mixin.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.120] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.accessors.mixin.json could not be read. If this is a development environment you can ignore this message 
-[m[33m[21:59:15.702] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity) 
-[m[33m[21:59:15.702] [main/WARN] [mixin/]: @Mixin target xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity was not found createbigcannons.mixins.json:compat.framedblocks.FramedAdjustableDoubleBlockEntityAccessor from mod createbigcannons 
-[m[33m[21:59:16.674] [main/WARN] [mixin/]: Error loading class: dev/simulated_team/simulated/content/blocks/docking_connector/DockingConnectorBlockEntity (java.lang.ClassNotFoundException: dev.simulated_team.simulated.content.blocks.docking_connector.DockingConnectorBlockEntity) 
-[m[33m[21:59:16.674] [main/WARN] [mixin/]: @Mixin target dev.simulated_team.simulated.content.blocks.docking_connector.DockingConnectorBlockEntity was not found createaddition.mixins.json:DockingConnectorBEMixin from mod createaddition 
-[m[33m[21:59:16.676] [main/WARN] [mixin/]: Error loading class: dev/ryanhcode/sable/mixinhelpers/sublevel_render/vanilla/VanillaSubLevelBlockEntityRenderer (java.lang.ClassNotFoundException: dev.ryanhcode.sable.mixinhelpers.sublevel_render.vanilla.VanillaSubLevelBlockEntityRenderer) 
-[m[33m[21:59:16.676] [main/WARN] [mixin/]: @Mixin target dev.ryanhcode.sable.mixinhelpers.sublevel_render.vanilla.VanillaSubLevelBlockEntityRenderer was not found createaddition.mixins.json:VanillaSubLevelBERenderMixin from mod createaddition 
-[m[33m[21:59:16.804] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval) 
+[m[32m[22:05:23.841] [main/INFO] [loading.FMLServiceProvider/CORE]: Loading coremod script-engine for [xaeroworldmap, xaerominimap] 
+[m[32m[22:05:25.218] [main/INFO] [mixin/]: Compatibility level set to JAVA_17 
+[m[32m[22:05:25.219] [main/INFO] [mixin/]: Compatibility level set to JAVA_21 
+[m[32m[22:05:25.328] [main/INFO] [LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserver' with arguments [nogui] 
+[m[33m[22:05:25.356] [main/WARN] [mixin/]: Reference map 'cucumber.refmap.json' for cucumber.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.357] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[32m[22:05:25.421] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching.suffocation' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching.suffocation=false'. 
+[m[32m[22:05:25.421] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching.block_support' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching.block_support=false'. 
+[m[32m[22:05:25.421] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching.block_touching' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching.block_touching=false'. 
+[m[32m[22:05:25.421] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching=false'. 
+[m[32m[22:05:25.421] [main/INFO] [Lithium/]: Loaded configuration file for Lithium: 148 options available, 0 override(s) found 
+[m[33m[22:05:25.424] [main/WARN] [mixin/]: Reference map 'xaerolib.refmap.json' for xaerolib.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.427] [main/WARN] [mixin/]: Reference map 'tacz.refmap.json' for tacz.compat.acceleratedrendering.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.430] [main/WARN] [mixin/]: Reference map 'satako.refmap.json' for satako.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.431] [main/WARN] [mixin/]: Reference map 'clumps.refmap.json' for clumps.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.431] [main/WARN] [mixin/]: Reference map 'xaeroworldmap.refmap.json' for xaeroworldmap.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[32m[22:05:25.564] [main/INFO] [ModernFix/]: Loaded configuration file for ModernFix 5.28.0+mc1.21.1: 94 options available, 0 override(s) found 
+[m[32m[22:05:25.564] [main/INFO] [ModernFix/]: Applying Nashorn fix 
+[m[33m[22:05:25.574] [main/WARN] [mixin/]: Reference map 'electrodynamics.refmap.json' for electrodynamics.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.633] [main/WARN] [mixin/]: Reference map 'mixins.mekanism_turrets.refmap.json' for mixins.mekanism_turrets.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.644] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.657] [main/WARN] [mixin/]: Reference map 'simplebedrockmodel.refmap.json' for simplebedrockmodel.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.658] [main/WARN] [mixin/]: Reference map 'xaerominimap.refmap.json' for xaerohud.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.658] [main/WARN] [mixin/]: Reference map 'xaerominimap.refmap.json' for xaerominimap.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.663] [main/WARN] [mixin/]: Reference map 'securitycraft.refmap.json' for securitycraft.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.663] [main/WARN] [mixin/]: Reference map 'worldedit-neoforge.mixins.refmap.json' for worldedit-neoforge.mixins.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.692] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.predicates.mixin.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.693] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.fastmap.mixin.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.696] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.mrl.mixin.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.697] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.dedupmultipart.mixin.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.698] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.blockstatecache.mixin.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.698] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.dedupbakedquad.mixin.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.699] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.threaddetec.mixin.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.702] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.modelsides.mixin.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.703] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.datacomponents.mixin.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:25.704] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.accessors.mixin.json could not be read. If this is a development environment you can ignore this message 
+[m[33m[22:05:26.158] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity) 
+[m[33m[22:05:26.158] [main/WARN] [mixin/]: @Mixin target xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity was not found createbigcannons.mixins.json:compat.framedblocks.FramedAdjustableDoubleBlockEntityAccessor from mod createbigcannons 
+[m[33m[22:05:27.038] [main/WARN] [mixin/]: Error loading class: dev/simulated_team/simulated/content/blocks/docking_connector/DockingConnectorBlockEntity (java.lang.ClassNotFoundException: dev.simulated_team.simulated.content.blocks.docking_connector.DockingConnectorBlockEntity) 
+[m[33m[22:05:27.039] [main/WARN] [mixin/]: @Mixin target dev.simulated_team.simulated.content.blocks.docking_connector.DockingConnectorBlockEntity was not found createaddition.mixins.json:DockingConnectorBEMixin from mod createaddition 
+[m[33m[22:05:27.040] [main/WARN] [mixin/]: Error loading class: dev/ryanhcode/sable/mixinhelpers/sublevel_render/vanilla/VanillaSubLevelBlockEntityRenderer (java.lang.ClassNotFoundException: dev.ryanhcode.sable.mixinhelpers.sublevel_render.vanilla.VanillaSubLevelBlockEntityRenderer) 
+[m[33m[22:05:27.040] [main/WARN] [mixin/]: @Mixin target dev.ryanhcode.sable.mixinhelpers.sublevel_render.vanilla.VanillaSubLevelBlockEntityRenderer was not found createaddition.mixins.json:VanillaSubLevelBERenderMixin from mod createaddition 
+[m[33m[22:05:27.157] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval) 
 [mWARN StatusConsoleListener Advanced terminal features are not available in this environment
-[21:59:17] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[21:59:17] [main/WARN] [mixin/]: Static binding violation: PRIVATE @Overwrite method decoratedId in modernfix-modernfix.mixins.json:perf.tag_id_caching.TagOrElementLocationMixin from mod modernfix cannot reduce visibiliy of PUBLIC target method, visibility will be upgraded.
-[21:59:17] [main/INFO] [minecraft/Bootstrap]: ModernFix reached bootstrap stage (8.605 s after launch)
-[21:59:20] [main/WARN] [mixin/]: Static binding violation: PRIVATE @Overwrite method getTemperature in modernfix-modernfix.mixins.json:perf.remove_biome_temperature_cache.BiomeMixin from mod modernfix cannot reduce visibiliy of PUBLIC target method, visibility will be upgraded.
-[21:59:20] [main/WARN] [mixin/]: Method overwrite conflict for getTemperature in modernfix-modernfix.mixins.json:perf.remove_biome_temperature_cache.BiomeMixin from mod modernfix, previously written by net.caffeinemc.mods.lithium.mixin.world.temperature_cache.BiomeMixin. Skipping method.
-[21:59:22] [main/INFO] [minecraft/Bootstrap]: Vanilla bootstrap took 4996 milliseconds
-[21:59:23] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Registering common data for channel xaerolib:main!
-[21:59:23] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading primary common config for channel xaerolib:main!
-[21:59:23] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading server config profiles for channel xaerolib:main!
-[21:59:23] [modloading-worker-0/INFO] [Satako/]: Platform hooks - NeoForgePlatformHooks
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.Enchantability
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.Fixes
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.InCombat
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.KnockbackMultiplier
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.MobDetectionRange
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.NbtTags
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.NoInvincibilityFrames
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.OffGroundMiningSpeed
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.PlayerAttributes
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.PushResistance
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.TimeStopNoPlayerOnline
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.Wetness
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.betterfallingblocks.BetterFallingBlocks
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.items.ItemComponentsFeature
-[21:59:23] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.items.ItemTooltips
-[21:59:23] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Registering common data for channel xaeroworldmap:main!
-[21:59:23] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Loading primary common config for channel xaeroworldmap:main!
-[21:59:23] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Loading server config profiles for channel xaeroworldmap:main!
-[21:59:23] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
-[21:59:24] [modloading-worker-0/INFO] [KubeJS/]: Loading vanilla registries...
-[21:59:24] [modloading-worker-0/INFO] [KubeJS/]: Looking for KubeJS plugins...
-[21:59:24] [modloading-worker-0/INFO] [KubeJS/]: Found plugin source kubejs
-[21:59:24] [modloading-worker-0/WARN] [KubeJS/]: Plugin dev.latvian.mods.kubejs.plugin.builtin.BuiltinKubeJSClientPlugin does not load on server side, skipping
-[21:59:24] [modloading-worker-0/INFO] [KubeJS/]: Done in 12.98 ms
-[21:59:25] [modloading-worker-0/INFO] [KubeJS Startup/]: startup_scripts:main.js#2: Hello, World! (Loaded startup example script)
-[21:59:25] [modloading-worker-0/INFO] [KubeJS Startup/]: Loaded script startup_scripts:main.js in 0.076 s
-[21:59:25] [modloading-worker-0/INFO] [KubeJS Startup/]: Loaded 1/1 KubeJS startup scripts in 0.508 s with 0 errors and 0 warnings
-[21:59:25] [modloading-worker-0/INFO] [KubeJS Startup/]: Validated 28 files in kubejs/data/ in 4ms
-[21:59:25] [modloading-worker-0/WARN] [mixin/]: Static binding violation: PRIVATE @Overwrite method elementOrTag in modernfix-modernfix.mixins.json:perf.tag_id_caching.TagEntryMixin from mod modernfix cannot reduce visibiliy of PUBLIC target method, visibility will be upgraded.
-[21:59:25] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
-[21:59:25] [modloading-worker-0/INFO] [xa.co.HudMod/]: Registering common data for channel xaerominimap:main!
-[21:59:25] [modloading-worker-0/INFO] [xa.co.HudMod/]: Loading primary common config for channel xaerominimap:main!
-[21:59:25] [modloading-worker-0/INFO] [xa.co.HudMod/]: Loading server config profiles for channel xaerominimap:main!
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.animal.AnimalScaredAttack
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.animal.AnimalsPanic
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.animal.BeeHiveNavigation
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.animal.NotTemptedAnimals
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.animal.StayNearDismount
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.blaze.BlazeAttack
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.bugs.silverfish.mergewithstone.SilverfishMergeWithStone
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.bugs.silverfish.wakeupfriends.SilverfishWakeUpFriends
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.creeper.DisableFallingSwelling
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.creeper.TNTLike
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.creeper.launch.CreeperLaunch
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.creeper.swell.CreeperSwell
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.drowned.BetterDrownedSwimUp
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.drowned.DrownedAttackDuringDay
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.drowned.SunResistantDrowned
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.drowned.drowningtargets.DrowningTargets
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.enderman.LookAngerCone
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.ghast.GhastShooting
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.illager.RavagerFeature
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.illager.shoot.PillagerShoot
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.AirSteal
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.BetterLeapAtTargetGoal
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.BitingMobs
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.FireImmuneTicks
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.FleeTarget
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.HealedBySnowballs
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.ItemDisruption
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Jump
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Leaders
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.MeleeAttacking
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.OpenDoors
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.PanicOnFire
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Pathfinding
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.RandomStroll
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Shielding
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Spawning
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Swimmers
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.WettingAttacks
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.anticheese.VehicleAntiCheese
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.avoidexplosion.AvoidExplosions
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.blindnessaffected.ActualBlindness
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.breakanger.BreakAnger
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.climbing.Climbing
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.customtargeting.CustomTargeting
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.fallingshockwave.FallingShockwave
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.fisher.FisherMobs
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.lunge.LungeAtTarget
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.miner.MinerMobs
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.parkour.Parkour
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.patrol.Patrol
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.pearler.PearlerMobs
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.pickandthrow.PickUpAndThrow
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.riding.Riding
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.sprint.Sprint
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.targeting.Targeting
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.teleportanticheese.TeleportAntiCheese
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.teleporttotarget.TeleportToTarget
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.webthrower.WebThrower
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.phantom.GrabbingPhantoms
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.shulker.ShulkerArmor
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.shulker.ShulkerBullets
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.shulker.shulkerattack.ShulkerAttack
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.skeleton.SkeletonFleeTarget
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.skeleton.WitherSkeletons
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.skeleton.shoot.SkeletonShoot
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.slime.MagmaCubeSurfSpeed
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.slime.SlimeAttackFix
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.slime.SlimeJumpDelay
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.slime.SlimeSize
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.snowgolem.SnowGolemsDamagingSnowballs
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.snowgolem.SnowGolemsFreezingSnowballs
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.snowgolem.SnowballsInvulnerabilityFrames
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.spider.StuckFix
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.villager.VillagerAlertProtectors
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.villager.VillagerAttacking
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.villager.VillagerEatToHeal
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.villager.VillagerGolemRepair
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.warden.WardenDarknessRange
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.warden.WardenListenRange
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.warden.WardenSonicBoomRange
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.witch.ThirstyWitches
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.witch.alliedmonsters.AlliedMonsters
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.witch.darkart.DarkArt
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.witch.throwing.WitchPotionThrowing
-[21:59:26] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.MPRDataPack
-[21:59:27] [modloading-worker-0/INFO] [co.ag.ag.AgriCraft/]: Intializing API for agricraft
-[21:59:31] [modloading-sync-worker/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Configuration LoadedConfig[config=SynchronizedConfig{DataHolder:{common=SynchronizedConfig{DataHolder:{dispenseGuidebook=true}}, radiation=SynchronizedConfig{DataHolder:{backgroundRadiationDissipation=1.0, iodineResistanceThreshold=300.0, iodineRadreduction=0.8, radiationSystemEnabled=true, oresEmitRadiation=true, oreRadiationEmitRate=20}}, compatibility=SynchronizedConfig{DataHolder:{allowExternalPowerSources=false}}}}, path=/home/runner/work/_temp/testworld-gwcity/config/voltaic-common.toml, modConfig=net.neoforged.fml.config.ModConfig@65c4af60] is not correct. Correcting
-[21:59:31] [modloading-sync-worker/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key radiation.iodineRadreduction was corrected from 0.8 to its default, 1.0. 
-[21:59:31] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading XaeroLib common 1/2!
-[21:59:31] [modloading-worker-0/INFO] [me.co.Mekanism/]: Version 10.7.19 initializing...
-[21:59:31] [modloading-worker-0/INFO] [me.co.Mekanism/]: Initialized HolidayManager.
-[21:59:31] [modloading-worker-0/INFO] [me.co.Mekanism/]: Fake player readout: UUID = 46e82cd0-d480-3d48-800a-77431ede078e, name = [Mekanism]
-[21:59:31] [modloading-worker-0/INFO] [me.co.Mekanism/]: Mod loaded.
-[21:59:31] [modloading-worker-0/INFO] [me.co.Mekanism/]: Loaded 'Mekanism: Generators' module.
-[21:59:31] [modloading-worker-0/INFO] [de.al.ho.co.ExcavatorLock/]: Excavator lock active
-[21:59:31] [modloading-worker-0/INFO] [me.co.Mekanism/]: Loaded 'Mekanism: Tools' module.
-[21:59:31] [Immersive Engineering Contributors Thread/INFO] [immersiveengineering/]: Attempting to download special revolvers from GitHub
-[21:59:32] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [cucumber] Starting version check at https://api.blakesmods.com/v2/mods/cucumber/1.21/updates
-[21:59:32] [modloading-worker-0/INFO] [co.sk.wo.ex.pl.PlatformManager/]: Got request to register class com.sk89q.worldedit.neoforge.NeoForgePlatform with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@117026ca]
-[21:59:32] [modloading-worker-0/INFO] [co.sk.wo.ne.NeoForgeWorldEdit/]: WorldEdit for NeoForge (version 7.3.8+6939-7d32b45) is loaded
-[21:59:32] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [cucumber] Found status: UP_TO_DATE Current: 8.0.16 Target: null
-[21:59:32] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [ironjetpacks] Starting version check at https://api.blakesmods.com/v2/mods/ironjetpacks/1.21/updates
-[21:59:32] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [ironjetpacks] Found status: UP_TO_DATE Current: 8.0.12 Target: null
-[21:59:32] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [clumps] Starting version check at https://updates.blamejared.com/get?n=clumps&gv=1.21.1&ml=neoforge
-[21:59:33] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [clumps] Found status: BETA Current: 19.0.0.1 Target: 19.0.0.1
-[21:59:33] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [immersiveengineering] Starting version check at https://raw.githubusercontent.com/BluSunrize/ImmersiveEngineering/1.21.1/changelog.json
-[21:59:33] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [immersiveengineering] Found status: AHEAD Current: 12.4.2-194 Target: null
-[21:59:33] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Starting version check at https://api.modrinth.com/updates/create/forge_updates.json?neoforge=only
-[21:59:33] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Found status: OUTDATED Current: 6.0.10 Target: 6.0.10+mc1.21.1
-[21:59:33] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [agricraft] Starting version check at https://raw.githubusercontent.com/Vivoxti/AgriCraft-ReReloaded/1.21.1/version.json
-[21:59:33] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [agricraft] Found status: OUTDATED Current: 4.0.30 Target: 4.0.31
-[21:59:33] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [securitycraft] Starting version check at https://www.github.com/Geforce132/SecurityCraft/raw/master/Updates/Forge.json
-[21:59:33] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [securitycraft] Found status: UP_TO_DATE Current: 1.10.2.1 Target: null
-[21:59:33] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [atlaslib] Starting version check at https://raw.githubusercontent.com/SmileycorpMC/Atlas-Lib/1.21/update.json
-[21:59:33] [NeoForge Version Check/WARN] [ne.ne.fm.VersionChecker/]: Failed to process update information
+[22:05:27] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[22:05:27] [main/WARN] [mixin/]: Static binding violation: PRIVATE @Overwrite method decoratedId in modernfix-modernfix.mixins.json:perf.tag_id_caching.TagOrElementLocationMixin from mod modernfix cannot reduce visibiliy of PUBLIC target method, visibility will be upgraded.
+[22:05:28] [main/INFO] [minecraft/Bootstrap]: ModernFix reached bootstrap stage (7.037 s after launch)
+[22:05:30] [main/WARN] [mixin/]: Static binding violation: PRIVATE @Overwrite method getTemperature in modernfix-modernfix.mixins.json:perf.remove_biome_temperature_cache.BiomeMixin from mod modernfix cannot reduce visibiliy of PUBLIC target method, visibility will be upgraded.
+[22:05:30] [main/WARN] [mixin/]: Method overwrite conflict for getTemperature in modernfix-modernfix.mixins.json:perf.remove_biome_temperature_cache.BiomeMixin from mod modernfix, previously written by net.caffeinemc.mods.lithium.mixin.world.temperature_cache.BiomeMixin. Skipping method.
+[22:05:32] [main/INFO] [minecraft/Bootstrap]: Vanilla bootstrap took 4459 milliseconds
+[22:05:33] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Registering common data for channel xaerolib:main!
+[22:05:33] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading primary common config for channel xaerolib:main!
+[22:05:33] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading server config profiles for channel xaerolib:main!
+[22:05:33] [modloading-worker-0/INFO] [Satako/]: Platform hooks - NeoForgePlatformHooks
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.Enchantability
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.Fixes
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.InCombat
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.KnockbackMultiplier
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.MobDetectionRange
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.NbtTags
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.NoInvincibilityFrames
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.OffGroundMiningSpeed
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.PlayerAttributes
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.PushResistance
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.TimeStopNoPlayerOnline
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.Wetness
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.betterfallingblocks.BetterFallingBlocks
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.items.ItemComponentsFeature
+[22:05:33] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.insanelib.module.base.items.ItemTooltips
+[22:05:33] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Registering common data for channel xaeroworldmap:main!
+[22:05:33] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Loading primary common config for channel xaeroworldmap:main!
+[22:05:33] [modloading-worker-0/INFO] [xa.ma.WorldMap/]: Loading server config profiles for channel xaeroworldmap:main!
+[22:05:33] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[22:05:34] [modloading-worker-0/INFO] [KubeJS/]: Loading vanilla registries...
+[22:05:34] [modloading-worker-0/INFO] [KubeJS/]: Looking for KubeJS plugins...
+[22:05:34] [modloading-worker-0/INFO] [KubeJS/]: Found plugin source kubejs
+[22:05:34] [modloading-worker-0/WARN] [KubeJS/]: Plugin dev.latvian.mods.kubejs.plugin.builtin.BuiltinKubeJSClientPlugin does not load on server side, skipping
+[22:05:34] [modloading-worker-0/INFO] [KubeJS/]: Done in 15.56 ms
+[22:05:34] [modloading-worker-0/INFO] [KubeJS Startup/]: startup_scripts:main.js#2: Hello, World! (Loaded startup example script)
+[22:05:34] [modloading-worker-0/INFO] [KubeJS Startup/]: Loaded script startup_scripts:main.js in 0.046 s
+[22:05:34] [modloading-worker-0/INFO] [KubeJS Startup/]: Loaded 1/1 KubeJS startup scripts in 0.366 s with 0 errors and 0 warnings
+[22:05:34] [modloading-worker-0/INFO] [KubeJS Startup/]: Validated 28 files in kubejs/data/ in 4ms
+[22:05:35] [modloading-worker-0/WARN] [mixin/]: Static binding violation: PRIVATE @Overwrite method elementOrTag in modernfix-modernfix.mixins.json:perf.tag_id_caching.TagEntryMixin from mod modernfix cannot reduce visibiliy of PUBLIC target method, visibility will be upgraded.
+[22:05:35] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[22:05:35] [modloading-worker-0/INFO] [xa.co.HudMod/]: Registering common data for channel xaerominimap:main!
+[22:05:35] [modloading-worker-0/INFO] [xa.co.HudMod/]: Loading primary common config for channel xaerominimap:main!
+[22:05:35] [modloading-worker-0/INFO] [xa.co.HudMod/]: Loading server config profiles for channel xaerominimap:main!
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.animal.AnimalScaredAttack
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.animal.AnimalsPanic
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.animal.BeeHiveNavigation
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.animal.NotTemptedAnimals
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.animal.StayNearDismount
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.blaze.BlazeAttack
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.bugs.silverfish.mergewithstone.SilverfishMergeWithStone
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.bugs.silverfish.wakeupfriends.SilverfishWakeUpFriends
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.creeper.DisableFallingSwelling
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.creeper.TNTLike
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.creeper.launch.CreeperLaunch
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.creeper.swell.CreeperSwell
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.drowned.BetterDrownedSwimUp
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.drowned.DrownedAttackDuringDay
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.drowned.SunResistantDrowned
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.drowned.drowningtargets.DrowningTargets
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.enderman.LookAngerCone
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.ghast.GhastShooting
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.illager.RavagerFeature
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.illager.shoot.PillagerShoot
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.AirSteal
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.BetterLeapAtTargetGoal
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.BitingMobs
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.FireImmuneTicks
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.FleeTarget
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.HealedBySnowballs
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.ItemDisruption
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Jump
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Leaders
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.MeleeAttacking
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.OpenDoors
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.PanicOnFire
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Pathfinding
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.RandomStroll
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Shielding
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Spawning
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.Swimmers
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.WettingAttacks
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.anticheese.VehicleAntiCheese
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.avoidexplosion.AvoidExplosions
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.blindnessaffected.ActualBlindness
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.breakanger.BreakAnger
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.climbing.Climbing
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.customtargeting.CustomTargeting
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.fallingshockwave.FallingShockwave
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.fisher.FisherMobs
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.lunge.LungeAtTarget
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.miner.MinerMobs
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.parkour.Parkour
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.patrol.Patrol
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.pearler.PearlerMobs
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.pickandthrow.PickUpAndThrow
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.riding.Riding
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.sprint.Sprint
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.targeting.Targeting
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.teleportanticheese.TeleportAntiCheese
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.teleporttotarget.TeleportToTarget
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.webthrower.WebThrower
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.phantom.GrabbingPhantoms
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.shulker.ShulkerArmor
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.shulker.ShulkerBullets
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.shulker.shulkerattack.ShulkerAttack
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.skeleton.SkeletonFleeTarget
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.skeleton.WitherSkeletons
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.skeleton.shoot.SkeletonShoot
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.slime.MagmaCubeSurfSpeed
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.slime.SlimeAttackFix
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.slime.SlimeJumpDelay
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.slime.SlimeSize
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.snowgolem.SnowGolemsDamagingSnowballs
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.snowgolem.SnowGolemsFreezingSnowballs
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.snowgolem.SnowballsInvulnerabilityFrames
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.spider.StuckFix
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.villager.VillagerAlertProtectors
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.villager.VillagerAttacking
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.villager.VillagerEatToHeal
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.villager.VillagerGolemRepair
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.warden.WardenDarknessRange
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.warden.WardenListenRange
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.warden.WardenSonicBoomRange
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.witch.ThirstyWitches
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.witch.alliedmonsters.AlliedMonsters
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.witch.darkart.DarkArt
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (SERVER) InsaneLib Feature class insane96mcp.enhancedai.module.witch.throwing.WitchPotionThrowing
+[22:05:35] [modloading-worker-0/INFO] [in.in.InsaneLib/]: Found (COMMON) InsaneLib Feature class insane96mcp.enhancedai.module.mobs.MPRDataPack
+[22:05:36] [modloading-worker-0/INFO] [co.ag.ag.AgriCraft/]: Intializing API for agricraft
+[22:05:39] [modloading-sync-worker/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Configuration LoadedConfig[config=SynchronizedConfig{DataHolder:{common=SynchronizedConfig{DataHolder:{dispenseGuidebook=true}}, radiation=SynchronizedConfig{DataHolder:{backgroundRadiationDissipation=1.0, iodineResistanceThreshold=300.0, iodineRadreduction=0.8, radiationSystemEnabled=true, oresEmitRadiation=true, oreRadiationEmitRate=20}}, compatibility=SynchronizedConfig{DataHolder:{allowExternalPowerSources=false}}}}, path=/home/runner/work/_temp/testworld-gwcity/config/voltaic-common.toml, modConfig=net.neoforged.fml.config.ModConfig@766f45b0] is not correct. Correcting
+[22:05:39] [modloading-sync-worker/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key radiation.iodineRadreduction was corrected from 0.8 to its default, 1.0. 
+[22:05:39] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading XaeroLib common 1/2!
+[22:05:39] [modloading-worker-0/INFO] [me.co.Mekanism/]: Version 10.7.19 initializing...
+[22:05:39] [modloading-worker-0/INFO] [me.co.Mekanism/]: Initialized HolidayManager.
+[22:05:40] [modloading-worker-0/INFO] [de.al.ho.co.ExcavatorLock/]: Excavator lock active
+[22:05:40] [modloading-worker-0/INFO] [me.co.Mekanism/]: Fake player readout: UUID = 46e82cd0-d480-3d48-800a-77431ede078e, name = [Mekanism]
+[22:05:40] [modloading-worker-0/INFO] [me.co.Mekanism/]: Mod loaded.
+[22:05:40] [modloading-worker-0/INFO] [me.co.Mekanism/]: Loaded 'Mekanism: Generators' module.
+[22:05:40] [Immersive Engineering Contributors Thread/INFO] [immersiveengineering/]: Attempting to download special revolvers from GitHub
+[22:05:40] [modloading-worker-0/INFO] [me.co.Mekanism/]: Loaded 'Mekanism: Tools' module.
+[22:05:40] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [cucumber] Starting version check at https://api.blakesmods.com/v2/mods/cucumber/1.21/updates
+[22:05:40] [modloading-worker-0/INFO] [co.sk.wo.ex.pl.PlatformManager/]: Got request to register class com.sk89q.worldedit.neoforge.NeoForgePlatform with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@29d7eb79]
+[22:05:40] [modloading-worker-0/INFO] [co.sk.wo.ne.NeoForgeWorldEdit/]: WorldEdit for NeoForge (version 7.3.8+6939-7d32b45) is loaded
+[22:05:40] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [cucumber] Found status: UP_TO_DATE Current: 8.0.16 Target: null
+[22:05:40] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [ironjetpacks] Starting version check at https://api.blakesmods.com/v2/mods/ironjetpacks/1.21/updates
+[22:05:40] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [ironjetpacks] Found status: UP_TO_DATE Current: 8.0.12 Target: null
+[22:05:40] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [clumps] Starting version check at https://updates.blamejared.com/get?n=clumps&gv=1.21.1&ml=neoforge
+[22:05:41] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [clumps] Found status: BETA Current: 19.0.0.1 Target: 19.0.0.1
+[22:05:41] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [immersiveengineering] Starting version check at https://raw.githubusercontent.com/BluSunrize/ImmersiveEngineering/1.21.1/changelog.json
+[22:05:41] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [immersiveengineering] Found status: AHEAD Current: 12.4.2-194 Target: null
+[22:05:41] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Starting version check at https://api.modrinth.com/updates/create/forge_updates.json?neoforge=only
+[22:05:41] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Found status: OUTDATED Current: 6.0.10 Target: 6.0.10+mc1.21.1
+[22:05:41] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [agricraft] Starting version check at https://raw.githubusercontent.com/Vivoxti/AgriCraft-ReReloaded/1.21.1/version.json
+[22:05:41] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [agricraft] Found status: OUTDATED Current: 4.0.30 Target: 4.0.31
+[22:05:41] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [securitycraft] Starting version check at https://www.github.com/Geforce132/SecurityCraft/raw/master/Updates/Forge.json
+[22:05:41] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [securitycraft] Found status: UP_TO_DATE Current: 1.10.2.1 Target: null
+[22:05:41] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [atlaslib] Starting version check at https://raw.githubusercontent.com/SmileycorpMC/Atlas-Lib/1.21/update.json
+[22:05:41] [NeoForge Version Check/WARN] [ne.ne.fm.VersionChecker/]: Failed to process update information
 com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: Unterminated object at line 7 column 3 path $.
 	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1241) ~[gson-2.10.1.jar%2383!/:?] {}
 	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1137) ~[gson-2.10.1.jar%2383!/:?] {}
@@ -229,172 +231,170 @@ Caused by: com.google.gson.stream.MalformedJsonException: Unterminated object at
 	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.MapTypeAdapterFactory$Adapter.read(MapTypeAdapterFactory.java:144) ~[gson-2.10.1.jar%2383!/:?] {}
 	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227) ~[gson-2.10.1.jar%2383!/:?] {}
 	... 6 more
-[21:59:35] [modloading-worker-0/INFO] [ba.Ballistix/]: Ballistix: prepared 10 explosion shapes in 3675 ms
-[21:59:35] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:shoot_cool_down for minecraft:living_entity
-[21:59:35] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:melee_cool_down for minecraft:living_entity
-[21:59:35] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:reload_state for minecraft:living_entity
-[21:59:35] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:aiming_progress for minecraft:living_entity
-[21:59:35] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:draw_cool_down for minecraft:living_entity
-[21:59:35] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_aiming for minecraft:living_entity
-[21:59:35] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:sprint_time for minecraft:living_entity
-[21:59:35] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_bolting for minecraft:living_entity
-[21:59:35] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:throwable_using for minecraft:living_entity
-[21:59:35] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading XaeroLib server 1/2!
-[21:59:35] [modloading-worker-0/INFO] [xa.ma.se.WorldMapServer/]: Loading Xaero's World Map - Stage 1/2 (Server)
-[21:59:35] [modloading-worker-0/INFO] [xa.mi.XaeroMinimap/]: Loading Xaero's Minimap - Stage 1/2 (Server)
-[21:59:35] [modloading-sync-worker/INFO] [xa.li.XaeroLib/]: Loading XaeroLib common 2/2!
-[21:59:35] [modloading-sync-worker/INFO] [xa.li.XaeroLib/]: Loading XaeroLib server 2/2!
-[21:59:35] [modloading-sync-worker/INFO] [xa.ma.se.WorldMapServer/]: Loading Xaero's World Map - Stage 2/2 (Server)
-[21:59:35] [modloading-sync-worker/INFO] [xa.mi.XaeroMinimap/]: Loading Xaero's Minimap - Stage 2/2 (Server)
-[21:59:35] [modloading-worker-0/INFO] [co.mr.cr.CreateAddition/]: Create Crafts & Additions Initialized!
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from com.supermartijn642.tesseract.integration.TesseractJadePlugin
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from mekanism.common.integration.lookingat.jade.MekanismJadePlugin
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from dev.aleksey.hordes.compat.jade.BlockHpJadePlugin
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from blusunrize.immersiveengineering.common.util.compat.jade.IEWailaPlugin
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.vanilla.VanillaPlugin
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.universal.UniversalPlugin
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.debug.DebugPlugin
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.core.CorePlugin
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.access.AccessibilityPlugin
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from appeng.integration.modules.jade.JadeModule
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from com.agricraft.agricraft.compat.starfield.StarfieldJadePlugin
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from com.agricraft.agricraft.compat.jade.AgriCraftJadePlugin
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from net.geforcemods.securitycraft.compat.hudmods.JadeDataProvider
-[21:59:35] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from dev.manny.createmobgrinding.compat.jade.JadePlugin
-[21:59:36] [modloading-sync-worker/INFO] [CorgiLib/]: Initializing network...
-[21:59:36] [modloading-sync-worker/INFO] [CorgiLib/]: Initialized network!
-[21:59:36] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
-[21:59:36] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/_temp/testworld-gwcity/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23180!/assets/.mcassetsroot' uses unexpected schema
-[21:59:36] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/_temp/testworld-gwcity/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23180!/data/.mcassetsroot' uses unexpected schema
-[21:59:36] [main/INFO] [co.si.cr.Create/]: Created 255 recipes which will be injected into the game
-[21:59:36] [main/INFO] [co.si.cr.Create/]: Created 21 tags which will be injected into the game
-[21:59:36] [main/INFO] [tacz/]: Exporting resource pack /assets/tacz/custom/tacz_default_gun to /home/runner/work/_temp/testworld-gwcity/tacz/tacz_default_gun
-[21:59:37] [main/INFO] [tacz/GunPackFinder]: Start scanning for gun packs in /home/runner/work/_temp/testworld-gwcity/tacz
-[21:59:37] [main/INFO] [tacz/GunPackFinder]: - aa_horde_gunpack, Main namespace: tacz
-[21:59:37] [main/INFO] [tacz/GunPackFinder]: - tacz_default_gun, Main namespace: tacz
-[21:59:37] [main/INFO] [tacz/GunPackFinder]: Found 2 possible gunpack(s) and added them to resource set.
-[21:59:37] [main/INFO] [minecraft/MinecraftServer]: Found new data pack file/test_world, loading it automatically
-[21:59:37] [main/INFO] [minecraft/MinecraftServer]: Found new data pack tacz_resources, loading it automatically
-[21:59:37] [main/INFO] [minecraft/MinecraftServer]: Found new data pack create:dynamic_data, loading it automatically
-[21:59:37] [main/INFO] [minecraft/MinecraftServer]: Found new data pack builtin/agricraft_datapacks_farmersdelight, loading it automatically
-[21:59:37] [main/INFO] [minecraft/MinecraftServer]: Found new data pack builtin/agricraft_datapacks_immersiveengineering, loading it automatically
-[21:59:37] [main/INFO] [KubeJS Server/]: Loaded script server_scripts:ammo_types.js in 0.007 s
-[21:59:37] [main/INFO] [KubeJS Server/]: Loaded script server_scripts:ballistix_warheads.js in 0.001 s
-[21:59:37] [main/INFO] [KubeJS Server/]: Loaded script server_scripts:hordes.js in 0.0 s
-[21:59:37] [main/INFO] [KubeJS Server/]: Loaded script server_scripts:meds.js in 0.001 s
-[21:59:37] [main/INFO] [KubeJS Server/]: Loaded script server_scripts:balance.js in 0.026 s
-[21:59:37] [main/INFO] [KubeJS Server/]: Loaded 5/5 KubeJS server scripts in 0.054 s with 0 errors and 0 warnings
-[21:59:37] [main/INFO] [minecraft/Main]: No existing world data, creating new world
-[21:59:37] [main/INFO] [in.in.InsaneLib/]: Loaded 0 loot pool injections
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.SpawnExtraGridTestTools for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.InscriberTestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.PatternProviderLockModePlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.ChannelTests for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.PatternProviderPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.InvalidPatternTestPlot for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.AnnihilationPlaneTests for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.CraftingTerminalTestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.ExternalEnergyTestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.GuidebookPlot for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.QnbTestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.ItemP2PTestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.TestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.AutoCraftingTestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.SpatialTestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.CrystalResonanceGeneratorTestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.SubnetPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.InterfaceTestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.P2PTestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [AE2:C/]: Scanning class appeng.server.testplots.MemoryCardTestPlots for plots
-[21:59:38] [Worker-Main-2/INFO] [co.sk.wo.ex.pl.PlatformCommandManager/]: Registering commands with com.sk89q.worldedit.neoforge.NeoForgePlatform
-[21:59:39] [main/INFO] [KubeJS Server/]: Processing recipes...
-[21:59:39] [main/INFO] [KubeJS Server/]: Initializing recipe event...
-[21:59:40] [main/INFO] [KubeJS Server/]: Found 9,901 recipes (skipped 1,279) in 461.3 ms
-[21:59:40] [main/INFO] [KubeJS Server/]: server_scripts:ammo_types.js#21: ammo magazines: 5 of 5 default recipes replaced
-[21:59:40] [main/INFO] [KubeJS Server/]: server_scripts:balance.js#160: balance: 143 recipes set, 117 default recipes replaced
-[21:59:40] [main/INFO] [KubeJS Server/]: Posted recipe events in 543 ms
-[21:59:41] [main/INFO] [KubeJS Server/]: KubeJS modifications to recipe manager finished in 25.77 ms
-[21:59:41] [main/INFO] [Iron Jetpacks/]: Loaded 14 jetpack type(s) in 1 ms
-[21:59:41] [main/INFO] [Cucumber Library/]: Registered 52 recipes in 7 ms
-[21:59:41] [main/INFO] [minecraft/RecipeManager]: Loaded 9922 recipes
-[21:59:41] [main/INFO] [KubeJS Server/]: Added 148 recipes, removed 179 recipes, modified 3 recipes, with 0 failed recipes taking 1.240 s in total
-[21:59:41] [main/INFO] [minecraft/AdvancementTree]: Loaded 5107 advancements
-[21:59:41] [main/INFO] [tacz/]: Prepared gun pack sync: 210215 bytes -> 27983 compressed bytes, 1 part(s)
-[21:59:41] [main/INFO] [in.in.InsaneLib/]: Reloading InsaneLib JsonFeature Json
-[21:59:41] [main/INFO] [in.in.InsaneLib/]: Loaded 0 item component definitions
-[21:59:41] [main/INFO] [in.in.InsaneLib/]: ItemComponents: applied components to 0 items
-[21:59:41] [main/INFO] [Cucumber Library/]: Loaded cucumber-tags.json in 0 ms
-[21:59:41] [main/WARN] [ModernFix/]: Initial datapack load took 5.455 s
-[21:59:41] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
-[21:59:41] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
-[21:59:41] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: CREATIVE
-[21:59:41] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
-[21:59:42] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25599
-[21:59:42] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
-[21:59:42] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[21:59:42] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
-[21:59:42] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[21:59:42] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
-[21:59:42] [Server thread/WARN] [ne.ne.fm.co.ConfigTracker/CONFIG]: Configuration file /home/runner/work/_temp/testworld-gwcity/config/triage-server.toml is not correct. Correcting
-[21:59:42] [Server thread/INFO] [de.ft.mo.ft.FTBUltimine/]: Agricraft detected, registered Agricraft crop harvest handler
-[21:59:42] [Server thread/INFO] [co.cl.tr.TriageMod/]: Clinic added to 5 of 5 village house pools
-[21:59:42] [Server thread/INFO] [ne.be.lo.WeaponRegistry/]: Encoded Weapon Attribute registry size (with package overhead): 3543 bytes (in 1 string chunks with the size of 10000)
-[21:59:42] [Server thread/INFO] [spark/]: Starting background profiler...
-[21:59:43] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
-[21:59:43] [Server thread/INFO] [STDOUT/]: [com.supermartijn642.tesseract.manager.TesseractTracker:loadReferences:219]: Loaded 0 tesseract references!
-[21:59:43] [Server thread/WARN] [mixin/]: Method overwrite conflict for removeIf in modernfix-modernfix.mixins.json:bugfix.paper_chunk_patches.SortedArraySetMixin from mod modernfix, previously written by net.caffeinemc.mods.lithium.mixin.collections.chunk_tickets.SortedArraySetMixin. Skipping method.
-[21:59:44] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
-[21:59:44] [Server thread/INFO] [KubeJS Server/]: Server resource reload complete!
-[21:59:44] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
-[21:59:44] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
-[21:59:44] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 564 ms
-[21:59:44] [Server thread/INFO] [minecraft/DedicatedServer]: Done (2.489s)! For help, type "help"
-[21:59:44] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
-[21:59:44] [Server thread/INFO] [xa.ma.WorldMap/]: Registered synced player tracker system: ftb_teams
-[21:59:44] [Server thread/INFO] [xa.hu.mi.MinimapLogs/]: Registered synced player tracker system: ftb_teams
-[21:59:44] [Server thread/INFO] [FTB Quests/]: Loading quests from /home/runner/work/_temp/testworld-gwcity/config/ftbquests/quests
-[21:59:44] [Server thread/INFO] [FTB Quests/]: loaded translation tables for 1 language(s)
-[21:59:44] [Server thread/INFO] [FTB Quests/]: Loaded 1 chapter groups, 8 chapters, 56 quests, 0 reward tables
-[21:59:47] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorleggings, missing knowledge for {1 electrodynamics:compositearmorleggings=1.0}
-[21:59:47] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 ironjetpacks:jetpack, missing knowledge for {1 ironjetpacks:jetpack=1.0}
-[21:59:47] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorchestplate, missing knowledge for {1 electrodynamics:compositearmorchestplate=1.0}
-[21:59:47] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 mekanism:free_runners_armored, missing knowledge for {1 mekanism:free_runners=1.0}
-[21:59:47] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorhelmet, missing knowledge for {1 electrodynamics:nightvisiongoggles=1.0, 1 electrodynamics:compositearmorhelmet=1.0}
-[21:59:47] [Server thread/INFO] [immersiveengineering/]: Finished recipe profiler for Arc Recycling, took 208 milliseconds
-[21:59:47] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorchestplate, missing knowledge for {1 electrodynamics:compositearmorchestplate=1.0}
-[21:59:47] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorhelmet, missing knowledge for {1 electrodynamics:nightvisiongoggles=1.0, 1 electrodynamics:compositearmorhelmet=1.0}
-[21:59:47] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorleggings, missing knowledge for {1 electrodynamics:compositearmorleggings=1.0}
-[21:59:47] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 mekanism:free_runners_armored, missing knowledge for {1 mekanism:free_runners=1.0}
-[21:59:47] [Server thread/INFO] [immersiveengineering/]: Finished recipe profiler for Arc Recycling, took 62 milliseconds
-[21:59:47] [Server thread/WARN] [ModernFix/]: Dedicated server took 38.427 seconds to load
-[21:59:47] [Server thread/INFO] [minecraft/MinecraftServer]: Pack 'file/test_world' is already enabled!
-[21:59:48] [Server thread/INFO] [minecraft/MinecraftServer]: Running function test_world:setup
-[21:59:48] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] gw-setup-done
-[21:59:52] [Server thread/INFO] [minecraft/MinecraftServer]: The nearest alekseyshordes:city is at [-1712, ~, -1360] (2186 blocks away)
-[21:59:52] [Server thread/INFO] [minecraft/LocateCommand]: Locating element alekseyshordes:city took 698 ms
-[21:59:54] [Server thread/INFO] [minecraft/MinecraftServer]: Modified storage test_world:gw
-[21:59:57] [Server thread/INFO] [minecraft/MinecraftServer]: Modified storage test_world:gw
-[22:00:00] [Server thread/INFO] [minecraft/MinecraftServer]: Modified storage test_world:gw
-[22:00:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving the game (this may take a moment!)
-[22:00:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[22:00:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[22:00:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[22:00:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mining): All chunks are saved
-[22:00:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (spatial_storage): All chunks are saved
-[22:00:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-[22:00:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saved the game
-[22:00:26] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping the server
-[22:00:26] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[22:00:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[22:00:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[22:00:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[22:00:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[22:00:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[22:00:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/alekseyshordes:mining
-[22:00:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ae2:spatial_storage
-[22:00:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[22:00:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[22:00:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[22:00:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mining): All chunks are saved
-[22:00:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (spatial_storage): All chunks are saved
-[22:00:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[22:05:43] [modloading-worker-0/INFO] [ba.Ballistix/]: Ballistix: prepared 10 explosion shapes in 3124 ms
+[22:05:43] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:shoot_cool_down for minecraft:living_entity
+[22:05:43] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:melee_cool_down for minecraft:living_entity
+[22:05:43] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:reload_state for minecraft:living_entity
+[22:05:43] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:aiming_progress for minecraft:living_entity
+[22:05:43] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:draw_cool_down for minecraft:living_entity
+[22:05:43] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_aiming for minecraft:living_entity
+[22:05:43] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:sprint_time for minecraft:living_entity
+[22:05:43] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_bolting for minecraft:living_entity
+[22:05:43] [modloading-sync-worker/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:throwable_using for minecraft:living_entity
+[22:05:43] [modloading-worker-0/INFO] [xa.li.XaeroLib/]: Loading XaeroLib server 1/2!
+[22:05:43] [modloading-worker-0/INFO] [xa.ma.se.WorldMapServer/]: Loading Xaero's World Map - Stage 1/2 (Server)
+[22:05:43] [modloading-worker-0/INFO] [xa.mi.XaeroMinimap/]: Loading Xaero's Minimap - Stage 1/2 (Server)
+[22:05:43] [modloading-sync-worker/INFO] [xa.li.XaeroLib/]: Loading XaeroLib common 2/2!
+[22:05:43] [modloading-sync-worker/INFO] [xa.li.XaeroLib/]: Loading XaeroLib server 2/2!
+[22:05:43] [modloading-sync-worker/INFO] [xa.ma.se.WorldMapServer/]: Loading Xaero's World Map - Stage 2/2 (Server)
+[22:05:43] [modloading-sync-worker/INFO] [xa.mi.XaeroMinimap/]: Loading Xaero's Minimap - Stage 2/2 (Server)
+[22:05:43] [modloading-worker-0/INFO] [co.mr.cr.CreateAddition/]: Create Crafts & Additions Initialized!
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from com.supermartijn642.tesseract.integration.TesseractJadePlugin
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from mekanism.common.integration.lookingat.jade.MekanismJadePlugin
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from dev.aleksey.hordes.compat.jade.BlockHpJadePlugin
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from blusunrize.immersiveengineering.common.util.compat.jade.IEWailaPlugin
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.vanilla.VanillaPlugin
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.universal.UniversalPlugin
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.debug.DebugPlugin
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.core.CorePlugin
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.access.AccessibilityPlugin
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from appeng.integration.modules.jade.JadeModule
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from com.agricraft.agricraft.compat.starfield.StarfieldJadePlugin
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from com.agricraft.agricraft.compat.jade.AgriCraftJadePlugin
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from net.geforcemods.securitycraft.compat.hudmods.JadeDataProvider
+[22:05:43] [modloading-worker-0/INFO] [sn.ja.Jade/]: Start loading plugin from dev.manny.createmobgrinding.compat.jade.JadePlugin
+[22:05:43] [modloading-sync-worker/INFO] [CorgiLib/]: Initializing network...
+[22:05:43] [modloading-sync-worker/INFO] [CorgiLib/]: Initialized network!
+[22:05:43] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[22:05:43] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/_temp/testworld-gwcity/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23180!/assets/.mcassetsroot' uses unexpected schema
+[22:05:43] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/_temp/testworld-gwcity/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23180!/data/.mcassetsroot' uses unexpected schema
+[22:05:43] [main/INFO] [co.si.cr.Create/]: Created 255 recipes which will be injected into the game
+[22:05:43] [main/INFO] [co.si.cr.Create/]: Created 21 tags which will be injected into the game
+[22:05:43] [main/INFO] [tacz/]: Exporting resource pack /assets/tacz/custom/tacz_default_gun to /home/runner/work/_temp/testworld-gwcity/tacz/tacz_default_gun
+[22:05:44] [main/INFO] [tacz/GunPackFinder]: Start scanning for gun packs in /home/runner/work/_temp/testworld-gwcity/tacz
+[22:05:44] [main/INFO] [tacz/GunPackFinder]: - aa_horde_gunpack, Main namespace: tacz
+[22:05:44] [main/INFO] [tacz/GunPackFinder]: - tacz_default_gun, Main namespace: tacz
+[22:05:44] [main/INFO] [tacz/GunPackFinder]: Found 2 possible gunpack(s) and added them to resource set.
+[22:05:44] [main/INFO] [minecraft/MinecraftServer]: Found new data pack file/test_world, loading it automatically
+[22:05:44] [main/INFO] [minecraft/MinecraftServer]: Found new data pack tacz_resources, loading it automatically
+[22:05:44] [main/INFO] [minecraft/MinecraftServer]: Found new data pack create:dynamic_data, loading it automatically
+[22:05:44] [main/INFO] [minecraft/MinecraftServer]: Found new data pack builtin/agricraft_datapacks_farmersdelight, loading it automatically
+[22:05:44] [main/INFO] [minecraft/MinecraftServer]: Found new data pack builtin/agricraft_datapacks_immersiveengineering, loading it automatically
+[22:05:44] [main/INFO] [KubeJS Server/]: Loaded script server_scripts:ammo_types.js in 0.008 s
+[22:05:44] [main/INFO] [KubeJS Server/]: Loaded script server_scripts:ballistix_warheads.js in 0.0 s
+[22:05:44] [main/INFO] [KubeJS Server/]: Loaded script server_scripts:hordes.js in 0.0 s
+[22:05:44] [main/INFO] [KubeJS Server/]: Loaded script server_scripts:meds.js in 0.0 s
+[22:05:44] [main/INFO] [KubeJS Server/]: Loaded script server_scripts:balance.js in 0.025 s
+[22:05:44] [main/INFO] [KubeJS Server/]: Loaded 5/5 KubeJS server scripts in 0.057 s with 0 errors and 0 warnings
+[22:05:45] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[22:05:45] [main/INFO] [in.in.InsaneLib/]: Loaded 0 loot pool injections
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.SpawnExtraGridTestTools for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.InscriberTestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.PatternProviderLockModePlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.ChannelTests for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.PatternProviderPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.InvalidPatternTestPlot for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.AnnihilationPlaneTests for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.CraftingTerminalTestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.ExternalEnergyTestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.GuidebookPlot for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.QnbTestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.ItemP2PTestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.TestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.AutoCraftingTestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.SpatialTestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.CrystalResonanceGeneratorTestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.SubnetPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.InterfaceTestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.P2PTestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [AE2:C/]: Scanning class appeng.server.testplots.MemoryCardTestPlots for plots
+[22:05:45] [Worker-Main-3/INFO] [co.sk.wo.ex.pl.PlatformCommandManager/]: Registering commands with com.sk89q.worldedit.neoforge.NeoForgePlatform
+[22:05:46] [main/INFO] [KubeJS Server/]: Processing recipes...
+[22:05:46] [main/INFO] [KubeJS Server/]: Initializing recipe event...
+[22:05:47] [main/INFO] [KubeJS Server/]: Found 9,901 recipes (skipped 1,279) in 453.2 ms
+[22:05:47] [main/INFO] [KubeJS Server/]: server_scripts:ammo_types.js#21: ammo magazines: 5 of 5 default recipes replaced
+[22:05:47] [main/INFO] [KubeJS Server/]: server_scripts:balance.js#160: balance: 143 recipes set, 117 default recipes replaced
+[22:05:48] [main/INFO] [KubeJS Server/]: Posted recipe events in 583 ms
+[22:05:48] [main/INFO] [KubeJS Server/]: KubeJS modifications to recipe manager finished in 14.14 ms
+[22:05:48] [main/INFO] [Iron Jetpacks/]: Loaded 14 jetpack type(s) in 1 ms
+[22:05:48] [main/INFO] [Cucumber Library/]: Registered 52 recipes in 6 ms
+[22:05:48] [main/INFO] [minecraft/RecipeManager]: Loaded 9922 recipes
+[22:05:48] [main/INFO] [KubeJS Server/]: Added 148 recipes, removed 179 recipes, modified 3 recipes, with 0 failed recipes taking 1.286 s in total
+[22:05:48] [main/INFO] [minecraft/AdvancementTree]: Loaded 5107 advancements
+[22:05:48] [main/INFO] [in.in.InsaneLib/]: Reloading InsaneLib JsonFeature Json
+[22:05:48] [main/INFO] [in.in.InsaneLib/]: Loaded 0 item component definitions
+[22:05:48] [main/INFO] [tacz/]: Prepared gun pack sync: 210215 bytes -> 27983 compressed bytes, 1 part(s)
+[22:05:48] [main/INFO] [in.in.InsaneLib/]: ItemComponents: applied components to 0 items
+[22:05:48] [main/INFO] [Cucumber Library/]: Loaded cucumber-tags.json in 0 ms
+[22:05:48] [main/WARN] [ModernFix/]: Initial datapack load took 4.977 s
+[22:05:48] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[22:05:48] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[22:05:48] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: CREATIVE
+[22:05:48] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[22:05:49] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25599
+[22:05:49] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[22:05:49] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[22:05:49] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[22:05:49] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[22:05:49] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[22:05:49] [Server thread/WARN] [ne.ne.fm.co.ConfigTracker/CONFIG]: Configuration file /home/runner/work/_temp/testworld-gwcity/config/triage-server.toml is not correct. Correcting
+[22:05:49] [Server thread/INFO] [de.ft.mo.ft.FTBUltimine/]: Agricraft detected, registered Agricraft crop harvest handler
+[22:05:49] [Server thread/INFO] [co.cl.tr.TriageMod/]: Clinic added to 5 of 5 village house pools
+[22:05:49] [Server thread/INFO] [ne.be.lo.WeaponRegistry/]: Encoded Weapon Attribute registry size (with package overhead): 3543 bytes (in 1 string chunks with the size of 10000)
+[22:05:49] [Server thread/INFO] [spark/]: Starting background profiler...
+[22:05:49] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[22:05:50] [Server thread/INFO] [STDOUT/]: [com.supermartijn642.tesseract.manager.TesseractTracker:loadReferences:219]: Loaded 0 tesseract references!
+[22:05:50] [Server thread/WARN] [mixin/]: Method overwrite conflict for removeIf in modernfix-modernfix.mixins.json:bugfix.paper_chunk_patches.SortedArraySetMixin from mod modernfix, previously written by net.caffeinemc.mods.lithium.mixin.collections.chunk_tickets.SortedArraySetMixin. Skipping method.
+[22:05:50] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[22:05:50] [Server thread/INFO] [KubeJS Server/]: Server resource reload complete!
+[22:05:50] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[22:05:51] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 463 ms
+[22:05:51] [Server thread/INFO] [minecraft/DedicatedServer]: Done (1.947s)! For help, type "help"
+[22:05:51] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[22:05:51] [Server thread/INFO] [xa.ma.WorldMap/]: Registered synced player tracker system: ftb_teams
+[22:05:51] [Server thread/INFO] [xa.hu.mi.MinimapLogs/]: Registered synced player tracker system: ftb_teams
+[22:05:51] [Server thread/INFO] [FTB Quests/]: Loading quests from /home/runner/work/_temp/testworld-gwcity/config/ftbquests/quests
+[22:05:51] [Server thread/INFO] [FTB Quests/]: loaded translation tables for 1 language(s)
+[22:05:51] [Server thread/INFO] [FTB Quests/]: Loaded 1 chapter groups, 8 chapters, 56 quests, 0 reward tables
+[22:05:53] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 mekanism:free_runners_armored, missing knowledge for {1 mekanism:free_runners=1.0}
+[22:05:53] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorhelmet, missing knowledge for {1 electrodynamics:compositearmorhelmet=1.0, 1 electrodynamics:nightvisiongoggles=1.0}
+[22:05:53] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorchestplate, missing knowledge for {1 electrodynamics:compositearmorchestplate=1.0}
+[22:05:53] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorleggings, missing knowledge for {1 electrodynamics:compositearmorleggings=1.0}
+[22:05:53] [Server thread/INFO] [immersiveengineering/]: Finished recipe profiler for Arc Recycling, took 237 milliseconds
+[22:05:53] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorleggings, missing knowledge for {1 electrodynamics:compositearmorleggings=1.0}
+[22:05:53] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 mekanism:free_runners_armored, missing knowledge for {1 mekanism:free_runners=1.0}
+[22:05:53] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorhelmet, missing knowledge for {1 electrodynamics:nightvisiongoggles=1.0, 1 electrodynamics:compositearmorhelmet=1.0}
+[22:05:53] [Server thread/INFO] [immersiveengineering/]: Couldn't fully analyze 1 electrodynamics:combatarmorchestplate, missing knowledge for {1 electrodynamics:compositearmorchestplate=1.0}
+[22:05:53] [Server thread/INFO] [immersiveengineering/]: Finished recipe profiler for Arc Recycling, took 38 milliseconds
+[22:05:53] [Server thread/WARN] [ModernFix/]: Dedicated server took 32.269 seconds to load
+[22:05:53] [Server thread/INFO] [minecraft/MinecraftServer]: Pack 'file/test_world' is already enabled!
+[22:05:54] [Server thread/INFO] [minecraft/MinecraftServer]: Running function test_world:setup
+[22:05:54] [Server thread/INFO] [minecraft/MinecraftServer]: [Not Secure] [Server] gw-setup-done
+[22:05:58] [Server thread/INFO] [minecraft/MinecraftServer]: The nearest alekseyshordes:den_skyscraper is at [-2224, ~, -1744] (2826 blocks away)
+[22:05:58] [Server thread/INFO] [minecraft/LocateCommand]: Locating element alekseyshordes:den_skyscraper took 395 ms
+[22:06:00] [Server thread/INFO] [minecraft/MinecraftServer]: Modified storage test_world:gw
+[22:06:03] [Server thread/INFO] [minecraft/MinecraftServer]: Modified storage test_world:gw
+[22:06:06] [Server thread/INFO] [minecraft/MinecraftServer]: Modified storage test_world:gw
+[22:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: Saving the game (this may take a moment!)
+[22:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[22:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[22:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[22:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mining): All chunks are saved
+[22:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (spatial_storage): All chunks are saved
+[22:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[22:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: Saved the game
+[22:06:32] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping the server
+[22:06:32] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[22:06:32] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[22:06:32] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[22:06:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[22:06:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[22:06:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[22:06:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/alekseyshordes:mining
+[22:06:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ae2:spatial_storage
+[22:06:33] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[22:06:33] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[22:06:33] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[22:06:33] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mining): All chunks are saved
+[22:06:33] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (spatial_storage): All chunks are saved
+[22:06:33] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
