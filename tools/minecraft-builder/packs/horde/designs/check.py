@@ -15,6 +15,7 @@ class Broken(Exception):
     pass
 
 
+WARNINGS = {}                       # file name -> quality warnings
 LINES, SOURCE = {}, [None]          # block -> line of the design file that first placed it
 _set = townkit.Grid.set
 
@@ -90,6 +91,40 @@ def problems(g, reg, plot, crates, cond):
     return out
 
 
+def quality(g):
+    """Weaknesses that can be measured on the looted building. Warnings only; see "Quality rules" in KIT.md."""
+    nm = townkit.nm
+    solid = lambda p: p in g.cells and nm(g.cells[p]) != 'air'
+    part = lambda *roles: [p for p, r in g.role.items() if r in roles and solid(p)]
+    walls, roof, top = part('wall'), [p[1] for p in part('roof')], part('wall', 'roof', 'trim')
+    if not walls: return ['there are no walls: build a real building with shell()']
+    out, mid = [], lambda values, f: sorted(values)[int(f * (len(values) - 1))]
+    xs, zs = [p[0] for p in walls], [p[2] for p in walls]
+    x0, x1, z0, z1 = mid(xs, .02), mid(xs, .98), mid(zs, .02), mid(zs, .98)
+    def ceiling(x0r, y, z0r, x1r, z1r):
+        x, z = (x0r + x1r) // 2, (z0r + z1r) // 2
+        return next((h for h in range(y + 2, y + 16) if solid((x, h, z))), y + 3)
+    eave = max((ceiling(*r) for r in g.rooms), default=4)        # height of the highest ceiling
+    height = max(p[1] for p in top)
+    if eave <= 5 and height < 16: out.append(f'the building is low ({height} high): use two storeys, or one with h=5 or more, or add a tower')
+    if roof and max(roof) - eave > eave: out.append('the roof is much taller than the walls: use pitch=1, a hip or flat roof, two smaller roofs, or taller walls')
+    sides = [[(x, y, z1 + 1) for x in range(x0, x1 + 1) for y in range(2, eave)], [(x, y, z0 - 1) for x in range(x0, x1 + 1) for y in range(2, eave)],
+             [(x0 - 1, y, z) for z in range(z0, z1 + 1) for y in range(2, eave)], [(x1 + 1, y, z) for z in range(z0, z1 + 1) for y in range(2, eave)]]
+    relief = [sum(map(solid, side)) / max(1, len(side)) for side in sides]
+    if sum(relief) < .25:
+        flat = ', '.join(n for n, r in zip(('south (front)', 'north', 'west', 'east'), relief) if r < .05)
+        out.append(f'the walls are flat ({flat or "all sides"}): add piers, a band or cornice one block proud, sills, heads, a porch or a bay')
+    materials = {}
+    for p in part('wall', 'trim'): materials[nm(g.cells[p])] = materials.get(nm(g.cells[p]), 0) + 1
+    if sum(n >= 12 for n in materials.values()) < 5: out.append('too few materials on the walls: use a base course, a mix() main wall and a contrasting trim')
+    for x0r, y, z0r, x1r, z1r in g.rooms:
+        used = sum(solid((x, y, z)) or solid((x, y + 1, z)) for x in range(x0r, x1r + 1) for z in range(z0r, z1r + 1))
+        if used < .2 * (x1r - x0r + 1) * (z1r - z0r + 1): out.append(f'room ({x0r}, {y}, {z0r}, {x1r}, {z1r}) is nearly empty: furnish it')
+    ground = [nm(b) for p, b in g.cells.items() if p[1] == 0]
+    if ground and max(map(ground.count, set(ground))) > .7 * len(ground): out.append('the ground is mostly one block: add paths, paving, beds, a driveway')
+    return out
+
+
 def check_design(name, fn, path, a, reg, items):
     """Returns {problem: [conditions]}."""
     wrong = {}
@@ -107,6 +142,8 @@ def check_design(name, fn, path, a, reg, items):
         print(name, cond, f'FAILED: {"; ".join(first)}' if bad else f'ok (seed {seed}, {len(g.rooms)} rooms)')
         for p in (first if bad else []): wrong.setdefault(p, []).append(cond)
         if g is None: continue
+        if cond == 'looted' and not bad:
+            for w in quality(g): WARNINGS.setdefault(path.name, []).append(f'{name}: {w}')
         try:
             if a.out and not bad: export_nbt.export(to_grid(g.template(), f'{name}_{cond}'), a.out, reg)
             if cond in ('looted', 'collapsed'): items.append((f'{name} {cond}' + ('  FAILED' if bad else ''), to_grid(g.template(), name)))
@@ -145,6 +182,9 @@ def main():
     for file, lines in failed.items():
         print(f'\n--- paste into Gemini for {file} ---\nYour file {file} failed. Fix these and send the whole file again:')
         for line in lines: print('-', line)
+    for file, lines in WARNINGS.items():
+        print(f'\n--- quality warnings for {file} (it works, but looks weak) ---')
+        for line in lines: print('- WARNING', line)
     print('\nFAILED' if failed or not passed else '\nPASSED')
     sys.exit(bool(failed or not passed))
 
