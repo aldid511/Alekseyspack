@@ -32,7 +32,7 @@
 	]
 	"chapter.7381EFEDF247055C.title": "3. Brass (H2)"
 	"quest.06B9BBAC94E88AD4.quest_desc": [
-		"A gun does 50% more damage for each tier it is above the mob you hit."
+		"A gun does 25% more damage for each tier it is above the mob you hit."
 		""
 		"Hollow point magazines hit bare zombies harder but do badly against armor. Craft them at the gun smith table."
 	]
@@ -114,7 +114,7 @@
 	]
 	"quest.34E573B6C4880866.title": "Mixer"
 	"quest.36915E412387D3BC.quest_desc": [
-		"Cotton makes bandages. A zombie bite can infect you, so carry a cure before you go looting."
+		"Cotton makes bandages. From day 4 a zombie bite can infect you, so carry a cure when you go looting: garlic, yarrow and a glass bottle make herbal antibiotics, which work in the first five minutes."
 	]
 	"quest.36915E412387D3BC.title": "Patch yourself up"
 	"quest.36A30E45EE5F73BA.quest_desc": [
@@ -127,6 +127,8 @@
 		"Zombies do not spawn on their own where block light is 5 or more, by day or by night."
 		""
 		"They do not burn in daylight, so an unlit yard stays dangerous at noon."
+		""
+		"Shooting is loud. Zombies come from 64 blocks away to look, and a long firefight draws a whole herd."
 	]
 	"quest.37102E9920AAE1D0.title": "Keep the lights on"
 	"quest.3895D0DDB403152F.quest_desc": [
