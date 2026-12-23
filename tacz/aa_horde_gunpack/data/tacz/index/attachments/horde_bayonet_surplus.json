@@ -1,0 +1,8 @@
+{
+  "name": "attachment.alekseyshordes.horde_bayonet_surplus.name",
+  "tooltip": "attachment.alekseyshordes.horde_bayonet_surplus.tooltip",
+  "display": "tacz:horde_bayonet_surplus_display",
+  "data": "tacz:horde_bayonet_surplus_data",
+  "type": "muzzle",
+  "sort": 21
+}

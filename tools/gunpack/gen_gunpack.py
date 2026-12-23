@@ -10,6 +10,9 @@ guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.j
     pierce is the total number of zombies one bullet can hit: 1 stops in the first, 3 passes through two into a third.
   * FMJ magazines: one more zombie, and FMJ_AP of the remaining armor ignored (TaCZ's own FMJ only adds pierce
     to guns that already have 3 or more).
+  * Ranked bayonets (BAYONETS): loot only (no recipe, handed out by CrateLoot.java), fixed stats. They reuse TaCZ's
+    own models and icons by reference. Names and tooltips are in the mod's lang file, because a lang file in this
+    pack could hide TaCZ's.
   * Headshots: H4+ guns get head_shot_multiplier of at least HEAD_HEAVY; shotguns at least HEAD_SHOTGUN.
 
 Usage: python3 tools/gunpack/gen_gunpack.py <tacz_default_gun_dir> <out_dir>
@@ -140,6 +143,54 @@ def load_tiers():
             for m in re.finditer(r'Map\.entry\("tacz:([a-z0-9_]+)",\s*(\d)\)', src)}
 
 
+# Loot-only bayonets: id -> (TaCZ look it borrows, damage, reach bonus, arc degrees, knockback). M9 is 6, 6H3 is 5.
+BAYONETS = {
+    "horde_bayonet_rusted": ("bayonet_6h3", 7, 2.0, 45, 0.4),
+    "horde_bayonet_surplus": ("bayonet_6h3", 10, 2.0, 45, 0.5),
+    "horde_bayonet_tempered": ("bayonet_m9", 14, 2.25, 50, 0.6),
+    "horde_bayonet_warden": ("bayonet_m9", 22, 2.5, 60, 0.8),
+}
+# Guns that take the ranked bayonets: the tags TaCZ's AR and AK families use, plus the two pump shotguns so the
+# early ranks have a gun to go on.
+BAYONET_TAGS = ["bayonet_ar", "bayonet_ak"]
+BAYONET_SHOTGUNS = ["m870", "m1897"]
+
+
+def read_json5(path):
+    with open(path, encoding="utf-8") as f:
+        return json.loads(strip_json5(f.read()))
+
+
+def write_json(path, value):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(value, f, indent=2)
+        f.write("\n")
+
+
+def write_bayonets(src, out):
+    data = os.path.join(out, "data", "tacz")
+    for sort, (name, (look, damage, reach, arc, knockback)) in enumerate(BAYONETS.items(), 20):
+        write_json(os.path.join(data, "data", "attachments", name + "_data.json"), {
+            "weight": 0.34, "ads": {"addend": 0.03},
+            "melee": {"distance": reach, "range_angle": arc, "damage": damage, "knockback": knockback, "prep": 0.1}})
+        write_json(os.path.join(data, "index", "attachments", name + ".json"), {
+            "name": f"attachment.alekseyshordes.{name}.name", "tooltip": f"attachment.alekseyshordes.{name}.tooltip",
+            "display": f"tacz:{name}_display", "data": f"tacz:{name}_data", "type": "muzzle", "sort": sort})
+        write_json(os.path.join(out, "assets", "tacz", "display", "attachments", name + "_display.json"), {
+            "slot": f"tacz:attachment/slot/{look}", "model": f"tacz:attachment/{look}_geo",
+            "texture": f"tacz:attachment/uv/{look}", "show_muzzle": True,
+            "sounds": {"install": "tacz:attachments/bayonet_install",
+                       "uninstall": "tacz:attachments/bayonet_uninstall"}})
+    # Tag files keep TaCZ's own entries, so they are right whether TaCZ merges the two packs' files or takes ours.
+    ids = ["tacz:" + name for name in BAYONETS]
+    tags = BAYONET_TAGS + ["allow_attachments/" + gun for gun in BAYONET_SHOTGUNS]
+    for tag in tags:
+        rel = os.path.join("tacz_tags", "attachments", tag + ".json")
+        stock = read_json5(os.path.join(src, "..", "..", rel))
+        write_json(os.path.join(data, rel), stock + ids)
+
+
 def penetration(gun_id, ammo):
     """(pierce, armor_ignore) of a gun from its caliber and real muzzle velocity."""
     mass, dia, ap_factor = CALIBERS[ammo]
@@ -220,7 +271,8 @@ def main():
         json.dump({"namespace": "tacz",
                    "dependencies": {"minecraft": "[1.21.1]"}}, f, indent=2)
         f.write("\n")
-    print(f"wrote {count} gun overrides to {out}")
+    write_bayonets(src, out)
+    print(f"wrote {count} gun overrides and {len(BAYONETS)} bayonets to {out}")
 
 
 if __name__ == "__main__":
