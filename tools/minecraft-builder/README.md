@@ -67,3 +67,6 @@ Aleksey's choice after comparing nine versions of one building (2026-12-23):
 - **Sonnet, high effort:** ordinary buildings.
 
 Try a variation of an existing design first (seed, condition, size). It costs far fewer tokens than a new design.
+
+For several new designs, give one agent all the briefs at once, so it reads the kit only once. Note the measured tokens per design.
+For city buildings, keep the look of the current downtown.
