@@ -78,7 +78,7 @@ def tipped(k, deg=1):
     out = Kit(k.name + '_side', 1); out.rng = k.rng
     for (x, y, z), b in k.cells.items():
         d = dict(b[1]); n = bid(b)
-        if n.endswith('_slab'): b = B(n.replace('_slab', '') if False else 'polished_blackstone' if 'blackstone' in n else 'polished_andesite' if 'andesite' in n else 'smooth_stone')
+        if n.endswith('_slab'): b = B('polished_blackstone' if 'blackstone' in n else 'polished_andesite' if 'andesite' in n else 'smooth_stone')
         elif 'trapdoor' in n or 'button' in n or 'stairs' in n or n.endswith('_wall') or n == 'iron_bars': continue
         elif d.get('axis') == 'y': b = B(n, axis='x')
         out.set(y - 4, x + 3, z, b)
@@ -96,9 +96,8 @@ def train_wreck():
             if e < 7: g.set(x, 0, z, B('gravel') if e < 4.5 else g.pick([B('coarse_dirt'), B('gravel'), B('grass_block')]))
         torn = -6 < x < 34
         for z in range(-2, 3):
-            if x % 2 == 0 and not (torn and r.random() < .6): g.set(x, 0, z, B('stripped_dark_oak_log', axis='z') if False else B('dark_oak_planks'))
+            if x % 2 == 0 and not (torn and r.random() < .6): g.set(x, 0, z, B('dark_oak_planks'))
         if not (torn and r.random() < .75): g.set(x, 1, 0, B('rail', shape='east_west', waterlogged='false'))
-    g.pave(-8, -22, 34, 22, YARD, SOIL, edge=1, s=6, cut=.5) if False else None
     for x in range(-12, 40):                                 # ploughed ground where the cars slid
         for z in range(-20, 21):
             if abs(z) > 5 and math.hypot((x - 14) / 26, z / 18) + (g.noise(x, 0, z, 5) - .5) * .5 < 1: g.set(x, 0, z, g.pick([B('coarse_dirt')] * 3 + [B('dirt')]) if g.noise(x, 3, z, 5) > .42 else B('grass_block'))
@@ -113,10 +112,9 @@ def train_wreck():
         for x in (-2, 2): fl.set(x, 1, z, B('black_concrete')) if abs(z) in (4, 5) else None
     g.paste(fl, 19, 0, 5, 1)
     for i, (x, z, a) in enumerate([(16, 10, 'x'), (18, 12, 'x'), (22, 9, 'x'), (14, 13, 'x'), (24, 12, 'z'), (27, 9, 'z')]):
-        for k in range(7): g.set(x + (k if a == 'x' else 0), 1, z + (k if a == 'z' else 0), B('quartz_pillar', axis=a) if False else B('stripped_pale_oak_log', axis=a) if False else B('basalt', axis=a))
+        for k in range(7): g.set(x + (k if a == 'x' else 0), 1, z + (k if a == 'z' else 0), B('basalt', axis=a))
     # locomotive nose down off the bank, on its smashed barricade
     g.paste(loco(), 30, -1, -6, 3)
-    g.fill(34, 1, -8, 41, 1, -3, B('gravel'), only_air=True) if False else None
     for i, (x, z) in enumerate([(43, -10), (44, -4), (42, 1), (37, 3)]): g.paste(car(['white', 'red', 'gray', 'black'][i], .85, 30 + i), x, 0, z, i)
     g.rubble(41, 1, -6, 4, [B('iron_block'), B('gray_concrete'), B('polished_deepslate'), B('gravel')], 2, .6)
     # fire around the engine and the white tank
@@ -163,7 +161,7 @@ def warehouse():
             if k == 11 or (x == x1):
                 for yy in range(H + 1, y): g.set(x, yy, z, B('light_blue_stained_glass') if not edge and z % 4 and r.random() < .75 else B('light_gray_concrete') if edge or z % 4 == 0 else AIR)
     for x in range(x0 + 12, x1, 12):                           # columns
-        for z in range(z0 + 7, z1 - 2, 8): g.fill(x, 2, z, x, H, z, B('yellow_concrete') if False else B('polished_deepslate')); g.fill(x, 2, z, x, 3, z, B('yellow_concrete'))
+        for z in range(z0 + 7, z1 - 2, 8): g.fill(x, 2, z, x, H, z, B('polished_deepslate')); g.fill(x, 2, z, x, 3, z, B('yellow_concrete'))
     # docks on the south side: five doors with a sill, two trailers backed in
     for i, x in enumerate(range(-21, 5, 6)):
         g.fill(x, 2, z1, x + 3, 5, z1, AIR); st = i in (1, 3)
@@ -174,7 +172,7 @@ def warehouse():
         g.fill(x - 1, 6, z1, x + 4, 6, z1, B('yellow_concrete')); g.set(x + 1, 7, z1, B('black_concrete')); 
     g.paste(semi(2, 'orange', 'white', .12), -14, 0, 20, 0); g.paste(semi(3, 'green', 'light_gray', .35), -2, 0, 20, 0)
     # sign and customer door
-    g.fill(4, 8, z1 + 1, 24, 14, z1 + 1, BL); g.text(8, 9, z1 + 1, 'DEPOT', B('yellow_concrete')) if False else g.text(5, 9, z1 + 1, 'CARGO', WH)
+    g.fill(4, 8, z1 + 1, 24, 14, z1 + 1, BL); g.text(5, 9, z1 + 1, 'CARGO', WH)
     for x in (13, 14): g.fill(x, 1, z1, x, 3, z1, AIR); g.set(x, 0, z1, B('smooth_stone')); g.stair(x, 1, z1 - 1, 'polished_andesite', 'north') 
     for x in (13, 14): g.fill(x, 2, z1 - 1, x, 4, z1 - 1, AIR); g.fill(x, 2, z1, x, 4, z1, AIR)
     # racks: rows along z, four levels

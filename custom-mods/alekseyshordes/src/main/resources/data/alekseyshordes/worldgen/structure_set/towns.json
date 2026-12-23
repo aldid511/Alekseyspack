@@ -15,8 +15,8 @@
   ],
   "placement": {
     "type": "alekseyshordes:den_spread",
-    "spacing": 40,
-    "separation": 20,
+    "spacing": 28,
+    "separation": 15,
     "salt": 64210983,
     "min_distance": 250,
     "avoid": [
