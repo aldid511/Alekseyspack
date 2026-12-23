@@ -242,6 +242,9 @@ public final class Abilities {
 
     /** The burst: block damage in 3 blocks (defense blocks take a big hit), poison for living things, then it is gone. */
     static void burst(BlightedZombie z, ServerLevel level) {
+        // Horde bloaters hit harder every week after the third: +10% each, at most double.
+        int week = z.getPersistentData().getInt(dev.aleksey.hordes.director.HordeDirector.WEEK_KEY);
+        double scale = 1.0 + Math.min(1.0, 0.10 * Math.max(0, week - 3));
         BlockPos p = z.blockPosition();
         level.playSound(null, p, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
                 net.minecraft.sounds.SoundSource.HOSTILE, 1.5f, 0.9f);
@@ -250,8 +253,8 @@ public final class Abilities {
         level.sendParticles(ParticleTypes.POOF, z.getX(), z.getY() + 1, z.getZ(), 30, 1.2, 0.8, 1.2, 0.05);
         level.sendParticles(ParticleTypes.ITEM_SLIME, z.getX(), z.getY() + 1, z.getZ(), 40, 1.5, 0.8, 1.5, 0.1);
         for (BlockPos q : BlockPos.betweenClosed(p.offset(-3, -1, -3), p.offset(3, 3, 3))) {
-            if (level.getBlockEntity(q) instanceof DefenseBlockEntity be) be.damage(150);
-            else BlockDamage.splash(level, q.immutable(), 80f);
+            if (level.getBlockEntity(q) instanceof DefenseBlockEntity be) be.damage((int) Math.round(150 * scale));
+            else BlockDamage.splash(level, q.immutable(), (float) (80 * scale));
         }
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, z.getBoundingBox().inflate(4))) {
             if (e == z || e instanceof BlightedZombie) continue;
@@ -307,7 +310,7 @@ public final class Abilities {
         BlockPos feet = BlockPos.containing(z.getX() + dir.x * 1.2, z.getY(), z.getZ() + dir.z * 1.2);
         boolean dug = false;
         for (BlockPos q : new BlockPos[] {feet, feet.above()}) {
-            if (!level.getBlockState(q).getCollisionShape(level, q).isEmpty()) { BlockDamage.hit(level, q, 45f); dug = true; }
+            if (!level.getBlockState(q).getCollisionShape(level, q).isEmpty()) { BlockDamage.hit(level, q, z.getTags().contains(dev.aleksey.hordes.director.HordeUnits.DRILLER) ? 120f : 45f); dug = true; }
         }
         if (dug) z.play("dig");
     }

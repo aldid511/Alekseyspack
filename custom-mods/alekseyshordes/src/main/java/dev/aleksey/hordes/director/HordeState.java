@@ -1,5 +1,9 @@
 package dev.aleksey.hordes.director;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -22,6 +26,26 @@ public class HordeState extends SavedData {
     /** Night day for which the warning was already sent, -1 for none. */
     public long warnedFor = -1;
     public boolean enabled = true;
+    /** Mobs still to spawn this night, per team key (owner or player uuid). Saved, so quitting mid-night skips nothing. */
+    public final Map<UUID, Integer> queue = new LinkedHashMap<>();
+    /** True once this night's first horde mob spawned (a night is only won after that). */
+    public boolean spawned = false;
+    /** Game time this night started. */
+    public long nightStart = 0;
+    /** For the dawn report: horde mobs killed per team, and damage taken per team and defense block kind. */
+    public final Map<UUID, Integer> kills = new LinkedHashMap<>();
+    public final Map<UUID, Map<String, Integer>> damage = new LinkedHashMap<>();
+    /** Game time of the first director pass after loading; not saved. Horde mobs in chunks still loading are not counted yet. */
+    public transient long loadedAt = -1;
+
+    /** Clears the per-night data. */
+    public void resetNight() {
+        queue.clear();
+        kills.clear();
+        damage.clear();
+        spawned = false;
+        setDirty();
+    }
 
     public static HordeState get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
@@ -36,6 +60,17 @@ public class HordeState extends SavedData {
         tag.putBoolean("Night", night);
         tag.putLong("WarnedFor", warnedFor);
         tag.putBoolean("Enabled", enabled);
+        tag.putBoolean("Spawned", spawned);
+        tag.putLong("NightStart", nightStart);
+        tag.put("Queue", counts(queue));
+        tag.put("Kills", counts(kills));
+        CompoundTag dmg = new CompoundTag();
+        damage.forEach((team, byKind) -> {
+            CompoundTag t = new CompoundTag();
+            byKind.forEach(t::putInt);
+            dmg.put(team.toString(), t);
+        });
+        tag.put("Damage", dmg);
         return tag;
     }
 
@@ -46,6 +81,29 @@ public class HordeState extends SavedData {
         s.night = tag.getBoolean("Night");
         s.warnedFor = tag.contains("WarnedFor") ? tag.getLong("WarnedFor") : -1;
         s.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
+        s.spawned = tag.getBoolean("Spawned");
+        s.nightStart = tag.getLong("NightStart");
+        read(tag.getCompound("Queue"), s.queue);
+        read(tag.getCompound("Kills"), s.kills);
+        CompoundTag dmg = tag.getCompound("Damage");
+        for (String key : dmg.getAllKeys()) {
+            CompoundTag t = dmg.getCompound(key);
+            Map<String, Integer> byKind = new TreeMap<>();
+            for (String kind : t.getAllKeys()) byKind.put(kind, t.getInt(kind));
+            try { s.damage.put(UUID.fromString(key), byKind); } catch (IllegalArgumentException ignored) {}
+        }
         return s;
+    }
+
+    private static CompoundTag counts(Map<UUID, Integer> map) {
+        CompoundTag t = new CompoundTag();
+        map.forEach((id, n) -> t.putInt(id.toString(), n));
+        return t;
+    }
+
+    private static void read(CompoundTag t, Map<UUID, Integer> into) {
+        for (String key : t.getAllKeys()) {
+            try { into.put(UUID.fromString(key), t.getInt(key)); } catch (IllegalArgumentException ignored) {}
+        }
     }
 }
