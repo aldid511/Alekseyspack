@@ -62,21 +62,6 @@ def count(rc, selector, where=''):
     return int(m[1]) if m else 0
 
 
-def describe(jar_name, data, classes):
-    """Prints a mod's data file names, the first such file, and the public API of some classes, so our code can match them."""
-    for jar in glob.glob('mods/*.jar'):
-        if not re.search(jar_name, jar):
-            continue
-        with zipfile.ZipFile(jar) as z:
-            files = [n for n in z.namelist() if data and re.fullmatch(data, n) and n.endswith('.json')]
-            if files:
-                print(jar, files, '\n', z.read(files[0]).decode())
-            found = [n[:-6].replace('/', '.') for n in z.namelist() if n.endswith('.class') and re.fullmatch(classes, n[:-6])]
-        print(jar, found[:80])
-        if found:
-            print(subprocess.run(['javap', '-public', '-cp', jar, *found[:25]], capture_output=True, text=True).stdout[:9000], flush=True)
-
-
 def main():
     print('== block and item ids with "turret" in the mod jars')
     for jar in sorted(glob.glob('mods/*.jar')):
@@ -89,7 +74,6 @@ def main():
         if re.search(r'ballistix|tacz-?turrets|turrets-?fences|iron-?jetpacks|triage', jar.lower()):
             with zipfile.ZipFile(jar) as z:
                 print(jar, sorted({m[1] for n in z.namelist() if (m := re.fullmatch(r'assets/[^/]+/models/item/(.*)\.json', n))})[:250])
-    describe('[Ee]nhanced.?[Cc]elestials', r'data/enhancedcelestials/.*/super_blood_moon\.json', r'none')
     log = open('console.log', 'w')
     srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
     start = time.time()
@@ -199,7 +183,7 @@ def compat(rc):
     time.sleep(3)
     after = rc('enhancedcelestials lunarForecast')
     check('the blood moon rises on horde night', 'lood' in night, night)
-    check('no other blood moon is forecast', 'lood' not in after.replace('Super Blood', ''), after)
+    check('no other blood moon is forecast', 'lood' not in after, after)
 
 
 def mining(rc):
