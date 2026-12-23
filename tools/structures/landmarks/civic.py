@@ -306,7 +306,7 @@ def prison():
         g.fill(8, 1, z, 8, 3, z, B('spruce_fence')); g.fill(12, 1, z, 12, 3, z, B('spruce_fence'))
         for x in (9, 10, 11): g.set(x, 3, z, B('chain', axis='x')); g.set(x, 2, z, B(r.choice(['white', 'orange', 'light_blue', 'gray']) + '_wool')) if r.random() < .7 else None
     for i in range(5): x = 30; z = 23 + i * 2; g.set(x, 1, z, B('spruce_fence')); g.set(x + 1, 0, z, B('coarse_dirt')); g.set(x + 2, 0, z, B('coarse_dirt'))
-    g.paste(bus(6, 'light_gray', .3, 14), -9, 0, 29, 1); g.paste(army_truck(9, wreck=.3), 7, 0, 6, 0); g.paste(car('green', .1, 4, 'pickup'), -1, 0, 18, 2); g.paste(car('gray', .6, 14), 20, 0, 40, 3)
+    g.paste(bus(6, 'light_gray', .3, 14), -9, 0, 29, 1); g.paste(army_truck(9, wreck=.3), 7, 0, 6, 0); g.set(7, 3, 6, AIR); g.paste(car('green', .1, 4, 'pickup'), -1, 0, 18, 2); g.paste(car('gray', .6, 14), 20, 0, 40, 3)
     guard_x = [(-8, 6), (-6, 6)]
     g.paste(army_tent(6, 8, 'brown', torn=.12), -2, 0, 2, 0); g.set(2, 1, 6, B('campfire', lit='false', signal_fire='false', facing='north', waterlogged='false')); g.crate(-2, 1, -2, 'medical'); g.crate(28, 1, 22, 'utility')
     lamp_post(g, -33, 29, 'east', 9); lamp_post(g, 33, 0, 'west', 9); lamp_post(g, -33, 0, 'east', 9, broken=True)
