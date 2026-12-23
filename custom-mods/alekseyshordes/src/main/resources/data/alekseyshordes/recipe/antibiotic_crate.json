@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "alekseyshordes:crate_shell"
+  },
+  "loops": 20,
+  "results": [
+    {
+      "id": "alekseyshordes:antibiotic_crate",
+      "count": 1
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "triage:antibiotics"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "alekseyshordes:unfinished_med"
+  }
+}

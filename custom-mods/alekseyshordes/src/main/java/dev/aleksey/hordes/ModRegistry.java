@@ -145,6 +145,7 @@ public final class ModRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.aleksey.hordes.field.FieldHospitalEntity>> FIELD_HOSPITAL_BE =
             BLOCK_ENTITIES.register("field_hospital", () -> BlockEntityType.Builder.of(dev.aleksey.hordes.field.FieldHospitalEntity::new, FIELD_HOSPITAL.get()).build(null));
     public static final DeferredItem<net.minecraft.world.item.Item> CRATE_SHELL = ITEMS.registerSimpleItem("crate_shell", new net.minecraft.world.item.Item.Properties());
+    public static final DeferredItem<net.minecraft.world.item.Item> ALLOY_CRATE_SHELL = ITEMS.registerSimpleItem("alloy_crate_shell", new net.minecraft.world.item.Item.Properties());
 
     /** Tab 2: kits and the armor each tier equips. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> KIT_TAB = TABS.register("kits",
@@ -157,6 +158,8 @@ public final class ModRegistry {
                         out.accept(PANACEA.get());
                         out.accept(FIELD_HOSPITAL_ITEM.get());
                         out.accept(CRATE_SHELL.get());
+                        out.accept(ALLOY_CRATE_SHELL.get());
+                        dev.aleksey.hordes.field.MedCrate.ITEMS.values().forEach(i -> out.accept(i.get()));
                         out.accept(DEN_STARTER.get());
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
@@ -173,7 +176,7 @@ public final class ModRegistry {
             () -> new dev.aleksey.hordes.stress.StressItem(new net.minecraft.world.item.Item.Properties().stacksTo(20), 10f, 40,
                     net.minecraft.world.item.UseAnim.EAT, new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 20, 0)));
 
-    /** Tab 3: every Triage medical item. */
+    /** Tab 3: every medicine that treats something in this pack, and what they are made of. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MED_TAB = TABS.register("meds",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.alekseyshordes.meds"))
@@ -182,10 +185,14 @@ public final class ModRegistry {
                     .withTabsBefore(KIT_TAB.getKey())
                     .displayItems((params, out) -> {
                         java.util.List<String> l = new java.util.ArrayList<>();
-                        for (String m : Kits.MEDS) l.add("triage:" + m);
+                        for (String m : dev.aleksey.hordes.med.MedItems.TRIAGE) l.add("triage:" + m);
                         out.accept(PANACEA.get());
                         out.accept(VODKA.get());
                         out.accept(CIGARETTE.get());
+                        out.accept(dev.aleksey.hordes.med.MedItems.PACKAGED_CIGARETTE.get());
+                        dev.aleksey.hordes.med.MedItems.MEDS.values().forEach(i -> out.accept(i.get()));
+                        dev.aleksey.hordes.med.MedItems.PARTS.forEach(i -> out.accept(i.get()));
+                        dev.aleksey.hordes.crops.MedCrops.strains().forEach(i -> out.accept(i.get()));
                         acceptSpecs(params, out, l);
                     })
                     .build());
@@ -212,6 +219,8 @@ public final class ModRegistry {
 
     static void register(IEventBus modBus) {
         dev.aleksey.hordes.crops.MedCrops.init();
+        dev.aleksey.hordes.med.MedItems.init();
+        dev.aleksey.hordes.field.MedCrate.init();
         dev.aleksey.hordes.gear.MilitaryGear.init();
         dev.aleksey.hordes.gear.MilitaryMaterials.MATERIALS.register(modBus);
         BLOCKS.register(modBus);

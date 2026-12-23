@@ -1,0 +1,6 @@
+{
+  "chance": 0.25,
+  "child": "alekseyshordes:surgical_cotton",
+  "parent1": "alekseyshordes:long_staple_cotton",
+  "parent2": "alekseyshordes:aloe"
+}

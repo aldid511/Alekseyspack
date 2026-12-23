@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alekseyshordes:yarrow"
+    },
+    {
+      "item": "alekseyshordes:aloe"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "alekseyshordes:herbal_salve",
+    "count": 2
+  }
+}

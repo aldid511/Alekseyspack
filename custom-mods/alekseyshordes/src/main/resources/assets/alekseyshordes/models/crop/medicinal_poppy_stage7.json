@@ -1,0 +1,6 @@
+{
+  "parent": "agricraft:crop/crop_hash",
+  "textures": {
+    "crop": "alekseyshordes:block/medicinal_poppy_s3"
+  }
+}

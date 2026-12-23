@@ -9,16 +9,16 @@ file = "config/lostcities/profiles/horde.json"
 hash = "ff7825a560c916b44e852770c0821d4c9e20cbfda8aefc6e4d1ca5bf47417cb4"
 
 [[files]]
+file = "config/triage-server.toml"
+hash = "f37c2106313870f10b54e0e02970dd2c75cd2add0e59e647544bda2c32bdbf6b"
+
+[[files]]
 file = "defaultconfigs/ftbchunks-world.snbt"
 hash = "2580eda4e8b117543c6ba9d91b5f85f124c20fece675a22e3171a893a004b17a"
 
 [[files]]
 file = "defaultconfigs/lostcities-server.toml"
 hash = "ebd13e139167862bdd3eb3a2e7bc009b06710daaa34e60f4c96987ff816bf4a5"
-
-[[files]]
-file = "defaultconfigs/triage-server.toml"
-hash = "f29148063c43e88c8c82a43e6507f9c22b9566cfa46b52a59d4d7522cce671c2"
 
 [[files]]
 file = "kubejs/client_scripts/ballistix_hide.js"
@@ -131,6 +131,10 @@ hash = "8108df983764bd8aedd2f15eb1ffd560fe6e5ba912e4fb607abb2739491841fd"
 [[files]]
 file = "kubejs/server_scripts/hordes.js"
 hash = "66b04ca2c20443f097ce11449609a541a07c3ab2d0645a422dc0f03756ae2c4a"
+
+[[files]]
+file = "kubejs/server_scripts/meds.js"
+hash = "7039594932b22929bccd9736a1064681d548bce689d6f4475217a57b000b1641"
 
 [[files]]
 file = "mods/ae2.pw.toml"
@@ -747,10 +751,6 @@ hash = "b1022ab932f8f0ea0cf78d9f312e95b85a4f96f59ca430e63f9a435e512d1186"
 preserve = true
 
 [[files]]
-file = "saves/GravewardenCity/serverconfig/triage-server.toml"
-hash = "f29148063c43e88c8c82a43e6507f9c22b9566cfa46b52a59d4d7522cce671c2"
-
-[[files]]
 file = "saves/HordeTest/DIM-1/data/neoforge_data_attachments.dat"
 hash = "a360abf0c22a88400d8524c02f4b4946b469c900c40df3545e74a4df9e0936de"
 preserve = true
@@ -907,10 +907,6 @@ preserve = true
 file = "saves/HordeTest/serverconfig/readme.txt"
 hash = "b1022ab932f8f0ea0cf78d9f312e95b85a4f96f59ca430e63f9a435e512d1186"
 preserve = true
-
-[[files]]
-file = "saves/HordeTest/serverconfig/triage-server.toml"
-hash = "f29148063c43e88c8c82a43e6507f9c22b9566cfa46b52a59d4d7522cce671c2"
 
 [[files]]
 file = "tacz/aa_horde_gunpack/data/tacz/data/attachments/ammo_mod_fmj_data.json"
