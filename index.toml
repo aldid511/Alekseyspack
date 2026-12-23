@@ -69,6 +69,14 @@ file = "kubejs/client_scripts/ballistix_hide.js"
 hash = "dbde2f7f61538b02a943cc7f0008e642c8f9039e6e480c454df63c2f0684858a"
 
 [[files]]
+file = "kubejs/data/enhancedcelestials/enhancedcelestials/lunar/event/blood_moon.json"
+hash = "2a0e6b8b5d3c03f06f008c461442031797ac9e91049eeb93dda4d4063bae5f09"
+
+[[files]]
+file = "kubejs/data/enhancedcelestials/enhancedcelestials/lunar/event/super_blood_moon.json"
+hash = "4d7030b5bd8f809b3fe621e0b9d543ac0cd4e93bdb8e88eb7ef4a66bdacf3fe3"
+
+[[files]]
 file = "kubejs/data/tacz/index/ammo/12g.json"
 hash = "e69d3537d3bc3d5bf384c723dcc1fa83541b9e58e4e6251884f1a67bb7a3bcf4"
 
