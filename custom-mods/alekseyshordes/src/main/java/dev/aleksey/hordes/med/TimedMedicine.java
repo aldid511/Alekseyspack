@@ -1,6 +1,7 @@
 package dev.aleksey.hordes.med;
 
 import dev.aleksey.hordes.AlekseysHordes;
+import dev.aleksey.hordes.infection.Infection;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -72,6 +73,11 @@ public final class TimedMedicine {
         return kind.name().equals("SPLINT") || kind.name().equals("SURGERY");
     }
 
+    /** Triage doesn't know about zombie infection, so antibiotics also have work when only that is present. */
+    private static boolean curesInfection(ServerPlayer sp, Enum<?> kind) {
+        return kind.name().equals("ANTIBIOTICS") && Infection.infected(sp);
+    }
+
     // Runs before Triage's own right-click handler and cancels it, so Triage never opens its screen.
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClick(PlayerInteractEvent.RightClickItem event) {
@@ -82,7 +88,7 @@ public final class TimedMedicine {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.CONSUME);
         if (player.getCooldowns().isOnCooldown(stack.getItem()) || player.isUsingItem()) return;
-        if (player instanceof ServerPlayer sp && !TriageBridge.hasWork(sp, kind)) {
+        if (player instanceof ServerPlayer sp && !TriageBridge.hasWork(sp, kind) && !curesInfection(sp, kind)) {
             // Let Triage say why ("nothing to treat", creative, ...) and stop the client's animation.
             TriageBridge.refuse(sp, kind, event.getHand());
             sp.getCooldowns().addCooldown(stack.getItem(), 20);
@@ -111,13 +117,17 @@ public final class TimedMedicine {
         if (rooted(kind)) root(player, true);
         if (player instanceof ServerPlayer sp && event.getDuration() % 5 == 0) {
             int total = ticks(kind);
-            int done = total - event.getDuration();
-            int filled = Math.round(10F * done / total);
-            Component bar = Component.literal("▌".repeat(filled)).withStyle(ChatFormatting.GREEN)
-                    .append(Component.literal("▌".repeat(10 - filled)).withStyle(ChatFormatting.DARK_GRAY));
-            sp.displayClientMessage(Component.translatableWithFallback("alekseyshordes.treat." + kind.name().toLowerCase(), "Using")
-                    .append(" ").append(bar), true);
+            showProgress(sp, Component.translatableWithFallback("alekseyshordes.treat." + kind.name().toLowerCase(), "Using"),
+                    total - event.getDuration(), total);
         }
+    }
+
+    /** Label and a ten-step progress bar above the hotbar. */
+    static void showProgress(ServerPlayer sp, Component label, int done, int total) {
+        int filled = Math.max(0, Math.min(10, Math.round(10F * done / total)));
+        Component bar = Component.literal("▌".repeat(filled)).withStyle(ChatFormatting.GREEN)
+                .append(Component.literal("▌".repeat(10 - filled)).withStyle(ChatFormatting.DARK_GRAY));
+        sp.displayClientMessage(label.copy().append(" ").append(bar), true);
     }
 
     @SubscribeEvent
@@ -128,7 +138,10 @@ public final class TimedMedicine {
         root(player, false);
         if (player instanceof ServerPlayer sp) {
             InteractionHand hand = sp.getUsedItemHand();
-            TriageBridge.treat(sp, kind, hand);
+            boolean infected = curesInfection(sp, kind);
+            if (!infected || TriageBridge.hasWork(sp, kind)) TriageBridge.treat(sp, kind, hand);
+            else if (!sp.isCreative()) sp.getItemInHand(hand).shrink(1); // nothing for Triage to do or consume
+            if (infected) Infection.cure(sp);
             sp.displayClientMessage(Component.empty(), true);
         }
     }
@@ -146,10 +159,11 @@ public final class TimedMedicine {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (player.tickCount % 10 != 0) return;
-        if (!player.isUsingItem() || timedKind(player.getUseItem()) == null) root(player, false);
+        ItemStack using = player.getUseItem();
+        if (!player.isUsingItem() || timedKind(using) == null && !(using.getItem() instanceof MedItem)) root(player, false);
     }
 
-    private static void root(Player player, boolean on) {
+    static void root(Player player, boolean on) {
         apply(player.getAttribute(Attributes.MOVEMENT_SPEED), ROOT_SPEED, on);
         apply(player.getAttribute(Attributes.JUMP_STRENGTH), ROOT_JUMP, on);
     }

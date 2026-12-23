@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
-/** Vodka and cigarettes: use for a moment, lose stress. Vodka also makes you woozy, cigarettes cost a little health. */
+/** Vodka and cigarettes: use for a moment, lose stress. Vodka also makes you woozy, cigarettes cost a little health (null = no side effect). */
 public class StressItem extends Item {
     private final float relief;
     private final int useTicks;

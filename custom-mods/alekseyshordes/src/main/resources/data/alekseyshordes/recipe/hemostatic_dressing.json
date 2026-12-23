@@ -1,0 +1,89 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "alekseyshordes:sterile_gauze"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "alekseyshordes:hemostatic_dressing",
+      "count": 2
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:surgical_cotton"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:medical_alcohol"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "mekanism:hdpe_sheet"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "alekseyshordes:unfinished_med"
+  }
+}

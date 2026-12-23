@@ -1,0 +1,6 @@
+{
+  "chance": 0.25,
+  "child": "alekseyshordes:regenerative_aloe",
+  "parent1": "alekseyshordes:healing_yarrow",
+  "parent2": "minecraft:sweet_berries"
+}
