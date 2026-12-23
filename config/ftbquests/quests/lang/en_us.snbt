@@ -60,7 +60,7 @@
 	]
 	"quest.0DD9597759E5DEC5.title": "Brass"
 	"quest.1138EF21EA6B7E83.quest_desc": [
-		"140 mobs for each base, and up to three juggernauts. Win this and the campaign is over."
+		"1,000 mobs for each base, about fifteen of them juggernauts. Only some are alive at once: as you kill them, the rest move in. Win this and the campaign is over."
 	]
 	"quest.1138EF21EA6B7E83.title": "Juggernaut"
 	"quest.150147D696CEF6C6.quest_desc": [
@@ -94,7 +94,7 @@
 	]
 	"quest.2A73DC6D1CBCF914.title": "Coke oven"
 	"quest.2FD641A25F9EA98F.quest_desc": [
-		"About 15 mobs come for each base. The night does not end until they are all dead, and nobody can sleep through it."
+		"About 40 mobs come for each base. The night does not end until they are all dead, and nobody can sleep through it."
 	]
 	"quest.2FD641A25F9EA98F.title": "The first night"
 	"quest.3080B0FD7E9EFDB7.quest_desc": [
@@ -226,7 +226,7 @@
 	]
 	"quest.6CE03A3704E4BF65.title": "Advanced control circuit"
 	"quest.6D2AA0978F0DAC91.quest_desc": [
-		"By now the horde has 80 mobs per base. Spread them out."
+		"By now the horde has 400 mobs per base. Spread them out."
 	]
 	"quest.6D2AA0978F0DAC91.title": "Refractory III"
 	"quest.711E146608354398.quest_desc": [

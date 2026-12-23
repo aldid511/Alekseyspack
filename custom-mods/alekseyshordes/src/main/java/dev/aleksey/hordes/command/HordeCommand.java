@@ -2,6 +2,7 @@ package dev.aleksey.hordes.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import dev.aleksey.hordes.director.DirectorConfig;
 import dev.aleksey.hordes.director.HordeDirector;
 import dev.aleksey.hordes.director.HordeState;
 import dev.aleksey.hordes.director.NightPlan;
@@ -13,7 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * /horde status | week &lt;n&gt; | warn | night start | night end | clear | raid | squad &lt;week&gt; | hitblock | fixturret | enable | disable. Op level 2, for tests.
+ * /horde status | week &lt;n&gt; | cap [n] | warn | night start | night end | clear | raid | squad &lt;week&gt; | hitblock | fixturret | enable | disable. Op level 2, for tests.
+ * /horde cap n sets how many horde mobs may be alive at once (per base) and saves it to the config.
  * /horde week n sets the week of the NEXT night (next evening). /horde night start begins the night right now.
  */
 public final class HordeCommand {
@@ -34,6 +36,17 @@ public final class HordeCommand {
                     s.sendSuccess(() -> Component.literal("Next night: week " + st.week + " on day " + st.nightDay + "."), true);
                     return st.week;
                 })))
+                .then(Commands.literal("cap")
+                        .executes(c -> {
+                            c.getSource().sendSuccess(() -> Component.literal("Live cap: " + DirectorConfig.liveCap() + " horde mobs per base."), false);
+                            return DirectorConfig.liveCap();
+                        })
+                        .then(Commands.argument("n", IntegerArgumentType.integer(10, 1000)).executes(c -> {
+                            int n = IntegerArgumentType.getInteger(c, "n");
+                            DirectorConfig.setLiveCap(n);
+                            c.getSource().sendSuccess(() -> Component.literal("Live cap set to " + n + " horde mobs per base."), true);
+                            return n;
+                        })))
                 .then(Commands.literal("warn").executes(c -> {
                     HordeDirector.warn(c.getSource().getServer(), HordeState.get(c.getSource().getServer()));
                     return 1;
@@ -123,7 +136,7 @@ public final class HordeCommand {
         s.sendSuccess(() -> Component.literal("Horde director " + (st.enabled ? "on" : "off") + ". Week " + st.week + " \"" + theme
                 + "\" (tier H" + NightPlan.tier(st.week) + (NightPlan.isEndless(st.week) ? ", endless" : "") + ", "
                 + NightPlan.count(st.week) + " mobs per base). Today is day " + (dt / 24000L) + ", night on day " + st.nightDay
-                + ". Night running: " + st.night + ", live " + HordeDirector.liveCount(l) + ", queued " + HordeDirector.queued(st) + "."), false);
+                + ". Night running: " + st.night + ", live " + HordeDirector.liveCount(l) + " (cap " + DirectorConfig.liveCap() + " per base)" + ", queued " + HordeDirector.queued(st) + "."), false);
         return 1;
     }
 }

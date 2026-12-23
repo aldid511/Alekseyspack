@@ -89,10 +89,15 @@ public final class HordeDirector {
         long tod = dayTime % 24000L;
 
         if (st.night) {
-            if (!holdAnnounced) holdStartGt = gt;
-            // Safety: never hold longer than 20 minutes (e.g. a squad that cannot find ground to spawn on).
+            if (!holdAnnounced) { holdProgressGt = gt; holdLowest = Integer.MAX_VALUE; }
+            else {
+                int left = remaining(level, st);
+                if (left < holdLowest) { holdLowest = left; holdProgressGt = gt; }
+            }
+            // Safety: stop holding after 20 minutes in which the horde did not shrink (e.g. a squad that cannot find
+            // ground to spawn on). A big horde may take much longer than that in total.
             boolean pending = DirectorConfig.holdNight() && tod >= DAWN_TOD - 200 && day == st.nightDay
-                    && (!holdAnnounced || gt - holdStartGt < 24000) && hordePending(level, st);
+                    && (!holdAnnounced || gt - holdProgressGt < HOLD_STALL) && hordePending(level, st);
             if (pending) {
                 // The night holds until the horde is dead: keep the clock just before dawn.
                 level.setDayTime(day * 24000L + DAWN_TOD - 200);
@@ -287,13 +292,21 @@ public final class HordeDirector {
     }
 
     private static boolean holdAnnounced;
-    private static long holdStartGt;
+    /** While the night is held: the fewest horde mobs left so far, and the game time that number last went down. */
+    private static int holdLowest;
+    private static long holdProgressGt;
+    private static final int HOLD_STALL = 24000;
 
     /** Horde mobs still alive, or still waiting to spawn. */
     private static boolean hordePending(ServerLevel level, HordeState st) {
         if (level.getGameTime() - st.loadedAt < LOAD_GRACE) return true; // the horde's chunks may still be loading
-        for (int q : st.queue.values()) if (q > 0) return true;
-        return !level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), z -> isHorde(z) && !z.getTags().contains(dev.aleksey.hordes.den.DenRaids.TAG)).isEmpty();
+        return remaining(level, st) > 0;
+    }
+
+    /** Horde mobs waiting to spawn plus those alive, all teams, without den raiders. */
+    private static int remaining(ServerLevel level, HordeState st) {
+        return queued(st) + level.getEntities(EntityTypeTest.forClass(BlightedZombie.class),
+                z -> isHorde(z) && !z.getTags().contains(dev.aleksey.hordes.den.DenRaids.TAG)).size();
     }
 
     /** During the night horde mobs must not catch fire from the sun at dusk. */
