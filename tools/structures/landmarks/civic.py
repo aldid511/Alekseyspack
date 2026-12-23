@@ -2,6 +2,7 @@
 import math
 from kit import AIR, B, DIRS, Kit, is_air, is_full, bid
 from parts import *
+import puzzles
 from . import site
 
 
@@ -260,7 +261,7 @@ def prison():
                 if r.random() < .3: g.set(x + 2, b + 1, back, B('barrel', facing='up', open='false'))
                 if not is_open or r.random() < .35: g.sleepers((x, b + 1, min(za, zb), x + 3, b + 1, max(za, zb)), 1)
     for i in range(6):                                         # stair to the upper tier at the west end
-        for z in (-24, -23): g.stair(-28 + i, 1 + i, z, 'polished_andesite', 'east') if i < 6 else None
+        for z in (-24, -23): g.stair(-28 + i, 1 + i, z, 'polished_andesite', 'east'); g.fill(-28 + i, 1, z, -28 + i, i, z, B('stone_bricks')) if i else None
     g.fill(-22, 6, z0 + 7, -21, 6, z1 - 7, B('smooth_stone')); 
     for z in (z0 + 6, z1 - 6): g.set(-22, 7, z, AIR); g.set(-21, 7, z, AIR)
     for z in range(z0 + 7, z1 - 6): g.set(-20, 7, z, B('iron_bars'))
@@ -305,12 +306,20 @@ def prison():
         g.fill(8, 1, z, 8, 3, z, B('spruce_fence')); g.fill(12, 1, z, 12, 3, z, B('spruce_fence'))
         for x in (9, 10, 11): g.set(x, 3, z, B('chain', axis='x')); g.set(x, 2, z, B(r.choice(['white', 'orange', 'light_blue', 'gray']) + '_wool')) if r.random() < .7 else None
     for i in range(5): x = 30; z = 23 + i * 2; g.set(x, 1, z, B('spruce_fence')); g.set(x + 1, 0, z, B('coarse_dirt')); g.set(x + 2, 0, z, B('coarse_dirt'))
-    g.paste(bus(6, 'light_gray', .3, 14), -9, 0, 29, 1); g.paste(army_truck(9, wreck=.3), 7, 0, 6, 0); g.paste(car('green', .1, 4, 'pickup'), -1, 0, 18, 2); g.paste(car('gray', .6, 14), 20, 0, 40, 3)
+    g.paste(bus(6, 'light_gray', .3, 14), -9, 0, 29, 1); g.paste(army_truck(9, wreck=.3), 7, 0, 6, 0); g.set(7, 3, 6, AIR); g.paste(car('green', .1, 4, 'pickup'), -1, 0, 18, 2); g.paste(car('gray', .6, 14), 20, 0, 40, 3)
     guard_x = [(-8, 6), (-6, 6)]
     g.paste(army_tent(6, 8, 'brown', torn=.12), -2, 0, 2, 0); g.set(2, 1, 6, B('campfire', lit='false', signal_fire='false', facing='north', waterlogged='false')); g.crate(-2, 1, -2, 'medical'); g.crate(28, 1, 22, 'utility')
     lamp_post(g, -33, 29, 'east', 9); lamp_post(g, 33, 0, 'west', 9); lamp_post(g, -33, 0, 'east', 9, broken=True)
     g.vines(.45, 6, .58, length=9); g.webs((x0 + 1, 1, z0 + 1, x1 - 1, H, z1 - 1), .15); g.grow(.25)
     g.sleepers((14, 1, 20, 34, 1, 41), 14); g.sleepers((-34, 1, -10, 34, 1, 32), 12, (('walker', 8), ('armored', 1), ('runner', 1))); g.sleepers((-28, 1, -25, 9, 1, -21), 8)
+    # from the upper tier out over the hall, on what is left of its girders, to the guards' cage
+    puzzles.route(g, [(-8, 7, -27, None), (-8, 8, -24, 'stone_bricks'), (-5, 9, -24, 'stone_bricks'), (-2, 9, -22, 'smooth_stone'), (1, 10, -22, 'stone_bricks'), (4, 10, -24, 'smooth_stone'), (7, 11, -23, 'polished_andesite')],
+                  (7, -24, 10, -22), 'gun_safe', (9, -23), 'west', ledge_block='polished_andesite')
+    g.fill(23, 1, -26, 23, 2, -26, IN)                                        # the armory's side door, bricked up
+    puzzles.armory(g, (27, -23), IN, 'gun_safe', at=(30, -30))
+    for x, y, z in ((-8, 6, -24), (-5, 7, -24), (-2, 7, -22), (1, 8, -22), (4, 8, -24)): g.set(x, y, z, B('iron_bars'))
+    for z in (-24, -22):
+        for y in (11, 12, 13): g.set(10, y, z, B('iron_bars'))
     return g.finish()
 
 

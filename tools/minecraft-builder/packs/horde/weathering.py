@@ -5,6 +5,7 @@ Two parts:
   PASSES   whole-build effects by name: apply(grid, ['overgrown', 'burnt'], seed). Add your own with @weather.
 """
 import math, random
+import perches
 from grid import AIR, B, DIRS, OPP, ORDER, Noise, bid, is_air, is_full
 
 
@@ -28,6 +29,7 @@ class Ruin:
     def supported(self, x, y, z):
         return is_full(self.get(x, y - 1, z))
 
+    @perches.damage
     def blast(self, x, y, z, r, keep=lambda x, y, z: False, rough=0.55):
         """Tears a ragged round hole. Returns what was removed."""
         out = []
@@ -37,6 +39,7 @@ class Ruin:
                 out.append(v); self.set(a, b, c, AIR)
         return out
 
+    @perches.damage
     def drop_floating(self):
         """Removes leftovers that no longer touch the ground through any neighbour."""
         solid = {p for p, b in self.cells.items() if not is_air(b)}

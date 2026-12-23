@@ -6,6 +6,7 @@ python3 tools/structures/gen_landmarks.py [--only name ...] [--preview dir]
 import argparse, glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import REPO, bid
+import guards
 from landmarks import SITES
 
 DATA = f'{REPO}/custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes'
@@ -40,7 +41,7 @@ def main():
         if bad: sys.exit(f'{name}: {bad}')
         size, below = g.write(f'{DATA}/structure/landmark/{name}.nbt')
         grounds[name], radius[name] = below + 1, max(size[0], size[2]) // 2
-        crates = sum('supply_crate' in bid(b) for b in g.cells.values())
+        crates = len(guards.loot(g.cells))
         print(f'{name:16} {size[0]:3}x{size[1]}x{size[2]:<3} {len(g.ents):3} mobs {crates:2} crates, {below} below ground')
         if a.preview: g.preview(f'{a.preview}/{name}')
     if not a.only:
