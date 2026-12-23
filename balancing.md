@@ -10,7 +10,7 @@ Status tags: **live** = already in the code on 0.7.50. **target** = decided here
 
 1. **Tier = horde tier.** H0 to H5, then endless (E). Gear for tier N is craftable during the week *before* night N, and is enough to win night N.
 2. **One tier behind is survivable, two is not.** One tier low costs walls and medicine. Two tiers low loses refractories.
-3. **Turrets do about half the killing, players the other half.** A stocked fort with nobody in it holds its outer wall for a while and then loses it.
+3. **Turrets do about half the killing, players the other half.** A stocked fort with nobody in it should hold its outer wall for a while and then lose it (target; today turrets do all of it, see gap 1).
 4. **Inner wall = this tier's block. Outer wall = last tier's block.** You upgrade by building inward, so old walls stay useful.
 5. **Guns first.** Melee is the backup. Basic ammo can always be made by hand, so nobody is stuck without bullets.
 6. **Each tier has one gate material** (section 3). Every defining item of the tier needs it, and nothing from a later gate.
@@ -146,15 +146,25 @@ Recipes come from `scripts/gen-med-recipes.py`.
 
 Use this as the work list when the recipes are balanced.
 
-1. **SecurityCraft reinforced blocks cannot be broken by the horde at all.** A cheap reinforced wall beats every night. Give them block HP, or remove the recipe that makes them.
-2. **Obsidian is nearly free** (lava and water) but has 6,400 HP. It needs a cost, or lower HP, before H5 walls mean anything.
-3. **Modded wall blocks are too weak:** IE steel block and Mekanism steel block 500, IE concrete 200. Target: steel 4,000, IE concrete 1,600. IE reinforced concrete is 2,000 and is fine at H3.
-4. **Modern, Industrial and Tactical turrets use vanilla materials only.** Tactical beats Steel for 72 iron, 16 gold, 8 lapis and 4 diamonds. Move them to H2, H3 and H4 and add the gate item.
-5. **Military armor has no recipe.**
-6. **TaCZ guns are iron-only up to H3.** An `ak47` is 38 iron, 6 lapis and 10 logs, craftable on day 1. An `ump45` (H2) costs more iron than the `ak47` (H3).
-7. **Dev kits and crates disagree with the gun tiers:** kit 2 hands out an `ak47` (H3) and kit 3 a `p90` (H2); H2 crates drop a `p90` and H3 crates an `ak47`, which is right.
-8. **Vanilla and power armor (MekaSuit) are 95% pierced.** Decide whether endless power armor should count as `military_h5`.
-9. **Heavy repair kits need obsidian and diamond, Military ones netherite.** That fits H4 and endless; keep it when costs move.
+1. **Turrets win every night alone.** Measured on 0.7.51 with the section 10 forts, a flat open world, no player and default turret settings: the hordes of H2 (65 mobs), H3 (80), H5 (140) and endless week 12 (140) were dead within 40 seconds, and no turret or Home Block lost health. H0 and H1 ended with 2 to 6 mobs stuck; H4 cleared once and once left 1 mob stuck. The horde spawns 64 to 84 blocks out and turrets shoot 48 to 96 blocks, so it dies on arrival. Trials with other turret settings (`config/tacz_turrets-server.toml`, not in the pack yet), one run each:
+
+   | Range | Fire rate | Damage | H3 | H5 |
+   |---|---|---|---|---|
+   | 32 | 1.0 | 1.0 | cleared in 60 s, none within 34 blocks of the centre | cleared in 41 s, none within 34 |
+   | 24 | 0.5 | 1.0 | cleared in 120 s, at most 3 within 34 | 3 left at 150 s, at most 5 within 34 |
+   | 40 | 1.0 | 0.3 | cleared in 81 s, at most 7 within 34 | 1 left at 150 s, at most 10 within 34 |
+   | 40 | 1.0 | 0.15 | 1 left at 150 s, up to 20 at the walls | 4 left at 150 s, up to 62 at the walls |
+
+   Target: range 40 and damage near 0.1 (0.1 is a guess below the lowest value tried). Settle this **before** costing turrets, because it decides what a turret is worth.
+2. **SecurityCraft reinforced blocks cannot be broken by the horde at all.** A cheap reinforced wall beats every night. Give them block HP, or remove the recipe that makes them.
+3. **Obsidian is nearly free** (lava and water) but has 6,400 HP. It needs a cost, or lower HP, before H5 walls mean anything.
+4. **Modded wall blocks are too weak:** IE steel block and Mekanism steel block 500, IE concrete 200. Target: steel 4,000, IE concrete 1,600. IE reinforced concrete is 2,000 and is fine at H3.
+5. **Modern, Industrial and Tactical turrets use vanilla materials only.** Tactical beats Steel for 72 iron, 16 gold, 8 lapis and 4 diamonds. Move them to H2, H3 and H4 and add the gate item.
+6. **Military armor has no recipe.**
+7. **TaCZ guns are iron-only up to H3.** An `ak47` is 38 iron, 6 lapis and 10 logs, craftable on day 1. An `ump45` (H2) costs more iron than the `ak47` (H3).
+8. **Dev kits and crates disagree with the gun tiers:** kit 2 hands out an `ak47` (H3) and kit 3 a `p90` (H2); H2 crates drop a `p90` and H3 crates an `ak47`, which is right.
+9. **Vanilla and power armor (MekaSuit) are 95% pierced.** Decide whether endless power armor should count as `military_h5`.
+10. **Heavy repair kits need obsidian and diamond, Military ones netherite.** That fits H4 and endless; keep it when costs move.
 
 ## 10. See a tier in the game
 
