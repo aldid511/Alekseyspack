@@ -229,6 +229,7 @@ def horde(rc):
         m = re.search(r'live (\d+) .*queued (\d+)', rc('horde status'))
         return (int(m[1]), int(m[2])) if m else (-1, -1)
 
+    rc('horde clear')   # leftovers of the short night in compat()
     rc('horde cap 60')
     check('/horde cap is saved', 'liveCap = 60' in open('config/alekseyshordes-director.toml').read())
     rc('forceload add -96 -96 95 95')
