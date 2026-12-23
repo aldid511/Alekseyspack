@@ -299,7 +299,7 @@ def prison():
             row = (x - 12) % 6
             if g.noise(x, 5, z, 4) > .7: continue
             g.set(x, 0, z, B('water', level='0') if row == 2 and 2 < z < 19 else B('coarse_dirt') if row == 5 else B('farmland', moisture='7'))
-            if row not in (2, 5) and r.random() < .7: g.set(x, 1, z, r.choice([B('carrots', age='7'), B('potatoes', age='6'), B('beetroots', age='3'), B('wheat', age='7')]) if x < 24 else B('wheat', age='7'))
+            if row not in (2, 5) and r.random() < .7: g.set(x, 1, z, B('alekseyshordes:garden_crop'))
     for x, z in line(11, 1, 30, 1) + line(11, 20, 30, 20): g.set(x, 1, z, B('spruce_fence')) if r.random() < .8 else None
     for z in (24, 30):
         g.fill(8, 1, z, 8, 3, z, B('spruce_fence')); g.fill(12, 1, z, 12, 3, z, B('spruce_fence'))

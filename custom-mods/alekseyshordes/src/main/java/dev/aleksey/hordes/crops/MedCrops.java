@@ -35,6 +35,7 @@ public final class MedCrops {
             "regenerative_aloe", "black_garlic", "antiseptic_garlic", "opiate_poppy", "cured_tobacco");
     private static final List<DeferredItem<Item>> STRAINS = new java.util.ArrayList<>();
     private static final List<DeferredItem<Item>> SEEDS = new java.util.ArrayList<>();
+    private static final List<DeferredBlock<Block>> CROPS = new java.util.ArrayList<>();
     /** Chance (percent) that breaking tall grass or grass drops a seed. */
     private static final int SEED_CHANCE = 6;
 
@@ -50,9 +51,14 @@ public final class MedCrops {
             holder[0] = ModRegistry.BLOCKS.register(id + "_crop",
                     () -> new MedCrop(BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT), seeds));
             SEEDS.add(seeds);
+            CROPS.add(holder[0]);
         }
         for (String id : STRAIN_IDS) STRAINS.add(ModRegistry.ITEMS.registerSimpleItem(id, new Item.Properties()));
+        GardenCrop.init(STRAIN_IDS);
     }
+
+    /** The six wild crops. */
+    static List<Block> crops() { return CROPS.stream().<Block>map(DeferredBlock::get).toList(); }
 
     public static List<DeferredItem<Item>> seeds() { return SEEDS; }
 

@@ -19,6 +19,7 @@ All a designer needs. Do not read the kit's source. Start a file with `from ruin
 | Furnish a room | `room(g, kind, x0, y, z0, x1, z1)`: living lounge kitchen kitchenette bedroom kids bath study storage garage hall dining |
 | Single pieces | `g.furn(x, y, z, b)`, `g.seat(x, y, z, f)`, `g.table(x, y, z)`, `g.books(x, y, z, f, w, h)`, `g.counter(x, y, z, f, 'cdsof')`, `g.rug(x0, y, z0, x1, z1, colour)` |
 | Text | big: `FONT['A']` (5 rows, 3 wide, `'1'` = filled); small: `g.sign(x, y, z, f, [lines], mat, colour)` |
+| Farm bed | `g.garden_bed(x0, y, z0, x1, z1, frame='spruce_planks')` soil at y, plants at y+1; y=1 raised on the ground, `y=0, frame=None` in the ground. Use it for every garden and greenhouse bed; never place wheat, carrots, potatoes or beetroots for a garden. The game picks each bed's crop |
 | Outside | `car(g, x, 1, z, f, kind, paint, state)`, `dumpster(g, x, z, f)`, `g.tree(x, z)`, `g.bush(x, z)`, `g.fence_line(x0, z0, x1, z1, b)` |
 | Must stay whole | `protect(g, x0, y0, z0, x1, y1, z1)` for stairs and vaults |
 | Finish, always last | `return finish(g, rooms, cond, (x0, z0, x1, z1), top, loot=(...))` |

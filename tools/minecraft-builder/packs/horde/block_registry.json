@@ -1062,6 +1062,7 @@
     "minecraft:trial_spawner": {"ominous": "true|false", "trial_spawner_state": "inactive|waiting_for_players|active|waiting_for_reward_ejection|ejecting_reward|cooldown"},
     "minecraft:vault": {"facing": "north|south|west|east", "ominous": "true|false", "vault_state": "inactive|active|unlocking|ejecting"},
     "minecraft:heavy_core": {"waterlogged": "true|false"},
+    "alekseyshordes:garden_crop": {},
     "alekseyshordes:supply_crate": {"kind": "medical|weapons|food|utility"},
     "alekseyshordes:airdrop_crate": {"facing": "north|east|south|west", "looted": "false|true"},
     "alekseyshordes:ammo_box": {"facing": "north|east|south|west", "looted": "false|true"},

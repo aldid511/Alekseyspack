@@ -53,7 +53,7 @@ SOFT = ('air', 'glass', 'fence', '_wall', 'pane', 'bars', 'stairs', 'slab', 'doo
         'vine', 'grass', 'fern', 'bush', 'flower', 'web', 'sign', 'banner', 'head', 'skull', 'bed', 'candle', 'chain', 'rail', 'ladder',
         'leaves', 'sapling', 'lever', 'wire', 'hook', 'cauldron', 'hopper', 'anvil', 'campfire', 'chest', 'pot', 'rod', 'roots', 'lichen',
         'poppy', 'dandelion', 'bell', 'stand', 'grindstone', 'stonecutter', 'lectern', 'enchanting', 'jigsaw', 'water', 'path', 'snow',
-        'coral', 'bamboo', 'cane', 'mushroom', 'azalea', 'farmland', 'wheat', 'scaffolding', 'cake', 'composter', 'petals', 'daisy',
+        'coral', 'bamboo', 'cane', 'mushroom', 'azalea', 'farmland', 'wheat', 'crop', 'scaffolding', 'cake', 'composter', 'petals', 'daisy',
         'bluet', 'tulip', 'orchid', 'cornflower', 'peony', 'lilac', 'amethyst_cluster', 'conduit', 'candle', 'frogspawn', 'tripwire')
 HARD = ('bookshelf', 'grass_block', 'bamboo_block', 'bamboo_planks', 'bamboo_mosaic', 'snow_block', 'mushroom_block', 'mushroom_stem', 'bedrock',
         'potted_x', 'spruce_wood')
@@ -330,6 +330,17 @@ class Grid:
             for z in range(z0, (self.D - 1 if z1 is None else z1) + 1):
                 v = n(x, 0, z) + self.rng.uniform(-.08, .08)
                 self.set(x, 0, z, B('coarse_dirt') if v > .74 else B('podzol', snowy=False) if v > .69 else B('grass_block', snowy=False), 'ground')
+
+    def garden_bed(self, x0, y, z0, x1, z1, frame=None, fill=.85):
+        """A farm bed with the mod's crops: soil at y, plants at y + 1. frame = a block around it (a raised bed; y is then
+        above the ground), None for a patch in the ground. The game picks one crop per bed by H tier when it loads."""
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if frame and (x in (x0, x1) or z in (z0, z1)):
+                    self.set(x, y, z, frame, 'trim')
+                    continue
+                self.set(x, y, z, B('farmland', moisture=7), 'core')
+                self.set(x, y + 1, z, B('alekseyshordes:garden_crop') if self.rng.random() < fill else AIR, 'plant')
 
     def plants(self, density=.3, x0=0, z0=0, x1=None, z1=None):
         """Tall grass, weeds and bushes on open grass."""

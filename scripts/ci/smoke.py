@@ -163,7 +163,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, loot, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, landmarks, towns, cities, den):
+    for part in (quests, loot, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, garden, landmarks, towns, cities, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -588,6 +588,21 @@ def towns(rc):
                 rc('kill @e[tag=street_test]')
             rc('kill @e[tag=ah_town]')
             rc('forceload remove all')
+
+
+def garden(rc):
+    # a structure's farm bed: markers on soil turn into one crop when the bed ticks
+    rc('forceload add 3000 3000')
+    time.sleep(5)
+    rc('fill 3000 199 3000 3005 199 3000 minecraft:farmland')
+    rc('fill 3000 200 3000 3005 200 3000 alekseyshordes:garden_crop')
+    time.sleep(3)
+    crops = 'cotton yarrow aloe garlic medicinal_poppy tobacco'.split()
+    found = [c for c in crops if all('passed' in rc(f'execute if block {x} 200 3000 alekseyshordes:{c}_crop') for x in (3000, 3005))]
+    wild = 'passed' not in rc('execute if block 3000 200 3000 alekseyshordes:garden_crop')
+    check('a garden bed picks its crop', wild, f'{found or "a strain"}')
+    rc('fill 3000 199 3000 3005 200 3000 air')
+    rc('forceload remove all')
 
 
 def cities(rc):

@@ -222,7 +222,7 @@ def survivor_camp():
     for x in range(-18, -12):
         for z in range(13, 18):
             g.set(x, 0, z, B('water', level='0') if x == -15 and z == 15 else B('farmland', moisture='3') if z % 2 else B('coarse_dirt')); 
-            if z % 2 and r.random() < .75 and not (x == -15 and z == 15): g.set(x, 1, z, r.choice([B('wheat', age='6'), B('carrots', age='5'), B('potatoes', age='4'), B('dead_bush')]) if r.random() < .8 else AIR)
+            if z % 2 and r.random() < .75 and not (x == -15 and z == 15): g.set(x, 1, z, B('alekseyshordes:garden_crop') if r.random() < .85 else B('dead_bush'))
     for x, z in line(-19, 12, -11, 12) + line(-11, 13, -11, 18): g.set(x, 1, z, B('spruce_fence')) if r.random() < .8 else None
     for x, z in ((-7, 14), (-8, 14), (-7, 15)): g.set(x, 1, z, B('water_cauldron', level='3'))
     g.fill(12, 3 + 1, 13, 18, 4, 18, B('waxed_weathered_cut_copper_slab', type='bottom'))
