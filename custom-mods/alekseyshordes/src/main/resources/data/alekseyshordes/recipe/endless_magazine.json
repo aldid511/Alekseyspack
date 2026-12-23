@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NHN",
+    "HSH",
+    "NHN"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_block"
+    },
+    "H": {
+      "item": "alekseyshordes:gravewarden_heart"
+    },
+    "S": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:endless_magazine",
+    "count": 1
+  }
+}

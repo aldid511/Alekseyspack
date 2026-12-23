@@ -123,6 +123,12 @@ public class TurretWreck extends BaseEntityBlock {
             }
             player.getInventory().clearOrCountMatchingItems(s -> s.is(Items.IRON_INGOT), iron, player.inventoryMenu.getCraftSlots());
         }
+        return restore(level, pos);
+    }
+
+    /** Puts the turret back with everything it held. */
+    public static boolean restore(ServerLevel level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof Wreck w)) return false;
         ListTag parts = w.parts;
         for (int i = 0; i < parts.size(); i++) {
             BlockState state = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK), parts.getCompound(i).getCompound("State"));

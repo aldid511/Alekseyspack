@@ -536,6 +536,19 @@ public final class HordeDirector {
         return state + " (" + role + ", " + sm.ah$role().name().toLowerCase(java.util.Locale.ROOT) + ")|" + target;
     }
 
+    /** Test: n mobs of the given week at a spot, picked like on that week's horde night. They belong to no team. */
+    public static int testSquad(ServerLevel level, int week, BlockPos pos, int n) {
+        HordeState st = new HordeState(); // a throwaway state, so the real night is not touched
+        st.week = week;
+        RandomSource rnd = level.getRandom();
+        int spawned = 0;
+        for (int i = 0; i < n; i++) {
+            BlockPos p = ground(level, pos.getX() + rnd.nextInt(9) - 4, pos.getZ() + rnd.nextInt(9) - 4);
+            if (spawnMob(level, st, new UUID(0, 0), p == null ? pos : p, rnd, null, true)) spawned++;
+        }
+        return spawned;
+    }
+
     /** Test: remove every horde mob. */
     public static int clear(ServerLevel level) {
         List<? extends BlightedZombie> all = level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde);
