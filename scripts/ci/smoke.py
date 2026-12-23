@@ -185,6 +185,9 @@ def compat(rc):
             break
     check('an EMP puts tower mobs to sleep', before == 0 and count(rc, '@e[tag=emp_test,tag=den_asleep]') == 1, f'asleep before: {before}')
     rc('kill @e[tag=emp_test]')
+    # a function with one bad line does not load at all
+    out = rc('execute positioned 0 250 0 run function test_world:fort_stock')
+    check('fort_stock loads', 'Unknown' not in out, out)
     # the moon is red on a horde night and only then
     rc('horde night start')
     time.sleep(3)
