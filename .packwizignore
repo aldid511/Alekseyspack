@@ -3,6 +3,7 @@ README.md
 AGENTS.md
 CLAUDE.md
 GEMINI.md
+balancing.md
 .gitignore
 .github/**
 .agents/**
