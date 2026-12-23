@@ -139,6 +139,46 @@ public final class TriageBody {
         return full <= 0 ? 1f : (float) (have / full);
     }
 
+    // ---- test areas (/hordetest) ----
+
+    /** Gives one ailment so its cure can be tried: light_bleed, heavy_bleed, fracture, blacked, infected_wound,
+     * blood_loss, pain or damage. Returns false for any other name. */
+    public boolean wound(String kind) {
+        Object limb = states.get(states.size() - 1);
+        try {
+            switch (kind) {
+                case "light_bleed" -> bleed.setInt(limb, LIGHT);
+                case "heavy_bleed" -> bleed.setInt(limb, HEAVY);
+                case "fracture", "pain" -> breaks.setInt(limb, 1);
+                case "blacked" -> health.setFloat(limb, 0f);
+                case "infected_wound" -> { bleed.setInt(limb, LIGHT); infection.setInt(limb, 1); }
+                case "blood_loss" -> call(addBloodLoss, body, 0.4f);
+                case "damage" -> { for (Object s : states) health.setFloat(s, f(max, s) * 0.4f); }
+                default -> { return false; }
+            }
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+        return true;
+    }
+
+    /** Puts every part back to full: no bleeds, breaks, infection, fever or blood loss. */
+    public void restore() {
+        try {
+            for (Object s : states) {
+                call(stopBleeding, s);
+                call(mend, s);
+                call(disinfect, s);
+                tourniquet.setBoolean(s, false);
+                health.setFloat(s, f(max, s));
+            }
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+        cureFever();
+        call(addBloodLoss, body, -1f);
+    }
+
     // ---- treatments ----
 
     /** Closes and dresses up to {@code count} bleeds, worst first, ignoring any above {@code maxLevel}. */
