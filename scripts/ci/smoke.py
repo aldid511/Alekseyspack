@@ -597,10 +597,10 @@ def garden(rc):
     rc('fill 3000 199 3000 3005 199 3000 minecraft:farmland')
     rc('fill 3000 200 3000 3005 200 3000 alekseyshordes:garden_crop')
     time.sleep(3)
-    crops = 'cotton yarrow aloe garlic medicinal_poppy tobacco'.split()
+    crops = ('cotton yarrow aloe garlic medicinal_poppy tobacco long_staple_cotton surgical_cotton healing_yarrow '
+             'regenerative_aloe black_garlic antiseptic_garlic opiate_poppy cured_tobacco').split()
     found = [c for c in crops if all('passed' in rc(f'execute if block {x} 200 3000 alekseyshordes:{c}_crop') for x in (3000, 3005))]
-    wild = 'passed' not in rc('execute if block 3000 200 3000 alekseyshordes:garden_crop')
-    check('a garden bed picks its crop', wild, f'{found or "a strain"}')
+    check('a garden bed picks one crop', len(found) == 1, str(found))
     rc('fill 3000 199 3000 3005 200 3000 air')
     rc('forceload remove all')
 
