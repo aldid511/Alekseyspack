@@ -322,7 +322,13 @@ def hospital():
     g.vines(.45, 6, .57, skip=('red_concrete',), length=9); g.webs((x0 + 1, 1, z0 + 1, x1 - 1, top - 1, z1 - 1), .1); g.grow(.25)
     for f in range(4): g.sleepers((x0 + 1, f * FH + 1, z0 + 1, x1 - 1, f * FH + 1, z1 - 1), (7, 8, 11, 8)[f], (('walker', 9), ('runner', 1), ('bloater', 1)), True)
     g.sleepers((-28, 1, 2, 30, 1, 28), 10); g.sleepers((8, top + 2, -20, 21, top + 2, -9), 3, (('armored', 1),))
-    puzzles.parkour(g, 15, -9, 'east', 'floors', 'rifle_case')                # a fallen floor
+    # up the outside: an AC unit, the window ledges, round the corner to a balcony on the west face
+    puzzles.route(g, [(-12, 2, -2, 'iron_block'), (-15, 3, -3, 'iron_block'), (-18, 4, -3, 'smooth_quartz'), (-21, 5, -3, 'smooth_quartz'), (-24, 6, -3, 'smooth_quartz'),
+                      (-25, 6, -5, 'smooth_quartz'), (-25, 7, -8, 'iron_block'), (-25, 8, -11, 'smooth_quartz'), (-25, 9, -14, 'light_gray_concrete')],
+                  (-26, -17, -25, -14), 'rifle_case', (-25, -16), 'south', ledge_block='light_gray_concrete')
+    for z in range(-17, -13): g.set(-26, 9, z, B('iron_bars'))
+    g.fill(-27, 12, -18, -24, 12, -13, B('light_gray_concrete'))            # a canopy, so nothing falls onto it from the roof
+    g.fill(-24, 9, -18, -24, 13, -13, WALL)                                  # no dropping onto it from a window
     return g.finish()
 
 
@@ -445,6 +451,11 @@ def power_plant():
     for a in range(0, 360, 40): g.set(-28 + round(5 * math.cos(math.radians(a))), 1, -18 + round(5 * math.sin(math.radians(a))), B('bone_block', axis='y')) if a % 80 else None
     g.vines(.5, 7, .55, length=10); g.webs((x0 + 1, 1, z0 + 1, 15, 9, z1 - 1), .08); g.grow(.25)
     g.sleepers((-34, 1, -25, -22, 1, -12), 10, (('walker', 5), ('bloater', 2), ('brute', 1))); g.sleepers((x0 + 1, 1, z0 + 1, x1 - 1, 1, z1 - 1), 9, (('walker', 6), ('armored', 1), ('bloater', 1)), True); g.sleepers((3, 6, 6, 15, 6, 16), 4, indoor=True); g.sleepers((3, 1, 5, 15, 1, 16), 3, indoor=True); g.sleepers((-40, 1, 22, 40, 1, 32), 7); g.sleepers((19, 1, -27, 41, 1, -3), 5)
-    puzzles.parkour(g, 0, -14, 'east', 'pipes', 'rifle_case')      # transformer, vent pipes, catwalk
-    puzzles.sump(g, -5, -5)
+    # in the turbine hall: off the catwalk over broken pipe brackets to the crane driver's cab
+    pipe = 'waxed_weathered_cut_copper'
+    puzzles.route(g, [(-7, 7, 18, None), (-7, 8, 15, pipe), (-4, 9, 15, pipe), (-4, 9, 12, pipe), (-1, 10, 12, pipe)],
+                  (-2, 7, 0, 9), 'rifle_case', (-2, 8), 'east', ledge_block='polished_deepslate')
+    for x, y, z in ((-7, 6, 15), (-4, 7, 15), (-4, 7, 12), (-1, 8, 12)): g.set(x, y, z, B('chain', axis='y'))
+    for z in range(7, 10): g.set(1, 10, z, B('iron_bars'))
+    puzzles.sump(g, 8, 4, wall='light_gray_concrete')
     return g.finish()

@@ -2,7 +2,6 @@
 import math
 from kit import AIR, B, DIRS, Kit, is_air, is_full
 from parts import *
-import puzzles
 from . import site
 
 
@@ -90,7 +89,6 @@ def checkpoint():
     g.swap('gray_concrete', B('black_concrete_powder'), .7, (15, 0, -7, 22, 0, 1), 3, .4)
     g.vines(.4, 5, .62); g.grow(.22)
     g.sleepers((8, 1, -6, 30, 1, 6), 9); g.sleepers((-27, 1, -12, -4, 1, 14), 8, (('walker', 6), ('armored', 2), ('runner', 1)))
-    puzzles.armory(g, 12, -7)
     return g.finish()
 
 

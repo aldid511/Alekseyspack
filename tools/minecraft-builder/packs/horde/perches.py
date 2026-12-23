@@ -101,14 +101,14 @@ def platforms(cells):
     return sorted(out, key=lambda g: (-max(p[1] for p in g), -len(g), g[0]))
 
 
-def _free(cells, group, rng):
+def _free(cells, group, rng, avoid=()):
     """(cell, facing) for a new container: on a full block, against something if possible, away from the ladder."""
     flat = lambda p: _name(cells.get((p[0], p[1] - 1, p[2]), ('air', ()))).endswith(('_slab', '_stairs', '_fence', '_wall', 'bars', 'glass_pane'))
     ladders = [p for p, b in cells.items() if _name(b) in CLIMB]
     here, out = set(group), []
     for p in group:
         x, y, z = p
-        if _name(cells.get(p, ('air', ()))) != 'air' or flat(p) or any(abs(x - a) + abs(z - c) <= 1 and abs(y - b) <= 1 for a, b, c in ladders):
+        if (p[0], p[2]) in avoid or _name(cells.get(p, ('air', ()))) != 'air' or flat(p) or any(abs(x - a) + abs(z - c) <= 1 and abs(y - b) <= 1 for a, b, c in ladders):
             continue
         for f, (dx, dz) in SIDES.items():
             if (x + dx, y, z + dz) not in here: continue
@@ -118,7 +118,7 @@ def _free(cells, group, rng):
     return max(out)[1:] if out else None
 
 
-def stock(cells, place, drop, seed, lost=()):
+def stock(cells, place, drop, seed, lost=(), avoid=()):
     """cells: the design's blocks {position: (id, properties)}. place(position, container name, facing) writes one.
     Returns [(position, name)] of what it placed."""
     done = []
@@ -138,7 +138,7 @@ def stock(cells, place, drop, seed, lost=()):
                 dx, dz = SIDES[list(SIDES)[(list(SIDES).index(props['facing']) + 3) % 4]]
                 drop((p[0] + dx, p[1], p[2] + dz))
         else:
-            spot = _free(cells, group, rng)
+            spot = _free(cells, group, rng, avoid)
             if not spot: continue
             p, f = spot
             if name in TWO_LONG:                    # two blocks long: the right half needs the same floor
@@ -171,7 +171,7 @@ def apply(g, place, drop, seed):
     """Both rules on a finished design, before the guards are posted."""
     lost = getattr(g, 'lost', set())
     # no prizes up high in a house's attic, or in a building that came down
-    g.perched = [] if getattr(g, 'home', False) or getattr(g, 'collapsed', False) else stock(g.cells, place, drop, seed, lost)
+    g.perched = [] if getattr(g, 'home', False) or getattr(g, 'collapsed', False) else stock(g.cells, place, drop, seed, lost, {(p[0], p[2]) for r in getattr(g, 'routes', ()) for p in r})
     g.demoted, g.dropped = demote(g.cells, lost, place, drop, seed, getattr(g, 'prizes', ()))
 
 
