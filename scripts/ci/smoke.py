@@ -226,6 +226,7 @@ def lag(rc):
     check('the server keeps up with the horde', n == 0, f'{n} "Can\'t keep up" warnings')
     rc('horde testplayer off')
     rc('horde clear')
+    rc('setblock 2 200 0 air')   # unregisters the second team's Home Block; the horde test expects one team
     rc('forceload remove all')
 
 
