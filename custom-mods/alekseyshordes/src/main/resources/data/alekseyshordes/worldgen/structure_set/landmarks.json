@@ -1,0 +1,33 @@
+{
+  "structures": [
+    {
+      "structure": "alekseyshordes:landmark_checkpoint",
+      "weight": 12
+    },
+    {
+      "structure": "alekseyshordes:landmark_helicopter",
+      "weight": 11
+    },
+    {
+      "structure": "alekseyshordes:landmark_gas_station",
+      "weight": 14
+    }
+  ],
+  "placement": {
+    "type": "alekseyshordes:den_spread",
+    "spacing": 20,
+    "separation": 9,
+    "salt": 51820417,
+    "min_distance": 300,
+    "avoid": [
+      {
+        "other_set": "alekseyshordes:landmarks_large",
+        "chunk_count": 9
+      },
+      {
+        "other_set": "alekseyshordes:dens",
+        "chunk_count": 9
+      }
+    ]
+  }
+}

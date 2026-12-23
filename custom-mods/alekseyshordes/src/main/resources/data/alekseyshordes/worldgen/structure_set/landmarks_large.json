@@ -1,0 +1,21 @@
+{
+  "structures": [
+    {
+      "structure": "alekseyshordes:landmark_field_hospital",
+      "weight": 9
+    }
+  ],
+  "placement": {
+    "type": "alekseyshordes:den_spread",
+    "spacing": 44,
+    "separation": 22,
+    "salt": 90311762,
+    "min_distance": 700,
+    "avoid": [
+      {
+        "other_set": "alekseyshordes:dens",
+        "chunk_count": 11
+      }
+    ]
+  }
+}

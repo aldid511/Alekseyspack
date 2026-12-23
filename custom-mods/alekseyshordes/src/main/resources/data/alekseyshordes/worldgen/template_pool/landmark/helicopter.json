@@ -1,0 +1,16 @@
+{
+  "name": "alekseyshordes:landmark/helicopter",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "alekseyshordes:grounded",
+        "location": "alekseyshordes:landmark/helicopter",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "ground": 2
+      }
+    }
+  ]
+}

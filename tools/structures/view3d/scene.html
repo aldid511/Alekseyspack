@@ -1,0 +1,35 @@
+<!doctype html><style>body{margin:0}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+const get=async n=>new Float32Array(await (await fetch('/data/'+n)).arrayBuffer());
+window.setup=async()=>{
+  const [pos,uv,col,nor]=await Promise.all(['pos','uv','col','nor'].map(get));
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));
+  g.setAttribute('color',new T.BufferAttribute(col,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));
+  g.computeBoundingBox();
+  const t=await new T.TextureLoader().loadAsync('/data/atlas');
+  t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.colorSpace=T.SRGBColorSpace;
+  const m=new T.MeshLambertMaterial({map:t,vertexColors:true,alphaTest:.35,side:T.DoubleSide});
+  const mesh=new T.Mesh(g,m);mesh.castShadow=mesh.receiveShadow=true;
+  const s=new T.Scene();s.add(mesh);window.S={s,g,mesh};
+};
+window.shot=(o)=>{
+  const {s,g}=S;
+  if(!S.r){S.r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});document.body.append(S.r.domElement);S.r.shadowMap.enabled=true;S.r.shadowMap.type=T.PCFSoftShadowMap;S.r.toneMapping=T.LinearToneMapping;}
+  const r=S.r;r.setSize(o.w,o.h);r.toneMappingExposure=o.exposure||1.0;
+  if(S.lights)s.remove(S.lights);
+  const L=S.lights=new T.Group();s.add(L);
+  s.background=new T.Color(o.sky||0xb9c9d3);
+  const c=new T.Vector3(...o.target),R=o.radius;
+  s.fog=o.inside?null:new T.Fog(o.sky||0xb9c9d3,R*4,R*9);
+  L.add(new T.HemisphereLight(0xdfeaf5,0x9a8f7c,o.inside?2.1:1.75));
+  const sun=new T.DirectionalLight(0xfff0d8,o.inside?.9:2.1);
+  sun.position.copy(c).add(new T.Vector3(...(o.sun||[.55,.9,.35])).normalize().multiplyScalar(R*3));sun.target.position.copy(c);
+  sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);const k=sun.shadow.camera;k.left=k.bottom=-R*1.2;k.right=k.top=R*1.2;k.near=1;k.far=R*6;sun.shadow.normalBias=.06;sun.shadow.bias=-.0004;
+  L.add(sun,sun.target);
+  const cam=new T.PerspectiveCamera(o.fov||32,o.w/o.h,.1,R*20);cam.position.set(...o.eye);cam.lookAt(c);
+  r.render(s,cam);return r.domElement.toDataURL('image/png');
+};
+</script>
