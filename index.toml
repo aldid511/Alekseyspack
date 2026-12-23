@@ -53,6 +53,10 @@ file = "config/lostcities/profiles/horde.json"
 hash = "ff7825a560c916b44e852770c0821d4c9e20cbfda8aefc6e4d1ca5bf47417cb4"
 
 [[files]]
+file = "config/tacz_turrets-server.toml"
+hash = "e0ecc08066048d3800a7778792a4ea3c77551bb3816f105bd98d1940e6e9447a"
+
+[[files]]
 file = "config/triage-server.toml"
 hash = "f37c2106313870f10b54e0e02970dd2c75cd2add0e59e647544bda2c32bdbf6b"
 
