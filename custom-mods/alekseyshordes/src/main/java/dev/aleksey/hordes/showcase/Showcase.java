@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -74,9 +75,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class Showcase {
+    /** Templates under structure/gemini/ are the ones Aleksey designs with Gemini; they get their own side. */
+    private static final String GEMINI = "gemini";
     private static final ResourceLocation MARKER = AlekseysHordes.id("showcase/marker.json");
     private static final String TAG_LABEL = "horde_showcase", TAG_MARK = "horde_showcase_mark";
-    private static final int ROW_WIDTH = 320, GAP = 10, SETTLE_TICKS = 40;
+    private static final int ROW_WIDTH = 320, GAP = 10, SIDE_GAP = 32, SETTLE_TICKS = 40;
 
     /** Work still to do, one building per tick. */
     private static final ArrayDeque<Runnable> JOBS = new ArrayDeque<>();
@@ -144,13 +147,14 @@ public final class Showcase {
                 .toList();
     }
 
-    public static final List<String> CATEGORIES = List.of("landmarks", "city", "town", "streets", "other");
+    public static final List<String> CATEGORIES = List.of("landmarks", "city", "town", "streets", "other", GEMINI);
     private static final Pattern STREET = Pattern.compile("town/(prop|crossing|end|side|main|homes|roadside|trailers)(_.*)?");
 
     /** Which part of the grid a template (by path) stands in. */
     public static String category(String path) {
         if (path.startsWith("landmark/")) return "landmarks";
         if (path.startsWith("city/")) return "city";
+        if (path.startsWith("gemini/")) return GEMINI;
         if (path.startsWith("town/")) return STREET.matcher(path).matches() ? "streets" : "town";
         return "other";
     }
@@ -185,6 +189,56 @@ public final class Showcase {
         return new BlockPos(16, level.getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0) - 1, 16);
     }
 
+    /** One side of the showcase: rows that run east from the start, or west of it, one category after another. */
+    private static List<ShowcaseState.Plot> grid(MinecraftServer server, BlockPos start, List<ResourceLocation> ids,
+                                                 Map<ResourceLocation, Integer> grounds, boolean westward) {
+        List<ShowcaseState.Plot> plots = new ArrayList<>();
+        int used = 0, z = start.getZ(), depth = 0;
+        String group = null;
+        for (ResourceLocation id : ids) {
+            StructureTemplate t = server.getStructureManager().get(id).orElse(null);
+            if (t == null) continue;
+            Vec3i size = t.getSize();
+            String g = category(id.getPath());
+            if (group != null && (!g.equals(group) || used + size.getX() > ROW_WIDTH)) {
+                used = 0;
+                z += depth + GAP;
+                depth = 0;
+            }
+            group = g;
+            int x = westward ? start.getX() - used - size.getX() : start.getX() + used;
+            BlockPos origin = new BlockPos(x, start.getY() - (grounds.getOrDefault(id, 1) - 1), z);
+            // one block of margin, and the row in front for the sign
+            plots.add(new ShowcaseState.Plot(id.toString(), origin, new BoundingBox(x - 1, origin.getY(), z - 1,
+                    x + size.getX(), origin.getY() + size.getY() + 6, z + size.getZ() + 2)));
+            used += size.getX() + GAP;
+            depth = Math.max(depth, size.getZ());
+        }
+        return plots;
+    }
+
+    /** The strip just north of both grids, where the two sides are named. */
+    private static BoundingBox sideLabels(BlockPos corner) {
+        return new BoundingBox(corner.getX() - SIDE_GAP, corner.getY(), corner.getZ() - 8, corner.getX(), corner.getY() + 6, corner.getZ() - 4);
+    }
+
+    private static void nameSides(ServerLevel level, BlockPos corner, boolean geminiEmpty) {
+        BoundingBox strip = sideLabels(corner);
+        for (Entity e : level.getEntities((Entity) null, around(strip), e -> e.getTags().contains(TAG_LABEL))) e.discard();
+        int middle = corner.getX() - SIDE_GAP / 2;
+        floating(level, middle + 12.5, corner.getY() + 4, corner.getZ() - 5.5, "OUR BUILDINGS", 4);
+        floating(level, middle - 11.5, corner.getY() + 4, corner.getZ() - 5.5,
+                geminiEmpty ? "GEMINI'S BUILDINGS\n(none in the pack yet)" : "GEMINI'S BUILDINGS", 4);
+    }
+
+    private static void floating(ServerLevel level, double x, double y, double z, String text, int scale) {
+        String json = Component.Serializer.toJson(Component.literal(text), level.registryAccess());
+        summon(level, "text_display " + x + " " + y + " " + z
+                + " {text:'" + json.replace("\\", "\\\\").replace("'", "\\'") + "',billboard:\"center\",Tags:[\"" + TAG_LABEL + "\"],"
+                + "transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[" + scale + "f," + scale + "f," + scale
+                + "f],right_rotation:[0f,0f,0f,1f]}}");
+    }
+
     /** Clears what was there and lays every template out again. Needs a flat world and a corner in the saved state. */
     public static void build(ServerLevel level) {
         MinecraftServer server = level.getServer();
@@ -194,27 +248,11 @@ public final class Showcase {
         quiet(level);
 
         Map<ResourceLocation, Integer> grounds = grounds(server);
-        List<ShowcaseState.Plot> plots = new ArrayList<>();
-        int x = st.corner.getX(), z = st.corner.getZ(), depth = 0;
-        String group = null;
-        for (ResourceLocation id : templates(server)) {
-            StructureTemplate t = server.getStructureManager().get(id).orElse(null);
-            if (t == null) continue;
-            Vec3i size = t.getSize();
-            String g = category(id.getPath());
-            if (group != null && (!g.equals(group) || x + size.getX() > st.corner.getX() + ROW_WIDTH)) {
-                x = st.corner.getX();
-                z += depth + GAP;
-                depth = 0;
-            }
-            group = g;
-            BlockPos origin = new BlockPos(x, st.corner.getY() - (grounds.getOrDefault(id, 1) - 1), z);
-            // one block of margin, and the row in front for the sign
-            plots.add(new ShowcaseState.Plot(id.toString(), origin, new BoundingBox(x - 1, origin.getY(), z - 1,
-                    x + size.getX(), origin.getY() + size.getY() + 6, z + size.getZ() + 2)));
-            x += size.getX() + GAP;
-            depth = Math.max(depth, size.getZ());
-        }
+        // ours start at the corner and run east; Gemini's mirror them on the west side of the spawn point
+        Map<Boolean, List<ResourceLocation>> sides = templates(server).stream()
+                .collect(Collectors.partitioningBy(id -> category(id.getPath()).equals(GEMINI)));
+        List<ShowcaseState.Plot> plots = new ArrayList<>(grid(server, st.corner, sides.get(false), grounds, false));
+        plots.addAll(grid(server, st.corner.west(SIDE_GAP), sides.get(true), grounds, true));
 
         List<ShowcaseState.Plot> old = List.copyOf(st.plots);
         st.plots.clear();
@@ -225,10 +263,12 @@ public final class Showcase {
         JOBS.clear();
         for (ShowcaseState.Plot p : old) force(level, p.box());
         for (ShowcaseState.Plot p : plots) force(level, p.box());
+        force(level, sideLabels(st.corner));
         wait = SETTLE_TICKS; // entities of the forced chunks load a little later
         for (ShowcaseState.Plot p : old) JOBS.add(() -> clear(level, p, st.corner.getY()));
         for (ShowcaseState.Plot p : plots) JOBS.add(() -> place(level, p));
         JOBS.add(() -> {
+            nameSides(level, st.corner, sides.get(true).isEmpty());
             st.stamp = stamp(server);
             st.setDirty();
             unforce(level);
@@ -382,10 +422,7 @@ public final class Showcase {
             s.setWaxed(true);
         }
         String line = name + (parts.isEmpty() ? "" : "\n" + String.join(", ", parts));
-        String json = Component.Serializer.toJson(Component.literal(line), level.registryAccess());
-        summon(level, "text_display " + (sign.getX() + 0.5) + " " + (plot.origin().getY() + size.getY() + 2) + " " + (sign.getZ() + 0.5)
-                + " {text:'" + json.replace("\\", "\\\\").replace("'", "\\'") + "',billboard:\"center\",Tags:[\"" + TAG_LABEL + "\"],"
-                + "transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}");
+        floating(level, sign.getX() + 0.5, plot.origin().getY() + size.getY() + 2, sign.getZ() + 0.5, line, 2);
     }
 
     private static void summon(ServerLevel level, String what) {
@@ -491,6 +528,7 @@ public final class Showcase {
             if (n > 0) parts.append(button(c + " " + n, "/hordeshowcase list " + c, ChatFormatting.GREEN)).append(" ");
         }
         out.accept(parts);
+        out.accept(Component.literal("Ours are east of the spawn point, Gemini's are west.").withStyle(ChatFormatting.GRAY));
         out.accept(Component.literal("Where you stand: ")
                 .append(button("what's in it", "/hordeshowcase loot here", ChatFormatting.AQUA)).append(" ")
                 .append(button("new loot", "/hordeshowcase reroll here", ChatFormatting.YELLOW))
