@@ -388,6 +388,9 @@ def armory(f, t):
     f.put(x1 - 1, 0, 1, 'barrel[facing=up]', container([s for a in kinds for s in ammo_stacks(a, per)]))
     tk = list(dict.fromkeys(GUNS[g][0] for g in (t['gun'], t['gun2'])))
     f.put(x1 - 1, 0, 2, 'barrel[facing=up]', container([s for a in tk for s in ammo_stacks(a, 24 // len(tk))]))
+    # the horde comes in waves for a long night: spare ammo on top, first gun and turrets
+    f.put(x1 - 1, 1, 1, 'barrel[facing=west]', container(ammo_stacks(kinds[0], 27)))
+    f.put(x1 - 1, 1, 2, 'barrel[facing=west]', container(ammo_stacks(tk[0], 27)))
     f.put(x1 - 1, 0, -3, 'smithing_table')
     for z, g in ((-2, t['guns'][0]), (2, t['guns'][1])):
         a = t['armor']

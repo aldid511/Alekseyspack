@@ -2,6 +2,7 @@ package dev.aleksey.hordes.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import dev.aleksey.hordes.director.DirectorConfig;
 import dev.aleksey.hordes.director.HordeDirector;
 import dev.aleksey.hordes.director.HordeState;
 import dev.aleksey.hordes.director.NightPlan;
@@ -13,7 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * /horde status | week &lt;n&gt; | warn | night start | night end | clear | raid | squad &lt;week&gt; | hitblock | fixturret | enable | disable. Op level 2, for tests.
+ * /horde status | week <n> | cap [n] | warn | night start | night end | clear | raid | squad <week> | hitblock | fixturret | testplayer | enable | disable. Op level 2, for tests.
+ * /horde cap n sets how many horde mobs may be alive at once (per base) and saves it to the config.
  * /horde week n sets the week of the NEXT night (next evening). /horde night start begins the night right now.
  */
 public final class HordeCommand {
@@ -34,6 +36,17 @@ public final class HordeCommand {
                     s.sendSuccess(() -> Component.literal("Next night: week " + st.week + " on day " + st.nightDay + "."), true);
                     return st.week;
                 })))
+                .then(Commands.literal("cap")
+                        .executes(c -> {
+                            c.getSource().sendSuccess(() -> Component.literal("Live cap: " + DirectorConfig.liveCap() + " horde mobs per base."), false);
+                            return DirectorConfig.liveCap();
+                        })
+                        .then(Commands.argument("n", IntegerArgumentType.integer(10, 1000)).executes(c -> {
+                            int n = IntegerArgumentType.getInteger(c, "n");
+                            DirectorConfig.setLiveCap(n);
+                            c.getSource().sendSuccess(() -> Component.literal("Live cap set to " + n + " horde mobs per base."), true);
+                            return n;
+                        })))
                 .then(Commands.literal("warn").executes(c -> {
                     HordeDirector.warn(c.getSource().getServer(), HordeState.get(c.getSource().getServer()));
                     return 1;
@@ -80,6 +93,31 @@ public final class HordeCommand {
                     c.getSource().sendSuccess(() -> Component.literal("Spawned " + n + " mobs of that week."), true);
                     return n;
                 })))
+                .then(Commands.literal("testplayer")
+                        .then(Commands.literal("off").executes(c -> {
+                            dev.aleksey.hordes.swarm.Swarm.testPlayer = null;
+                            return 1;
+                        }))
+                        .then(Commands.literal("stats").executes(c -> {
+                            String stats = dev.aleksey.hordes.swarm.TargetChoice.takeStats();
+                            c.getSource().sendSuccess(() -> Component.literal(stats), false);
+                            return 1;
+                        }))
+                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                .then(Commands.argument("home", BlockPosArgument.blockPos()).executes(c -> {
+                                    // A pretend survival player and their Home Block, for load tests on an empty server.
+                                    ServerLevel l = c.getSource().getLevel();
+                                    var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l);
+                                    BlockPos p = BlockPosArgument.getLoadedBlockPos(c, "pos");
+                                    fake.setPos(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
+                                    fake.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+                                    dev.aleksey.hordes.defense.DefenseRegistry.get(l.getServer()).add(l,
+                                            BlockPosArgument.getLoadedBlockPos(c, "home"), fake.getUUID(),
+                                            dev.aleksey.hordes.defense.DefenseKind.HOME);
+                                    dev.aleksey.hordes.swarm.Swarm.testPlayer = fake;
+                                    c.getSource().sendSuccess(() -> Component.literal("Test player placed."), false);
+                                    return 1;
+                                }))))
                 .then(Commands.literal("hitblock").then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(Commands.argument("damage", IntegerArgumentType.integer(1)).executes(c -> {
                             boolean broke = dev.aleksey.hordes.breach.BlockDamage.hit(c.getSource().getLevel(),
@@ -123,7 +161,7 @@ public final class HordeCommand {
         s.sendSuccess(() -> Component.literal("Horde director " + (st.enabled ? "on" : "off") + ". Week " + st.week + " \"" + theme
                 + "\" (tier H" + NightPlan.tier(st.week) + (NightPlan.isEndless(st.week) ? ", endless" : "") + ", "
                 + NightPlan.count(st.week) + " mobs per base). Today is day " + (dt / 24000L) + ", night on day " + st.nightDay
-                + ". Night running: " + st.night + ", live " + HordeDirector.liveCount(l) + ", queued " + HordeDirector.queued(st) + "."), false);
+                + ". Night running: " + st.night + ", live " + HordeDirector.liveCount(l) + " (cap " + DirectorConfig.liveCap() + " per base)" + ", queued " + HordeDirector.queued(st) + "."), false);
         return 1;
     }
 }

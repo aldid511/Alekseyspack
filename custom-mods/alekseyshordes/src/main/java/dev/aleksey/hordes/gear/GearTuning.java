@@ -24,8 +24,8 @@ public final class GearTuning {
     public static final int SPAWN_GEAR_TIER = 1;
     /** Boss damage taken through each armor tier's piece, 1.0 = full damage. Index = tier-1. */
     public static final double[] BOSS_DAMAGE_BY_TIER = {1.0, 0.9, 0.8, 0.7, 0.6};
-    /** Extra gun damage per H tier a gun is above the mob it hits (+50% per tier). */
-    public static final double GUN_BONUS_PER_TIER = 0.5;
+    /** Extra gun damage per H tier a gun is above the mob it hits (+25% per tier). */
+    public static final double GUN_BONUS_PER_TIER = 0.25;
     /** H tier of each TaCZ default gun id (pistols/shotguns H1, SMGs H2, rifles H3, DMRs/LMGs H4, heavy snipers H5). Unknown guns count as H1. */
     public static final Map<String, Integer> GUN_TIERS = Map.ofEntries(
             Map.entry("tacz:cz75", 1),

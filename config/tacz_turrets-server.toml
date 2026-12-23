@@ -107,7 +107,7 @@ maxTurretsPerPlayer = 0
 #Damage multiplier for player turrets.
 # Default: 1.0
 # Range: 0.0 ~ 100.0
-turretDamageMultiplier = 0.12
+turretDamageMultiplier = 0.24
 #Damage multiplier for player turrets hitting players.
 # Default: 1.0
 # Range: 0.0 ~ 100.0
@@ -295,7 +295,7 @@ sniperSentryRange = false
 	#Fire rate multiplier. 1.0 is the gun's normal speed. Needs fireRateStats.
 	# Default: 0.9
 	# Range: 0.1 ~ 10.0
-	fireRate = 0.3
+	fireRate = 0.2
 	#Rows of ammo slots in the turret screen.
 	# Default: 2
 	# Range: 1 ~ 6
@@ -431,7 +431,7 @@ sniperSentryRange = false
 	#Fire rate multiplier. 1.0 is the gun's normal speed. Needs fireRateStats.
 	# Default: 1.15
 	# Range: 0.1 ~ 10.0
-	fireRate = 0.24
+	fireRate = 0.16
 	#Rows of ammo slots in the turret screen.
 	# Default: 2
 	# Range: 1 ~ 6
@@ -567,7 +567,7 @@ sniperSentryRange = false
 	#Fire rate multiplier. 1.0 is the gun's normal speed. Needs fireRateStats.
 	# Default: 1.0
 	# Range: 0.1 ~ 10.0
-	fireRate = 0.3
+	fireRate = 0.2
 	#Rows of ammo slots in the turret screen.
 	# Default: 2
 	# Range: 1 ~ 6
@@ -635,7 +635,7 @@ sniperSentryRange = false
 	#Fire rate multiplier. 1.0 is the gun's normal speed. Needs fireRateStats.
 	# Default: 1.0
 	# Range: 0.1 ~ 10.0
-	fireRate = 0.3
+	fireRate = 0.2
 	#Rows of ammo slots in the turret screen.
 	# Default: 2
 	# Range: 1 ~ 6
@@ -703,7 +703,7 @@ sniperSentryRange = false
 	#Fire rate multiplier. 1.0 is the gun's normal speed. Needs fireRateStats.
 	# Default: 1.05
 	# Range: 0.1 ~ 10.0
-	fireRate = 0.24
+	fireRate = 0.16
 	#Rows of ammo slots in the turret screen.
 	# Default: 2
 	# Range: 1 ~ 6
@@ -771,7 +771,7 @@ sniperSentryRange = false
 	#Fire rate multiplier. 1.0 is the gun's normal speed. Needs fireRateStats.
 	# Default: 1.1
 	# Range: 0.1 ~ 10.0
-	fireRate = 0.14
+	fireRate = 0.1
 	#Rows of ammo slots in the turret screen.
 	# Default: 2
 	# Range: 1 ~ 6
@@ -839,7 +839,7 @@ sniperSentryRange = false
 	#Fire rate multiplier. 1.0 is the gun's normal speed. Needs fireRateStats.
 	# Default: 1.2
 	# Range: 0.1 ~ 10.0
-	fireRate = 0.13
+	fireRate = 0.1
 	#Rows of ammo slots in the turret screen.
 	# Default: 2
 	# Range: 1 ~ 6

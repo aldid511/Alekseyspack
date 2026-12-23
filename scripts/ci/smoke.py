@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Starts the server in the current folder, checks our content over RCON, prints the results, exits 1 on a failure."""
-import glob, re, socket, struct, subprocess, sys, time, zipfile
+import glob, gzip, math, os, re, socket, struct, subprocess, sys, time, zipfile
 
 FAILED = []
 
@@ -74,6 +74,7 @@ def main():
         if re.search(r'ballistix|tacz-?turrets|turrets-?fences|iron-?jetpacks|triage', jar.lower()):
             with zipfile.ZipFile(jar) as z:
                 print(jar, sorted({m[1] for n in z.namelist() if (m := re.fullmatch(r'assets/[^/]+/models/item/(.*)\.json', n))})[:250])
+    prepare_horde()
     log = open('console.log', 'w')
     srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
     start = time.time()
@@ -104,7 +105,7 @@ def main():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, mobs, turrets, compat, mining, village, den):
+    for part in (quests, mobs, turrets, compat, lag, mining, horde, village, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -199,6 +200,36 @@ def compat(rc):
     check('no other blood moon is forecast', 'lood' not in after, after)
 
 
+def lag(rc):
+    # a big horde around a survival player walled in with their Home Block must not stall the server
+    rc('forceload add -64 -64 63 63')
+    time.sleep(5)
+    rc('fill -48 199 -48 48 199 48 stone')
+    rc('fill -6 200 -6 6 203 6 cobblestone hollow')
+    rc('fill -5 199 -5 5 199 5 stone')
+    rc('setblock 2 200 0 alekseyshordes:home_block')
+    out = rc('horde testplayer -2 200 0 2 200 0')
+    check('test player placed', 'placed' in out, out)
+    spawned = 0
+    for i in range(30):
+        a = i * 2 * math.pi / 30
+        x, z = round(30 * math.cos(a)), round(30 * math.sin(a))
+        spawned += number(rc(f'execute positioned {x} 200 {z} run horde squad 3').replace('Spawned ', ''))
+    check('a few hundred zombies spawned', spawned >= 250, str(spawned))
+    rc('horde testplayer stats')
+    behind = open('console.log', errors='replace').read().count("Can't keep up")
+    for _ in range(6):
+        time.sleep(10)
+        rc('tick query')
+        rc('horde testplayer stats')
+    n = open('console.log', errors='replace').read().count("Can't keep up") - behind
+    check('the server keeps up with the horde', n == 0, f'{n} "Can\'t keep up" warnings')
+    rc('horde testplayer off')
+    rc('horde clear')
+    rc('setblock 2 200 0 air')   # unregisters the second team's Home Block; the horde test expects one team
+    rc('forceload remove all')
+
+
 def mining(rc):
     # mining dimension
     rc('execute in alekseyshordes:mining run forceload add 0 0 31 31')
@@ -208,6 +239,67 @@ def mining(rc):
         ores[ore] = 0 if 'No blocks' in (o := rc(f'execute in alekseyshordes:mining run fill 0 1 0 31 30 31 minecraft:stone replace {ore}')) else number(o)
     check('vanilla ore in the mining dimension', ores['minecraft:iron_ore'] > 0, str(ores))
     check('modded ore in the mining dimension', ores['create:zinc_ore'] + ores['mekanism:osmium_ore'] > 0, str(ores))
+
+
+def prepare_horde():
+    """Before the first start: a Home Block in the saved data at 0 251 0 (a night needs a team, and there is no player)."""
+    def name(s): return struct.pack('>H', len(s)) + s.encode()
+    def ints(key, *v): return b'\x0b' + name(key) + struct.pack(f'>i{len(v)}i', len(v), *v)
+    def text(key, v): return b'\x08' + name(key) + name(v)
+    entry = text('Dim', 'minecraft:overworld') + ints('Pos', 0, 251, 0) + ints('Owner', 1, 2, 3, 4) + text('Kind', 'home') + b'\0'
+    data = b'\x0a' + name('data') + b'\x09' + name('Entries') + b'\x0a' + struct.pack('>i', 1) + entry + b'\0'
+    os.makedirs('world/data', exist_ok=True)
+    with gzip.open('world/data/alekseyshordes_defenses.dat', 'wb') as f:
+        f.write(b'\x0a' + name('') + data + b'\x03' + name('DataVersion') + struct.pack('>i', 3955) + b'\0')
+
+
+def horde(rc):
+    # a week 7 night: 1,000 mobs in total, never more alive than the cap, and the queue refills what dies
+    def state():
+        m = re.search(r'live (\d+) .*queued (\d+)', rc('horde status'))
+        return (int(m[1]), int(m[2])) if m else (-1, -1)
+
+    rc('horde clear')   # leftovers of the short night in compat()
+    rc('horde cap 60')
+    check('/horde cap is saved', 'liveCap = 60' in open('config/alekseyshordes-director.toml').read())
+    rc('forceload add -96 -96 95 95')
+    time.sleep(20)
+    rc('fill -85 250 -85 85 250 85 obsidian')   # flat ground, whatever the land below is
+    rc('horde week 7')
+    rc('horde night start')
+    time.sleep(12)
+    live, queued = state()
+    check('the live cap holds', 50 <= live <= 60 and 985 <= live + queued <= 1000, f'{live} alive, {queued} queued')
+    rc('kill @e[tag=horde_night,limit=40]')
+    time.sleep(6)
+    live2, queued2 = state()
+    check('the queue refills the horde', 50 <= live2 <= 60 and queued2 <= queued - 35, f'{live2} alive, {queued2} queued')
+    rc('horde cap 250')
+    time.sleep(20)
+    live, queued = state()
+    check('raising the cap works during a night', 230 <= live <= 250, f'{live} alive, {queued} queued')
+    rc('tick query')
+    rc('horde night end')
+    rc('horde clear')
+    # FORTS="h2:3" (tier:week) measures how much of a night the turrets of that fort kill alone in two minutes.
+    # One fort per run: building the next one removes the Home Block, and only a player can place a new one.
+    for spec in os.environ.get('FORTS', '').split()[:1]:
+        tier, week = spec.split(':')
+        rc('horde cap 100')
+        rc(f'execute positioned 0 251 0 run function test_world:fort2_here_{tier}')
+        rc('setblock 0 251 0 alekseyshordes:home_block')
+        time.sleep(5)
+        rc(f'horde week {week}')
+        rc('horde night start')
+        total = max(sum(state()), 1)
+        time.sleep(120)
+        left = sum(state())
+        print(f'MEASURED fort {tier}, week {week}: {total - left} of {total} killed after 2 minutes', flush=True)
+        rc('data get block 0 251 0 Health')
+        rc('tick query')
+        rc('horde night end')
+        rc('horde clear')
+    rc('forceload remove -96 -96 95 95')
 
 
 def village(rc):
