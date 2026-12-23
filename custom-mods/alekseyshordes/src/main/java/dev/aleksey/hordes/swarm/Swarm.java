@@ -214,6 +214,9 @@ public final class Swarm {
         s.ah$setPlan(null);
     }
 
+    /** A stand-in survival player for server tests with nobody connected (/horde testplayer). */
+    @Nullable public static ServerPlayer testPlayer;
+
     // ---- the group pass ----------------------------------------------------------------------------------
 
     @SubscribeEvent
@@ -227,6 +230,7 @@ public final class Swarm {
 
         List<ServerPlayer> players = new ArrayList<>();
         for (ServerPlayer p : level.players()) if (p.isAlive() && !p.isSpectator() && !p.isCreative()) players.add(p);
+        if (testPlayer != null && testPlayer.level() == level) players.add(testPlayer);
 
         Map<ServerPlayer, List<Ranked>> groups = new HashMap<>();
         int idle = 0, inactive = 0;

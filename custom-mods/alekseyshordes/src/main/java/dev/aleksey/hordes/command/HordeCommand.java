@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * /horde status | week &lt;n&gt; | cap [n] | warn | night start | night end | clear | raid | squad &lt;week&gt; | hitblock | fixturret | enable | disable. Op level 2, for tests.
+ * /horde status | week <n> | cap [n] | warn | night start | night end | clear | raid | squad <week> | hitblock | fixturret | testplayer | enable | disable. Op level 2, for tests.
  * /horde cap n sets how many horde mobs may be alive at once (per base) and saves it to the config.
  * /horde week n sets the week of the NEXT night (next evening). /horde night start begins the night right now.
  */
@@ -93,6 +93,31 @@ public final class HordeCommand {
                     c.getSource().sendSuccess(() -> Component.literal("Spawned " + n + " mobs of that week."), true);
                     return n;
                 })))
+                .then(Commands.literal("testplayer")
+                        .then(Commands.literal("off").executes(c -> {
+                            dev.aleksey.hordes.swarm.Swarm.testPlayer = null;
+                            return 1;
+                        }))
+                        .then(Commands.literal("stats").executes(c -> {
+                            String stats = dev.aleksey.hordes.swarm.TargetChoice.takeStats();
+                            c.getSource().sendSuccess(() -> Component.literal(stats), false);
+                            return 1;
+                        }))
+                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                .then(Commands.argument("home", BlockPosArgument.blockPos()).executes(c -> {
+                                    // A pretend survival player and their Home Block, for load tests on an empty server.
+                                    ServerLevel l = c.getSource().getLevel();
+                                    var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l);
+                                    BlockPos p = BlockPosArgument.getLoadedBlockPos(c, "pos");
+                                    fake.setPos(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
+                                    fake.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+                                    dev.aleksey.hordes.defense.DefenseRegistry.get(l.getServer()).add(l,
+                                            BlockPosArgument.getLoadedBlockPos(c, "home"), fake.getUUID(),
+                                            dev.aleksey.hordes.defense.DefenseKind.HOME);
+                                    dev.aleksey.hordes.swarm.Swarm.testPlayer = fake;
+                                    c.getSource().sendSuccess(() -> Component.literal("Test player placed."), false);
+                                    return 1;
+                                }))))
                 .then(Commands.literal("hitblock").then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(Commands.argument("damage", IntegerArgumentType.integer(1)).executes(c -> {
                             boolean broke = dev.aleksey.hordes.breach.BlockDamage.hit(c.getSource().getLevel(),

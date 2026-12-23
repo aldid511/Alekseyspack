@@ -6,6 +6,7 @@ import dev.aleksey.hordes.breach.BreachPathfinder;
 import dev.aleksey.hordes.breach.SquadPlans;
 import dev.aleksey.hordes.defense.DefenseRegistry;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -16,17 +17,45 @@ import net.minecraft.world.entity.monster.AbstractSkeleton;
 
 /**
  * Horde night target choice: always the Home Block, unless the way to the player breaks fewer blocks. Decided once
- * per squad and player every 5 s (not per mob), reusing the squad's own route to the base when it has one.
+ * per 8-block patch and player every 5-7 s (not per mob), reusing the squad's own route to the base when it has one.
+ * Comparing routes is costly, so it is queued and worked off at most one route search per tick; meanwhile a mob keeps
+ * its last answer (or goes for the Home Block). Only the decision waits, never the walking.
  * Turrets are only fought when the mob can walk to them.
  */
 @net.neoforged.fml.common.EventBusSubscriber(modid = dev.aleksey.hordes.AlekseysHordes.MODID)
 public final class TargetChoice {
-    private record Choice(boolean player, long made) {}
+    private record Choice(boolean player, long expires) {}
+    private record Home(int breaks, long expires) {}
+    private record Job(ServerLevel level, Mob mob, ServerPlayer player) {}
 
     private static final Map<String, Choice> CACHE = new HashMap<>();
-    private static final int TTL = 100, MAX_RANGE = 48;
+    /** Blocks to break on the way from a patch to its Home Block: it does not move, so this is kept longer. */
+    private static final Map<String, Home> HOMES = new HashMap<>();
+    private static final Map<String, Job> QUEUE = new LinkedHashMap<>();
+    private static final Map<Integer, Boolean> LAST = new HashMap<>(); // mob id -> last answer it got
+    private static final int TTL = 100, STAGGER = 40, HOME_TTL = 200, MAX_RANGE = 48;
+    private static long resumeAt;
 
     private TargetChoice() {}
+
+    private static long statsTick, tickNanos, worstNanos, totalNanos;
+    private static int searches;
+
+    private static void timed(long gameTime, long nanos, int ran) {
+        if (gameTime != statsTick) { statsTick = gameTime; tickNanos = 0; }
+        tickNanos += nanos;
+        totalNanos += nanos;
+        worstNanos = Math.max(worstNanos, tickNanos);
+        searches += ran;
+    }
+
+    /** Route-search cost of the target choice since the last call, for /horde testplayer stats. */
+    public static String takeStats() {
+        String s = "searches " + searches + ", total " + totalNanos / 1_000_000 + " ms, worst tick " + worstNanos / 1_000_000 + " ms";
+        searches = 0;
+        totalNanos = worstNanos = 0;
+        return s;
+    }
 
     /** Horde-night mobs may only take a player as target when TargetChoice allows it (or the player just hit them). */
     @net.neoforged.bus.api.SubscribeEvent
@@ -94,19 +123,87 @@ public final class TargetChoice {
         if (mob.distanceTo(player) < 12 && openWay(mob, player)) return true;
         var home = DefenseRegistry.get(level.getServer()).nearest(level, mob.position());
         if (home.isEmpty()) return true; // no base: players are the only target
-        String squad = SquadPlans.squadOf(mob);
-        String key = (squad != null ? squad : "m" + mob.getId()) + "|" + player.getUUID();
         long now = level.getGameTime();
+        String key = patch(level, mob.getRootVehicle().blockPosition()) + "|" + player.getUUID();
         Choice c = CACHE.get(key);
-        if (c != null && now - c.made < TTL) return c.player;
-        if (CACHE.size() > 2000) CACHE.clear();
+        boolean expired = c == null || now >= c.expires;
+        if (expired) QUEUE.putIfAbsent(key, new Job(level, mob, player));
+        if (LAST.size() > 4000) LAST.clear();
+        // Cheap answer while waiting: the patch's old one, else this mob's last one, else the Home Block.
+        boolean answer = c != null ? c.player : LAST.getOrDefault(mob.getId(), false);
+        LAST.put(mob.getId(), answer);
+        return answer;
+    }
+
+    private static String patch(ServerLevel level, BlockPos p) {
+        return level.dimension().location() + " " + (p.getX() >> 3) + " " + (p.getY() >> 2) + " " + (p.getZ() >> 3);
+    }
+
+    /** Works off one waiting route search. A slow one is paid back by idle ticks, so it averages 10 ms a tick at most. */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        var jobs = QUEUE.entrySet().iterator();
+        while (jobs.hasNext()) {
+            var next = jobs.next();
+            Job job = next.getValue();
+            long now = job.level.getGameTime();
+            if (now < resumeAt) return;
+            jobs.remove();
+            if (!job.mob.isAlive() || job.mob.level() != job.level || job.player.isRemoved() || job.player.level() != job.level) continue;
+            long start = System.nanoTime();
+            if (!decide(job, next.getKey(), now)) continue;
+            long nanos = System.nanoTime() - start;
+            timed(now, nanos, 1);
+            resumeAt = now + 1 + nanos / 10_000_000L;
+            return;
+        }
+    }
+
+    /** Runs at most one route search for this job. False if it needed none. */
+    private static boolean decide(Job job, String key, long now) {
+        ServerLevel level = job.level;
+        Mob mob = job.mob;
+        var home = DefenseRegistry.get(level.getServer()).nearest(level, mob.position());
+        if (home.isEmpty()) return false;
         BlockPos from = mob.getRootVehicle().blockPosition();
         boolean climbs = BreachPathfinder.fitsLadder(mob);
-        BreachPath toHome = squad == null ? null : SquadPlans.get(level, squad);
-        if (toHome == null) toHome = BreachPathfinder.findSiege(level, from, home.get().pos(), climbs);
-        BreachPath toPlayer = BreachPathfinder.findSiege(level, from, player.blockPosition(), climbs);
-        boolean pick = toPlayer.complete() && toPlayer.blocksToBreak() < toHome.blocksToBreak();
-        CACHE.put(key, new Choice(pick, now));
-        return pick;
+        String squad = SquadPlans.squadOf(mob);
+        BreachPath squadPlan = squad == null ? null : SquadPlans.get(level, squad);
+        String homeKey = patch(level, from) + " " + home.get().pos().asLong();
+        int homeBreaks;
+        if (squadPlan != null) {
+            homeBreaks = squadPlan.blocksToBreak();
+        } else {
+            Home known = HOMES.get(homeKey);
+            if (known == null || now >= known.expires) {
+                // This search first; the player's route gets its own turn.
+                if (HOMES.size() > 2000) HOMES.clear();
+                HOMES.put(homeKey, new Home(BreachPathfinder.findSiege(level, from, home.get().pos(), climbs).blocksToBreak(),
+                        now + HOME_TTL + mob.getRandom().nextInt(STAGGER)));
+                QUEUE.put(key, job);
+                return true;
+            }
+            homeBreaks = known.breaks;
+        }
+        boolean pick = false;
+        boolean searched = homeBreaks > 0; // with nothing to break on the way home, the player's route can't break fewer
+        if (searched) {
+            BreachPath toPlayer = BreachPathfinder.findSiege(level, from, job.player.blockPosition(), climbs);
+            pick = toPlayer.complete() && toPlayer.blocksToBreak() < homeBreaks;
+        }
+        if (CACHE.size() > 2000) CACHE.clear();
+        CACHE.put(key, new Choice(pick, now + TTL + mob.getRandom().nextInt(STAGGER)));
+        return searched;
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        QUEUE.clear();
+        CACHE.clear();
+        HOMES.clear();
+        LAST.clear();
+        OPEN.clear();
+        TURRET_WAY.clear();
+        resumeAt = 0;
     }
 }

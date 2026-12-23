@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Starts the server in the current folder, checks our content over RCON, prints the results, exits 1 on a failure."""
-import glob, gzip, os, re, socket, struct, subprocess, sys, time, zipfile
+import glob, gzip, math, os, re, socket, struct, subprocess, sys, time, zipfile
 
 FAILED = []
 
@@ -105,7 +105,7 @@ def main():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, mobs, turrets, compat, mining, horde, village, den):
+    for part in (quests, mobs, turrets, compat, lag, mining, horde, village, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -198,6 +198,35 @@ def compat(rc):
     after = rc('enhancedcelestials lunarForecast')
     check('the blood moon rises on horde night', 'lood' in night, night)
     check('no other blood moon is forecast', 'lood' not in after, after)
+
+
+def lag(rc):
+    # a big horde around a survival player walled in with their Home Block must not stall the server
+    rc('forceload add -64 -64 63 63')
+    time.sleep(5)
+    rc('fill -48 199 -48 48 199 48 stone')
+    rc('fill -6 200 -6 6 203 6 cobblestone hollow')
+    rc('fill -5 199 -5 5 199 5 stone')
+    rc('setblock 2 200 0 alekseyshordes:home_block')
+    out = rc('horde testplayer -2 200 0 2 200 0')
+    check('test player placed', 'placed' in out, out)
+    spawned = 0
+    for i in range(30):
+        a = i * 2 * math.pi / 30
+        x, z = round(30 * math.cos(a)), round(30 * math.sin(a))
+        spawned += number(rc(f'execute positioned {x} 200 {z} run horde squad 3').replace('Spawned ', ''))
+    check('a few hundred zombies spawned', spawned >= 250, str(spawned))
+    rc('horde testplayer stats')
+    behind = open('console.log', errors='replace').read().count("Can't keep up")
+    for _ in range(6):
+        time.sleep(10)
+        rc('tick query')
+        rc('horde testplayer stats')
+    n = open('console.log', errors='replace').read().count("Can't keep up") - behind
+    check('the server keeps up with the horde', n == 0, f'{n} "Can\'t keep up" warnings')
+    rc('horde testplayer off')
+    rc('horde clear')
+    rc('forceload remove all')
 
 
 def mining(rc):
