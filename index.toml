@@ -73,6 +73,10 @@ file = "kubejs/client_scripts/ballistix_hide.js"
 hash = "dbde2f7f61538b02a943cc7f0008e642c8f9039e6e480c454df63c2f0684858a"
 
 [[files]]
+file = "kubejs/data/createmobgrinding/advancement/use_shard.json"
+hash = "9c88a23d8fb365f6223a7fe2741b5792e4ebb75a4546b0260dc1314152880c6c"
+
+[[files]]
 file = "kubejs/data/enhancedcelestials/enhancedcelestials/lunar/event/blood_moon.json"
 hash = "f494c0e2ea784ced8832f09514a0604a27cf5dcb026f7a94c5b399083f87b089"
 
