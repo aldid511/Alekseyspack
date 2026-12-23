@@ -64,10 +64,10 @@ send() { echo "$*" >&3; sleep 3; }
 send "datapack enable \"file/test_world\""
 send "function test_world:setup"
 if [ "$KEY" = gwcity ]; then
-  # The city stands around the nearest den tower. Start 60 blocks off it, above the roofs.
-  send "locate structure alekseyshordes:city"
-  for i in $(seq 1 60); do grep -q 'alekseyshordes:city is at' server.log && break; sleep 2; done
-  read -r CX CZ < <(sed -nE 's/.*alekseyshordes:city is at \[(-?[0-9]+), [^,]+, (-?[0-9]+)\].*/\1 \2/p' server.log | head -1)
+  # The city stands around the nearest den tower. Start 60 blocks off the tower, above the roofs.
+  send "locate structure alekseyshordes:den_skyscraper"
+  for i in $(seq 1 60); do grep -q 'alekseyshordes:den_skyscraper is at' server.log && break; sleep 2; done
+  read -r CX CZ < <(sed -nE 's/.*alekseyshordes:den_skyscraper is at \[(-?[0-9]+), [^,]+, (-?[0-9]+)\].*/\1 \2/p' server.log | head -1)
   [ -n "${CZ:-}" ] || { tail -50 server.log; echo "no city found"; exit 1; }
   echo "== city at $CX $CZ"
   send "data modify storage test_world:gw x set value $((CX - 60))"
