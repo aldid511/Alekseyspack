@@ -33,6 +33,8 @@
 	"chapter.7381EFEDF247055C.title": "3. Brass (H2)"
 	"quest.06B9BBAC94E88AD4.quest_desc": [
 		"A gun does 50% more damage for each tier it is above the mob you hit."
+		""
+		"Hollow point magazines hit bare zombies harder but do badly against armor. Craft them at the gun smith table."
 	]
 	"quest.06B9BBAC94E88AD4.title": "An H2 gun"
 	"quest.07F0C540D897CBF8.quest_desc": [
@@ -169,6 +171,8 @@
 	"quest.46FD770BAC4EAAB5.title": "The Gravewarden"
 	"quest.4C211C4F03669CB4.quest_desc": [
 		"Bullets do little to a brute's body. Aim for the head, or use a shotgun up close."
+		""
+		"FMJ magazines go through armor, and through one more zombie."
 	]
 	"quest.4C211C4F03669CB4.title": "An H3 gun"
 	"quest.4D0A10D5A1606662.quest_desc": [
@@ -243,6 +247,8 @@
 	"quest.72CF55869885601F.title": "Refractory I"
 	"quest.749ECF02468F592C.quest_desc": [
 		"Riders get off at your walls. Shoot the horse first and they arrive one at a time."
+		""
+		"Incendiary magazines set what they hit on fire. Brutes do not burn."
 	]
 	"quest.749ECF02468F592C.title": "An H4 gun"
 	"quest.76A3FF514467A3F7.quest_desc": [
@@ -261,6 +267,8 @@
 	"quest.7BEF677D9798B72D.title": "The rush"
 	"quest.7CE95240305E7A96.quest_desc": [
 		"A juggernaut has 400 health and most bullets bounce off. A .50 does not."
+		""
+		"High explosive magazines are for crowds. Keep them away from your own walls."
 	]
 	"quest.7CE95240305E7A96.title": "An H5 gun"
 	"quest.7EC2529AC64CA01A.quest_desc": [

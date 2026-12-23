@@ -5,7 +5,7 @@ name: Server smoke test
 on:
   push:
     branches-ignore: [main]
-    paths: ['custom-mods/**', 'scripts/ci/**', 'config/**', 'kubejs/**', 'mods/**', '.github/workflows/smoke.yml']
+    paths: ['custom-mods/**', 'tacz/**', 'scripts/ci/**', 'config/**', 'kubejs/**', 'mods/**', '.github/workflows/smoke.yml']
   workflow_dispatch:
 
 permissions:
