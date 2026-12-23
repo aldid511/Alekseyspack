@@ -216,7 +216,7 @@ metafile = true
 
 [[files]]
 file = "mods/aleksey-s-hordes.pw.toml"
-hash = "902f64ccf84f244f1a10c9f975dfe6bcdeca29fdceaa3cabd2fc1ab999530daf"
+hash = "ce3ceceef50dd8886bf7c314e6b788e27071124bd81a659b831bbd6f500167f5"
 metafile = true
 
 [[files]]
