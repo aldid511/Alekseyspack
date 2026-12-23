@@ -1,5 +1,6 @@
 package dev.aleksey.hordes.swarm;
 
+import dev.aleksey.hordes.breach.BreachEvents;
 import dev.aleksey.hordes.breach.BreachPath;
 import dev.aleksey.hordes.breach.BreachPathfinder;
 import dev.aleksey.hordes.breach.SquadPlans;
@@ -9,11 +10,14 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
 
 /**
  * Horde night target choice: always the Home Block, unless the way to the player breaks fewer blocks. Decided once
  * per squad and player every 5 s (not per mob), reusing the squad's own route to the base when it has one.
+ * Turrets are only fought when the mob can walk to them.
  */
 @net.neoforged.fml.common.EventBusSubscriber(modid = dev.aleksey.hordes.AlekseysHordes.MODID)
 public final class TargetChoice {
@@ -27,8 +31,17 @@ public final class TargetChoice {
     /** Horde-night mobs may only take a player as target when TargetChoice allows it (or the player just hit them). */
     @net.neoforged.bus.api.SubscribeEvent
     public static void onTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
-        if (!(event.getEntity() instanceof Mob mob) || !(event.getNewAboutToBeSetTarget() instanceof ServerPlayer p)) return;
+        if (!(event.getEntity() instanceof Mob mob)) return;
         if (!mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)) return;
+        LivingEntity next = event.getNewAboutToBeSetTarget();
+        // A turret that shot the mob from a tower would otherwise stay its target for good: it stands underneath
+        // looking up, and its breach goal (which only runs without a target) never takes it to the Home Block.
+        if (next != null && !(mob instanceof AbstractSkeleton) && BreachEvents.isTurret(next) && !canWalkTo(mob, next)) {
+            if (mob.getTarget() == next) event.setNewAboutToBeSetTarget(null);
+            else event.setCanceled(true); // keep whatever it was after
+            return;
+        }
+        if (!(next instanceof ServerPlayer p)) return;
         if (mob.getLastHurtByMob() == p && mob.tickCount - mob.getLastHurtByMobTimestamp() < 100) return;
         if (!preferPlayer(mob, p)) event.setCanceled(true);
     }
@@ -48,6 +61,22 @@ public final class TargetChoice {
             open = mob.distanceTo(player) < 10 && mob.hasLineOfSight(player);
         }
         OPEN.put(mob.getId(), new long[] {now + 20, open ? 1 : 0});
+        return open;
+    }
+
+    private static final Map<Integer, long[]> TURRET_WAY = new HashMap<>(); // mob id -> {valid until, turret id, 1 if open}
+
+    /** True if the mob has a walkable path of at most 10 steps to a turret about level with it. */
+    private static boolean canWalkTo(Mob mob, LivingEntity turret) {
+        if (Math.abs(turret.getY() - mob.getY()) > 1.5 || mob.distanceTo(turret) >= 12) return false;
+        long now = mob.level().getGameTime();
+        long[] c = TURRET_WAY.get(mob.getId());
+        if (c != null && now < c[0] && c[1] == turret.getId()) return c[2] == 1;
+        if (!dev.aleksey.hordes.breach.BreachBudget.tryTake()) return false;
+        if (TURRET_WAY.size() > 4000) TURRET_WAY.clear();
+        var path = mob.getNavigation().createPath(turret, 0);
+        boolean open = path != null && path.canReach() && path.getNodeCount() <= 10;
+        TURRET_WAY.put(mob.getId(), new long[] {now + 20, turret.getId(), open ? 1 : 0});
         return open;
     }
 
