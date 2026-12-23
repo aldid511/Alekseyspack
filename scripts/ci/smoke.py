@@ -166,7 +166,7 @@ def showcase_world():
         rc('forceload add 14 14 255 255')
         rc('setblock 15 -25 15 gold_block')
         rc('hordeshowcase tier 5')
-        check('a tier change refills the loot', done('Loot refilled'))
+        check('a tier change refills the loot', done('Loot refilled', 2))  # the reroll above said it once
         rc('hordeshowcase sleepers on')
         check('sleepers switch on', done('Sleepers are on'))
         time.sleep(5)
