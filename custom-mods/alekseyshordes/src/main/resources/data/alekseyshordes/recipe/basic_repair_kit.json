@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "equipment",
+  "category": "misc",
   "pattern": [
-    "PIP",
-    "ICI",
-    "PIP"
+    "CEC",
+    "EME",
+    "CEC"
   ],
   "key": {
-    "P": {
+    "C": {
       "tag": "minecraft:planks"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "E": {
+      "tag": "c:ingots/iron"
     },
-    "C": {
+    "M": {
       "item": "minecraft:chest"
     }
   },

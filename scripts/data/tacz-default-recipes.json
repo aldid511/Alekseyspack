@@ -1,0 +1,1256 @@
+{
+"ammo/12g": {
+"m": {
+"#c:gunpowders": 6,
+"#c:ingots/copper": 15,
+"#c:nuggets/iron": 18
+},
+"r": {
+"count": 18,
+"group": "shotgun_shells",
+"id": "tacz:12g",
+"type": "ammo"
+}
+},
+"ammo/22wmr": {
+"m": {
+"#c:gunpowders": 2,
+"#c:ingots/copper": 10
+},
+"r": {
+"count": 100,
+"group": "pd_cartridges",
+"id": "tacz:22wmr",
+"type": "ammo"
+}
+},
+"ammo/300blk": {
+"m": {
+"#c:gunpowders": 3,
+"#c:ingots/copper": 15
+},
+"r": {
+"count": 45,
+"group": "ifp_rifle_cartridges",
+"id": "tacz:300blk",
+"type": "ammo"
+}
+},
+"ammo/308": {
+"m": {
+"#c:gems/lapis": 1,
+"#c:gunpowders": 10,
+"#c:ingots/copper": 30
+},
+"r": {
+"count": 60,
+"group": "ifp_rifle_cartridges",
+"id": "tacz:308",
+"type": "ammo"
+}
+},
+"ammo/30_06": {
+"m": {
+"#c:gunpowders": 6,
+"#c:ingots/copper": 20
+},
+"r": {
+"count": 32,
+"group": "lc_specialized",
+"id": "tacz:30_06",
+"type": "ammo"
+}
+},
+"ammo/338": {
+"m": {
+"#c:gems/lapis": 4,
+"#c:gunpowders": 8,
+"#c:ingots/copper": 25
+},
+"r": {
+"count": 18,
+"group": "lc_specialized",
+"id": "tacz:338",
+"type": "ammo"
+}
+},
+"ammo/357mag": {
+"m": {
+"#c:gunpowders": 6,
+"#c:ingots/copper": 25
+},
+"r": {
+"count": 48,
+"group": "lc_specialized",
+"id": "tacz:357mag",
+"type": "ammo"
+}
+},
+"ammo/40mm": {
+"m": {
+"#c:gunpowders": 9,
+"#c:ingots/copper": 9,
+"#c:ingots/iron": 3
+},
+"r": {
+"count": 6,
+"group": "explosives",
+"id": "tacz:40mm",
+"type": "ammo"
+}
+},
+"ammo/45_70": {
+"m": {
+"#c:gems/lapis": 5,
+"#c:gunpowders": 7,
+"#c:ingots/copper": 30
+},
+"r": {
+"count": 36,
+"group": "lc_specialized",
+"id": "tacz:45_70",
+"type": "ammo"
+}
+},
+"ammo/45acp": {
+"m": {
+"#c:gunpowders": 2,
+"#c:ingots/copper": 10
+},
+"r": {
+"count": 30,
+"group": "pd_cartridges",
+"id": "tacz:45acp",
+"type": "ammo"
+}
+},
+"ammo/46x30": {
+"m": {
+"#c:gunpowders": 2,
+"#c:ingots/copper": 12
+},
+"r": {
+"count": 48,
+"group": "pd_cartridges",
+"id": "tacz:46x30",
+"type": "ammo"
+}
+},
+"ammo/500mag": {
+"m": {
+"#c:gems/lapis": 5,
+"#c:gunpowders": 10,
+"#c:ingots/copper": 40
+},
+"r": {
+"count": 32,
+"group": "lc_specialized",
+"id": "tacz:500mag",
+"type": "ammo"
+}
+},
+"ammo/50ae": {
+"m": {
+"#c:gems/lapis": 5,
+"#c:gunpowders": 7,
+"#c:ingots/copper": 30
+},
+"r": {
+"count": 36,
+"group": "lc_specialized",
+"id": "tacz:50ae",
+"type": "ammo"
+}
+},
+"ammo/50bmg": {
+"m": {
+"#c:gems/lapis": 12,
+"#c:gunpowders": 20,
+"#c:ingots/copper": 110,
+"#c:rods/blaze": 1
+},
+"r": {
+"count": 24,
+"group": "lc_specialized",
+"id": "tacz:50bmg",
+"type": "ammo"
+}
+},
+"ammo/545x39": {
+"m": {
+"#c:gunpowders": 3,
+"#c:ingots/copper": 13
+},
+"r": {
+"count": 45,
+"group": "ifp_rifle_cartridges",
+"id": "tacz:545x39",
+"type": "ammo"
+}
+},
+"ammo/556x45": {
+"m": {
+"#c:gunpowders": 3,
+"#c:ingots/copper": 15
+},
+"r": {
+"count": 45,
+"group": "ifp_rifle_cartridges",
+"id": "tacz:556x45",
+"type": "ammo"
+}
+},
+"ammo/57x28": {
+"m": {
+"#c:gems/lapis": 5,
+"#c:gunpowders": 2,
+"#c:ingots/copper": 15
+},
+"r": {
+"count": 48,
+"group": "pd_cartridges",
+"id": "tacz:57x28",
+"type": "ammo"
+}
+},
+"ammo/58x42": {
+"m": {
+"#c:gunpowders": 3,
+"#c:ingots/copper": 15
+},
+"r": {
+"count": 40,
+"group": "ifp_rifle_cartridges",
+"id": "tacz:58x42",
+"type": "ammo"
+}
+},
+"ammo/68x51fury": {
+"m": {
+"#c:gunpowders": 5,
+"#c:ingots/copper": 15
+},
+"r": {
+"count": 40,
+"group": "ifp_rifle_cartridges",
+"id": "tacz:68x51fury",
+"type": "ammo"
+}
+},
+"ammo/762x25": {
+"m": {
+"#c:gunpowders": 2,
+"#c:ingots/copper": 10
+},
+"r": {
+"count": 45,
+"group": "pd_cartridges",
+"id": "tacz:762x25",
+"type": "ammo"
+}
+},
+"ammo/762x39": {
+"m": {
+"#c:gunpowders": 3,
+"#c:ingots/copper": 15
+},
+"r": {
+"count": 35,
+"group": "ifp_rifle_cartridges",
+"id": "tacz:762x39",
+"type": "ammo"
+}
+},
+"ammo/762x54": {
+"m": {
+"#c:gunpowders": 8,
+"#c:ingots/copper": 25
+},
+"r": {
+"count": 60,
+"group": "ifp_rifle_cartridges",
+"id": "tacz:762x54",
+"type": "ammo"
+}
+},
+"ammo/792x57": {
+"m": {
+"#c:gunpowders": 6,
+"#c:ingots/copper": 20
+},
+"r": {
+"count": 48,
+"group": "ifp_rifle_cartridges",
+"id": "tacz:792x57",
+"type": "ammo"
+}
+},
+"ammo/9mm": {
+"m": {
+"#c:gunpowders": 2,
+"#c:ingots/copper": 10
+},
+"r": {
+"count": 50,
+"group": "pd_cartridges",
+"id": "tacz:9mm",
+"type": "ammo"
+}
+},
+"ammo/rpg_rocket": {
+"m": {
+"#c:gunpowders": 12,
+"#c:ingots/copper": 30,
+"#c:ingots/iron": 3
+},
+"r": {
+"count": 3,
+"group": "explosives",
+"id": "tacz:rpg_rocket",
+"type": "ammo"
+}
+},
+"attachments/extended_mag_1": {
+"m": {
+"#c:ingots/gold": 4,
+"#c:ingots/iron": 16
+},
+"r": {
+"id": "tacz:extended_mag_1",
+"type": "attachment"
+}
+},
+"attachments/extended_mag_2": {
+"m": {
+"#c:gems/lapis": 8,
+"#c:ingots/gold": 8,
+"#c:ingots/iron": 20
+},
+"r": {
+"id": "tacz:extended_mag_2",
+"type": "attachment"
+}
+},
+"attachments/extended_mag_3": {
+"m": {
+"#c:gems/diamond": 3,
+"#c:ingots/gold": 12,
+"#c:ingots/iron": 32
+},
+"r": {
+"id": "tacz:extended_mag_3",
+"type": "attachment"
+}
+},
+"attachments/light_extended_mag_1": {
+"m": {
+"#c:ingots/iron": 8
+},
+"r": {
+"id": "tacz:light_extended_mag_1",
+"type": "attachment"
+}
+},
+"attachments/light_extended_mag_2": {
+"m": {
+"#c:gems/lapis": 8,
+"#c:ingots/iron": 12
+},
+"r": {
+"id": "tacz:light_extended_mag_2",
+"type": "attachment"
+}
+},
+"attachments/light_extended_mag_3": {
+"m": {
+"#c:gems/lapis": 8,
+"#c:gems/quartz": 4,
+"#c:ingots/iron": 16
+},
+"r": {
+"id": "tacz:light_extended_mag_3",
+"type": "attachment"
+}
+},
+"attachments/shotgun_extended_mag_1": {
+"m": {
+"#c:ingots/iron": 10
+},
+"r": {
+"id": "tacz:shotgun_extended_mag_1",
+"type": "attachment"
+}
+},
+"attachments/shotgun_extended_mag_2": {
+"m": {
+"#c:ingots/gold": 2,
+"#c:ingots/iron": 16
+},
+"r": {
+"id": "tacz:shotgun_extended_mag_2",
+"type": "attachment"
+}
+},
+"attachments/shotgun_extended_mag_3": {
+"m": {
+"#c:gems/lapis": 8,
+"#c:ingots/gold": 5,
+"#c:ingots/iron": 24
+},
+"r": {
+"id": "tacz:shotgun_extended_mag_3",
+"type": "attachment"
+}
+},
+"attachments/sniper_extended_mag_1": {
+"m": {
+"#c:ingots/gold": 6,
+"#c:ingots/iron": 18
+},
+"r": {
+"id": "tacz:sniper_extended_mag_1",
+"type": "attachment"
+}
+},
+"attachments/sniper_extended_mag_2": {
+"m": {
+"#c:gems/lapis": 12,
+"#c:ingots/gold": 12,
+"#c:ingots/iron": 26
+},
+"r": {
+"id": "tacz:sniper_extended_mag_2",
+"type": "attachment"
+}
+},
+"attachments/sniper_extended_mag_3": {
+"m": {
+"#c:gems/diamond": 5,
+"#c:gems/quartz": 8,
+"#c:ingots/gold": 16,
+"#c:ingots/iron": 36
+},
+"r": {
+"id": "tacz:sniper_extended_mag_3",
+"type": "attachment"
+}
+},
+"gun/aa12": {
+"m": {
+"#c:gems/diamond": 2,
+"#c:ingots/gold": 16,
+"#c:ingots/iron": 80,
+"#c:rods/blaze": 4
+},
+"r": {
+"id": "tacz:aa12",
+"type": "gun"
+}
+},
+"gun/ai_awp": {
+"m": {
+"#c:gems/diamond": 10,
+"#c:ingots/gold": 50,
+"#c:ingots/iron": 200,
+"#c:rods/blaze": 5
+},
+"r": {
+"attachments": {
+"scope": "tacz:scope_contender"
+},
+"id": "tacz:ai_awp",
+"type": "gun"
+}
+},
+"gun/ak12": {
+"m": {
+"#c:gems/quartz": 8,
+"#c:ingots/gold": 12,
+"#c:ingots/iron": 56
+},
+"r": {
+"id": "tacz:ak12",
+"type": "gun"
+}
+},
+"gun/ak47": {
+"m": {
+"#c:gems/lapis": 6,
+"#c:ingots/iron": 38,
+"#minecraft:logs": 10
+},
+"r": {
+"id": "tacz:ak47",
+"type": "gun"
+}
+},
+"gun/ak74m": {
+"m": {
+"#c:gems/lapis": 4,
+"#c:ingots/iron": 28,
+"#minecraft:logs": 4
+},
+"r": {
+"id": "tacz:ak74m",
+"type": "gun"
+}
+},
+"gun/aug": {
+"m": {
+"#c:gems/amethyst": 1,
+"#c:gems/lapis": 8,
+"#c:ingots/iron": 39,
+"#minecraft:logs": 6
+},
+"r": {
+"id": "tacz:aug",
+"type": "gun"
+}
+},
+"gun/b93r": {
+"m": {
+"#c:gems/lapis": 2,
+"#c:ingots/iron": 21,
+"#minecraft:logs": 5
+},
+"r": {
+"id": "tacz:b93r",
+"type": "gun"
+}
+},
+"gun/cz75": {
+"m": {
+"#c:ingots/iron": 17
+},
+"r": {
+"id": "tacz:cz75",
+"type": "gun"
+}
+},
+"gun/db_long": {
+"m": {
+"#c:ingots/iron": 14,
+"#minecraft:logs": 10
+},
+"r": {
+"id": "tacz:db_long",
+"type": "gun"
+}
+},
+"gun/db_short": {
+"m": {
+"#c:ingots/iron": 8,
+"#minecraft:logs": 6
+},
+"r": {
+"id": "tacz:db_short",
+"type": "gun"
+}
+},
+"gun/deagle": {
+"m": {
+"#c:gems/diamond": 2,
+"#c:ingots/gold": 6,
+"#c:ingots/iron": 42,
+"#c:rods/blaze": 1
+},
+"r": {
+"id": "tacz:deagle",
+"type": "gun"
+}
+},
+"gun/deagle_golden": {
+"m": {
+"#c:gems/diamond": 1,
+"#c:ingots/gold": 32,
+"#c:ingots/iron": 16,
+"#c:rods/blaze": 1
+},
+"r": {
+"id": "tacz:deagle_golden",
+"type": "gun"
+}
+},
+"gun/fn_evolys": {
+"m": {
+"#c:gems/diamond": 6,
+"#c:ingots/gold": 30,
+"#c:ingots/iron": 145,
+"#c:rods/blaze": 5
+},
+"r": {
+"id": "tacz:fn_evolys",
+"type": "gun"
+}
+},
+"gun/fn_fal": {
+"m": {
+"#c:gems/lapis": 20,
+"#c:ingots/gold": 10,
+"#c:ingots/iron": 64,
+"#minecraft:logs": 30
+},
+"r": {
+"id": "tacz:fn_fal",
+"type": "gun"
+}
+},
+"gun/g36k": {
+"m": {
+"#c:gems/quartz": 8,
+"#c:ingots/gold": 16,
+"#c:ingots/iron": 64
+},
+"r": {
+"id": "tacz:g36k",
+"type": "gun"
+}
+},
+"gun/glock_17": {
+"m": {
+"#c:ingots/iron": 16
+},
+"r": {
+"id": "tacz:glock_17",
+"type": "gun"
+}
+},
+"gun/hcar": {
+"m": {
+"#c:gems/diamond": 4,
+"#c:gems/quartz": 4,
+"#c:ingots/gold": 18,
+"#c:ingots/iron": 130,
+"#c:rods/blaze": 6
+},
+"r": {
+"id": "tacz:hcar",
+"type": "gun"
+}
+},
+"gun/hk416d": {
+"m": {
+"#c:gems/quartz": 8,
+"#c:ingots/gold": 16,
+"#c:ingots/iron": 64
+},
+"r": {
+"attachments": {
+"stock": "tacz:stock_hk_slim_line"
+},
+"id": "tacz:hk416d",
+"type": "gun"
+}
+},
+"gun/hk_g3": {
+"m": {
+"#c:gems/quartz": 5,
+"#c:ingots/gold": 9,
+"#c:ingots/iron": 72
+},
+"r": {
+"id": "tacz:hk_g3",
+"type": "gun"
+}
+},
+"gun/hk_mk23": {
+"m": {
+"#c:gems/lapis": 2,
+"#c:ingots/gold": 4,
+"#c:ingots/iron": 36
+},
+"r": {
+"id": "tacz:hk_mk23",
+"type": "gun"
+}
+},
+"gun/hk_mp5a5": {
+"m": {
+"#c:gems/lapis": 4,
+"#c:ingots/iron": 36
+},
+"r": {
+"id": "tacz:hk_mp5a5",
+"type": "gun"
+}
+},
+"gun/hk_mp7a1": {
+"m": {
+"#c:gems/quartz": 6,
+"#c:ingots/gold": 4,
+"#c:ingots/iron": 44
+},
+"r": {
+"id": "tacz:hk_mp7a1",
+"type": "gun"
+}
+},
+"gun/hm50b": {
+"m": {
+"#c:gems/diamond": 16,
+"#c:ingots/gold": 60,
+"#c:ingots/iron": 350,
+"#c:ingots/netherite": 3,
+"#c:rods/blaze": 5
+},
+"r": {
+"attachments": {
+"scope": "tacz:scope_contender"
+},
+"id": "tacz:hm50b",
+"type": "gun"
+}
+},
+"gun/kar98": {
+"m": {
+"#c:gems/lapis": 12,
+"#c:ingots/gold": 4,
+"#c:ingots/iron": 28,
+"#minecraft:logs": 40
+},
+"r": {
+"id": "tacz:kar98",
+"type": "gun"
+}
+},
+"gun/lonetrail": {
+"m": {
+"#c:gems/lapis": 20,
+"#c:ingots/gold": 4,
+"#c:ingots/iron": 40
+},
+"r": {
+"attachments": {
+"scope": "tacz:scope_contender"
+},
+"id": "tacz:lonetrail",
+"type": "gun"
+}
+},
+"gun/m1014": {
+"m": {
+"#c:gems/diamond": 1,
+"#c:gems/lapis": 8,
+"#c:ingots/gold": 12,
+"#c:ingots/iron": 64
+},
+"r": {
+"id": "tacz:m1014",
+"type": "gun"
+}
+},
+"gun/m107": {
+"m": {
+"#c:gems/diamond": 18,
+"#c:ingots/gold": 64,
+"#c:ingots/iron": 320,
+"#c:ingots/netherite": 3,
+"#c:rods/blaze": 5
+},
+"r": {
+"attachments": {
+"scope": "tacz:scope_contender"
+},
+"id": "tacz:m107",
+"type": "gun"
+}
+},
+"gun/m16a1": {
+"m": {
+"#c:gems/lapis": 6,
+"#c:ingots/iron": 32,
+"#minecraft:logs": 6
+},
+"r": {
+"id": "tacz:m16a1",
+"type": "gun"
+}
+},
+"gun/m16a4": {
+"m": {
+"#c:gems/lapis": 8,
+"#c:ingots/iron": 36,
+"#minecraft:logs": 6
+},
+"r": {
+"id": "tacz:m16a4",
+"type": "gun"
+}
+},
+"gun/m1866": {
+"m": {
+"#c:ingots/copper": 10,
+"#c:ingots/iron": 24,
+"#minecraft:logs": 8
+},
+"r": {
+"id": "tacz:m1866",
+"type": "gun"
+}
+},
+"gun/m1897": {
+"m": {
+"#c:ingots/iron": 28,
+"#minecraft:logs": 12
+},
+"r": {
+"id": "tacz:m1897",
+"type": "gun"
+}
+},
+"gun/m1911": {
+"m": {
+"#c:ingots/iron": 16,
+"#minecraft:logs": 5
+},
+"r": {
+"id": "tacz:m1911",
+"type": "gun"
+}
+},
+"gun/m249": {
+"m": {
+"#c:gems/diamond": 4,
+"#c:ingots/gold": 16,
+"#c:ingots/iron": 110,
+"#c:rods/blaze": 2
+},
+"r": {
+"id": "tacz:m249",
+"type": "gun"
+}
+},
+"gun/m320": {
+"m": {
+"#c:gems/lapis": 6,
+"#c:ingots/gold": 15,
+"#c:ingots/iron": 50
+},
+"r": {
+"id": "tacz:m320",
+"type": "gun"
+}
+},
+"gun/m4a1": {
+"m": {
+"#c:gems/lapis": 6,
+"#c:ingots/iron": 38,
+"#minecraft:logs": 8
+},
+"r": {
+"attachments": {
+"stock": "tacz:stock_m4ss"
+},
+"id": "tacz:m4a1",
+"type": "gun"
+}
+},
+"gun/m700": {
+"m": {
+"#c:gems/diamond": 1,
+"#c:ingots/gold": 4,
+"#c:ingots/iron": 45
+},
+"r": {
+"attachments": {
+"scope": "tacz:scope_contender"
+},
+"id": "tacz:m700",
+"type": "gun"
+}
+},
+"gun/m870": {
+"m": {
+"#c:ingots/iron": 25,
+"#minecraft:logs": 12
+},
+"r": {
+"id": "tacz:m870",
+"type": "gun"
+}
+},
+"gun/m95": {
+"m": {
+"#c:gems/diamond": 15,
+"#c:ingots/gold": 60,
+"#c:ingots/iron": 300,
+"#c:ingots/netherite": 3,
+"#c:rods/blaze": 5
+},
+"r": {
+"attachments": {
+"scope": "tacz:scope_contender"
+},
+"id": "tacz:m95",
+"type": "gun"
+}
+},
+"gun/m9a4": {
+"m": {
+"#c:ingots/iron": 16
+},
+"r": {
+"id": "tacz:m9a4",
+"type": "gun"
+}
+},
+"gun/mcx_spear_lt": {
+"m": {
+"#c:gems/diamond": 2,
+"#c:gems/quartz": 6,
+"#c:ingots/gold": 8,
+"#c:ingots/iron": 48
+},
+"r": {
+"id": "tacz:mcx_spear_lt",
+"type": "gun"
+}
+},
+"gun/minigun": {
+"m": {
+"#c:gems/diamond": 40,
+"#c:ingots/gold": 80,
+"#c:ingots/iron": 320,
+"#c:ingots/netherite": 10,
+"#c:rods/blaze": 10
+},
+"r": {
+"id": "tacz:minigun",
+"type": "gun"
+}
+},
+"gun/mk14": {
+"m": {
+"#c:gems/diamond": 4,
+"#c:ingots/gold": 20,
+"#c:ingots/iron": 84,
+"#c:rods/blaze": 2
+},
+"r": {
+"id": "tacz:mk14",
+"type": "gun"
+}
+},
+"gun/mk18": {
+"m": {
+"#c:gems/lapis": 8,
+"#c:ingots/iron": 48,
+"#minecraft:logs": 10
+},
+"r": {
+"attachments": {
+"stock": "tacz:stock_militech_b5"
+},
+"id": "tacz:mk18",
+"type": "gun"
+}
+},
+"gun/mrad": {
+"m": {
+"#c:gems/diamond": 10,
+"#c:ingots/gold": 55,
+"#c:ingots/iron": 210,
+"#c:rods/blaze": 6
+},
+"r": {
+"id": "tacz:mrad",
+"type": "gun"
+}
+},
+"gun/p320": {
+"m": {
+"#c:gems/lapis": 2,
+"#c:ingots/gold": 4,
+"#c:ingots/iron": 28
+},
+"r": {
+"id": "tacz:p320",
+"type": "gun"
+}
+},
+"gun/p90": {
+"m": {
+"#c:gems/diamond": 2,
+"#c:gems/quartz": 3,
+"#c:ingots/gold": 8,
+"#c:ingots/iron": 72
+},
+"r": {
+"id": "tacz:p90",
+"type": "gun"
+}
+},
+"gun/pkm": {
+"m": {
+"#c:gems/diamond": 5,
+"#c:ingots/gold": 32,
+"#c:ingots/iron": 155,
+"#c:rods/blaze": 7
+},
+"r": {
+"id": "tacz:pkm",
+"type": "gun"
+}
+},
+"gun/qbz_191": {
+"m": {
+"#c:gems/lapis": 16,
+"#c:gems/quartz": 8,
+"#c:ingots/gold": 8,
+"#c:ingots/iron": 64
+},
+"r": {
+"id": "tacz:qbz_191",
+"type": "gun"
+}
+},
+"gun/qbz_95": {
+"m": {
+"#c:gems/lapis": 8,
+"#c:ingots/gold": 3,
+"#c:ingots/iron": 40,
+"#minecraft:logs": 6
+},
+"r": {
+"id": "tacz:qbz_95",
+"type": "gun"
+}
+},
+"gun/qr_24": {
+"m": {
+"#c:gems/lapis": 14,
+"#c:ingots/gold": 6,
+"#c:ingots/iron": 48
+},
+"r": {
+"id": "tacz:qr_24",
+"type": "gun"
+}
+},
+"gun/rhino357": {
+"m": {
+"#c:gems/lapis": 8,
+"#c:ingots/gold": 4,
+"#c:ingots/iron": 32,
+"#minecraft:logs": 5
+},
+"r": {
+"id": "tacz:rhino357",
+"type": "gun"
+}
+},
+"gun/rpg7": {
+"m": {
+"#c:gems/lapis": 4,
+"#c:ingots/gold": 8,
+"#c:ingots/iron": 70,
+"#minecraft:logs": 10
+},
+"r": {
+"id": "tacz:rpg7",
+"type": "gun"
+}
+},
+"gun/rpk": {
+"m": {
+"#c:gems/quartz": 8,
+"#c:ingots/gold": 8,
+"#c:ingots/iron": 56,
+"#minecraft:logs": 12
+},
+"r": {
+"id": "tacz:rpk",
+"type": "gun"
+}
+},
+"gun/scar_h": {
+"m": {
+"#c:gems/diamond": 2,
+"#c:ingots/gold": 16,
+"#c:ingots/iron": 96,
+"#c:rods/blaze": 4
+},
+"r": {
+"id": "tacz:scar_h",
+"type": "gun"
+}
+},
+"gun/scar_l": {
+"m": {
+"#c:gems/quartz": 3,
+"#c:ingots/gold": 6,
+"#c:ingots/iron": 48
+},
+"r": {
+"id": "tacz:scar_l",
+"type": "gun"
+}
+},
+"gun/scar_mk20": {
+"m": {
+"#c:gems/diamond": 3,
+"#c:ingots/gold": 18,
+"#c:ingots/iron": 96,
+"#c:rods/blaze": 5
+},
+"r": {
+"id": "tacz:scar_mk20",
+"type": "gun"
+}
+},
+"gun/sks_tactical": {
+"m": {
+"#c:gems/lapis": 8,
+"#c:ingots/iron": 40,
+"#minecraft:logs": 12
+},
+"r": {
+"id": "tacz:sks_tactical",
+"type": "gun"
+}
+},
+"gun/spas_12": {
+"m": {
+"#c:gems/diamond": 2,
+"#c:gems/lapis": 5,
+"#c:ingots/gold": 20,
+"#c:ingots/iron": 110
+},
+"r": {
+"id": "tacz:spas_12",
+"type": "gun"
+}
+},
+"gun/spr15hb": {
+"m": {
+"#c:gems/diamond": 2,
+"#c:ingots/gold": 8,
+"#c:ingots/iron": 72,
+"#c:rods/blaze": 5
+},
+"r": {
+"id": "tacz:spr15hb",
+"type": "gun"
+}
+},
+"gun/springfield1873": {
+"m": {
+"#c:ingots/iron": 3,
+"#minecraft:logs": 10
+},
+"r": {
+"id": "tacz:springfield1873",
+"type": "gun"
+}
+},
+"gun/svd": {
+"m": {
+"#c:gems/diamond": 3,
+"#c:gems/lapis": 2,
+"#c:ingots/gold": 18,
+"#c:ingots/iron": 98,
+"#c:rods/blaze": 5
+},
+"r": {
+"id": "tacz:svd",
+"type": "gun"
+}
+},
+"gun/taurus500": {
+"m": {
+"#c:gems/diamond": 8,
+"#c:ingots/gold": 65,
+"#c:ingots/iron": 85,
+"#c:rods/blaze": 4
+},
+"r": {
+"id": "tacz:taurus500",
+"type": "gun"
+}
+},
+"gun/taurus943": {
+"m": {
+"#c:ingots/iron": 9,
+"#c:rods/wooden": 3,
+"#minecraft:planks": 4
+},
+"r": {
+"id": "tacz:taurus943",
+"type": "gun"
+}
+},
+"gun/tec_9": {
+"m": {
+"#c:gems/lapis": 2,
+"#c:ingots/iron": 20
+},
+"r": {
+"id": "tacz:tec_9",
+"type": "gun"
+}
+},
+"gun/timeless50": {
+"m": {
+"#c:gems/diamond": 1,
+"#c:ingots/gold": 6,
+"#c:ingots/iron": 48
+},
+"r": {
+"id": "tacz:timeless50",
+"type": "gun"
+}
+},
+"gun/type_81": {
+"m": {
+"#c:ingots/iron": 28,
+"#minecraft:logs": 10
+},
+"r": {
+"id": "tacz:type_81",
+"type": "gun"
+}
+},
+"gun/ump45": {
+"m": {
+"#c:gems/quartz": 3,
+"#c:ingots/gold": 5,
+"#c:ingots/iron": 62
+},
+"r": {
+"id": "tacz:ump45",
+"type": "gun"
+}
+},
+"gun/urgi": {
+"m": {
+"#c:gems/lapis": 10,
+"#c:ingots/iron": 56,
+"#minecraft:logs": 12
+},
+"r": {
+"id": "tacz:urgi",
+"type": "gun"
+}
+},
+"gun/uzi": {
+"m": {
+"#c:ingots/iron": 32
+},
+"r": {
+"id": "tacz:uzi",
+"type": "gun"
+}
+},
+"gun/vector45": {
+"m": {
+"#c:gems/diamond": 10,
+"#c:gems/lapis": 8,
+"#c:ingots/gold": 12,
+"#c:ingots/iron": 60
+},
+"r": {
+"id": "tacz:vector45",
+"type": "gun"
+}
+}
+}

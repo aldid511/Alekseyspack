@@ -23,6 +23,9 @@ public final class GearDamage {
 
     /** Same key HordeDirector stores a horde zombie's week under. */
     private static final String WEEK_KEY = "ah_week";
+    /** Endgame power armor (MekaSuit) that stops zombie hits like a military set. */
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> POWER_ARMOR = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, dev.aleksey.hordes.AlekseysHordes.id("power_armor"));
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -57,6 +60,8 @@ public final class GearDamage {
             ItemStack s = e.getItemBySlot(slot);
             if (s.getItem() instanceof dev.aleksey.hordes.gear.MilitaryArmorItem m) {
                 sum += GearTuning.MIL_PER_PIECE * effectiveness(m.tier(), mobTier);
+            } else if (s.is(POWER_ARMOR)) {
+                sum += GearTuning.MIL_PER_PIECE * effectiveness(GearTuning.POWER_ARMOR_TIER, mobTier);
             }
         }
         return sum;

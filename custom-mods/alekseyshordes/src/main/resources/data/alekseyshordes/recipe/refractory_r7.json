@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "building",
+  "category": "misc",
   "pattern": [
-    "BIB",
-    "ICI",
-    "BIB"
+    "CEC",
+    "EME",
+    "CEC"
   ],
   "key": {
-    "B": {
-      "item": "minecraft:netherite_ingot"
+    "C": {
+      "item": "mekanism:ultimate_control_circuit"
     },
-    "I": {
+    "E": {
       "item": "minecraft:nether_star"
     },
-    "C": {
+    "M": {
       "item": "minecraft:netherite_block"
     }
   },

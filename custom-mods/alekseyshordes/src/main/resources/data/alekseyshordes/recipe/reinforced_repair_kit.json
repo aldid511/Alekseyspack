@@ -1,19 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "equipment",
+  "category": "misc",
   "pattern": [
-    "BIB",
-    "ICI",
-    "BIB"
+    "CIC",
+    "GMG",
+    "CIC"
   ],
   "key": {
-    "B": {
+    "C": {
       "item": "minecraft:bricks"
     },
     "I": {
       "item": "minecraft:iron_block"
     },
-    "C": {
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "M": {
       "item": "minecraft:chest"
     }
   },

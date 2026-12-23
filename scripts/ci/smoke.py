@@ -159,12 +159,19 @@ def turrets(rc):
         rc('setblock 8 250 8 air')
 
 
+# guns, ammo, magazines and turrets whose default recipe kubejs/server_scripts/balance.js overrides
+DEFAULTS_REPLACED = 117
+
+
 def compat(rc):
     # other mods our code reaches by name
     log = open('console.log', errors='replace').read()
     kjs = log + ''.join(open(f, errors='replace').read() for f in glob.glob('logs/kubejs/*.*'))
     lines = [l for l in kjs.splitlines() if 'ammo_mod_' in l or 'ammo magazines' in l or 'ammo_types.js' in l]
     check('all five ammo magazine recipes are ours', '5 of 5 default recipes replaced' in kjs and not re.search('ERROR|WARN', ' '.join(lines)), ' '.join(lines))
+    m = re.search(r'balance: (\d+) recipes set, (\d+) default recipes replaced', kjs)
+    want = len(re.findall(r'^    "[a-z_]+:', open('kubejs/server_scripts/balance.js').read(), re.M))
+    check('every balanced recipe loaded', bool(m) and int(m[1]) == want and int(m[2]) == DEFAULTS_REPLACED, m[0] if m else 'no balance line')
     check('the excavator lock found Immersive Engineering', 'Excavator lock active' in log)
     rc('fill 0 200 0 6 200 6 obsidian')
     rc('summon alekseyshordes:blighted_walker 3 201 3 {Tags:["den_sleeper","emp_test"],PersistenceRequired:1b,NoAI:1b}')

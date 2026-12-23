@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "M M",
+    "MGM"
+  ],
+  "key": {
+    "M": {
+      "item": "mekanism:alloy_reinforced"
+    },
+    "G": {
+      "tag": "c:ingots/netherite"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:military_h5_boots",
+    "count": 1
+  }
+}

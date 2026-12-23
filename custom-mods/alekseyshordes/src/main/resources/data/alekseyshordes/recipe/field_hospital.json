@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "building",
+  "category": "misc",
   "pattern": [
-    "IGI",
-    "GCG",
-    "IGI"
+    "CEC",
+    "EME",
+    "CEC"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_block"
+    "C": {
+      "item": "immersiveengineering:component_steel"
     },
-    "G": {
+    "E": {
       "item": "minecraft:glass"
     },
-    "C": {
+    "M": {
       "item": "alekseyshordes:crate_shell"
     }
   },

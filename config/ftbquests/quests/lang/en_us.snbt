@@ -72,7 +72,7 @@
 	]
 	"quest.19C1BCF1A7864CE8.title": "Big cannons"
 	"quest.1CB37C6F14F14FA1.quest_desc": [
-		"Two obsidian walls between it and the field."
+		"Two sheetmetal walls between it and the field: iron outside, steel inside."
 	]
 	"quest.1CB37C6F14F14FA1.title": "Refractory V"
 	"quest.1DC93C3517B6B7D5.quest_desc": [
@@ -281,6 +281,8 @@
 	"quest.7F80A9C37C6CE8DD.title": "Metallurgic infuser"
 	"quest.7FE7117F25A0753A.quest_desc": [
 		"Deployers put items onto parts moving past. Automated cartridges need them."
+		""
+		"An ammo line costs half of hand-made ammo. Start it with one round of the caliber you want, deploy a copper sheet, gunpowder and a nugget (iron for pistols and shotguns, steel for rifles), then press."
 	]
 	"quest.7FE7117F25A0753A.title": "Hands for the machine"
 	"reward.06EAF87F79C5A37A.title": "10 more force-loaded chunks"
