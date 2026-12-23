@@ -37,6 +37,8 @@ public class HordeState extends SavedData {
     public final Map<UUID, Map<String, Integer>> damage = new LinkedHashMap<>();
     /** Day of the last den raid roll. */
     public long lastRaidDay = -1;
+    /** No den raids before this day (an EMP hit the tower). */
+    public long raidsOffUntil = -1;
     /** Game time of the first director pass after loading; not saved. Horde mobs in chunks still loading are not counted yet. */
     public transient long loadedAt = -1;
 
@@ -63,6 +65,7 @@ public class HordeState extends SavedData {
         tag.putLong("WarnedFor", warnedFor);
         tag.putBoolean("Enabled", enabled);
         tag.putLong("LastRaidDay", lastRaidDay);
+        tag.putLong("RaidsOffUntil", raidsOffUntil);
         tag.putBoolean("Spawned", spawned);
         tag.putLong("NightStart", nightStart);
         tag.put("Queue", counts(queue));
@@ -85,6 +88,7 @@ public class HordeState extends SavedData {
         s.warnedFor = tag.contains("WarnedFor") ? tag.getLong("WarnedFor") : -1;
         s.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
         s.lastRaidDay = tag.contains("LastRaidDay") ? tag.getLong("LastRaidDay") : -1;
+        s.raidsOffUntil = tag.contains("RaidsOffUntil") ? tag.getLong("RaidsOffUntil") : -1;
         s.spawned = tag.getBoolean("Spawned");
         s.nightStart = tag.getLong("NightStart");
         read(tag.getCompound("Queue"), s.queue);

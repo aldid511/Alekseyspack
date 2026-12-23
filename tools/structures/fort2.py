@@ -48,7 +48,7 @@ def tier(**kw):
 # One row per tier. balancing.md section 2 must say the same.
 TIERS = {
     'h0': tier(n=0, label='H0', outer='oak_log', inner='cobblestone', trim='stripped_oak_log', room='oak_planks',
-               door='oak_door', floor='coarse_dirt', yard='dirt_path', light='torch', turret='SCRAP', count=2,
+               door='oak_door', floor='coarse_dirt', yard='dirt_path', light='torch', turret='SCRAP', count=3,
                gun='glock_17', gun2='glock_17', guns=['glock_17', 'db_short'], armor='minecraft:iron_{}',
                kit='basic', refractory=[], attach=[],
                food=[('minecraft:bread', 32), ('minecraft:baked_potato', 32)],

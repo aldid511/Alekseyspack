@@ -47,7 +47,7 @@ class Rcon:
                 time.sleep(5)
             print(open('console.log', errors='replace').read()[-5000:])
             raise
-        print(f'> {cmd}\n  {out[:400]}', flush=True)
+        print(f'> {cmd}\n  {out[:900]}', flush=True)
         return out
 
 
@@ -104,7 +104,7 @@ def main():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, mobs, turrets, mining, village, den):
+    for part in (quests, mobs, turrets, compat, mining, village, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -157,6 +157,33 @@ def turrets(rc):
         after = 'passed' in rc(f'execute if block 8 250 8 {b}')
         check(f'{b} breaks to a wreck and comes back', wreck and after, broke)
         rc('setblock 8 250 8 air')
+
+
+def compat(rc):
+    # other mods our code reaches by name
+    log = open('console.log', errors='replace').read()
+    check('the excavator lock found Immersive Engineering', 'Excavator lock active' in log)
+    rc('fill 0 200 0 6 200 6 obsidian')
+    rc('summon alekseyshordes:blighted_walker 3 201 3 {Tags:["den_sleeper","emp_test"],PersistenceRequired:1b,NoAI:1b}')
+    time.sleep(1)
+    before = count(rc, '@e[tag=emp_test,tag=den_asleep]')
+    rc('setblock 5 201 5 ballistix:emp')
+    rc('setblock 5 202 5 redstone_block')
+    for _ in range(20):
+        time.sleep(1)
+        if 'EMP at' in open('console.log', errors='replace').read():
+            break
+    check('an EMP puts tower mobs to sleep', before == 0 and count(rc, '@e[tag=emp_test,tag=den_asleep]') == 1, f'asleep before: {before}')
+    rc('kill @e[tag=emp_test]')
+    # the moon is red on a horde night and only then
+    rc('horde night start')
+    time.sleep(3)
+    night = rc('enhancedcelestials lunarForecast')
+    rc('horde night end')
+    time.sleep(3)
+    after = rc('enhancedcelestials lunarForecast')
+    check('the blood moon rises on horde night', 'lood' in night, night)
+    check('no other blood moon is forecast', 'lood' not in after, after)
 
 
 def mining(rc):

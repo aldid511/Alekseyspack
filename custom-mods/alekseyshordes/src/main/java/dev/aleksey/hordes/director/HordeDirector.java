@@ -138,6 +138,7 @@ public final class HordeDirector {
         st.nightStart = level.getGameTime();
         int total = NightPlan.count(st.week);
         for (UUID team : teams(level).keySet()) st.queue.put(team, total);
+        moon(server, "blood_moon");
         String theme = NightPlan.theme(st.week, level.getSeed());
         broadcast(server, Component.literal("The blood moon rises. Week " + st.week + ": \"" + theme + "\".")
                 .withStyle(ChatFormatting.DARK_RED));
@@ -160,11 +161,19 @@ public final class HordeDirector {
         if (!any) broadcast(server, Component.literal("Dawn breaks. Nobody is left standing.").withStyle(ChatFormatting.GRAY));
         st.resetNight();
         burnUntil = level.getGameTime() + DAWN_BURN_TICKS;
+        moon(server, "default");
         burnLeftovers(level);
         st.week++;
         long day = level.getDayTime() / 24000L;
         st.nightDay = Math.max(st.nightDay + HordeState.DAYS_PER_WEEK, day + 1);
         st.touch();
+    }
+
+    /** Sets Enhanced Celestials' moon. Its own random blood moons are off (kubejs/data/enhancedcelestials), so red means horde. */
+    private static void moon(MinecraftServer server, String event) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("enhancedcelestials")) return;
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "enhancedcelestials setLunarEvent enhancedcelestials:" + event);
     }
 
     /** Dawn report: the team's kills and what each defense block took. */
