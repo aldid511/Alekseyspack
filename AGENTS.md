@@ -5,7 +5,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 > **Balance:** read [`balancing.md`](balancing.md) before touching any recipe, loot, mob stat, block HP, armor, gun, turret or medicine number. It says what a player should have at each tier (H0-H5, endless); the pack is balanced to it, not the other way round.
 
 ## 1. Stack & Pinned Versions
-- **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — Lost Cities, TaCZ & TaCZ Turrets, Create + Create Big Cannons, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, EnhancedAI, Triage — are anchored on `1.21.1` NeoForge).
+- **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — TaCZ & TaCZ Turrets, Create + Create Big Cannons, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, EnhancedAI, Triage — are anchored on `1.21.1` NeoForge).
 - **Mod Loader:** NeoForge `21.1.268` (pinned in `pack.toml` and `custom-mods/alekseyshordes/gradle.properties`).
 - **Java / Build:** Java `21`, Gradle `8.14.3`, `net.neoforged.moddev` `2.0.150`, GeckoLib `4.9.6`.
 - **Pack Manager:** `packwiz` (`pack.toml` and `index.toml` live at the **repository root**).
@@ -31,6 +31,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 | `custom-mods/alekseyshordes/src/main/resources/data/test_world/function/fort2_*.mcfunction` | `tools/structures/fort2.py` (its `TIERS` follow `balancing.md`) | `python3 tools/structures/fort2.py` |
 | `kubejs/server_scripts/balance.js`; `custom-mods/alekseyshordes/.../recipe/{military_h*,*_repair_kit,refractory_*,field_hospital}.json` (not `gun_repair_kit`) | `scripts/gen-balance-recipes.py` (prices and gates follow `balancing.md`) | `python3 scripts/gen-balance-recipes.py` |
 | `custom-mods/alekseyshordes/.../recipe/*` for medicine, `kubejs/server_scripts/meds.js` | `scripts/gen-med-recipes.py` | `python3 scripts/gen-med-recipes.py` |
+| `custom-mods/alekseyshordes/.../structure/city/*.nbt`, `worldgen/template_pool/city/**`, `worldgen/structure/city.json`, `worldgen/structure_set/cities.json` | `tools/minecraft-builder/packs/horde/designs/city/*.py` (designs), `tools/structures/gen_city.py` (pools, zones) | `python3 tools/structures/gen_city.py` |
 | Medicine crop assets, `data/alekseyshordes/agricraft/**`; medicine and crate item art | `scripts/gen-med-crops.py`; `scripts/gen-gritty-art.py` | run the script |
 | `index.toml` & `pack.toml` `[index] hash` | `.packwizignore` + tracked pack files | `packwiz refresh` + `preserve.py` |
 
@@ -43,7 +44,7 @@ When splitting tasks across parallel workers (`/swarm`, `/teamwork`, or backgrou
 | `@den-sleepers` | `custom-mods/alekseyshordes/.../sleep/**`, `client/SleepRender.java` | `gradle.properties`, `index.toml`, `pack.toml` |
 | `@boss-models` | `custom-mods/alekseyshordes/.../mob/**`, `tools/mob-models/**` | `gradle.properties`, `index.toml`, `pack.toml` |
 | `@kits-meds-defense` | `custom-mods/alekseyshordes/.../{kit,med,defense,repair,hud}/**` | `gradle.properties`, `index.toml`, `pack.toml` |
-| `@structures-worlds` | `tools/structures/**`, `saves/*/datapacks/**`, `config/lostcities/**`, `docs/TESTWORLDS.md` | `index.toml`, `pack.toml` |
+| `@structures-worlds` | `tools/structures/**`, `saves/*/datapacks/**`, `docs/TESTWORLDS.md` | `index.toml`, `pack.toml` |
 | `@configs-kubejs` | `kubejs/**`, `defaultconfigs/**`, `mods.txt` | `index.toml`, `pack.toml` |
 | `@verifier` | Compiles Gradle mod, runs structure/model generators, runs `packwiz refresh` + `preserve.py`, bumps `mod_version` once | Feature logic unless fixing a reported build/index failure |
 

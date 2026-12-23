@@ -25,3 +25,9 @@ echo "eula=true" > eula.txt
 printf 'level-seed=4242\nonline-mode=false\nenable-rcon=true\nrcon.password=smoke\nrcon.port=25575\nmax-tick-time=-1\nview-distance=6\nspawn-protection=0\n' > server.properties
 echo "-Xmx5G" > user_jvm_args.txt
 REPO_DATA="$ROOT/custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes" python3 "$ROOT/scripts/ci/smoke.py"
+
+# A world made by an older version of the pack (with mods that are gone now) must still open.
+mv world world-smoke; cp -r "$ROOT/saves/HordeTest" world; rm -f old-world.log
+(for _ in $(seq 1 100); do grep -q 'Done (' old-world.log 2>/dev/null && break; sleep 3; done; sleep 5; echo stop) | timeout 400 ./run.sh nogui > old-world.log 2>&1 || true
+if grep -q 'Done (' old-world.log; then echo "OK   an older world opens"; else echo "FAIL an older world opens"; tail -60 old-world.log; exit 1; fi
+grep -iE 'lostcities|missing (mod|registr|dimension)|unknown (dimension|registry)' old-world.log | head -10 || true
