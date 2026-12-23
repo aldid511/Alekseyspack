@@ -75,6 +75,7 @@ class Grid:
         self.roofs = []
         self.keep = set()      # cells that decay must not touch (jigsaws, crates, signs)
         self.jig = []
+        self.loose = False     # True for props without their own ground layer
         self.rooms = []        # (x0, y, z0, x1, z1), y = first air layer
 
     # ---- basics
@@ -88,7 +89,7 @@ class Grid:
         if role: self.role[p] = role
         else: self.role.pop(p, None)
 
-    def get(self, x, y, z): return self.cells.get((x, y, z), AIR)
+    def get(self, x, y, z): return self.cells.get((x, y, z), B('stone') if self.loose and y == 0 else AIR)
     def empty(self, x, y, z): return nm(self.get(x, y, z)) == 'air'
 
     def fill(self, x0, y0, z0, x1, y1, z1, b, role=None):
@@ -410,7 +411,7 @@ class Grid:
         # things that need a floor or a wall fall off when decay took it
         for (x, y, z), b in sorted(c.items(), key=lambda i: i[0][1]):
             n = nm(b)
-            under = c.get((x, y - 1, z), AIR)
+            under = self.get(x, y - 1, z)
             hold = solid(under) or (nm(under).endswith(('_slab', '_stairs')) and dict(under[1]).get('type', dict(under[1]).get('half')) == 'top') or nm(under) == 'farmland'
             if n.endswith('_carpet') and nm(under) == 'air': c[(x, y, z)] = AIR
             elif n == 'redstone_wire' and not hold: c[(x, y, z)] = AIR

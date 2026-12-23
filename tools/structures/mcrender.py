@@ -214,7 +214,7 @@ def quads(key):
                 nd = turn(d)
                 if a.get('uvlock') and 'rotation' not in e: uv = [world_uv(nd, p) for p in ps]
                 tint = None
-                if 'tintindex' in f:
+                if 'tintindex' in f and n != 'stonecutter':
                     tint = TINT.get(n, FOLIAGE if 'leaves' in n or 'vine' in n else GRASS)
                 out.append((ps, uv, strip(t), tint, turn(f['cullface']) if 'cullface' in f else None, nd))
     return out
