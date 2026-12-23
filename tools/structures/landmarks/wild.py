@@ -1,6 +1,6 @@
 """Landmarks out in the country: towers, camps and farms."""
 import math
-from kit import AIR, B, DIRS, Kit, is_air, bid
+from kit import AIR, B, DIRS, Kit, is_air, is_full, bid
 from parts import *
 from . import site
 
@@ -169,10 +169,6 @@ def water_tower():
     return g.finish()
 
 
-def fir(g, x, z, h=8, y=1):
-    g.tree(x, y, z, h, 'spruce_leaves', 'spruce_log')
-
-
 @site(10, 'large', 'Fallen survivor camp', 'any')
 def survivor_camp():
     """A ring of buses and scrap walls kept forty people alive for a winter. The gate was opened from inside."""
@@ -246,4 +242,135 @@ def survivor_camp():
     g.swap(['orange_wool', 'light_blue_wool'], [B('gray_wool'), B('black_wool')], .7, s=3, cut=.62)
     g.vines(.35, 5, .64); g.grow(.22)
     g.sleepers((-18, 1, -16, 18, 1, 16), 16, (('walker', 7), ('runner', 2))); g.sleepers((-6, 1, 16, 6, 1, 25), 5); g.sleepers((9, 1, 3, 16, 1, 9), 2, indoor=True)
+    return g.finish()
+
+
+@site(11, 'large', 'Farm with the locked barn')
+def farmstead():
+    """The family could not shoot their own. They chained the barn instead, and kept feeding what was inside."""
+    from .civic import gable
+    g = Kit('farmstead', 111); r = g.rng
+    g.pave(-34, -30, 34, 30, YARD, SOIL, edge=1, s=8, cut=.62); g.pave(-4, -2, 4, 30, TRACK, TRACK_WORN, edge=.35); g.pave(-20, -6, 22, 3, TRACK, TRACK_WORN, edge=.5)
+    # ---- barn: 15 x 23, gambrel roof, hay loft
+    x0, x1, z0, z1 = 9, 23, -27, -7
+    RED = [B('red_terracotta')] * 5 + [B('mangrove_planks')] * 3; WH = B('white_concrete')
+    g.fill(x0, 0, z0, x1, 0, z1, [B('coarse_dirt')] * 3 + [B('packed_mud')] + [B('hay_block', axis='y')] * 0); g.walls(x0, 1, z0, x1, 1, z1, [B('cobblestone')] * 3 + [B('mossy_cobblestone')]); g.walls(x0, 2, z0, x1, 7, z1, RED)
+    for x in (x0, x1):
+        for z in (z0, z1): g.fill(x, 1, z, x, 7, z, WH)
+    prof = [(0, 8), (1, 9), (1, 10), (2, 11), (3, 12), (4, 12), (5, 13), (6, 13), (7, 14)]
+    for z in range(z0 - 1, z1 + 2):
+        for s in (0, 1):
+            f = 'east' if s == 0 else 'west'
+            X = (lambda i: x0 - 1 + i) if s == 0 else (lambda i: x1 + 1 - i)
+            for i, y in ((0, 7), (1, 8), (1, 9), (2, 10), (3, 11), (5, 12), (7, 13)):
+                if y in (8,): g.set(X(i), y, z, B('dark_oak_planks'))
+                else: g.stair(X(i), y, z, 'dark_oak', f)
+            g.set(X(4), 11, z, B('dark_oak_slab', type='top')); g.set(X(6), 12, z, B('dark_oak_slab', type='top')); 
+        g.set((x0 + x1) // 2, 13, z, B('dark_oak_planks')); g.set((x0 + x1) // 2, 14, z, B('dark_oak_slab', type='bottom'))
+    for z in (z0, z1):
+        for i, y1 in ((0, 7), (1, 9), (2, 10), (3, 11), (4, 11), (5, 12), (6, 12), (7, 12)):
+            for x in {x0 + i, x1 - i}:
+                for y in range(8, y1): g.set(x, y, z, g.pick(RED))
+                if y1 > 8 and i > 1: g.set(x, y1 - (i in (4, 6)), z, WH) if False else None
+    cx = (x0 + x1) // 2                                       # big doors, white crosses, chained shut
+    for x in range(cx - 3, cx + 4):
+        for y in range(1, 7):
+            u, v = abs(x - cx), y
+            frame = u in (0, 3) or y in (1, 6)
+            diag = (u - 1) + 2 == y - 1 or 4 - u == y - 1
+            g.set(x, y, z1, WH if frame or diag else g.pick(RED))
+    for x in (cx - 1, cx, cx + 1): g.set(x, 3, z1 + 1, B('chain', axis='x'))
+    g.set(cx - 2, 3, z1 + 1, B('iron_trapdoor', facing='south', half='bottom', open='true', powered='false', waterlogged='false')); g.set(cx + 2, 3, z1 + 1, B('iron_trapdoor', facing='south', half='bottom', open='true', powered='false', waterlogged='false'))
+    for x in (cx - 1, cx, cx + 1):
+        for y in (9, 10): g.set(x, y, z1, AIR if x == cx else WH)
+        g.set(x, 11, z1, WH); g.set(x, 8, z1, WH)
+    g.sign(cx + 5, 3, z1 + 1, 'south', ['DO NOT', 'OPEN', '', '- DAD'])
+    for z in range(z0 + 1, z1, 5):                             # posts, stalls, loft
+        for x in (x0 + 4, x1 - 4): g.fill(x, 1, z, x, 10, z, B('stripped_dark_oak_log', axis='y'))
+    for z in range(z0 + 1, z1 - 7):
+        for x in list(range(x0 + 1, x0 + 5)) + list(range(x1 - 4, x1)): g.set(x, 6, z, B('spruce_planks')) if r.random() < .93 else None
+    for z in range(z0 + 1, z1, 5):
+        for x in list(range(x0 + 1, x0 + 4)) + list(range(x1 - 3, x1)): g.set(x, 1, z, B('spruce_fence')); g.set(x, 2, z, B('spruce_fence')) if r.random() < .6 else None
+    for _ in range(26):
+        x, z = r.choice(list(range(x0 + 1, x0 + 4)) + list(range(x1 - 3, x1))), r.randint(z0 + 1, z1 - 8); y = r.choice([1, 7])
+        if is_air(g.get(x, y, z)) and not is_air(g.get(x, y - 1, z)): g.set(x, y, z, B('hay_block', axis=r.choice('xyz')))
+    for y in range(1, 7): g.set(x0 + 3, y, z1 - 8, B('ladder', facing='south')); g.set(x0 + 3, y, z1 - 9, B('stripped_dark_oak_log', axis='y'))
+    g.crate(x1 - 1, 7, z0 + 2, 'weapons'); g.crate(x0 + 1, 7, z0 + 3, 'utility'); g.fill(x1, 1, z0 + 8, x1, 2, z0 + 9, AIR); g.set(x1, 1, z0 + 9, B('spruce_planks'))
+    g.sleepers((x0 + 1, 1, z0 + 1, x1 - 1, 1, z1 - 1), 16, (('walker', 8), ('runner', 1)))
+    # ---- silo
+    for x in range(-4, 5):
+        for z in range(-4, 5):
+            d = math.hypot(x, z)
+            if d <= 3.6:
+                for y in range(1, 19): g.set(29 + x, y, -20 + z, (B('light_gray_concrete') if y % 4 else B('polished_andesite')) if d > 2.6 else AIR if y > 5 else B('hay_block', axis='y'))
+                g.set(29 + x, 19 + (d < 3) + (d < 2) , -20 + z, B('weathered_cut_copper'))
+                if d < 3: g.set(29 + x, 19, -20 + z, B('weathered_cut_copper')) if d >= 2.6 else None
+    for y in range(1, 20): g.set(29, y, -16, B('ladder', facing='south'))
+    g.set(29, 17, -17, AIR); g.set(29, 18, -17, AIR)
+    g.crate(29, 6, -20, 'food')
+    # ---- farmhouse: two storeys, porch, white boards
+    hx0, hx1, hz0, hz1 = -24, -10, -22, -10
+    top = shell(g, hx0, hz0, hx1, hz1, 2, 5, B('white_concrete'), B('spruce_planks'), 'glass_pane', B('birch_planks'), bay=5, broken=.3, boarded=.25, roof=B('spruce_planks'))
+    g.walls(hx0, 1, hz0, hx1, 1, hz1, B('cobblestone')); g.walls(hx0, top + 1, hz0, hx1, top + 1, hz1, AIR)
+    n = 0
+    for i in range(0, 9):                                      # hipped ridge along x
+        for x in range(hx0 - 1, hx1 + 2):
+            a, b = hz0 - 1 + i, hz1 + 1 - i
+            if a < b: g.stair(x, top + 1 + i, a, 'deepslate_tile', 'south'); g.stair(x, top + 1 + i, b, 'deepslate_tile', 'north')
+            elif a == b: g.set(x, top + 1 + i, a, B('deepslate_tile_slab', type='bottom'))
+        if a < b:
+            for x in (hx0, hx1):
+                for z in range(a + 1, b): g.set(x, top + 1 + i, z, B('white_concrete')); 
+    for x in (hx0, hx1): g.set(x, top + 4, -16, B('glass_pane'))
+    g.fill(hx1 - 3, top + 2, hz0 + 3, hx1 - 2, top + 10, hz0 + 3, B('bricks')); g.set(hx1 - 3, top + 11, hz0 + 3, B('brick_wall'))
+    for x in range(hx0 - 1, hx1 + 2):                          # porch to the south
+        for z in range(hz1 + 1, hz1 + 4): g.set(x, 0, z, B('spruce_planks')); g.set(x, 5, z, B('deepslate_tile_slab', type='bottom'))
+        if (x - hx0) % 5 == 0 or x in (hx0 - 1, hx1 + 1): g.fill(x, 1, hz1 + 3, x, 4, hz1 + 3, B('birch_fence')); 
+        elif abs(x + 17) > 1: g.set(x, 1, hz1 + 3, B('birch_fence'))
+    g.door(-17, 1, hz1, 'north', 'spruce_door', True); g.set(-17, 3, hz1, B('white_concrete')); g.stair(-21, 1, hz1 + 1, 'spruce', 'north'); g.stair(-20, 1, hz1 + 1, 'spruce', 'north')
+    W = B('birch_planks')
+    wall_x(g, hx0 + 1, hx1 - 1, -16, 1, 4, W, doors=(-20, -13)); wall_z(g, -17, hz0 + 1, -17, 1, 4, W)
+    flight(g, -17 + 1, 1, -12, 'east', 5, 'spruce', 2) if False else flight(g, -15, 1, -12, 'east', 5, 'spruce', 2, B('spruce_planks')); g.fill(-16, 5, -12, -12, 5, -11, AIR); g.stair(-11, 5, -12, 'spruce', 'east'); g.stair(-11, 5, -11, 'spruce', 'east')
+    g.fill(-23, 1, -21, -23, 1, -18, B('smooth_stone')); g.set(-23, 1, -20, B('water_cauldron', level='1')); g.set(-22, 1, -21, B('smoker', facing='south', lit='false')); g.set(-21, 1, -21, B('smooth_stone')); g.crate(-19, 1, -21, 'food')   # kitchen
+    for x in (-21, -20): g.set(x, 1, -18, B('spruce_slab', type='top')) if False else None
+    g.set(-15, 1, -20, B('spruce_fence')); g.set(-14, 1, -20, B('spruce_fence')); g.set(-15, 2, -20, B('white_carpet')); g.set(-14, 2, -20, B('white_carpet')); g.stair(-16, 1, -20, 'spruce', 'west'); g.stair(-13, 1, -20, 'spruce', 'east'); g.stair(-14, 1, -21, 'spruce', 'north')
+    for z in (-14, -13): g.stair(-23, 1, z, 'dark_oak', 'west')
+    g.set(-23, 1, -12, B('bookshelf')); g.set(-23, 2, -12, B('bookshelf')); g.fill(-21, 1, -14, -20, 1, -13, B('red_carpet'))
+    wall_x(g, hx0 + 1, hx1 - 1, -16, 6, 9, W, doors=(-19, -13)); wall_z(g, -17, hz0 + 1, -17, 6, 9, W)
+    g.bed(-22, 6, -20, 'north', 'red'); g.bed(-21, 6, -20, 'north', 'red'); g.bed(-12, 6, -19, 'north', 'light_blue'); g.bed(-15, 6, -19, 'north', 'pink'); g.set(-13, 6, -21, B('barrel', facing='south', open='false')); g.crate(-23, 6, -17, 'medical'); g.crate(-22, 6, -14, 'weapons')
+    g.webs((hx0 + 1, 1, hz0 + 1, hx1 - 1, 9, hz1 - 1), .3); g.sleepers((hx0 + 1, 1, hz0 + 1, hx1 - 1, 6, hz1 - 1), 4, indoor=True)
+    # ---- fields gone to seed
+    for x in range(-31, -7):
+        for z in range(8, 27):
+            row = (z - 8) % 5
+            n = g.noise(x, 0, z, 5)
+            if n > .74: continue
+            g.set(x, 0, z, B('water', level='0') if row == 4 and x not in (-31, -8) and n < .7 else B('farmland', moisture='7') if row != 4 else B('coarse_dirt'))
+            if row != 4 and r.random() < .8: g.set(x, 1, z, B('wheat', age=str(r.choice([5, 6, 7, 7]))) if z < 18 else B('carrots', age='7') if r.random() < .6 else B('dead_bush') if False else AIR)
+    g.fill(-19, 1, 17, -19, 2, 17, B('spruce_fence')); g.set(-20, 2, 17, B('spruce_fence')); g.set(-18, 2, 17, B('spruce_fence')); g.set(-19, 3, 17, B('carved_pumpkin', facing='south'))
+    for x, z in line(-33, 6, -6, 6) + line(-33, 28, -6, 28) + line(-33, 7, -33, 27) + line(-6, 7, -6, 27):
+        if r.random() < .85 and not (x == -6 and 14 < z < 19): g.set(x, 1, z, B('oak_fence'))
+    # paddock with bones, tractor, truck, wind pump, family graves
+    for x, z in line(9, 6, 31, 6) + line(9, 24, 31, 24) + line(9, 7, 9, 23) + line(31, 7, 31, 23):
+        if r.random() < .84: g.set(x, 1, z, B('oak_fence'))
+    for x, z in ((15, 12), (24, 18), (20, 9)): g.set(x, 1, z, B('bone_block', axis='x')); g.set(x + 1, 1, z, B('skeleton_skull', rotation='4'))
+    g.fill(11, 1, 21, 14, 1, 22, B('water_cauldron', level='1')) if False else g.set(12, 1, 21, B('water_cauldron', level='2'))
+    for x, z in ((26, 10), (27, 11), (26, 12)): g.set(x, 1, z, B('hay_block', axis='x'))
+    g.paste(tractor(), -10, 0, 18, 1); g.paste(car('red', .15, 6, 'pickup'), 1, 0, -1, 2); g.paste(car('white', .3, 7, 'wagon'), -8, 0, 0, 1)
+    px, pz = 0, -20
+    for y in range(1, 14):
+        h = 2 if y < 6 else 1
+        for a in (-h, h):
+            for c in (-h, h): g.set(px + a, y, pz + c, B('spruce_fence') if y != 6 else B('stripped_spruce_log', axis='y'))
+    g.set(px, 13, pz, B('stripped_spruce_log', axis='z')); g.set(px, 14, pz, B('stripped_spruce_log', axis='z')); g.set(px, 14, pz + 1, B('polished_blackstone'))
+    for i in range(1, 5):
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (a, b, i) not in ((1, 0, 4), (1, 0, 3)): g.set(px + a * i, 14 + b * i, pz + 2, B('birch_trapdoor' if False else 'spruce_trapdoor', facing='south', half='bottom', open='true', powered='false', waterlogged='false')); 
+    for a, b in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        for i in (1, 2): g.set(px + a * i, 14 + b * i, pz + 2, B('spruce_trapdoor', facing='south', half='bottom', open='true', powered='false', waterlogged='false'))
+    g.set(px, 14, pz + 2, B('polished_blackstone')); g.fill(px, 14, pz - 1, px, 15, pz - 3, B('spruce_planks')); g.set(px, 1, pz, B('water_cauldron', level='3'))
+    for i in range(3): g.set(-29 + i * 2, 0, -8, B('coarse_dirt')); g.set(-29 + i * 2, 0, -7, B('coarse_dirt')); g.set(-29 + i * 2, 1, -9, B('oak_fence')); g.set(-29 + i * 2, 1, -8, B('poppy')) if i != 1 else None
+    g.tree(-29, 1, -20, 7); g.tree(-28, 1, -2, 6); g.tree(5, 1, 25, 6)
+    g.swap('white_concrete', [B('birch_planks'), B('calcite')], .7, (hx0, 1, hz0, hx1, 14, hz1), 3, .64)
+    g.vines(.4, 5, .6, length=7); g.grow(.28); g.sleepers((-32, 1, -8, 32, 1, 28), 8)
     return g.finish()

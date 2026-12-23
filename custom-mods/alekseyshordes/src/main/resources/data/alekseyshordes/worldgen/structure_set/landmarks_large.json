@@ -5,16 +5,40 @@
       "weight": 9
     },
     {
+      "structure": "alekseyshordes:landmark_bunker",
+      "weight": 8
+    },
+    {
       "structure": "alekseyshordes:landmark_highway",
       "weight": 12
+    },
+    {
+      "structure": "alekseyshordes:landmark_police_station",
+      "weight": 11
+    },
+    {
+      "structure": "alekseyshordes:landmark_prison",
+      "weight": 6
+    },
+    {
+      "structure": "alekseyshordes:landmark_school",
+      "weight": 9
     },
     {
       "structure": "alekseyshordes:landmark_train_wreck",
       "weight": 9
     },
     {
+      "structure": "alekseyshordes:landmark_warehouse",
+      "weight": 10
+    },
+    {
       "structure": "alekseyshordes:landmark_survivor_camp",
       "weight": 10
+    },
+    {
+      "structure": "alekseyshordes:landmark_farmstead",
+      "weight": 11
     }
   ],
   "placement": {

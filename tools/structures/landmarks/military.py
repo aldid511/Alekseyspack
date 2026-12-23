@@ -1,6 +1,6 @@
 """Army landmarks: where the military tried to hold."""
 import math
-from kit import AIR, B, DIRS, Kit
+from kit import AIR, B, DIRS, Kit, is_air, is_full
 from parts import *
 from . import site
 
@@ -260,4 +260,123 @@ def helicopter():
     g.set(0, 1, 14, B('campfire', lit='false', signal_fire='false', facing='north', waterlogged='false')); g.crate(-8, 1, 3, 'utility')
     for a, c in ((-6, 8), (-7, 8)): g.set(a, 1, c, B('orange_wool'))
     g.grow(.3); g.sleepers((-12, 1, -12, 12, 1, 18), 7, (('walker', 5), ('armored', 1), ('runner', 1)))
+    return g.finish()
+
+
+@site(8, 'large', 'Hidden bunker', 'any')
+def bunker():
+    """A concrete hatch house in an empty field. Two levels down, the lights are still on and the command staff still walk the halls."""
+    g = Kit('bunker', 131); r = g.rng
+    C = [B('light_gray_concrete')] * 5 + [B('smooth_stone')]; S = [B('gray_concrete')] * 4 + [B('polished_deepslate')]; F = [B('polished_andesite')] * 4 + [B('smooth_stone')]
+    g.pave(-22, -20, 22, 20, YARD, SOIL, edge=1, s=6, cut=.62)
+    A, D = -9, -17                                             # floor heights of level 1 and level 2
+    # solid shell first, so caves never cut into the rooms
+    g.fill(-20, A - 1, -16, 20, A + 7, 16, C); g.fill(-15, D - 1, -14, 15, A - 1, 14, C)
+    for x in range(-21, 22):
+        for z in range(-18, 19): 
+            if (x, -1, z) not in g.cells and g.cells.get((x, 0, z)): g.set(x, -1, z, B('dirt'))
+    def room(x0, z0, x1, z1, y, h=4, fl=F, wall=C):
+        g.fill(x0 - 1, y, z0 - 1, x1 + 1, y, z1 + 1, fl); g.walls(x0 - 1, y + 1, z0 - 1, x1 + 1, y + h, z1 + 1, wall); g.fill(x0, y + 1, z0, x1, y + h, z1, AIR)
+    def gap(x, y, z, axis, w=2, h=3):
+        for i in range(w):
+            for k in range(1, h + 1): g.set(x + (i if axis == 'x' else 0), y + k, z + (i if axis == 'z' else 0), AIR)
+    def stripe(x0, z0, x1, z1, y, c):
+        for x in range(x0 - 1, x1 + 2):
+            for z in range(z0 - 1, z1 + 2):
+                if (x in (x0 - 1, x1 + 1) or z in (z0 - 1, z1 + 1)) and is_full(g.get(x, y + 2, z)): g.set(x, y + 2, z, B(c))
+    def lights(x0, z0, x1, z1, y, lit=.6):
+        for x in range(x0 + 1, x1 + 1, 4):
+            for z in range(z0 + 1, z1 + 1, 4): g.set(x, y, z, B('ochre_froglight', axis='y') if r.random() < lit else B('redstone_lamp', lit='false'))
+    # ---- level 1: entry hall, guard post, barracks, mess, medbay
+    halls = (-18, -1, 18, 1); room(*halls, A); lights(*halls, A + 5)
+    R1 = dict(barracks=(-18, -14, -6, -4), mess=(-3, -14, 8, -4), med=(11, -14, 18, -4), store=(-18, 4, -8, 14), gen=(5, 4, 18, 14))
+    for k, q in R1.items(): room(*q, A, wall=C); lights(*q, A + 5, .45)
+    room(-5, 4, 2, 14, A)                                      # stair hall
+    for x, z in ((-12, -2), (2, -2), (14, -2), (-13, 2), (-2, 2), (10, 2)): gap(x, A, z, 'x'); gap(x, A, z - (1 if z < 0 else -1), 'x')
+    stripe(*halls, A, 'yellow_terracotta'); stripe(*R1['barracks'], A, 'green_terracotta'); stripe(*R1['mess'], A, 'orange_terracotta'); stripe(*R1['med'], A, 'red_terracotta'); stripe(*R1['store'], A, 'blue_terracotta'); stripe(*R1['gen'], A, 'black_terracotta')
+    for x in range(-18, -6, 3):
+        for z, f in ((-13, 'north'), (-9, 'north'), (-6, 'south')):
+            if z == -6 and x == -12: continue
+            g.bed(x, A + 1, z, f, 'green')
+            if r.random() < .8: g.set(x, A + 2, z, B('iron_bars')) if False else None
+            g.set(x + 1, A + 1, z, B('barrel', facing='up', open='false')) if r.random() < .5 else None
+    for x in (-2, 2, 6):
+        g.fill(x, A + 1, -11, x + 1, A + 1, -7, B('smooth_stone_slab', type='top'))
+        for z in range(-11, -6):
+            if r.random() < .6: g.stair(x - 1, A + 1, z, 'polished_andesite', 'west') if r.random() < .8 else None
+    g.fill(-3, A + 1, -14, 8, A + 1, -14, B('smooth_stone'));
+    for x, b in ((-2, B('smoker', facing='south', lit='false')), (0, B('water_cauldron', level='2')), (4, B('blast_furnace', facing='south', lit='false'))): g.set(x, A + 1, -14, b)
+    for z in (-13, -10, -7): g.bed(17, A + 1, z, 'east', 'white') if False else g.bed(17, A + 1, z, 'west', 'white')
+    g.crate(12, A + 1, -14, 'medical'); g.crate(18, A + 1, -5, 'medical'); g.set(13, A + 1, -14, B('brewing_stand', has_bottle_0='true', has_bottle_1='true', has_bottle_2='false')); g.crate(8, A + 1, -13, 'food'); g.crate(-7, A + 1, -14, 'utility')
+    for x in range(-17, -8, 3):
+        for z in range(5, 14):
+            if z % 4 == 0: continue
+            for y in (1, 2, 3): g.set(x, A + y, z, r.choice([B('barrel', facing='west', open='false'), B('white_wool'), B('smooth_stone_slab', type='top'), B('smooth_stone_slab', type='top'), B('light_gray_wool')]))
+    g.crate(-9, A + 1, 13, 'food'); g.crate(-18, A + 1, 13, 'utility'); g.crate(-12, A + 1, 13, 'food')
+    for x in (7, 11, 15):                                      # generators with pipes to the ceiling
+        g.fill(x, A + 1, 8, x + 1, A + 2, 11, B('yellow_concrete')); g.fill(x, A + 3, 8, x + 1, A + 3, 11, B('polished_blackstone_slab', type='bottom')); g.set(x, A + 1, 12, B('blast_furnace', facing='south', lit='true' if x == 11 else 'false')); g.fill(x, A + 3, 9, x, A + 4, 9, B('waxed_copper_block')); 
+    g.fill(6, A + 4, 13, 17, A + 4, 13, B('waxed_cut_copper')); g.crate(18, A + 1, 5, 'utility')
+    # ---- way in: hatch house, then a switchback stair down the entry shaft
+    room(-5, 5, 2, 14, A, 8 + 1, wall=S)
+    for y in range(A + 1, 1): g.fill(-5, y, 5, 2, y, 14, AIR)
+    g.walls(-6, A + 1, 4, 3, 0, 15, S); gap(-2, A, 4, 'x'); gap(-2, A, 3, 'x')
+    flight(g, 2, A + 1, 12, 'west', 5, 'polished_andesite', 2) if False else None
+    for i in range(5):                                         # lower flight climbs east along z 6..7, upper flight climbs west along z 11..12
+        for z in (6, 7): g.stair(-4 + i, A + 1 + i, z, 'polished_andesite', 'east'); g.set(-4 + i, A + i, z, B('smooth_stone')) if i else None
+        for z in (11, 12): g.stair(0 - i, A + 6 + i - 0, z, 'polished_andesite', 'west') if i < 4 else None; g.set(0 - i, A + 5 + i, z, B('smooth_stone')) if i < 4 else None
+    g.fill(1, A + 5, 6, 2, A + 5, 12, B('smooth_stone')); g.fill(0, A + 6, 8, 0, A + 6, 10, B('iron_bars'))
+    g.fill(-5, 0, 11, -4, 0, 12, B('smooth_stone')); g.fill(-5, 0, 13, 2, 0, 14, B('smooth_stone')); g.fill(-5, 0, 5, 2, 0, 10, B('smooth_stone')); g.fill(-4, -1, 11, -4, -1, 12, B('smooth_stone')); g.fill(-3, 0, 11, 0, 0, 12, AIR); g.fill(1, 0, 11, 2, 0, 12, B('smooth_stone'))
+    g.walls(-6, 1, 4, 3, 4, 15, S); g.fill(-5, 1, 5, 2, 4, 14, AIR); g.fill(-7, 5, 3, 4, 5, 16, B('smooth_stone')); g.fill(-6, 6, 4, 3, 6, 15, B('smooth_stone_slab', type='bottom'))
+    for x in range(-3, 1):                                     # blast door, peeled open
+        for y in (1, 2, 3): g.set(x, y, 15, AIR)
+        g.set(x, 4, 15, B('yellow_concrete') if x % 2 else B('black_concrete'))
+    for y in (1, 2, 3): g.set(-4, y, 15, B('iron_block')); g.set(-4, y, 16, B('iron_block')); g.set(-4, y, 17, B('iron_block')) if y < 3 else None
+    g.set(1, 1, 16, B('iron_block')); g.set(2, 1, 17, B('iron_block'))
+    for x in range(-2, 1, 2): g.set(x, 1, 13, B('iron_bars'))
+    # ---- level 2 through the mess-side lift shaft stair: command, armoury, cells
+    halls2 = (-13, -1, 13, 1); room(*halls2, D); lights(*halls2, D + 5, .7)
+    R2 = dict(command=(-13, -12, 3, -4), armoury=(6, -12, 13, -4), lab=(-13, 4, -2, 12), server=(1, 4, 13, 12))
+    for k, q in R2.items(): room(*q, D); lights(*q, D + 5, .55)
+    for x, z in ((-6, -2), (9, -2), (-4, 2), (6, 2)): gap(x, D, z, 'x'); gap(x, D, z - (1 if z < 0 else -1), 'x')
+    stripe(*halls2, D, 'red_terracotta'); stripe(*R2['command'], D, 'blue_terracotta'); stripe(*R2['armoury'], D, 'green_terracotta'); stripe(*R2['lab'], D, 'white_terracotta'); stripe(*R2['server'], D, 'cyan_terracotta')
+    # stairs between the levels: west end of both halls
+    for i in range(8):
+        for z in (0, 1):
+            x = -5 - i; g.stair(x, D + 1 + i, z, 'polished_andesite', 'west')
+            for h in range(1, 4): g.set(x, D + 1 + i + h, z, AIR)
+            for k in range(D + 1, D + 1 + i): g.set(x, k, z, B('smooth_stone'))
+    g.set(-8, A + 1, 0, B('iron_bars')); g.set(-8, A + 1, 1, B('iron_bars'))
+    # command room: map table, screens, desks
+    g.fill(-8, D + 1, -9, -3, D + 1, -7, B('dark_oak_planks')); 
+    for x in range(-8, -2):
+        for z in range(-9, -6): g.set(x, D + 2, z, B(r.choice(['green_carpet', 'lime_carpet', 'light_blue_carpet', 'green_carpet', 'red_carpet'])))
+    for x in range(-12, 3):
+        for y in (2, 3, 4): g.set(x, D + y, -13, B('black_concrete') if (x + 12) % 5 == 4 or y == 5 else r.choice([B('sea_lantern'), B('black_stained_glass'), B('light_blue_stained_glass'), B('black_stained_glass')]))
+        if (x + 12) % 3 == 0: desk(g, x, D + 1, -11, 'south', 'polished_andesite')
+    for x, z in ((-9, -8), (-2, -8), (-6, -6), (-5, -10)): g.stair(x, D + 1, z, 'dark_oak', {-9: 'west', -2: 'east', -6: 'south', -5: 'north'}[x])
+    g.crate(2, D + 1, -5, 'utility')
+    # armoury racks and lab tanks
+    for z in range(-11, -5, 2):
+        for x in (7, 8, 11, 12): g.set(x, D + 1, z, B('polished_deepslate')); g.set(x, D + 2, z, B('iron_trapdoor', facing='south', half='bottom', open='true', powered='false', waterlogged='false'))
+    for x, z in ((6, -12), (9, -12), (10, -12), (13, -12), (13, -4)): g.crate(x, D + 1, z, 'weapons')
+    for x in (-12, -8, -4):
+        g.set(x, D + 1, 11, B('polished_deepslate')); g.set(x, D + 4, 11, B('polished_deepslate')); g.set(x, D + 2, 11, B('lime_stained_glass')); g.set(x, D + 3, 11, B('lime_stained_glass') if x != -8 else AIR)
+    g.fill(-12, D + 1, 5, -9, D + 1, 5, B('smooth_quartz')); g.set(-11, D + 2, 5, B('brewing_stand', has_bottle_0='true', has_bottle_1='false', has_bottle_2='true')); g.crate(-13, D + 1, 8, 'medical'); g.crate(-3, D + 1, 4, 'medical')
+    for x in range(2, 13, 3):
+        for z in range(6, 11):
+            for y in (1, 2, 3): g.set(x, D + y, z, B('polished_blackstone') if y == 2 or r.random() < .5 else r.choice([B('observer', facing='west', powered='false'), B('chiseled_deepslate')]))
+    g.crate(13, D + 1, 12, 'utility')
+    # surface: fence, vents, aerial, buried truck, warning signs
+    for x, z in ((-14, -8), (12, -10), (9, 9)): g.fill(x, 1, z, x + 1, 2, z + 1, B('light_gray_concrete')); g.fill(x, 3, z, x + 1, 3, z + 1, B('smooth_stone_slab', type='bottom')); trap(g, x, 2, z + 2, 'south', 'iron'); trap(g, x + 1, 2, z + 2, 'south', 'iron')
+    for y in range(6, 15): g.set(2, y, 6, B('iron_bars'))
+    g.set(2, 15, 6, B('lightning_rod', facing='up', powered='false')); 
+    for q in (-1, 1): g.set(2 + q, 11, 6, B('iron_bars')); g.set(2, 13, 6 + q, B('iron_bars'))
+    pts = line(-19, -17, 19, -17) + line(19, -16, 19, 19) + line(-19, -16, -19, 19) + line(-18, 19, -5, 19) + line(3, 19, 18, 19)
+    chainlink(g, pts, broken=.14); g.sign(5, 2, 20, 'south', ['US GOVERNMENT', 'PROPERTY', 'NO TRESPASSING']) if not is_air(g.get(5, 2, 19)) else None
+    g.sign(1, 2, 16, 'south', ['AUTHORISED', 'PERSONNEL', 'ONLY']); g.paste(humvee(4, True, .35), 10, 0, 1, 3); g.paste(army_truck(5, wreck=.5), -12, 0, 10, 0)
+    sandbags(g, line(-8, 17, -5, 18) + line(2, 18, 5, 17), 2); g.set(-1, 1, 17, B('skeleton_skull', rotation='1')); fir(g, -15, -13, 8); fir(g, 15, 14, 9); g.shrub(5, 1, -13, 2)
+    # a cave-in broke the store room wall
+    g.blast(-19, A + 3, 9, 3.2, keep=lambda x, y, z: x < -20 or y <= A); g.rubble(-17, A + 1, 9, 2, RUBBLE, 2)
+    g.vines(.35, 4, .62); g.webs((-18, A + 1, -14, 18, A + 4, 14), .2); g.webs((-13, D + 1, -12, 13, D + 4, 12), .2); g.grow(.3)
+    g.sleepers((-18, A + 1, -14, 18, A + 1, 14), 14, (('walker', 5), ('armored', 3))); g.sleepers((-13, D + 1, -12, 13, D + 1, 12), 14, (('walker', 3), ('armored', 4), ('runner', 1))); g.sleepers((-18, 1, -16, 18, 1, 18), 5)
     return g.finish()

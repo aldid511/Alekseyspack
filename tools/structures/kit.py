@@ -433,6 +433,35 @@ class Kit:
                 self.cells.setdefault((x, y, z), AIR)
         return self
 
+    def unreachable(self):
+        """Crates a player cannot walk, jump or climb to from outside. Closed iron doors count as walls."""
+        def body(x, y, z):                      # can a body part be here?
+            b = self.cells.get((x, y, z), AIR if y > 0 else B('dirt')); n = bid(b)
+            if passable(b) or n in ('water', 'ladder', 'vine', 'scaffolding', 'cobweb', 'rail', 'wheat', 'carrots', 'potatoes') or n.endswith('_sign') or n.endswith('torch'): return True
+            if n.endswith('_door'): return n != 'iron_door' or prop(b, 'open') == 'true'
+            if n.endswith('trapdoor') or n.endswith('fence_gate'): return prop(b, 'open') == 'true' or 'iron' not in n
+            return False
+        climb = lambda x, y, z: bid(self.get(x, y, z)) in ('ladder', 'vine', 'scaffolding', 'water')
+        tall = lambda x, y, z: bid(self.get(x, y, z)).endswith(('_fence', '_wall', 'iron_bars', '_pane'))
+        fits = lambda x, y, z: body(x, y, z) and body(x, y + 1, z)
+        lo, hi = self.bounds()
+        lo, hi = (lo[0] - 1, lo[1], lo[2] - 1), (hi[0] + 1, hi[1] + 3, hi[2] + 1)
+        start = (lo[0], 1, lo[2]); seen = {start}; todo = [start]
+        while todo:
+            x, y, z = todo.pop()
+            nxt = []
+            if climb(x, y, z) or climb(x, y - 1, z):
+                nxt += [(x, y + 1, z), (x, y - 1, z)]
+            if body(x, y - 1, z): nxt.append((x, y - 1, z))
+            ground = not body(x, y - 1, z) or climb(x, y, z)
+            for dx, dz in DIRS.values():
+                nxt.append((x + dx, y, z + dz)) if ground or not body(x + dx, y - 1, z + dz) else None
+                if ground and body(x, y + 2, z) and not body(x + dx, y, z + dz) and not tall(x + dx, y, z + dz): nxt.append((x + dx, y + 1, z + dz))
+            for p in nxt:
+                if p not in seen and all(lo[i] <= p[i] <= hi[i] for i in range(3)) and fits(*p): seen.add(p); todo.append(p)
+        near = [(a, b, c) for a in range(-2, 3) for b in range(-2, 2) for c in range(-2, 3) if abs(a) + abs(c) <= 2]
+        return [p for p, b in self.cells.items() if bid(b) == 'supply_crate' and not any((p[0] + a, p[1] + b_, p[2] + c) in seen for a, b_, c in near)]
+
     def bounds(self):
         return tuple(min(p[i] for p in self.cells) for i in range(3)), tuple(max(p[i] for p in self.cells) for i in range(3))
 

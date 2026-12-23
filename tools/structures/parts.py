@@ -378,3 +378,100 @@ def generator(g, x, z, y=1, color='yellow'):
 def flood_light(g, x, z, h=5, y=1):
     for k in range(h): g.set(x, y + k, z, B('iron_bars') if k else B('smooth_stone'))
     for a in (-1, 0, 1): g.set(x + a, y + h, z, B('redstone_lamp', lit='false')); trap(g, x + a, y + h, z - 1, 'north', 'iron')
+
+
+# ---------------------------------------------------------------- buildings
+def flight(g, x, y, z, facing, n, kind='stone_brick', w=2, under=None):
+    """Straight stairs climbing n steps towards facing, w wide to the right-hand side. Clears headroom; top step is at y + n - 1."""
+    dx, dz = DIRS[facing]; sx, sz = DIRS[turn(facing, 1)]
+    for i in range(n):
+        for j in range(w):
+            a, c = x + dx * i + sx * j, z + dz * i + sz * j
+            for h in range(1, 4): g.set(a, y + i + h, c, AIR)
+            g.stair(a, y + i, c, kind, facing)
+            if i and under: g.set(a, y + i - 1, c, under)
+
+
+def shell(g, x0, z0, x1, z1, floors, fh, wall, floor, glass=None, trim=None, bay=4, sill=1, roof=None, parapet=None, broken=.35, boarded=.15, y=0):
+    """Rectangular building: floors storeys of fh blocks (slab included), a window in every bay, flat roof. Roof slab is at y + floors * fh."""
+    r = g.rng
+    for f in range(floors):
+        b = y + f * fh
+        g.fill(x0, b, z0, x1, b, z1, floor); g.walls(x0, b + 1, z0, x1, b + fh - 1, z1, wall); g.fill(x0 + 1, b + 1, z0 + 1, x1 - 1, b + fh - 1, z1 - 1, AIR)
+        if trim and f: g.walls(x0, b, z0, x1, b, z1, trim)
+        if not glass: continue
+        for axis, lo, hi, fixed in (('x', x0, x1, (z0, z1)), ('z', z0, z1, (x0, x1))):
+            for w in fixed:
+                for p in range(lo + 2, hi - 1):
+                    k = (p - lo - 2) % bay
+                    if k == bay - 1 or p > lo + 2 + ((hi - lo - 3) // bay) * bay + bay - 2: continue
+                    q = r.random() if k == 0 else q
+                    for h in range(b + 1 + sill, b + fh - 1):
+                        pos = (p, h, w) if axis == 'x' else (w, h, p)
+                        s = r.random()
+                        g.set(*pos, B('spruce_planks') if q < boarded and s < .85 else AIR if s < broken else B(glass))
+    t = y + floors * fh
+    g.fill(x0, t, z0, x1, t, z1, roof or B('smooth_stone')); g.walls(x0, t + 1, z0, x1, t + 1, z1, parapet or trim or wall)
+    return t
+
+
+def wall_x(g, x0, x1, z, y0, y1, b, doors=(), door=None):
+    """Inner wall along x with 2-high door gaps."""
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            if x in doors and y < y0 + 2: g.set(x, y, z, AIR)
+            else: g.set(x, y, z, g.pick(b))
+    for x in doors:
+        if door and g.rng.random() < .7: g.door(x, y0, z, 'north', door, g.rng.random() < .6)
+
+
+def wall_z(g, x, z0, z1, y0, y1, b, doors=(), door=None):
+    for z in range(z0, z1 + 1):
+        for y in range(y0, y1 + 1):
+            if z in doors and y < y0 + 2: g.set(x, y, z, AIR)
+            else: g.set(x, y, z, g.pick(b))
+    for z in doors:
+        if door and g.rng.random() < .7: g.door(x, y0, z, 'east', door, g.rng.random() < .6)
+
+
+def desk(g, x, y, z, facing='south', wood='spruce', pc=True):
+    """Two-wide desk with a chair; facing is the side the chair is on."""
+    dx, dz = DIRS[facing]; sx, sz = abs(dz), abs(dx)
+    for i in (0, 1): g.set(x + sx * i, y, z + sz * i, B(wood + '_slab', type='top'))
+    if g.rng.random() < .8: g.stair(x + dx, y, z + dz, 'dark_oak', facing)
+    if pc and g.rng.random() < .7: g.set(x + sx, y + 1, z + sz, B('heavy_weighted_pressure_plate', power='0')) if False else g.set(x + sx, y + 1, z + sz, B('iron_trapdoor', facing=facing, half='bottom', open='true', powered='false', waterlogged='false'))
+
+
+def cop_car(seed=1, wreck=.2):
+    g = car('white', 0, seed); K = B('black_concrete')
+    for (x, y, z), b in list(g.cells.items()):
+        if y == 1 and b == B('white_concrete') and z in (-2, 2, 3): g.set(x, y, z, K)
+        if y == 2 and z in (2,) : g.set(x, y, z, B('polished_blackstone_slab', type='bottom'))
+    g.set(-1, 4, 0, B('red_carpet')); g.set(1, 4, 0, B('blue_carpet')); g.set(0, 4, 0, B('light_gray_carpet'))
+    for p in list(g.cells):
+        if p[1] in (2, 3) and g.rng.random() < wreck * .4 and (p[0], 4, p[2]) not in g.cells: g.set(*p, AIR)
+    return g
+
+
+def tractor(seed=1, color='green'):
+    g = Kit('tractor', seed); C = B(color + '_concrete'); K = B('black_concrete')
+    for s in (-2, 2):
+        for z in (-3, -2, -1):
+            for y in (1, 2, 3):
+                if (z, y) in ((-3, 3), (-1, 3)) and False: continue
+                g.set(s, y, z, K if (z, y) != (-2, 2) else B('yellow_concrete'))
+        for z in (3, 4): g.set(s, 1, z, K)
+    for z in range(-3, 5):
+        for x in (-1, 0, 1):
+            if z > 0 or z < 1: g.set(x, 2, z, C if z > -3 else B('polished_blackstone'))
+            if z > 0: g.set(x, 3, z, C if x == 0 or z == 4 else B('polished_tuff_slab', type='bottom'))
+    g.set(0, 1, 3, B('polished_blackstone')); g.set(0, 1, 4, B('polished_blackstone')); g.stair(0, 3, -2, 'dark_oak', 'north'); g.set(0, 4, 3, B('polished_blackstone_wall')); g.set(0, 5, 3, B('iron_bars'))
+    for x in (-1, 1):
+        for z in (-3, 0): g.set(x, 3, z, B('iron_bars')); g.set(x, 4, z, B('iron_bars'))
+        for z in (-3, -2, -1, 0): g.set(x, 5, z, B('polished_tuff_slab', type='bottom')); g.set(0, 5, z, B('polished_tuff_slab', type='bottom'))
+    trap(g, 0, 3, 5, 'south', 'iron'); trap(g, 0, 2, 5, 'south', 'iron')
+    return g
+
+
+def fir(g, x, z, h=8, y=1):
+    g.tree(x, y, z, h, 'spruce_leaves', 'spruce_log')
