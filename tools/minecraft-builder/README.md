@@ -64,7 +64,7 @@ Name the pack and the file, for example "in packs\horde, add a fire station buil
     .venv\Scripts\python packs\horde\builds\new_design.py
     .venv\Scripts\python packs\horde\builds\new_design.py my_shop.py
 
-1. The first command writes `packs\horde\output\new\prompt.txt`. Put your idea on the MY IDEA line and paste all of it into the chat.
+1. The first command writes `packs\horde\output\new\prompt.txt`. Paste all of it into a new chat. It answers "Ready. What should I build?", then you describe your buildings one after another.
 2. Save the code it answers with as `my_shop.py` and run the second command. It ends with PASSED and leaves a preview and `.nbt` files in the same folder.
 3. If it fails, paste the last lines back into the chat. If it cannot fix them in two tries, ask Claude.
 
