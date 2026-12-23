@@ -1,0 +1,12 @@
+{
+  "type": "alekseyshordes:landmark",
+  "biomes": "#alekseyshordes:has_town",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "alekseyshordes:town/start_trailers",
+  "radius": 36,
+  "max_slope": 11,
+  "size": 5,
+  "reach": 90
+}

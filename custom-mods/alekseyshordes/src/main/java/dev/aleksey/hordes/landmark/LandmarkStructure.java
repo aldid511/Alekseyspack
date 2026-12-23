@@ -21,13 +21,15 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** One template on the surface, but only where the land is dry and flat enough for the whole footprint. */
+/** One template, or a town grown from its streets, on the surface, but only where the land is dry and flat enough for the whole footprint. */
 public class LandmarkStructure extends Structure {
     public static final MapCodec<LandmarkStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             settingsCodec(i),
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.pool),
             Codec.intRange(4, 96).fieldOf("radius").forGetter(s -> s.radius),
-            Codec.intRange(0, 64).fieldOf("max_slope").forGetter(s -> s.maxSlope)
+            Codec.intRange(0, 64).fieldOf("max_slope").forGetter(s -> s.maxSlope),
+            Codec.intRange(1, 20).optionalFieldOf("size", 1).forGetter(s -> s.size),
+            Codec.intRange(1, 116).optionalFieldOf("reach", 80).forGetter(s -> s.reach)
     ).apply(i, LandmarkStructure::new));
 
     private static final DeferredRegister<StructureType<?>> TYPES =
@@ -43,18 +45,24 @@ public class LandmarkStructure extends Structure {
     /** Half the footprint: heights are compared this far from the middle. */
     private final int radius;
     private final int maxSlope;
+    /** How many pieces deep the jigsaw goes. */
+    private final int size;
+    /** No piece sticks out further than this from the middle. */
+    private final int reach;
 
-    protected LandmarkStructure(StructureSettings settings, Holder<StructureTemplatePool> pool, int radius, int maxSlope) {
+    protected LandmarkStructure(StructureSettings settings, Holder<StructureTemplatePool> pool, int radius, int maxSlope, int size, int reach) {
         super(settings);
         this.pool = pool;
         this.radius = radius;
         this.maxSlope = maxSlope;
+        this.size = size;
+        this.reach = reach;
     }
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext ctx) {
         BlockPos start = new BlockPos(ctx.chunkPos().getMinBlockX(), 0, ctx.chunkPos().getMinBlockZ());
-        return JigsawPlacement.addPieces(ctx, pool, Optional.empty(), 1, start, false, Optional.of(Heightmap.Types.WORLD_SURFACE_WG), 80,
+        return JigsawPlacement.addPieces(ctx, pool, Optional.empty(), size, start, false, Optional.of(Heightmap.Types.WORLD_SURFACE_WG), reach,
                         PoolAliasLookup.EMPTY, DimensionPadding.ZERO, LiquidSettings.APPLY_WATERLOGGING)
                 .filter(stub -> forced(ctx) || goodGround(ctx, stub.position()));
     }

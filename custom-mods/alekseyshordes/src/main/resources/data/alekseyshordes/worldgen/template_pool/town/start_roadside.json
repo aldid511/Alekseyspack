@@ -1,0 +1,32 @@
+{
+  "fallback": "alekseyshordes:town/ends",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:town/roadside_1",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:town/roadside_2",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:town/roadside_3",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    }
+  ]
+}

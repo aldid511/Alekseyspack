@@ -1,0 +1,12 @@
+{
+  "type": "alekseyshordes:landmark",
+  "biomes": "#alekseyshordes:has_town",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "alekseyshordes:town/start_roadside",
+  "radius": 20,
+  "max_slope": 8,
+  "size": 3,
+  "reach": 60
+}

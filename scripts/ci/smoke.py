@@ -105,7 +105,7 @@ def main():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, mobs, turrets, compat, lag, mining, horde, village, landmarks, den):
+    for part in (quests, mobs, turrets, compat, lag, mining, horde, village, landmarks, towns, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -342,6 +342,33 @@ def landmarks(rc):
         time.sleep(15)
         check('its sleepers are there', count(rc, '@e[tag=ah_landmark]') > 0)
         rc('forceload remove all')
+
+
+def towns(rc):
+    # every kind of town by command, then the nearest natural one
+    for i, (n, r, pieces) in enumerate((('town_main', 112, 25), ('town_suburb', 96, 8), ('town_trailer_park', 80, 3), ('town_roadside', 48, 1))):
+        x, z = 9000 + 320 * i, 6000
+        for cx in range(x - r, x + r, 64):  # in slices, so a slow one shows
+            rc(f'forceload add {cx} {z - r} {min(cx + 63, x + r)} {z + r}')
+        time.sleep(12)
+        out = rc(f'place structure alekseyshordes:{n} {x} 0 {z}')
+        check(f'{n} can be placed', 'Generated' in out, out)
+        time.sleep(2)
+        mobs = count(rc, f'@e[tag=ah_town,x={x - r},z={z - r},y=-64,dx={2 * r},dz={2 * r},dy=400]')
+        check(f'{n} is built out to its yards', mobs >= pieces, f'{mobs} sleepers')
+        rc('kill @e[tag=ah_town]')
+        rc('forceload remove all')
+    for tag in ('town_main', 'town_roadside'):
+        m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc(f'locate structure alekseyshordes:{tag}'))
+        check(f'{tag} generates in the world', bool(m))
+        if m:
+            x, z = int(m[1]), int(m[2])
+            for cx in range(x - 64, x + 64, 64):
+                rc(f'forceload add {cx} {z - 64} {cx + 63} {z + 64}')
+            time.sleep(15)
+            check(f'the natural {tag} has sleepers', count(rc, '@e[tag=ah_town]') > 0)
+            rc('kill @e[tag=ah_town]')
+            rc('forceload remove all')
 
 
 def den(rc):

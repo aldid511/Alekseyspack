@@ -1,0 +1,29 @@
+{
+  "structures": [
+    {
+      "structure": "alekseyshordes:town_main",
+      "weight": 3
+    },
+    {
+      "structure": "alekseyshordes:town_suburb",
+      "weight": 2
+    },
+    {
+      "structure": "alekseyshordes:town_trailer_park",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "alekseyshordes:den_spread",
+    "spacing": 40,
+    "separation": 20,
+    "salt": 64210983,
+    "min_distance": 250,
+    "avoid": [
+      {
+        "other_set": "alekseyshordes:dens",
+        "chunk_count": 13
+      }
+    ]
+  }
+}

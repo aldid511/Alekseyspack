@@ -7,7 +7,7 @@ import math, os, random, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import nbtw
-from nbtw import Int, IntList, Byte
+from nbtw import Int, IntList, DoubleList, Byte
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
 DIRS = {'north': (0, -1), 'east': (1, 0), 'south': (0, 1), 'west': (-1, 0)}
@@ -75,6 +75,7 @@ class Grid:
         self.roofs = []
         self.keep = set()      # cells that decay must not touch (jigsaws, crates, signs)
         self.jig = []
+        self.ents = []
         self.loose = False     # True for props without their own ground layer
         self.rooms = []        # (x0, y, z0, x1, z1), y = first air layer
 
@@ -364,8 +365,9 @@ class Grid:
             if post and i % 4 == 0: self.set(x, y + 1, z, post, 'fence')
 
     # ---- jigsaws
-    def jigsaw(self, x, y, z, facing, name, target, pool, final='minecraft:air', joint='aligned', up='up'):
-        o = {'up': 'up_north', 'down': 'down_north'}.get(facing, facing + '_up')
+    def jigsaw(self, x, y, z, facing, name, target, pool, final='minecraft:air', joint='aligned', top='north'):
+        """`top` matters for connectors facing up or down: with joint 'aligned' both tops end up on the same side."""
+        o = f'{facing}_{top}' if facing in ('up', 'down') else facing + '_up'
         self.set(x, y, z, B('jigsaw', orientation=o), 'jigsaw',
                  {'id': 'minecraft:jigsaw', 'name': name, 'target': target, 'pool': pool, 'final_state': final, 'joint': joint,
                   'selection_priority': Int(0), 'placement_priority': Int(0)})
@@ -459,7 +461,8 @@ class Grid:
             if (x, y, z) in self.bent: e['nbt'] = self.bent[(x, y, z)]
             blocks.append(e)
         palette = [{'Name': n, 'Properties': dict(p)} if p else {'Name': n} for n, p in pal]
-        return {'DataVersion': Int(DATA_VERSION), 'size': IntList([self.W, top, self.D]), 'palette': palette, 'blocks': blocks, 'entities': []}
+        return {'DataVersion': Int(DATA_VERSION), 'size': IntList([self.W, top, self.D]), 'palette': palette, 'blocks': blocks,
+                'entities': [{'pos': DoubleList([x + .5, y, z + .5]), 'blockPos': IntList([x, y, z]), 'nbt': e} for (x, y, z), e in self.ents]}
 
     def save(self, path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -878,6 +881,21 @@ def crates(g, kinds, rooms):
             return (sum(t) == 0) * 2 + (sum(t) > 2) * 1 + gap + g.rng.random()
         s = min(sp, key=score)
         g.crate(s[0], a[1], s[1], k)
+
+
+def sleepers(g, n, kinds=(('walker', 8), ('runner', 1)), outside=0):
+    """n sleeping zombies on free floor in the rooms, and some between the wrecks in the yard."""
+    pool = [k for k, w in kinds for _ in range(w)]
+    def spots(rooms): return [(x, r[1], z) for r in rooms for x, z in free_spots(g, r[0], r[1], r[2], r[3], r[4]) if nm(g.get(x, r[1] - 1, z)) != 'glass']
+    used = set()
+    for many, where in ((n, spots(g.rooms)), (outside, [p for p in spots([(1, 1, 1, g.W - 2, g.D - 2)]) if not inside(g, *p)])):
+        g.rng.shuffle(where)
+        for p in where:
+            if many <= 0: break
+            if any(abs(p[0] - q[0]) + abs(p[2] - q[2]) < 3 and p[1] == q[1] for q in used): continue
+            used.add(p); many -= 1
+            g.ents.append((p, {'id': 'alekseyshordes:blighted_' + g.rng.choice(pool), 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
+                               'Rotation': [nbtw.Float(g.rng.randrange(8) * 45.0), nbtw.Float(0)], 'Tags': ['den_sleeper', 'den_asleep', 'den_tier_ruin', 'ah_town']}))
 
 
 # -------------------------------------------------------------------------------------------------- checks

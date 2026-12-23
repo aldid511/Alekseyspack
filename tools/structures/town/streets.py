@@ -19,10 +19,10 @@ def paint(g, x, z, c='white_concrete', worn='light_gray_concrete', keep=.75):
     if g.role.get((x, 0, z)) == 'path' and g.rng.random() < keep: g.set(x, 0, z, c if g.rng.random() < .7 else worn, 'path')
 
 
-def socket(g, x, z, pool, name='prop'):
+def socket(g, x, z, pool, name='prop', top=None):
     """Connector for something that stands on the road."""
     under = g.get(x, 0, z)
-    g.jigsaw(x, 0, z, 'up', NS + name, NS + name, NS + pool, under[0], 'rollable')
+    g.jigsaw(x, 0, z, 'up', NS + name, NS + name, NS + pool, under[0], 'aligned' if top else 'rollable', top or 'north')
 
 
 def trash(g, xs, zs, share=.02):
@@ -47,8 +47,8 @@ def kerb(g, z0, z1, density=.12):
             else: g.seat(x, 1, z, f, 'spruce')
 
 
-def road(L, lots=None, lot_pool=None, ends=('road', 'road'), seed=1, main=False, props=2, crack=.78):
-    """Straight piece. lots: z positions of the lot connectors, on both sides."""
+def road(L, lots=None, lot_pool=None, ends=('ends', 'ends'), target='road', seed=1, main=False, props=2, crack=.78):
+    """Straight piece. lots: z positions of the lot connectors; lot_pool: pools for the west and the east side."""
     g = Grid(11, ROAD_H, L, seed)
     lane(g, 2, 8, 0, L - 1, crack)
     for z in range(L):
@@ -63,23 +63,24 @@ def road(L, lots=None, lot_pool=None, ends=('road', 'road'), seed=1, main=False,
     kerb(g, 1, L - 2, .13 if main else .06)
     trash(g, range(0, 11), range(L), .025)
     g.set(5, 1, L - 1, AIR); g.set(5, 1, 0, AIR)
-    g.jigsaw(5, 1, 0, 'north', NS + 'road', NS + 'road', NS + ends[0]); g.jigsaw(5, 1, L - 1, 'south', NS + 'road', NS + 'road', NS + ends[1])
+    g.jigsaw(5, 1, 0, 'north', NS + 'road', NS + target, NS + ends[0]); g.jigsaw(5, 1, L - 1, 'south', NS + 'road', NS + target, NS + ends[1])
     for z in lots or []:
         g.set(0, 1, z, AIR); g.set(10, 1, z, AIR)
-        g.jigsaw(0, 1, z, 'west', NS + 'lot_street', NS + 'lot', NS + lot_pool); g.jigsaw(10, 1, z, 'east', NS + 'lot_street', NS + 'lot', NS + lot_pool)
+        g.jigsaw(0, 1, z, 'west', NS + 'lot_street', NS + 'lot', NS + lot_pool[0] if lot_pool[0] else 'minecraft:empty'); g.jigsaw(10, 1, z, 'east', NS + 'lot_street', NS + 'lot', NS + lot_pool[1] if lot_pool[1] else 'minecraft:empty')
     for i in range(props):
         z = int((i + .5) * L / props) + g.rng.randint(-1, 1)
-        socket(g, 3 if (i + seed) % 2 else 7, z, 'props')
+        big = i == props // 2
+        socket(g, 5 if big else 3 if (i + seed) % 2 else 7, z, 'props_big' if big else 'props')
     for z in range(6, L - 3, 14):
         for x, s in ((1, 'lamps'), (9, 'lamps')):
-            if (z // 14 + (x > 5)) % 2 == 0: g.set(x, 1, z, AIR); g.set(x, 0, z, 'smooth_stone', 'path'); socket(g, x, z, s, 'lamp')
+            if (z // 14 + (x > 5)) % 2 == 0: g.set(x, 1, z, AIR); g.set(x, 0, z, 'smooth_stone', 'path'); socket(g, x, z, s, 'lamp', 'north' if x < 5 else 'south')
     g.plants(.7)
     g.connect()
     return g
 
 
-def crossing(ns='side', ew='main', seed=5, lights=True):
-    """Four-way crossing, 11x11, with zebra stripes."""
+def crossing(pools, seed=5, lights=True, names=('road',) * 4):
+    """Four-way crossing, 11x11, with zebra stripes. pools and names: north, east, south, west."""
     g = Grid(11, ROAD_H, 11, seed)
     for x in range(11):
         for z in range(11):
@@ -88,11 +89,11 @@ def crossing(ns='side', ew='main', seed=5, lights=True):
     for i in range(2, 9, 2):
         for a, b in ((i, 0), (i, 10), (0, i), (10, i), (i, 1), (i, 9), (1, i), (9, i)): paint(g, a, b)
     trash(g, range(11), range(11), .04)
-    for (x, z, f, p) in ((5, 0, 'north', ns), (5, 10, 'south', ns), (0, 5, 'west', ew), (10, 5, 'east', ew)):
-        g.set(x, 1, z, AIR); g.jigsaw(x, 1, z, f, NS + 'road', NS + 'road', NS + p)
-    socket(g, 5, 5, 'props_big')
+    for (x, z, f), p, n in zip(((5, 0, 'north'), (10, 5, 'east'), (5, 10, 'south'), (0, 5, 'west')), pools, names):
+        g.set(x, 1, z, AIR); g.jigsaw(x, 1, z, f, NS + n, NS + 'road', NS + p)
+    socket(g, 5, 5, 'props_crossing')
     if lights:
-        for x, z in ((1, 1), (9, 9)): g.set(x, 0, z, 'smooth_stone', 'path'); socket(g, x, z, 'signals', 'lamp')
+        for x, z in ((1, 1), (9, 9)): g.set(x, 0, z, 'smooth_stone', 'path'); socket(g, x, z, 'signals', 'lamp', 'north' if x < 5 else 'south')
     g.plants(.6); g.connect()
     return g
 
@@ -119,12 +120,12 @@ def prop(w, d, h=8, seed=1):
     return g
 
 
-def plug(g, x, z, name='prop'):
+def plug(g, x, z, name='prop', top='north'):
     """Foot of a rigid prop: sits in the block it stands on (y=1), points down."""
     b = g.get(x, 1, z)
     final = b[0] + ('[' + ','.join(f'{k}={v}' for k, v in b[1]) + ']' if b[1] else '')
     if nm(b).endswith('_stairs') or 'sign' in nm(b): raise ValueError('plug on ' + b[0])
-    g.jigsaw(x, 1, z, 'down', NS + name, NS + name, 'minecraft:empty', final, 'rollable')
+    g.jigsaw(x, 1, z, 'down', NS + name, NS + name, 'minecraft:empty', final, 'rollable', top)
     return g
 
 
@@ -270,7 +271,7 @@ def p_pole(seed=11):
     for x in (0, 4): g.set(x, 9, 0, B('lightning_rod', facing='up', powered=False), 'trim')
     g.sign(2, 2, 1, 'south', g.pick(['MISSING', 'ELLA, AGE 6', 'RED COAT'], ['CURFEW', 'SUNSET', 'TO SUNRISE'], ['LOST DOG', 'BISCUIT'], ['EVAC BUSES', 'LEFT AT 4 PM']), 'birch')
     g.connect()
-    return plug(g, 2, 0, 'lamp')
+    return plug(g, 2, 0, 'lamp', 'east')  # the cross arm runs along the road
 
 
 def p_signal(seed=12):
@@ -379,7 +380,7 @@ def props():
     combos = [('sedan', 'red', 'rust'), ('sedan', 'white', 'wreck'), ('sedan', 'blue', 'rust'), ('suv', 'green', 'wreck'), ('suv', 'silver', 'rust'), ('van', 'white', 'rust'), ('van', 'tan', 'wreck'),
               ('pickup', 'rust', 'rust'), ('pickup', 'red', 'wreck'), ('sedan', 'gray', 'burnt'), ('suv', 'gray', 'burnt'), ('sedan', 'yellow', 'wreck')]
     for i, (k, p, s) in enumerate(combos): P[f'car_{i}'] = ('props', 3, p_car(k, p, s, 100 + i, load=i in (4, 6)))
-    P['pile'] = ('props', 3, p_pile()); P['barrier'] = ('props', 4, p_barrier()); P['tree_down'] = ('props', 3, p_tree()); P['rubble'] = ('props', 4, p_rubble()); P['bodies'] = ('props', 3, p_graves())
-    P['truck'] = ('props', 3, p_truck()); P['police'] = ('props', 3, p_police()); P['bus'] = ('props_big', 3, p_bus()); P['bus_burnt'] = ('props_big', 2, p_bus('burnt', 33)); P['roadblock'] = ('roadblock', 1, p_roadblock())
+    P['pile'] = ('props_big', 3, p_pile()); P['barrier'] = ('props', 4, p_barrier()); P['tree_down'] = ('props_big', 3, p_tree()); P['rubble'] = ('props', 4, p_rubble()); P['bodies'] = ('props', 3, p_graves())
+    P['truck'] = ('props', 3, p_truck()); P['police'] = ('props_big', 3, p_police()); P['bus'] = ('props_big', 3, p_bus()); P['bus_burnt'] = ('props_big', 2, p_bus('burnt', 33)); P['roadblock'] = ('roadblock', 1, p_roadblock())
     P['lamp'] = ('lamps', 5, p_lamp()); P['lamp_broken'] = ('lamps', 2, p_lamp(14, 'broken')); P['pole'] = ('lamps', 2, p_pole()); P['pole_b'] = ('lamps', 2, p_pole(29)); P['signal'] = ('signals', 1, p_signal())
     return P
