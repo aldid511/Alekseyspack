@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "alekseyshordes:block/loadout_locker_front_upper",
+    "side": "alekseyshordes:block/loadout_locker_side",
+    "top": "alekseyshordes:block/loadout_locker_top"
+  }
+}
