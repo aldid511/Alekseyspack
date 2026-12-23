@@ -2,6 +2,8 @@
 
 Canonical engineering & orchestration guide for AI coding agents (Antigravity, Orchestrator, `/swarm`, subagents, and Claude Code via `CLAUDE.md`).
 
+> **Balance:** read [`balancing.md`](balancing.md) before touching any recipe, loot, mob stat, block HP, armor, gun, turret or medicine number. It says what a player should have at each tier (H0-H5, endless); the pack is balanced to it, not the other way round.
+
 ## 1. Stack & Pinned Versions
 - **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — Lost Cities, TaCZ & TaCZ Turrets, Create + Create Big Cannons, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, EnhancedAI, Triage — are anchored on `1.21.1` NeoForge).
 - **Mod Loader:** NeoForge `21.1.268` (pinned in `pack.toml` and `custom-mods/alekseyshordes/gradle.properties`).
@@ -24,6 +26,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 | `saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt` | `tools/structures/den_skyscraper.py` | `python3 tools/structures/den_skyscraper.py` |
 | `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/{geo,animations,textures}/entity/{gravewarden,blighted_*}*` | `tools/mob-models/{mobs.js,lib.js,gen_anims.py,gen_blighted.py,export.js}` | See [`tools/mob-models/README.md`](tools/mob-models/README.md) |
 | `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/textures/block/*.png` | `scripts/gen-placeholder-textures.py` | `python3 scripts/gen-placeholder-textures.py` |
+| `custom-mods/alekseyshordes/src/main/resources/data/test_world/function/fort2_*.mcfunction` | `tools/structures/fort2.py` (its `TIERS` follow `balancing.md`) | `python3 tools/structures/fort2.py` |
 | `custom-mods/alekseyshordes/.../recipe/*` for medicine, `kubejs/server_scripts/meds.js` | `scripts/gen-med-recipes.py` | `python3 scripts/gen-med-recipes.py` |
 | Medicine crop assets, `data/alekseyshordes/agricraft/**`; medicine and crate item art | `scripts/gen-med-crops.py`; `scripts/gen-gritty-art.py` | run the script |
 | `index.toml` & `pack.toml` `[index] hash` | `.packwizignore` + tracked pack files | `packwiz refresh` + `preserve.py` |
@@ -51,7 +54,7 @@ When splitting tasks across parallel workers (`/swarm`, `/teamwork`, or backgrou
    python3 scripts/test-worlds/preserve.py index.toml "saves/GravewardenCity/"
    packwiz refresh
    ```
-4. **Keep `.packwizignore` strict:** Repo-level dev files (`AGENTS.md`, `CLAUDE.md`, `.agents/**`, `custom-mods/**`, `scripts/**`, `tools/**`, `docs/**`) must stay in `.packwizignore` so they never leak into players' `.minecraft/` folders via `index.toml`.
+4. **Keep `.packwizignore` strict:** Repo-level dev files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `balancing.md`, `.agents/**`, `custom-mods/**`, `scripts/**`, `tools/**`, `docs/**`) must stay in `.packwizignore` so they never leak into players' `.minecraft/` folders via `index.toml`.
 
 ## 5. Verification Checklist Before Opening/Merging a PR
 ```bash
@@ -68,5 +71,5 @@ python3 scripts/test-worlds/preserve.py index.toml "saves/GravewardenCity/"
 packwiz refresh
 
 # 4. Sanity-check index.toml contains zero dev/agent paths
-! grep -E '^(file = ")(custom-mods|scripts|tools|docs|\.agents|\.github|AGENTS|CLAUDE|mods\.txt)' index.toml
+! grep -E '^(file = ")(custom-mods|scripts|tools|docs|\.agents|\.github|AGENTS|CLAUDE|GEMINI|balancing|mods\.txt)' index.toml
 ```

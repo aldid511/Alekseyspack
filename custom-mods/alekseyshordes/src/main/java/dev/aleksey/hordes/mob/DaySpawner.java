@@ -59,7 +59,7 @@ public final class DaySpawner {
             if (!(WorldWalkers.typeFor(level.getBiome(pos)).create(level) instanceof BlightedZombie mob)) return;
             mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null);
-            mob.setWorldTier(WorldWalkers.pickTier(level));
+            mob.setWorldTier(WorldWalkers.pickTier(level, level.getRandom()));
             mob.addTag(TAG);
             level.addFreshEntity(mob);
             return;
