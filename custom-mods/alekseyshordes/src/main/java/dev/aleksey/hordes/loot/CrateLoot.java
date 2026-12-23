@@ -52,6 +52,15 @@ public final class CrateLoot {
             new Entry("minecraft:gold_ingot", 3, 6), new Entry("minecraft:bucket", 3, 1),
             new Entry("minecraft:diamond", 4, 2));
 
+    /** Ranked bayonets: loot only. A rank appears from its tier on; lower weights are rarer. */
+    private record Bayonet(String id, int minTier, int weight) {}
+
+    private static final List<Bayonet> BAYONETS = List.of(
+            new Bayonet("horde_bayonet_rusted", 1, 60), new Bayonet("horde_bayonet_surplus", 2, 30),
+            new Bayonet("horde_bayonet_tempered", 3, 15), new Bayonet("horde_bayonet_warden", 5, 4));
+
+    private static final float BAYONET_CHANCE = 0.08f;
+
     /** Category roll: 60% the building's own kind, 40% any of the four. */
     public static CrateKind rollKind(CrateKind preferred, RandomSource rnd) {
         if (rnd.nextFloat() < 0.6f) return preferred;
@@ -105,6 +114,7 @@ public final class CrateLoot {
             ItemStack s = Kits.parse(reg, "tacz:ammo[custom_data={AmmoId:\"tacz:" + ammo + "\"}]", count);
             if (!s.isEmpty()) out.add(s);
         }
+        if (rnd.nextFloat() < BAYONET_CHANCE) bayonet(out, reg, t, rnd);
         float gunChance = 0.10f + 0.03f * (t - 1);
         if (rnd.nextFloat() < gunChance) {
             String[] gun = t == 1 ? new String[] {"glock_17", "SEMI", "17"}
@@ -122,6 +132,21 @@ public final class CrateLoot {
             if (!g.isEmpty()) {
                 dev.aleksey.hordes.gun.GunDurability.wear(g, rnd); // guns spawn worn
                 out.add(g);
+            }
+        }
+    }
+
+    private static void bayonet(List<ItemStack> out, HolderLookup.Provider reg, int t, RandomSource rnd) {
+        int total = 0;
+        for (Bayonet b : BAYONETS) if (b.minTier() <= t) total += b.weight();
+        int roll = rnd.nextInt(total);
+        for (Bayonet b : BAYONETS) {
+            if (b.minTier() > t) continue;
+            roll -= b.weight();
+            if (roll < 0) {
+                ItemStack s = Kits.parse(reg, "tacz:attachment[custom_data={AttachmentId:\"tacz:" + b.id() + "\"}]", 1);
+                if (!s.isEmpty()) out.add(s);
+                return;
             }
         }
     }
