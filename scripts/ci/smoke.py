@@ -162,6 +162,9 @@ def turrets(rc):
 def compat(rc):
     # other mods our code reaches by name
     log = open('console.log', errors='replace').read()
+    kjs = log + ''.join(open(f, errors='replace').read() for f in glob.glob('logs/kubejs/*.*'))
+    lines = [l for l in kjs.splitlines() if 'ammo_mod_' in l or 'ammo magazines' in l or 'ammo_types.js' in l]
+    check('all five ammo magazine recipes are ours', '5 of 5 default recipes replaced' in kjs and not re.search('ERROR|WARN', ' '.join(lines)), ' '.join(lines))
     check('the excavator lock found Immersive Engineering', 'Excavator lock active' in log)
     rc('fill 0 200 0 6 200 6 obsidian')
     rc('summon alekseyshordes:blighted_walker 3 201 3 {Tags:["den_sleeper","emp_test"],PersistenceRequired:1b,NoAI:1b}')

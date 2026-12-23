@@ -83,6 +83,7 @@ walls 30%, turrets 25%, guns and ammo 25%, armor 10%, medicine and the rest 10%.
 - **Stock before a night (target): three times those numbers.** A miss-heavy player should not run dry.
 - **Ammo chain (target):** H0 and H1 by hand; H2 pressed in Create; H3 onward sequenced assembly; endless fully automated.
 - **Attachments (target):** none at H0 and H1, a sight at H2, sight and muzzle at H3, extended magazine at H4, level 3 magazine at H5.
+- **Ammo types (live):** TaCZ's own ammo magazines, one craft each, in the extended magazine slot. Shotgun slug H1, hollow point H2 (+30% damage, half the armor piercing), FMJ H3 (armor piercing, one more zombie, -10% damage), incendiary H4, high explosive H5. Recipes: `kubejs/server_scripts/ammo_types.js`. Do not add TacZ: Caliber Ammo: it moves damage, armor piercing and range falloff from the gun to the round, which would cancel our per-gun values.
 - **Explosives (target):** `m320` from H4, `rpg7` from H5. They are the answer to brutes and juggernauts and must stay expensive.
 
 ## 5. Armor (live numbers)
