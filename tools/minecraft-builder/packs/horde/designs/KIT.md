@@ -39,6 +39,8 @@ An outdoor lot (garden, playground, car park) may pass an empty list; `finish` t
 
 **Loot rules (done by the script):** a high spot only a ladder reaches usually gets a gun or ammo container (not in houses or collapsed buildings), and a container in a room whose roof and walls were blown away is downgraded.
 
+**Climbs and puzzles:** a landmark should have an optional jump or climb with one good reward where it fits, more often the more dangerous the place is (`loot_danger_3` most, `_2` some, `_1` rarely). This loot is extra (`tools/structures/puzzles.py`).
+
 **What makes it look good:** at least two wall materials, piers or cornices one block proud of the wall, a clear roof shape, a sign that says what it is. Not a plain box.
 
 **Usual mistakes:** furniture blocking a doorway, stairs without `protect`, a room missing from `rooms`, signs or lamps left hanging in the air, a `facing` on a block that has none (slabs and full blocks such as `smooth_stone`; `sill=` and `head=` take any block name and are shaped for you), a long answer cut off in the middle of a line.

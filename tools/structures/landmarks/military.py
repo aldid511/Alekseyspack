@@ -2,6 +2,7 @@
 import math
 from kit import AIR, B, DIRS, Kit, is_air, is_full
 from parts import *
+import puzzles
 from . import site
 
 
@@ -89,6 +90,7 @@ def checkpoint():
     g.swap('gray_concrete', B('black_concrete_powder'), .7, (15, 0, -7, 22, 0, 1), 3, .4)
     g.vines(.4, 5, .62); g.grow(.22)
     g.sleepers((8, 1, -6, 30, 1, 6), 9); g.sleepers((-27, 1, -12, -4, 1, 14), 8, (('walker', 6), ('armored', 2), ('runner', 1)))
+    puzzles.armory(g, 12, -7)
     return g.finish()
 
 
@@ -410,6 +412,7 @@ def military_base():
     for x in (-29, -28, -14, -13): 
         for y in range(1, 9): g.set(x, y, -5, B('yellow_concrete') if y == 1 else B('light_gray_concrete')) if math.hypot(x + 21, y) < 12 else None
     g.paste(blackhawk(3), -21, 0, -17, 0)
+    g.prize((-21, 3, -22), 'military_crate', 'south')          # inside the helicopter, at the end of the jump through its door
     for z in (-28, -25, -10): g.barrel(-31, 1, z); g.barrel(-31, 1, z + 1); g.barrel(-31, 2, z)
     g.crate(-12, 1, -30, 'utility'); g.crate(-13, 1, -30, 'utility'); g.crate(-30, 1, -31, 'weapons'); g.crate(-29, 1, -31, 'weapons'); g.set(-11, 1, -20, B('anvil', facing='north')); g.set(-11, 1, -22, B('smithing_table')); g.set(-11, 1, -24, B('blast_furnace', facing='west', lit='false'))
     for z in (-26, -18, -10): g.set(-21, 12, z, B('redstone_lamp', lit='false'))

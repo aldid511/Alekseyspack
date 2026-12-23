@@ -2,6 +2,7 @@
 import math
 from kit import AIR, B, DIRS, Kit, is_air, is_full, bid
 from parts import *
+import puzzles
 from . import site
 
 
@@ -321,6 +322,7 @@ def hospital():
     g.vines(.45, 6, .57, skip=('red_concrete',), length=9); g.webs((x0 + 1, 1, z0 + 1, x1 - 1, top - 1, z1 - 1), .1); g.grow(.25)
     for f in range(4): g.sleepers((x0 + 1, f * FH + 1, z0 + 1, x1 - 1, f * FH + 1, z1 - 1), (7, 8, 11, 8)[f], (('walker', 9), ('runner', 1), ('bloater', 1)), True)
     g.sleepers((-28, 1, 2, 30, 1, 28), 10); g.sleepers((8, top + 2, -20, 21, top + 2, -9), 3, (('armored', 1),))
+    puzzles.parkour(g, 15, -9, 'east', [B('light_gray_concrete'), B('smooth_stone')], 'rifle_case')                # a fallen skybridge
     return g.finish()
 
 
@@ -443,4 +445,6 @@ def power_plant():
     for a in range(0, 360, 40): g.set(-28 + round(5 * math.cos(math.radians(a))), 1, -18 + round(5 * math.sin(math.radians(a))), B('bone_block', axis='y')) if a % 80 else None
     g.vines(.5, 7, .55, length=10); g.webs((x0 + 1, 1, z0 + 1, 15, 9, z1 - 1), .08); g.grow(.25)
     g.sleepers((-34, 1, -25, -22, 1, -12), 10, (('walker', 5), ('bloater', 2), ('brute', 1))); g.sleepers((x0 + 1, 1, z0 + 1, x1 - 1, 1, z1 - 1), 9, (('walker', 6), ('armored', 1), ('bloater', 1)), True); g.sleepers((3, 6, 6, 15, 6, 16), 4, indoor=True); g.sleepers((3, 1, 5, 15, 1, 16), 3, indoor=True); g.sleepers((-40, 1, 22, 40, 1, 32), 7); g.sleepers((19, 1, -27, 41, 1, -3), 5)
+    puzzles.parkour(g, 0, -14, 'east', [B('waxed_cut_copper'), B('waxed_weathered_cut_copper')], 'rifle_case')      # up the broken pipes
+    puzzles.sump(g, -5, -5)
     return g.finish()

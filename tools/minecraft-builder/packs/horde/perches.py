@@ -18,6 +18,7 @@ HIGH, CHANCE, MOST = 5, .65, 3      # MOST per structure, highest first
 CLIMB = ('ladder', 'scaffolding')
 SIDES = {'north': (0, -1), 'east': (1, 0), 'south': (0, 1), 'west': (-1, 0)}
 ORDINARY = 'duffel_bag'
+TWO_LONG = ('rifle_case', 'military_crate', 'ordnance_crate', 'parts_crate', 'dresser')
 _OPEN = ('air', 'ladder', 'vine', 'scaffolding', 'cobweb', 'water', 'short_grass', 'tall_grass', 'fern', 'large_fern', 'dead_bush', 'poppy', 'dandelion', 'rail', 'powered_rail', 'lever', 'redstone_wire')
 
 
@@ -140,7 +141,7 @@ def stock(cells, place, drop, seed, lost=()):
             spot = _free(cells, group, rng)
             if not spot: continue
             p, f = spot
-            if name == 'rifle_case':                # two blocks long: the right half needs the same floor
+            if name in TWO_LONG:                    # two blocks long: the right half needs the same floor
                 dx, dz = SIDES[list(SIDES)[(list(SIDES).index(f) + 3) % 4]]
                 q = (p[0] + dx, p[1], p[2] + dz)
                 if q not in group or _name(cells.get(q, ('air', ()))) != 'air': name = 'ammo_box'
@@ -149,11 +150,11 @@ def stock(cells, place, drop, seed, lost=()):
     return done
 
 
-def demote(cells, lost, place, drop, seed):
+def demote(cells, lost, place, drop, seed, keep=()):
     """In wrecked rooms, gun and military containers turn ordinary; one in four is gone. Returns (changed, dropped)."""
     changed, dropped = [], []
     for p, value in sorted(loot(cells).items()):
-        if value != 2 or not wrecked(cells, lost, p): continue
+        if value != 2 or p in keep or not wrecked(cells, lost, p): continue
         name, props = _name(cells[p]), dict(cells[p][1])
         if 'part' in props:                         # take the right half with it
             dx, dz = SIDES[list(SIDES)[(list(SIDES).index(props['facing']) + 3) % 4]]
@@ -171,7 +172,7 @@ def apply(g, place, drop, seed):
     lost = getattr(g, 'lost', set())
     # no prizes up high in a house's attic, or in a building that came down
     g.perched = [] if getattr(g, 'home', False) or getattr(g, 'collapsed', False) else stock(g.cells, place, drop, seed, lost)
-    g.demoted, g.dropped = demote(g.cells, lost, place, drop, seed)
+    g.demoted, g.dropped = demote(g.cells, lost, place, drop, seed, getattr(g, 'prizes', ()))
 
 
 def block(name, facing):
@@ -183,6 +184,6 @@ def block(name, facing):
 def halves(p, name, facing):
     """[(position, id, properties)] to set for one container."""
     i, props = block(name, facing)
-    if name != 'rifle_case': return [(p, i, props)]
+    if name not in TWO_LONG: return [(p, i, props)]
     dx, dz = SIDES[list(SIDES)[(list(SIDES).index(facing) + 3) % 4]]
     return [(p, i, dict(props, part='left')), ((p[0] + dx, p[1], p[2] + dz), i, dict(props, part='right'))]

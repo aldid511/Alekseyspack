@@ -131,6 +131,7 @@ def asleep(kind, yaw, tier='ruin'):
 class Kit:
     def __init__(self, name, seed=1):
         self.name = name
+        self.prizes, self.routes, self.puzzles = set(), [], []
         self.cells, self.bent, self.ents = {}, {}, []
         self.rng = random.Random(seed)
         self.noise = Noise(seed * 7 + 3)
@@ -201,6 +202,11 @@ class Kit:
 
     def crate(self, x, y, z, kind):
         self.set(x, y, z, B('alekseyshordes:supply_crate', kind=kind), {'id': 'alekseyshordes:supply_crate'})
+
+    def prize(self, p, name, facing='south'):
+        """A container at the end of a jump or puzzle: always a good one, never downgraded."""
+        self.place(p, name, facing)
+        self.prizes.add(tuple(p))
 
     def place(self, p, name, facing):
         """A container from the loot system (perches.py)."""
@@ -486,14 +492,15 @@ class Kit:
             for p in nxt:
                 if p not in seen and all(lo[i] <= p[i] <= hi[i] for i in range(3)) and fits(*p): seen.add(p); todo.append(p)
         near = [(a, b, c) for a in range(-2, 3) for b in range(-2, 2) for c in range(-2, 3) if abs(a) + abs(c) <= 2]
-        return [p for p, b in self.cells.items() if b[0].startswith('alekseyshordes:') and bid(b) in guards.CONTAINERS and dict(b[1]).get('part') != 'right' and not any((p[0] + a, p[1] + b_, p[2] + c) in seen for a, b_, c in near)]
+        return [p for p, b in self.cells.items() if b[0].startswith('alekseyshordes:') and bid(b) in guards.CONTAINERS and dict(b[1]).get('part') != 'right' and p not in self.prizes and not any((p[0] + a, p[1] + b_, p[2] + c) in seen for a, b_, c in near)]
 
     def bounds(self):
         return tuple(min(p[i] for p in self.cells) for i in range(3)), tuple(max(p[i] for p in self.cells) for i in range(3))
 
     def problems(self):
         import view3d
-        return sorted({e for e in map(view3d.mesh.check, set(self.cells.values())) if e})
+        import puzzles
+        return sorted({e for e in map(view3d.mesh.check, set(self.cells.values())) if e}) + puzzles.check(self)
 
     def write(self, path, markers=()):
         """Writes the template. Returns (size, layers below the ground surface)."""
