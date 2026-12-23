@@ -10,7 +10,7 @@ Status tags: **live** = already in the code on 0.7.50. **target** = decided here
 
 1. **Tier = horde tier.** H0 to H5, then endless (E). Gear for tier N is craftable during the week *before* night N, and is enough to win night N.
 2. **One tier behind is survivable, two is not.** One tier low costs walls and medicine. Two tiers low loses refractories.
-3. **Turrets do about half the killing, players the other half.** A stocked fort with nobody in it should hold its outer wall for a while and then lose it (target; today turrets do all of it, see gap 1).
+3. **Turrets do about half the killing, players the other half.** A stocked fort with nobody in it should hold its outer wall for a while and then lose it. The turret settings in section 6 are tuned to this.
 4. **Inner wall = this tier's block. Outer wall = last tier's block.** You upgrade by building inward, so old walls stay useful.
 5. **Guns first.** Melee is the backup. Basic ammo can always be made by hand, so nobody is stuck without bullets.
 6. **Each tier has one gate material** (section 3). Every defining item of the tier needs it, and nothing from a later gate.
@@ -29,7 +29,7 @@ Status tags: **live** = already in the code on 0.7.50. **target** = decided here
 | Ammo | 9mm, 12g | 9mm, 12g | 45acp, 9mm | 762x39, 556x45, 308 | 308, 762x39 | 762x54, 50bmg | 308, 50bmg |
 | Armor | leather or iron | `military_h1` | `military_h2` | `military_h3` | `military_h4` | `military_h5` | `military_h5` |
 | Turret | Scrap | Scrap | Brass | Steel | Advanced | Elite | Ultimate |
-| Turret count | 2 | 4 | 6 | 8 | 10 | 12 | 16 |
+| Turret count | 3 | 4 | 6 | 8 | 10 | 12 | 16 |
 | Turret guns | `glock_17` | `m9a4`, `m870` | `ump45`, `m1014` | `ak47`, `fn_fal` | `rpk`, `mk14` | `pkm`, `m107` | `fn_evolys`, `m107` |
 | Outer wall (HP) | oak log (300) | cobblestone (400) | stone brick (800) | deepslate brick (1,000) | concrete (1,600) | iron block (3,200) | obsidian (6,400) |
 | Inner wall (HP) | cobblestone (400) | stone brick (800) | deepslate brick (1,000) | concrete (1,600) | iron block (3,200) | obsidian (6,400) | obsidian, two thick (12,800) |
@@ -79,7 +79,7 @@ walls 30%, turrets 25%, guns and ammo 25%, armor 10%, medicine and the rest 10%.
 
 - **Gun tier bonus (live):** a player's gun does +50% damage for every tier it is above the mob. Turret shots do not get this bonus.
 - **Rounds one player fires on a night**, at 50% hits, doing half of the killing: H0 60, H1 110, H2 130, H3 530, H4 460, H5 230 of .50 cal (or about 950 of `762x54`). Calculated from live mob HP, gun damage and bullet resistance.
-- **Rounds all turrets fire together:** H0 60, H1 120, H2 140, H3 290, H4 510, H5 560.
+- **Rounds all turrets fire together in 5 minutes with no player** (measured from turret inventories, 0.7.54; H0 to H2 can be higher because those turrets also refill from their barrel): H0 850, H1 870, H2 1,340, H3 1,880, H4 2,340, H5 1,630, E 2,170.
 - **Stock before a night (target): three times those numbers.** A miss-heavy player should not run dry.
 - **Ammo chain (target):** H0 and H1 by hand; H2 pressed in Create; H3 onward sequenced assembly; endless fully automated.
 - **Attachments (target):** none at H0 and H1, a sight at H2, sight and muzzle at H3, extended magazine at H4, level 3 magazine at H5.
@@ -92,19 +92,32 @@ Vanilla-style armor keeps only 5% of its protection against zombies, so iron, di
 
 ## 6. Turrets
 
-| Turret | Tier | HP | Armor | Range | Needs |
+| Turret | Tier | HP | Armor | Fire rate | Needs |
 |---|---|---|---|---|---|
-| Scrap | H0, H1 | 120 | 2 | 48 | nothing |
-| Brass | H2 | 200 | 6 | 64 | a spinning small cogwheel beside it, 64 rpm for full fire rate |
-| Modern | H2 | 200 | 6 | 64 | nothing: the choice for players who skip Create |
-| Steel | H3 | 200 | 6 | 64 | power |
-| Industrial | H3 | 300 | 10 | 56 | nothing |
-| Basic | H3 | 200 | 6 | 64 | power: only a step towards Advanced |
-| Advanced | H4 | 250 | 8 | 72 | power |
-| Tactical | H4 | 220 | 8 | 72 | nothing |
-| Elite | H5 | 300 | 10 | 80 | power |
-| Ultimate | E | 400 | 14 | 96 | power |
+| Scrap | H0, H1 | 120 | 2 | x4.5 | nothing |
+| Brass | H2 | 200 | 6 | x0.85 | a spinning small cogwheel beside it, 64 rpm for full fire rate |
+| Modern | H2 | 200 | 6 | x0.85 | nothing: the choice for players who skip Create |
+| Steel | H3 | 200 | 6 | x0.3 | power |
+| Industrial | H3 | 300 | 10 | x0.3 | nothing |
+| Basic | H3 | 200 | 6 | x0.3 | power: only a step towards Advanced |
+| Advanced | H4 | 250 | 8 | x0.24 | power |
+| Tactical | H4 | 220 | 8 | x0.24 | nothing |
+| Elite | H5 | 300 | 10 | x0.14 | power |
+| Ultimate | E | 400 | 14 | x0.13 | power |
 
+**Settings (live, `config/tacz_turrets-server.toml`):** every turret shoots 40 blocks (60 with a sniper gun) and does 12% of its gun's damage. Fire rate is relative to the gun. Before, range was 48 to 96 blocks and damage 100%, and turrets alone killed the H2, H3, H5 and endless hordes within 40 seconds.
+
+One horde night per tier on the section 10 forts, 0.7.54, flat open world, **no player**:
+
+| | H0 | H1 | H2 | H3 | H4 | H5 | E (week 8) |
+|---|---|---|---|---|---|---|---|
+| Horde killed after 2 minutes | 53% | 29% | 48% | 55% | 51% | 53% | 46% |
+| Horde killed after 5 minutes | 73% | 60% | 83% | 83% | 88% | 94% | 90% |
+| Home Block after 5 minutes (of 2,000) | 952 | 183 | 1,686 | 2,000 | lost | 2,000 | 2,000 |
+
+- These are single runs, so expect them to vary. Nights with a player in the fort are not measured yet.
+- Modern, Industrial, Basic and Tactical were not tested. They copy the tested turret of their tier.
+- A player's guns are not affected by these settings.
 - A turret takes ammo and power **from the one block it stands on**. On a barrel it reloads itself; on an energy cube it is powered and lives on the 10 ammo stacks inside it.
 - It uses 10 FE per shot and stores 10,000 FE. Powering a fort is cheap, so the cost belongs in the turret, not the generator.
 - Turrets that need nothing must cost about 1.5 times the powered turret of their tier.
@@ -146,16 +159,7 @@ Recipes come from `scripts/gen-med-recipes.py`.
 
 Use this as the work list when the recipes are balanced.
 
-1. **Turrets win every night alone.** Measured on 0.7.51 with the section 10 forts, a flat open world, no player and default turret settings: the hordes of H2 (65 mobs), H3 (80), H5 (140) and endless week 12 (140) were dead within 40 seconds, and no turret or Home Block lost health. H0 and H1 ended with 2 to 6 mobs stuck; H4 cleared once and once left 1 mob stuck. The horde spawns 64 to 84 blocks out and turrets shoot 48 to 96 blocks, so it dies on arrival. Trials with other turret settings (`config/tacz_turrets-server.toml`, not in the pack yet), one run each:
-
-   | Range | Fire rate | Damage | H3 | H5 |
-   |---|---|---|---|---|
-   | 32 | 1.0 | 1.0 | cleared in 60 s, none within 34 blocks of the centre | cleared in 41 s, none within 34 |
-   | 24 | 0.5 | 1.0 | cleared in 120 s, at most 3 within 34 | 3 left at 150 s, at most 5 within 34 |
-   | 40 | 1.0 | 0.3 | cleared in 81 s, at most 7 within 34 | 1 left at 150 s, at most 10 within 34 |
-   | 40 | 1.0 | 0.15 | 1 left at 150 s, up to 20 at the walls | 4 left at 150 s, up to 62 at the walls |
-
-   Target: range 40 and damage near 0.1 (0.1 is a guess below the lowest value tried). Settle this **before** costing turrets, because it decides what a turret is worth.
+1. **At H5 and endless a fort still holds 5 minutes alone.** Few mobs get through the iron and obsidian walls in that time. Check this again once those walls have a real cost (gap 3).
 2. **SecurityCraft reinforced blocks cannot be broken by the horde at all.** A cheap reinforced wall beats every night. Give them block HP, or remove the recipe that makes them.
 3. **Obsidian is nearly free** (lava and water) but has 6,400 HP. It needs a cost, or lower HP, before H5 walls mean anything.
 4. **Modded wall blocks are too weak:** IE steel block and Mekanism steel block 500, IE concrete 200. Target: steel 4,000, IE concrete 1,600. IE reinforced concrete is 2,000 and is fine at H3.

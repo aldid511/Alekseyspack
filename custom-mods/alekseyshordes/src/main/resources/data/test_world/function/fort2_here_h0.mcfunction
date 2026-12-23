@@ -3,4 +3,4 @@ execute align xyz run function test_world:fort2/build_h0
 setworldspawn ~ ~ ~
 spawnpoint @s ~ ~ ~
 give @s alekseyshordes:home_block
-tellraw @s {"text": "H0 fort built: 2 Scrap turrets, stocked. Put your Home Block on the gold block, then /horde night start.", "color": "green"}
+tellraw @s {"text": "H0 fort built: 3 Scrap turrets, stocked. Put your Home Block on the gold block, then /horde night start.", "color": "green"}
