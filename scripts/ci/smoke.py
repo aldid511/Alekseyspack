@@ -352,12 +352,16 @@ def landmarks(rc):
     names = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.environ['REPO_DATA'] + '/worldgen/structure/landmark_*.json'))
     for i, n in enumerate(names):
         x, z = 6000 + 160 * (i % 6), 6000 + 160 * (i // 6)
-        rc(f'forceload add {x - 64} {z - 64} {x + 64} {z + 64}')
-        time.sleep(6)
-        out = rc(f'place structure alekseyshordes:{n} {x} 0 {z}')
+        # the template turns around its corner, so it can reach 95 blocks to any side
+        rc(f'forceload add {x - 96} {z - 96} {x + 96} {z + 96}')
+        for _ in range(4):
+            time.sleep(6)
+            out = rc(f'place structure alekseyshordes:{n} {x} 0 {z}')
+            if 'not loaded' not in out:
+                break
         check(f'{n} can be placed', 'Generated' in out, out)
         time.sleep(2)
-        mobs = count(rc, f'@e[tag=ah_landmark,x={x - 80},z={z - 80},y=-64,dx=160,dz=160,dy=400]')
+        mobs = count(rc, f'@e[tag=ah_landmark,x={x - 100},z={z - 100},y=-64,dx=200,dz=200,dy=400]')
         check(f'{n} has its sleepers', mobs > 0, str(mobs))
         rc('kill @e[tag=ah_landmark]')
         rc('forceload remove all')
