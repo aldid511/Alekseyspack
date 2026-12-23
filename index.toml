@@ -600,7 +600,7 @@ hash = "d1ba2e809679e636cf1290c4fda33a64d1ed9c63f4bd7a243696fc554907d62e"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/fort_stock.mcfunction"
-hash = "11a7165799a7eba9845e725f1267bf2dbce83ab91321de0d5e12d00c68d3e1c3"
+hash = "8d863b9e15600505497c610ebc2949405f52c77bae9b3cff06d63c241412d162"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/go.mcfunction"
@@ -829,7 +829,7 @@ hash = "d1ba2e809679e636cf1290c4fda33a64d1ed9c63f4bd7a243696fc554907d62e"
 
 [[files]]
 file = "saves/HordeTest/datapacks/test_world/data/test_world/function/fort_stock.mcfunction"
-hash = "11a7165799a7eba9845e725f1267bf2dbce83ab91321de0d5e12d00c68d3e1c3"
+hash = "8d863b9e15600505497c610ebc2949405f52c77bae9b3cff06d63c241412d162"
 
 [[files]]
 file = "saves/HordeTest/datapacks/test_world/data/test_world/function/rules.mcfunction"
