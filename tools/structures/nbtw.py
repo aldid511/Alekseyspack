@@ -51,5 +51,5 @@ def _payload(out, v):
 def write(path, root):
     out = [b'\x0a\x00\x00']
     _payload(out, root)
-    with gzip.open(path, 'wb', compresslevel=9) as f:
-        f.write(b''.join(out))
+    with open(path, 'wb') as f:
+        f.write(gzip.compress(b''.join(out), 9, mtime=0))  # no time stamp: the same build gives the same file

@@ -26,6 +26,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 | `saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt` | `tools/structures/den_skyscraper.py` | `python3 tools/structures/den_skyscraper.py` |
 | `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/{geo,animations,textures}/entity/{gravewarden,blighted_*}*` | `tools/mob-models/{mobs.js,lib.js,gen_anims.py,gen_blighted.py,export.js}` | See [`tools/mob-models/README.md`](tools/mob-models/README.md) |
 | `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/textures/block/*.png` | `scripts/gen-placeholder-textures.py` | `python3 scripts/gen-placeholder-textures.py` |
+| `custom-mods/alekseyshordes/.../data/alekseyshordes/structure/town/**`, `worldgen/template_pool/town/**`, `worldgen/structure/town_*`, structure sets `towns` and `homesteads` | `tools/structures/town/*.py` | `python3 tools/structures/town/gen_town.py` |
 | `config/ftbquests/quests/**` | `tools/quests/gen_quests.py` | `python3 tools/quests/gen_quests.py` |
 | `custom-mods/alekseyshordes/src/main/resources/data/test_world/function/fort2_*.mcfunction` | `tools/structures/fort2.py` (its `TIERS` follow `balancing.md`) | `python3 tools/structures/fort2.py` |
 | `kubejs/server_scripts/balance.js`; `custom-mods/alekseyshordes/.../recipe/{military_h*,*_repair_kit,refractory_*,field_hospital}.json` (not `gun_repair_kit`) | `scripts/gen-balance-recipes.py` (prices and gates follow `balancing.md`) | `python3 scripts/gen-balance-recipes.py` |
