@@ -75,7 +75,7 @@
   "entity.alekseyshordes.sodden_walker": "Sodden Walker",
   "item.alekseyshordes.sodden_walker_spawn_egg": "Sodden Walker Spawn Egg",
   "item.alekseyshordes.bandoleer": "Ammo Bandoleer",
-  "tooltip.alekseyshordes.bandoleer": "Right-click: opens %s slots for TaCZ ammo.",
+  "tooltip.alekseyshordes.bandoleer": "Right-click: opens %s slots for gun ammo. While you hold a gun it keeps your loose ammo topped up.",
   "block.alekseyshordes.supply_crate": "Supply Crate",
   "entity.alekseyshordes.blighted_armored": "Blighted Armored",
   "item.alekseyshordes.blighted_armored_spawn_egg": "Blighted Armored Spawn Egg",

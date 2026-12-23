@@ -3,7 +3,7 @@
 Canonical engineering & orchestration guide for AI coding agents (Antigravity, Orchestrator, `/swarm`, subagents, and Claude Code via `CLAUDE.md`).
 
 ## 1. Stack & Pinned Versions
-- **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — Lost Cities, TaCZ & TaCZ Turrets, Create + Create Big Cannons, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, The Hordes, EnhancedAI, Triage — are anchored on `1.21.1` NeoForge).
+- **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — Lost Cities, TaCZ & TaCZ Turrets, Create + Create Big Cannons, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, EnhancedAI, Triage — are anchored on `1.21.1` NeoForge).
 - **Mod Loader:** NeoForge `21.1.268` (pinned in `pack.toml` and `custom-mods/alekseyshordes/gradle.properties`).
 - **Java / Build:** Java `21`, Gradle `8.14.3`, `net.neoforged.moddev` `2.0.150`, GeckoLib `4.9.6`.
 - **Pack Manager:** `packwiz` (`pack.toml` and `index.toml` live at the **repository root**).
@@ -38,7 +38,7 @@ When splitting tasks across parallel workers (`/swarm`, `/teamwork`, or backgrou
 | `@boss-models` | `custom-mods/alekseyshordes/.../mob/**`, `tools/mob-models/**` | `gradle.properties`, `index.toml`, `pack.toml` |
 | `@kits-meds-defense` | `custom-mods/alekseyshordes/.../{kit,med,defense,repair,hud}/**` | `gradle.properties`, `index.toml`, `pack.toml` |
 | `@structures-worlds` | `tools/structures/**`, `saves/*/datapacks/**`, `config/lostcities/**`, `docs/TESTWORLDS.md` | `index.toml`, `pack.toml` |
-| `@configs-kubejs` | `kubejs/**`, `config/hordes-common.toml`, `defaultconfigs/**`, `mods.txt` | `index.toml`, `pack.toml` |
+| `@configs-kubejs` | `kubejs/**`, `defaultconfigs/**`, `mods.txt` | `index.toml`, `pack.toml` |
 | `@verifier` | Compiles Gradle mod, runs structure/model generators, runs `packwiz refresh` + `preserve.py`, bumps `mod_version` once | Feature logic unless fixing a reported build/index failure |
 
 ### Conflict-Free Versioning Rules

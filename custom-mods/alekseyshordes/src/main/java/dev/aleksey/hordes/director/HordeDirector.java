@@ -1,7 +1,6 @@
 package dev.aleksey.hordes.director;
 
 import dev.aleksey.hordes.AlekseysHordes;
-import dev.aleksey.hordes.ModEntities;
 import dev.aleksey.hordes.defense.DefenseKind;
 import dev.aleksey.hordes.defense.DefenseRegistry;
 import dev.aleksey.hordes.hud.HordeStatusPayload;
@@ -14,14 +13,13 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -31,7 +29,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -39,13 +40,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * The horde night director (design: docs/HORDE-NIGHT.md). Every 7th day evening a night starts: warning the evening
  * before, queue of Blighted mobs per team spawned around the team's Home Block (live cap per team), leftovers burn at
  * dawn, survivors get a congratulation. Week, tier and class shares come from {@link NightPlan}.
- * Mobs not built yet (Commander, Ranged, Breacher classes) fall back to the closest existing Blighted type.
+ * Which mob a class sends (campaign mix and endless ladders) is in {@link HordeUnits}.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class HordeDirector {
     public static final String TAG = "horde_night";
     private static final String TEAM_PREFIX = "ah_team:";
-    private static final String WEEK_KEY = "ah_week";
+    /** Persistent data key on horde mobs: the week they spawned in. */
+    public static final String WEEK_KEY = "ah_week";
     private static final int PASS_EVERY = 20;
     private static final int SPAWN_EVERY = 40;
     /** Spawn events per pass; one squad (5-10 mobs by tier) counts as one event. */
@@ -57,9 +59,9 @@ public final class HordeDirector {
     public static final int NIGHT_TOD = 14000;
     /** Horde mobs glow so they can be seen (and counted) through walls while testing. */
     private static final int DAWN_BURN_TICKS = 600;
+    /** Ticks after a world load before "no horde mobs left" is believed. */
+    private static final int LOAD_GRACE = 400;
 
-    /** Mobs still to spawn this night, per team key (owner or player uuid). Lost on restart by design. */
-    private static final Map<UUID, Integer> QUEUE = new LinkedHashMap<>();
     private static long burnUntil = -1;
     private static final Map<UUID, HordeStatusPayload> LAST_SENT = new HashMap<>();
 
@@ -73,11 +75,13 @@ public final class HordeDirector {
         long gt = level.getGameTime();
         MinecraftServer server = level.getServer();
         HordeState st = HordeState.get(server);
+        if (st.loadedAt < 0) { st.loadedAt = gt; burnUntil = -1; holdAnnounced = false; LAST_SENT.clear(); }
         if (burnUntil > gt && gt % PASS_EVERY == 0) burnLeftovers(level);
         if (gt % PASS_EVERY != 0) return;
         dev.aleksey.hordes.hud.HudState.setHordeServerActive(st.night);
         sendHud(level, st);
         updateAiInfo(level);
+        HordeUnits.removeStrayMounts(level);
         if (!st.enabled) return;
 
         long dayTime = level.getDayTime();
@@ -88,16 +92,15 @@ public final class HordeDirector {
             if (!holdAnnounced) holdStartGt = gt;
             // Safety: never hold longer than 20 minutes (e.g. a squad that cannot find ground to spawn on).
             boolean pending = DirectorConfig.holdNight() && tod >= DAWN_TOD - 200 && day == st.nightDay
-                    && (!holdAnnounced || gt - holdStartGt < 24000) && hordePending(level);
+                    && (!holdAnnounced || gt - holdStartGt < 24000) && hordePending(level, st);
             if (pending) {
                 // The night holds until the horde is dead: keep the clock just before dawn.
                 level.setDayTime(day * 24000L + DAWN_TOD - 200);
                 if (!holdAnnounced) { holdAnnounced = true; broadcast(server, Component.literal("The night will not end until the horde is dead.").withStyle(ChatFormatting.DARK_RED)); }
             }
-            if (spawnedThisNight && gt - nightStartGt > 400 && day == st.nightDay && !hordePending(level)) {
+            if (st.spawned && gt - st.nightStart > 400 && day == st.nightDay && !hordePending(level, st)) {
                 // The last horde mob is dead and nothing is left to spawn: the night is won right now.
                 holdAnnounced = false;
-                spawnedThisNight = false;
                 broadcast(server, Component.literal("Horde cleared! Week " + st.week + " survived.").withStyle(ChatFormatting.GREEN));
                 endNight(level, st);
                 if (tod < DAWN_TOD) level.setDayTime(day * 24000L + DAWN_TOD);
@@ -131,11 +134,10 @@ public final class HordeDirector {
         MinecraftServer server = level.getServer();
         st.night = true;
         st.touch();
-        spawnedThisNight = false;
-        nightStartGt = level.getGameTime();
-        QUEUE.clear();
+        st.resetNight();
+        st.nightStart = level.getGameTime();
         int total = NightPlan.count(st.week);
-        for (UUID team : teams(level).keySet()) QUEUE.put(team, total);
+        for (UUID team : teams(level).keySet()) st.queue.put(team, total);
         String theme = NightPlan.theme(st.week, level.getSeed());
         broadcast(server, Component.literal("The blood moon rises. Week " + st.week + ": \"" + theme + "\".")
                 .withStyle(ChatFormatting.DARK_RED));
@@ -145,7 +147,6 @@ public final class HordeDirector {
         MinecraftServer server = level.getServer();
         int survived = st.week;
         st.night = false;
-        QUEUE.clear();
         DefenseRegistry reg = DefenseRegistry.get(server);
         boolean any = false;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -153,14 +154,71 @@ public final class HordeDirector {
             any = true;
             p.sendSystemMessage(Component.literal("Dawn breaks. Week " + survived + " survived, well done!")
                     .withStyle(ChatFormatting.GREEN));
+            report(p, st);
         }
         if (!any) broadcast(server, Component.literal("Dawn breaks. Nobody is left standing.").withStyle(ChatFormatting.GRAY));
+        st.resetNight();
         burnUntil = level.getGameTime() + DAWN_BURN_TICKS;
         burnLeftovers(level);
         st.week++;
         long day = level.getDayTime() / 24000L;
         st.nightDay = Math.max(st.nightDay + HordeState.DAYS_PER_WEEK, day + 1);
         st.touch();
+    }
+
+    /** Dawn report: the team's kills and what each defense block took. */
+    private static void report(ServerPlayer p, HordeState st) {
+        UUID id = p.getUUID();
+        p.sendSystemMessage(Component.literal("Horde mobs killed: " + st.kills.getOrDefault(id, 0)).withStyle(ChatFormatting.GRAY));
+        Map<String, Integer> taken = st.damage.getOrDefault(id, Map.of());
+        if (taken.isEmpty()) {
+            p.sendSystemMessage(Component.literal("Your defense blocks took no damage.").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        taken.forEach((kindId, amount) -> {
+            DefenseKind kind = DefenseKind.byId(kindId);
+            Component name = kind == null ? Component.literal(kindId) : Component.translatable("block.alekseyshordes." + kind.blockId());
+            p.sendSystemMessage(Component.literal("  ").append(name).append(" took " + amount + " damage").withStyle(ChatFormatting.GRAY));
+        });
+    }
+
+    /** Called by a defense block when it is hit, for the dawn report. */
+    public static void recordDefenseDamage(MinecraftServer server, UUID owner, DefenseKind kind, int amount) {
+        HordeState st = HordeState.get(server);
+        if (!st.night || owner == null) return;
+        st.damage.computeIfAbsent(owner, k -> new java.util.TreeMap<>()).merge(kind.id(), amount, Integer::sum);
+        st.touch();
+    }
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof BlightedZombie z) || !(z.level() instanceof ServerLevel level) || !z.getTags().contains(TAG)) return;
+        HordeState st = HordeState.get(level.getServer());
+        if (!st.night) return;
+        for (String t : z.getTags()) {
+            if (!t.startsWith(TEAM_PREFIX)) continue;
+            try { st.kills.merge(UUID.fromString(t.substring(TEAM_PREFIX.length())), 1, Integer::sum); } catch (IllegalArgumentException ignored) {}
+        }
+        st.touch();
+    }
+
+    /** Nobody sleeps through a horde night: beds refuse from dusk of the horde day until the night is over. */
+    @SubscribeEvent
+    public static void onSleep(CanPlayerSleepEvent event) {
+        ServerPlayer p = event.getEntity();
+        if (p.level().dimension() != Level.OVERWORLD) return;
+        HordeState st = HordeState.get(p.server);
+        long dt = p.level().getDayTime();
+        boolean tonight = dt / 24000L == st.nightDay && dt % 24000L >= 12000 && dt % 24000L < DAWN_TOD;
+        if (!st.enabled || !(st.night || tonight)) return;
+        event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
+        p.displayClientMessage(Component.literal("You can't sleep tonight. The horde is coming.").withStyle(ChatFormatting.RED), true);
+    }
+
+    /** A returning player's screen starts empty, so the next HUD update must be sent even if nothing changed. */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        LAST_SENT.remove(event.getEntity().getUUID());
     }
 
     /**
@@ -215,12 +273,13 @@ public final class HordeDirector {
         return best;
     }
 
-    private static boolean holdAnnounced, spawnedThisNight;
-    private static long nightStartGt, holdStartGt;
+    private static boolean holdAnnounced;
+    private static long holdStartGt;
 
     /** Horde mobs still alive, or still waiting to spawn. */
-    private static boolean hordePending(ServerLevel level) {
-        for (int q : QUEUE.values()) if (q > 0) return true;
+    private static boolean hordePending(ServerLevel level, HordeState st) {
+        if (level.getGameTime() - st.loadedAt < LOAD_GRACE) return true; // the horde's chunks may still be loading
+        for (int q : st.queue.values()) if (q > 0) return true;
         return !level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde).isEmpty();
     }
 
@@ -271,7 +330,7 @@ public final class HordeDirector {
             if (en.dimension().equals(level.dimension())) safe.add(en.pos());
         }
         for (Map.Entry<UUID, BlockPos> e : teams.entrySet()) {
-            int queued = QUEUE.getOrDefault(e.getKey(), 0);
+            int queued = st.queue.getOrDefault(e.getKey(), 0);
             int room = DirectorConfig.liveCap() - live.getOrDefault(e.getKey(), 0);
             for (int k = 0; k < DirectorConfig.squadsPerPass() && queued > 0 && room > 0; k++) {
                 int size = Math.min(Math.min(NightPlan.squadSize(st.week), queued), room);
@@ -287,7 +346,7 @@ public final class HordeDirector {
                 queued -= spawned;
                 room -= spawned;
             }
-            QUEUE.put(e.getKey(), queued);
+            if (!Integer.valueOf(queued).equals(st.queue.put(e.getKey(), queued))) st.touch();
         }
     }
 
@@ -333,9 +392,9 @@ public final class HordeDirector {
     }
 
     private static boolean spawnMob(ServerLevel level, HordeState st, UUID team, BlockPos pos, RandomSource rnd, String squad) {
-        NightPlan.HordeClass cls = NightPlan.pick(st.week, rnd.nextInt(100));
-        EntityType<?> type = typeFor(cls, NightPlan.tier(st.week), rnd);
-        if (!(type.create(level) instanceof BlightedZombie mob)) return false;
+        NightPlan.HordeClass cls = NightPlan.pick(st.week, NightPlan.theme(st.week, level.getSeed()), rnd.nextInt(100));
+        HordeUnits.Unit unit = HordeUnits.pick(cls, st.week, rnd);
+        if (!(unit.type().create(level) instanceof BlightedZombie mob)) return false;
         mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
         mob.setPersistenceRequired();
@@ -351,24 +410,11 @@ public final class HordeDirector {
         if (squad != null) mob.addTag(squad);
         mob.getPersistentData().putInt(WEEK_KEY, st.week);
         applyDrift(mob, st.week);
-        level.addFreshEntity(mob);
-        spawnedThisNight = true;
+        HordeUnits.applyRank(mob, unit);
+        if (unit.mount() == HordeUnits.Mount.NONE) level.addFreshEntity(mob);
+        else HordeUnits.addMounted(level, mob, unit.mount());
+        st.spawned = true;
         return true;
-    }
-
-    /** Mob type for a class at a tier. New kinds are looked up by id so the director works with or without them. */
-    private static EntityType<?> typeFor(NightPlan.HordeClass cls, int tier, RandomSource rnd) {
-        String id = switch (cls) {
-            case CAVALRY -> tier >= 4 ? "blighted_steed" : "blighted_runner";
-            case TANK -> tier >= 5 && rnd.nextInt(100) < 6 ? "blighted_juggernaut" : "blighted_brute";
-            case SOLDIER -> tier >= 1 && rnd.nextInt(100) < 40 ? "blighted_armored" : "blighted_walker";
-            case RANGED -> "blighted_spitter";
-            case COMMANDER -> tier >= 4 && rnd.nextInt(100) < 40 ? "blighted_captain" : "blighted_screamer";
-            case BREACHER -> tier >= 2 && rnd.nextBoolean() ? "blighted_bloater" : "blighted_miner";
-        };
-        return BuiltInRegistries.ENTITY_TYPE.getOptional(AlekseysHordes.id(id))
-                .or(() -> BuiltInRegistries.ENTITY_TYPE.getOptional(AlekseysHordes.id("blighted_walker")))
-                .orElseGet(() -> ModEntities.BLIGHTED_WALKER.get());
     }
 
     private static Map<UUID, Integer> liveByTeam(ServerLevel level) {
@@ -386,11 +432,13 @@ public final class HordeDirector {
     /** Sends each player their team's "THE HORDE" counter (alive, still to spawn); inactive when no night runs. */
     private static void sendHud(ServerLevel level, HordeState st) {
         Map<UUID, Integer> live = st.night ? liveByTeam(level) : Map.of();
+        String next = "Week " + st.week + "  H" + NightPlan.tier(st.week) + "  " + NightPlan.theme(st.week, level.getSeed());
+        int days = st.enabled ? (int) Math.max(0, st.nightDay - level.getDayTime() / 24000L) : -1;
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
             UUID id = p.getUUID();
             HordeStatusPayload payload = st.night
-                    ? new HordeStatusPayload(true, live.getOrDefault(id, 0), QUEUE.getOrDefault(id, 0))
-                    : new HordeStatusPayload(false, 0, 0);
+                    ? new HordeStatusPayload(true, live.getOrDefault(id, 0), st.queue.getOrDefault(id, 0), next, 0)
+                    : new HordeStatusPayload(false, 0, 0, next, days);
             if (!payload.equals(LAST_SENT.put(id, payload))) PacketDistributor.sendToPlayer(p, payload);
         }
     }
@@ -404,7 +452,7 @@ public final class HordeDirector {
         mob.setHealth(mob.getMaxHealth());
     }
 
-    private static void add(AttributeInstance inst, String name, double value, AttributeModifier.Operation op) {
+    static void add(AttributeInstance inst, String name, double value, AttributeModifier.Operation op) {
         if (inst == null || value == 0) return;
         ResourceLocation id = AlekseysHordes.id(name);
         if (inst.getModifier(id) == null) inst.addPermanentModifier(new AttributeModifier(id, value, op));
@@ -424,7 +472,7 @@ public final class HordeDirector {
         return level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde).size();
     }
 
-    public static int queued() { return QUEUE.values().stream().mapToInt(Integer::intValue).sum(); }
+    public static int queued(HordeState st) { return st.queue.values().stream().mapToInt(Integer::intValue).sum(); }
 
     private static void broadcast(MinecraftServer server, Component c) {
         server.getPlayerList().broadcastSystemMessage(c, false);

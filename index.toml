@@ -1,10 +1,6 @@
 hash-format = "sha256"
 
 [[files]]
-file = "config/hordes-common.toml"
-hash = "3c93142da14d3e217b0a8b1bfde16da42ea7c2963638db780da754be32a3cdb7"
-
-[[files]]
 file = "config/lostcities/profiles/gwcity.json"
 hash = "37f14697435d9d8592c4995bc10265cce8e5d6cace5c78b6a5c3d7a26a05cb66"
 
@@ -134,7 +130,7 @@ hash = "8108df983764bd8aedd2f15eb1ffd560fe6e5ba912e4fb607abb2739491841fd"
 
 [[files]]
 file = "kubejs/server_scripts/hordes.js"
-hash = "9a5a60cfe6d7df9438259afe8b31e48f57513028cbf5968c5e2c40d01d454270"
+hash = "66b04ca2c20443f097ce11449609a541a07c3ab2d0645a422dc0f03756ae2c4a"
 
 [[files]]
 file = "mods/ae2.pw.toml"
@@ -148,7 +144,7 @@ metafile = true
 
 [[files]]
 file = "mods/aleksey-s-hordes.pw.toml"
-hash = "61d7b6fea47693ed2bbd6464ddbb6dabf30f613a359a5e3bee65cc2edc385302"
+hash = "7f3648691ef199ab03ef5b2fbc98853b4b4ba56fecf6ca85368347aa1b95526c"
 metafile = true
 
 [[files]]
@@ -429,11 +425,6 @@ metafile = true
 [[files]]
 file = "mods/tesseract.pw.toml"
 hash = "d98654cc5c06fb035f3abef15fa1cf7008366c4c9aaeca473f38b129d6d77cf6"
-metafile = true
-
-[[files]]
-file = "mods/the-hordes.pw.toml"
-hash = "b2947b9feb3b9ab38c39989da5da5ebeb09e2d31becf486f7279543ad1a838f8"
 metafile = true
 
 [[files]]

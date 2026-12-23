@@ -55,6 +55,7 @@ public class DefenseBlockEntity extends BlockEntity {
         amount = (int) Math.round(amount * dev.aleksey.hordes.director.DirectorConfig.defenseDamage());
         if (amount <= 0) return false;
         setHealth(health() - amount);
+        dev.aleksey.hordes.director.HordeDirector.recordDefenseDamage(serverLevel.getServer(), owner, kind(), amount);
         dev.aleksey.hordes.hud.DefenseHud.onDamaged(serverLevel, getBlockPos(), owner, kind(), health());
         if (health() > 0) return false;
         DefenseKind kind = kind();
