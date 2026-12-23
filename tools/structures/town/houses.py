@@ -508,7 +508,7 @@ def trailer(cond='looted', seed=7, wall='white_concrete', stripe='cyan_terracott
     for x in (11, 12): g.set(x, 1, 13, B('spruce_stairs', facing='north', half='bottom', shape='straight'), 'trim')
     g.seat(9, 2, 10, 'south', 'warped'); g.furn(14, 2, 11, B('smoker', facing='west', lit=False)); g.furn(13, 2, 10, B('barrel', facing='up', open=True))
     # propane tank, tyres, washing machine, fire pit
-    for i in (0, 1, 2): g.set(18, 2, 6 + i, B('iron_block') if i == 1 else B('smooth_quartz_stairs', facing='south' if i == 0 else 'north', half='top', shape='straight'), 'junk')
+    for i in (0, 1, 2): g.set(18, 2, 6 + i, B('white_concrete') if i == 1 else B('smooth_quartz_stairs', facing='south' if i == 0 else 'north', half='top', shape='straight'), 'junk')
     g.set(18, 1, 6, 'stone_brick_wall', 'junk'); g.set(18, 1, 8, 'stone_brick_wall', 'junk')
     g.set(3, 1, 12, 'black_concrete', 'junk'); g.set(3, 2, 12, B('polished_blackstone_slab', type='bottom'), 'junk'); g.set(4, 1, 13, B('polished_blackstone_slab', type='bottom'), 'junk')
     g.set(5, 1, 11, B('blast_furnace', facing='south', lit=False), 'junk'); g.set(5, 1, 16, B('campfire', lit=False, facing='south', signal_fire=False, waterlogged=False), 'junk')

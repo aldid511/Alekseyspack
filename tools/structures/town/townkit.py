@@ -230,8 +230,8 @@ class Grid:
             px, pz = self.at(x, z, f, i)
             if k == '.': continue
             if k == 'f':
-                self.furn(px, y, pz, B('iron_block'))
-                self.furn(px, y + 1, pz, B('iron_block'))
+                self.furn(px, y, pz, B('white_concrete'))
+                self.furn(px, y + 1, pz, B('white_concrete'))
                 fx, fz = self.at(px, pz, f, 0, 1)
                 self.furn(fx, y + 1, fz, B('iron_trapdoor', facing=f, half='bottom', open=True, powered=False))
                 self.furn(fx, y, fz, B('iron_trapdoor', facing=f, half='bottom', open=True, powered=False))
@@ -527,16 +527,16 @@ def hole(g, cx, cy, cz, r, rubble=True, roles=('wall', 'roof', 'glass', 'floor',
 def burn(g, cx, cy, cz, r):
     """Chars everything near a point, more the closer it is."""
     n = Noise(g.seed + 77, 3)
-    char = [B('blackstone'), B('polished_blackstone'), B('coal_block'), B('black_concrete')]
+    char = [B('blackstone'), B('blackstone'), B('polished_blackstone_bricks'), B('cracked_polished_blackstone_bricks'), B('basalt', axis='y'), B('deepslate', axis='y')]
     for p in list(g.cells):
         role = g.role.get(p)
         if p in g.keep or nm(g.cells[p]) == 'air': continue
-        d = math.dist(p, (cx, cy, cz)) / r + (n(*p) - .5) * .8
+        d = math.dist(p, (cx, cy, cz)) / r + (n(*p) - .5) * 1.1
         if d > 1: continue
         b = g.cells[p]
         k = nm(b)
         if role in ('wall', 'floor', 'ceil') and solid(b):
-            if g.rng.random() < 1.15 - d: g.set(*p, B('dark_oak_planks') if 'planks' in k and g.rng.random() < .3 else g.rng.choice(char), role)
+            if d < .62 or g.rng.random() < (1 - d) * 1.3: g.set(*p, B('dark_oak_planks') if 'planks' in k and (d > .6 or g.rng.random() < .3) else g.rng.choice(char), role)
         elif role == 'roof':
             fam = 'polished_blackstone' if g.rng.random() < .5 else 'blackstone'
             g.set(*p, (B(fam + ('_stairs' if k.endswith('_stairs') else '_slab'))[0], b[1]), role)
@@ -922,3 +922,22 @@ def check(g, name=''):
         if n and sum(n) / len(n) < .45: bad.append(f'room {(x0, y, z0, x1, z1)} only {sum(n)}/{len(n)} reachable')
     print(name, 'OK' if not bad else bad, sum(nm(b) == 'supply_crate' for b in g.cells.values()), 'crates')
     return not bad
+
+
+def asphalt(g, x, z, crack=.7):
+    """One cell of old asphalt: smooth dark patches, worn spots, weeds breaking through."""
+    n = Noise(g.seed + 61, 6)(x, 0, z)
+    m = Noise(g.seed + 62, 2.2)(x, 0, z)
+    r = g.rng.random()
+    if m > crack + .12: return B('grass_block', snowy=False), 'ground'
+    if m > crack + .05: return B('coarse_dirt'), 'ground'
+    if m > crack and r < .7: return B(g.rng.choice(['tuff', 'cobbled_deepslate', 'andesite'])), 'path'
+    if r < .03: return B('tuff'), 'path'
+    return (B('cyan_terracotta') if n > .55 else B('gray_concrete')), 'path'
+
+
+def sidewalk(g, x, z, crack=.74):
+    m = Noise(g.seed + 63, 2.4)(x, 0, z)
+    if m > crack + .08: return B('grass_block', snowy=False), 'ground'
+    if m > crack: return B(g.rng.choice(['andesite', 'cobblestone', 'gravel'])), 'path'
+    return B('polished_andesite' if (x + z) % 7 == 0 else 'smooth_stone'), 'path'
