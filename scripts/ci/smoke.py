@@ -69,6 +69,11 @@ def main():
             ids = sorted({f'{m[1]}:{m[2]}' for n in z.namelist() if (m := re.fullmatch(r'assets/([^/]+)/blockstates/(.*turret.*)\.json', n))})
         if ids:
             print(jar, ids)
+    for jar in glob.glob('mods/tacz-neoforge*.jar'):
+        with zipfile.ZipFile(jar) as z:
+            for n in z.namelist():
+                if re.search(r'ammo_mod_\w+\.json$', n) and '/data/' in n:
+                    print(n, re.sub(r'\s+', ' ', z.read(n).decode())[:400])
     print('== item models of the mods the quest book names')
     for jar in sorted(glob.glob('mods/*.jar')):
         if re.search(r'ballistix|tacz-?turrets|turrets-?fences|iron-?jetpacks|triage', jar.lower()):
@@ -162,6 +167,8 @@ def turrets(rc):
 def compat(rc):
     # other mods our code reaches by name
     log = open('console.log', errors='replace').read()
+    bad = [l for l in log.splitlines() if 'ammo_mod_' in l and re.search('ERROR|WARN', l)]
+    check('ammo magazine recipes load', not bad, ' '.join(bad))
     check('the excavator lock found Immersive Engineering', 'Excavator lock active' in log)
     rc('fill 0 200 0 6 200 6 obsidian')
     rc('summon alekseyshordes:blighted_walker 3 201 3 {Tags:["den_sleeper","emp_test"],PersistenceRequired:1b,NoAI:1b}')
