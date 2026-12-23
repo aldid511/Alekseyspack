@@ -63,6 +63,8 @@ def count(rc, selector, where=''):
 
 
 def main():
+    if sys.argv[1:] == ['showcase']:
+        sys.exit(showcase_world())
     print('== block and item ids with "turret" in the mod jars')
     for jar in sorted(glob.glob('mods/*.jar')):
         with zipfile.ZipFile(jar) as z:
@@ -101,6 +103,52 @@ def main():
     print('\n'.join(bad[:40]))
     check('no errors that name our mod in the log', not bad, f'{len(bad)} lines')
     sys.exit(1 if FAILED else 0)
+
+
+def showcase_world():
+    """Second boot, in the shipped showcase world: build it, read a building's loot, build it again."""
+    subprocess.run(['sed', '-i', '/^level-/d', 'server.properties'], check=True)
+    open('server.properties', 'a').write('level-name=showcase\n')
+    log = open('showcase.log', 'w')
+    srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
+    read = lambda: open('showcase.log', errors='replace').read()
+    start = time.time()
+    while 'RCON running' not in read():
+        if srv.poll() is not None or time.time() - start > 600:
+            print(read()[-6000:])
+            sys.exit('the showcase server did not start')
+        time.sleep(3)
+    rc = Rcon()
+    try:
+        for n in (1, 2):
+            rc('hordeshowcase build')
+            for _ in range(120):
+                if read().count('Showcase ready') >= n:
+                    break
+                time.sleep(2)
+            ready = re.findall(r'Showcase ready: (\d+) buildings', read())
+            check(f'showcase build {n}', len(ready) >= n and int(ready[-1]) > 0, str(ready))
+        out = rc('hordeshowcase')
+        check('showcase lists buildings', '[loot]' in out, out)
+        out = rc('hordeshowcase loot den_skyscraper')
+        check('showcase reads a building\'s loot', 'Den skyscraper' in out, out)
+        rc('hordeshowcase highlight on')
+        rc('hordeshowcase reroll den_skyscraper')
+        time.sleep(10)
+        rc('tick query')
+    finally:
+        try:
+            rc('stop')
+        except Exception:
+            pass
+        try:
+            srv.wait(90)
+        except subprocess.TimeoutExpired:
+            srv.kill()
+    bad = [l for l in read().splitlines() if 'alekseyshordes' in l.lower() and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
+    print('\n'.join(bad[:40]))
+    check('no errors that name our mod in the showcase log', not bad, f'{len(bad)} lines')
+    return 1 if FAILED else 0
 
 
 def run(rc):
