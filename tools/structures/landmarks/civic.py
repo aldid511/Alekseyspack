@@ -12,7 +12,7 @@ def gable(g, x0, x1, z0, z1, y, stair, over=1, fill=None):
         a, b = x0 - over + i, x1 + over - i
         if a > b: break
         for z in range(z0 - over, z1 + over + 1):
-            if a == b: g.slab(a, y + i, z, stair) if False else g.set(a, y + i, z, B(stair + '_slab', type='bottom'))
+            if a == b: g.set(a, y + i, z, B(stair + '_slab', type='bottom'))
             else: g.stair(a, y + i, z, stair, 'east'); g.stair(b, y + i, z, stair, 'west')
         if fill:
             for z in (z0, z1):
@@ -29,7 +29,6 @@ def church():
     g.fill(-6, 0, -18, 6, 0, 8, B('spruce_planks')); g.walls(-6, 1, -18, 6, 1, 8, ST); g.walls(-6, 2, -18, 6, 7, 8, W)
     for z in range(-18, 9):
         if z % 5 == 2 or z in (-18, 8):
-            for x in (-6, 6): g.fill(x, 2, z, x, 7, z, B('stripped_birch_log', axis='y')) if False else None
             for x in (-7, 7): g.fill(x, 1, z, x, 4, z, g.pick(ST)); g.stair(x, 5, z, 'stone_brick', 'east' if x < 0 else 'west')
     pal = ['red', 'blue', 'yellow', 'purple', 'light_blue', 'orange']
     for z in range(-15, 7, 5):                                         # stained windows, three wide with a pointed head
@@ -54,7 +53,6 @@ def church():
     for y in range(3, 18):
         for x in (-3, 3):
             for z in (8, 14): g.set(x, y, z, B('smooth_quartz'))
-    for y in (9, 15): g.walls(-4, y, 7, 4, y, 15, B('smooth_quartz_slab', type='top')) if False else None
     g.fill(-2, 9, 9, 2, 9, 13, B('spruce_planks')); g.fill(-2, 14, 9, 2, 14, 13, B('spruce_planks'))
     for z in range(9, 14):
         for x in (-3, 3):
@@ -133,17 +131,15 @@ def police_station():
         for y in range(1, 5): g.set(x, y, z1 + 3, AIR if -6 <= x <= -4 and y < 4 else B('light_blue_stained_glass_pane') if r.random() < .4 else AIR)
     for x in (-9, -7, -3, -1): g.fill(x, 1, z1 + 3, x, 4, z1 + 3, B('smooth_quartz'))
     sandbags(g, line(-10, z1 + 7, -7, z1 + 7) + line(-3, z1 + 7, 0, z1 + 7) + [(-10, z1 + 6), (0, z1 + 6)], 2)
-    for x in range(-6, -3): g.stair(x, 0, z1 + 5, 'stone_brick', 'north') if False else None
     # ground floor: lobby, desk, offices west, cells east
     IN = B('white_concrete')
     wall_x(g, x0 + 1, x1 - 1, -5, 1, fh - 1, IN, doors=(-15, -6, -5, 5), door='spruce_door'); wall_z(g, -13, z0 + 1, -6, 1, fh - 1, IN, doors=(-10,)); wall_z(g, -14, -4, z1 - 1, 1, fh - 1, IN, doors=(0,)); wall_z(g, 3, -4, z1 - 1, 1, fh - 1, IN, doors=(-1,))
-    g.fill(-10, 1, -2, 0, 1, -2, B('dark_oak_planks')); g.fill(-10, 2, -2, 0, 2, -2, B('dark_oak_slab', type='bottom')); g.set(-1, 1, -2, AIR); g.set(-1, 2, -2, AIR); g.set(-8, 2, -2, B('iron_bars')); g.set(-5, 3, -2, B('iron_bars')) if False else None
+    g.fill(-10, 1, -2, 0, 1, -2, B('dark_oak_planks')); g.fill(-10, 2, -2, 0, 2, -2, B('dark_oak_slab', type='bottom')); g.set(-1, 1, -2, AIR); g.set(-1, 2, -2, AIR); g.set(-8, 2, -2, B('iron_bars'))
     for x in (-11, -10, -9): g.stair(x, 1, z1 + 1, 'blackstone', 'south') if x != -9 else None
     for x, z, f in ((-18, -3, 'south'), (-18, 1, 'south'), (5, 0, 'south'), (6, 3, 'north')): desk(g, x, 1, z, f)
     g.crate(8, 1, 3, 'utility')
     # cells: three on the north side, bars to the corridor
     for i, x in enumerate((-12, -7, -2)):
-        g.walls(x, 1, z0, x + 5, fh - 1, -11, B('polished_deepslate')) if False else None
         g.fill(x + 5, 1, z0 + 1, x + 5, fh - 1, -11, B('polished_andesite'))
         for a in range(x, x + 5):
             for y in range(1, fh): g.set(a, y, -11, B('iron_bars'))
@@ -176,7 +172,7 @@ def police_station():
     g.set(9, top, -2, B('ladder', facing='west')); g.set(9, top + 1, -2, AIR); g.set(10, top + 1, -2, B('smooth_quartz'))
     sandbags(g, line(-19, z1 - 1, -14, z1 - 1) + line(5, z1 - 1, 9, z1 - 1), 2, top + 1); ac_unit(g, -8, top + 1, -8, 3, 2); ac_unit(g, -2, top + 1, -12, 2, 3); g.crate(-18, top + 1, 2, 'weapons'); g.paste(army_tent(5, 5, 'gray', torn=.1), 4, top, -10, 0)
     for y in range(1, 9): g.set(-18, top + y, -15, B('iron_bars'))
-    g.set(-18, top + 9, -15, B('red_wool')) if False else g.set(-18, top + 9, -15, B('lightning_rod', facing='up', powered='false'))
+    g.set(-18, top + 9, -15, B('lightning_rod', facing='up', powered='false'))
     # garage wing (east): two bays, one door ripped away
     g.fill(11, 0, -17, 24, 0, 1, ASPHALT); g.walls(11, 1, -17, 24, 6, 1, BR); g.fill(12, 1, -16, 23, 6, 0, AIR); g.fill(11, 7, -17, 24, 7, 1, B('smooth_stone')); g.walls(11, 8, -17, 24, 8, 1, B('smooth_quartz')); g.set(10, 1, -1, AIR); g.set(10, 2, -1, AIR); g.set(11, 1, -1, AIR); g.set(11, 2, -1, AIR)
     for x in (13, 19):
@@ -261,7 +257,7 @@ def prison():
                 else: g.door(x + 1, b + 1, front, face, 'iron_door', False)
                 back = za if side == 0 else zb
                 g.bed(x + 3, b + 1, back if side == 0 else back - 1, 'south' if side == 0 else 'south', r.choice(['gray', 'gray', 'white', 'brown'])); g.set(x, b + 1, back, B('cauldron'))
-                if r.random() < .3: g.set(x + 2, b + 2, back, B('iron_bars')) if False else g.set(x + 2, b + 1, back, B('barrel', facing='up', open='false'))
+                if r.random() < .3: g.set(x + 2, b + 1, back, B('barrel', facing='up', open='false'))
                 if not is_open or r.random() < .35: g.sleepers((x, b + 1, min(za, zb), x + 3, b + 1, max(za, zb)), 1)
     for i in range(6):                                         # stair to the upper tier at the west end
         for z in (-24, -23): g.stair(-28 + i, 1 + i, z, 'polished_andesite', 'east') if i < 6 else None
@@ -274,7 +270,6 @@ def prison():
     g.fill(-6, 1, z1 - 4, 4, 5, z1 - 1, AIR); g.fill(-2, 1, z1 + 1, -2, 4, z1 + 1, C); g.fill(1, 1, z1 + 1, 1, 4, z1 + 1, C); g.fill(-2, 4, z1 + 1, 1, 4, z1 + 2, B('smooth_stone'))
     for z in range(z1 - 4, z1): g.set(-6, 1, z, IN)
     g.crate(-29, 7, -31, 'utility'); g.crate(11, 1, -31, 'weapons'); g.crate(11, 7, -15, 'medical'); g.crate(10, 1, -22, 'food'); g.crate(-29, 1, -20, 'food')
-    g.bed(4, 1, -26, 'east', 'red') if False else None
     # ---- administration and guard block (east): three storeys, collapsed corner
     BR = [B('bricks')] * 8 + [B('granite')]
     top = shell(g, 14, -32, 32, -14, 3, 5, BR, B('smooth_stone'), 'iron_bars', B('polished_andesite'), bay=4, broken=.1, boarded=0, parapet=B('polished_andesite'))
@@ -289,7 +284,7 @@ def prison():
     for x in (22, 23): g.fill(x, 1, -14, x, 3, -14, AIR)
     g.crate(31, 11, -31, 'weapons'); g.crate(15, 11, -31, 'weapons'); g.crate(31, 6, -15, 'medical'); g.crate(15, 1, -31, 'utility')
     g.blast(33, 13, -13, 6.5); g.drop_floating(); g.rubble(32, 1, -11, 5, BRICK_RUBBLE, 4, .85)
-    g.fill(25, top + 1, -30, 26, top + 5, -30, B('polished_andesite')) if False else ac_unit(g, 18, top + 1, -28, 3, 2)
+    ac_unit(g, 18, top + 1, -28, 3, 2)
     # ---- yard: court, bleachers, crops, washing, graves
     for x in range(-32, -14):
         for z in range(4, 25): 
@@ -307,10 +302,10 @@ def prison():
             if row not in (2, 5) and r.random() < .7: g.set(x, 1, z, r.choice([B('carrots', age='7'), B('potatoes', age='6'), B('beetroots', age='3'), B('wheat', age='7')]) if x < 24 else B('wheat', age='7'))
     for x, z in line(11, 1, 30, 1) + line(11, 20, 30, 20): g.set(x, 1, z, B('spruce_fence')) if r.random() < .8 else None
     for z in (24, 30):
-        g.fill(8, 1, z, 8, 3, z, B('spruce_fence')); g.fill(-4, 1, z, -4, 3, z, B('spruce_fence')) if False else g.fill(12, 1, z, 12, 3, z, B('spruce_fence'))
+        g.fill(8, 1, z, 8, 3, z, B('spruce_fence')); g.fill(12, 1, z, 12, 3, z, B('spruce_fence'))
         for x in (9, 10, 11): g.set(x, 3, z, B('chain', axis='x')); g.set(x, 2, z, B(r.choice(['white', 'orange', 'light_blue', 'gray']) + '_wool')) if r.random() < .7 else None
     for i in range(5): x = 30; z = 23 + i * 2; g.set(x, 1, z, B('spruce_fence')); g.set(x + 1, 0, z, B('coarse_dirt')); g.set(x + 2, 0, z, B('coarse_dirt'))
-    g.paste(bus(6, 'light_gray', .3, 14), -9, 0, 29, 1); g.paste(army_truck(9, wreck=.3), 7, 0, 6, 0); g.paste(car('green', .1, 4, 'pickup'), -1, 0, 18, 2); g.paste(car('gray', .6, 14), 20, 0, 40, 3); g.paste(tank(4, .35), 1, 0, 41, 1) if False else None
+    g.paste(bus(6, 'light_gray', .3, 14), -9, 0, 29, 1); g.paste(army_truck(9, wreck=.3), 7, 0, 6, 0); g.paste(car('green', .1, 4, 'pickup'), -1, 0, 18, 2); g.paste(car('gray', .6, 14), 20, 0, 40, 3)
     guard_x = [(-8, 6), (-6, 6)]
     g.paste(army_tent(6, 8, 'brown', torn=.12), -2, 0, 2, 0); g.set(2, 1, 6, B('campfire', lit='false', signal_fire='false', facing='north', waterlogged='false')); g.crate(-2, 1, -2, 'medical'); g.crate(28, 1, 22, 'utility')
     lamp_post(g, -33, 29, 'east', 9); lamp_post(g, 33, 0, 'west', 9); lamp_post(g, -33, 0, 'east', 9, broken=True)
@@ -358,16 +353,14 @@ def school():
     g.fill(-15, 1, 2, -15, 9, 11, IN); g.fill(3, 1, 2, 3, 9, 11, IN); g.fill(-15, 1, 8, -15, 9, 11, BR); g.fill(3, 1, 8, 3, 9, 11, BR); g.fill(-15, 1, 11, 3, 14, 11, BR); g.fill(-15, 10, 1, 3, 10, 11, B('smooth_stone'))
     for x in range(-14, 3): 
         for y in range(1, 9): g.set(x, y, 11, B('light_blue_stained_glass_pane') if r.random() < .55 else AIR)
-        g.set(x, 5, 11, TR); g.set(x, 6, 1, B('birch_fence')) if False else g.set(x, 6, 1, B('iron_bars')) if x not in (-14, 2) else None
+        g.set(x, 5, 11, TR); g.set(x, 6, 1, B('iron_bars')) if x not in (-14, 2) else None
     for x in (-15, -10, -8, -4, -2, 3): g.fill(x, 1, 11, x, 9, 11, TR)
     for x in (-7, -6, -5): g.fill(x, 1, 11, x, 3, 11, AIR)
     g.fill(-15, 9, 11, 3, 15, 11, BR); g.fill(-15, 9, 11, 3, 9, 11, TR); 
-    for i in range(6): g.fill(-15 + i * 1, 16 + i // 1, 11, 3 - i, 16 + i, 11, BR) if False else None
-    g.fill(-20, 9, 12, 8, 15, 12, B('smooth_sandstone')) if False else None
     g.fill(-18, 11, 11, 6, 17, 11, TR); g.text(-17, 12, 11, 'SCHOOL', B('blue_concrete'))
     for x, h in ((-18, 1), (6, 1)): g.fill(x, 11, 11, x, 17, 11, BR)
     for y in range(11, 18): g.set(-19, y, 11, AIR)
-    flight(g, -13, 1, 6, 'north', 5, 'polished_andesite', 2, B('smooth_stone')) if False else flight(g, -12, 1, 7, 'east', 5, 'polished_andesite', 2, B('smooth_stone'))
+    flight(g, -12, 1, 7, 'east', 5, 'polished_andesite', 2, B('smooth_stone'))
     g.fill(-7, 5, 7, -7, 5, 8, B('smooth_stone')); g.fill(-7, 5, 1, -6, 5, 8, B('smooth_stone')); g.set(-7, 6, 1, AIR); g.set(-6, 6, 1, AIR); g.fill(-7, 6, 1, -6, 7, 1, AIR)
     for z in range(2, 9): g.set(-5, 6, z, B('iron_bars'))
     for z in range(2, 7): g.set(-8, 6, z, B('iron_bars'))
@@ -402,17 +395,17 @@ def school():
     g.sleepers((gx0 + 1, 1, gz0 + 1, gx1 - 1, 1, gz1 - 1), 14, (('walker', 8), ('runner', 2)))
     g.blast(31, 11, -17, 6); g.drop_floating(); g.rubble(29, 1, -16, 4, [B('bricks')] * 3 + [B('light_gray_concrete'), B('iron_block')], 2, .8)
     # ---- outside: buses, flag, playground, triage tape
-    g.paste(bus(1, 'yellow', .2), -26, 0, 17, 1); g.paste(bus(2, 'yellow', .35), -9 - 1, 0, 17, 1) if False else g.paste(bus(2, 'yellow', .35), 14, 0, 17, 1); g.paste(car('white', .2, 5, 'van'), -12, 0, 25, 1); g.paste(humvee(6, True, .2), 27, 0, 25, 3); g.paste(car('red', .6, 6), 2, 0, 22, 0)
+    g.paste(bus(1, 'yellow', .2), -26, 0, 17, 1); g.paste(bus(2, 'yellow', .35), 14, 0, 17, 1); g.paste(car('white', .2, 5, 'van'), -12, 0, 25, 1); g.paste(humvee(6, True, .2), 27, 0, 25, 3); g.paste(car('red', .6, 6), 2, 0, 22, 0)
     g.fill(8, 1, 14, 8, 12, 14, B('andesite_wall')); g.fill(9, 9, 14, 13, 11, 14, B('red_wool')); g.fill(9, 11, 14, 10, 11, 14, B('blue_wool')); g.fill(9, 10, 14, 12, 10, 14, B('white_wool')); g.set(13, 9, 14, AIR)
-    for x in (-36, -30): g.fill(x, 1, -18, x, 4, -18, B('red_concrete')); g.fill(x, 1, -15, x, 4, -15, B('red_concrete')) if False else None   # swings
+    for x in (-36, -30): g.fill(x, 1, -18, x, 4, -18, B('red_concrete'))   # swings
     g.fill(-36, 5, -18, -30, 5, -18, B('red_concrete'))
     for x in (-34, -32): g.set(x, 4, -18, B('chain', axis='y')); g.set(x, 3, -18, B('chain', axis='y')); g.set(x, 2, -18, B('dark_oak_slab', type='top'))
-    for i in range(4): g.stair(-26 + i, 1 + i, -19, 'smooth_quartz' if False else 'cut_red_sandstone' if False else 'bamboo', 'east'); 
+    for i in range(4): g.stair(-26 + i, 1 + i, -19, 'bamboo', 'east'); 
     g.fill(-22, 1, -20, -21, 4, -18, B('yellow_concrete')); g.fill(-22, 1, -19, -21, 3, -19, AIR); g.set(-20, 1, -19, B('ladder', facing='east')); g.set(-20, 2, -19, B('ladder', facing='east')); g.set(-20, 3, -19, B('ladder', facing='east')); g.set(-20, 4, -19, B('ladder', facing='east')); g.fill(-21, 1, -19, -21, 3, -19, B('yellow_concrete'))
     for x in range(-14, -5): 
         for z in range(-21, -15): g.set(x, 0, z, B('sand')) if 0 < abs(x + 10) + abs(z + 18) < 6 else None
     chainlink(g, line(-37, -24, 12, -24) + line(-37, -23, -37, 6), 3, wire=False, broken=.12); sandbags(g, line(-10, 14, -4, 14), 2, gaps=.2); jersey(g, 18, 21, 'x', 4)
-    g.sign(-3, 3, 12, 'south', ['EVACUATION', 'CENTRE 4', 'CLOSED']); ac_unit(g, -28, top + 1, -6, 3, 2); ac_unit(g, 2, top + 1, -8, 2, 2); g.tree(-22, 1, 12, 6) if False else g.tree(35, 1, 13, 7)
+    g.sign(-3, 3, 12, 'south', ['EVACUATION', 'CENTRE 4', 'CLOSED']); ac_unit(g, -28, top + 1, -6, 3, 2); ac_unit(g, 2, top + 1, -8, 2, 2); g.tree(35, 1, 13, 7)
     lamp_post(g, -38, 19, 'south', 7); g.shrub(-36, 1, 10, 2); g.shrub(5, 1, 12, 1)
     g.vines(.5, 6, .55, skip=('blue_concrete', 'smooth_sandstone'), length=8); g.webs((x0 + 1, 1, z0 + 1, x1 - 1, 9, z1 - 1), .2); g.grow(.25); g.sleepers((-37, 1, 9, 37, 1, 28), 9)
     return g.finish()

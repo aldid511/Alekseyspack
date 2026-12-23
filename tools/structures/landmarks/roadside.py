@@ -32,17 +32,15 @@ def gas_station():
         for y in (2, 3, 4): g.set(x, y, -8, B('light_gray_concrete') if x % 5 == 0 else B('light_blue_stained_glass_pane') if r.random() < .55 else AIR)
     for x, y in ((-7, 2), (-7, 3), (-6, 2), (4, 3), (6, 2)): g.set(x, y, -8, B('spruce_planks'))
     g.door(0, 1, -8, 'north', 'iron_door', True, 'right')
-    for i, x in enumerate(range(-8, 5, 1)): pass
     for z in (-15, -13, -11): shop_shelf(g, -8, -2, z)
     for x, y, z in ((-7, 3, -15), (-5, 3, -13), (-4, 3, -11), (-6, 1, -12), (-3, 1, -14)): g.barrel(x, y, z)
     g.set(-4, 1, -12, B('red_wool')); g.set(-6, 1, -10, B('decorated_pot', facing='north', cracked='false', waterlogged='false'))
     g.fill(4, 1, -12, 8, 1, -12, B('smooth_quartz')); g.fill(4, 1, -11, 4, 1, -10, B('smooth_quartz')); g.set(5, 2, -12, B('observer', facing='south', powered='false')); g.set(8, 1, -12, AIR)
-    g.fill(4, 1, -17, 9, 3, -17, lambda q: q.choice([B('chiseled_bookshelf', facing='south'), B('bookshelf')])) if False else None
     g.fill(1, 1, -17, 1, 4, -14, W); g.fill(1, 1, -14, 9, 4, -14, W); g.door(7, 1, -14, 'south', 'spruce_door', True)      # back room
     g.crate(9, 1, -16, 'utility'); g.crate(6, 1, -10, 'food'); g.barrel(2, 1, -17); g.barrel(2, 2, -17); g.barrel(3, 1, -17); g.bed(5, 1, -17, 'west', 'gray'); g.set(8, 1, -17, B('campfire', lit='false', signal_fire='false', facing='north', waterlogged='false'))
     for x in range(-9, -3):  # drinks coolers
         g.set(x, 1, -17, B('light_blue_concrete')); g.set(x, 2, -17, B('light_blue_stained_glass')) ; g.set(x, 3, -17, B('light_blue_stained_glass')) if r.random() < .7 else g.set(x, 3, -17, AIR)
-    for x in (-6, 0, 6): g.set(x, 4, -12, B('sea_lantern') if False else B('redstone_lamp', lit='false'))
+    for x in (-6, 0, 6): g.set(x, 4, -12, B('redstone_lamp', lit='false'))
     # canopy
     for x in range(-13, 14):
         for z in range(-2, 9):
@@ -103,7 +101,7 @@ def highway():
         if not -6 < x < 5: g.set(x, 1, 0, B('smooth_stone_slab', type='bottom') if x % 9 == 0 and False else B('andesite_wall'))
     for z in (-15, 15):                                      # guard rails
         for x in range(-44, 45):
-            if abs(x - 20) > 4 or z < 0: g.set(x, 1, z, B('polished_andesite') if False else B('stone_brick_wall') if x % 5 == 0 else B('iron_bars')) if r.random() < .94 else None
+            if abs(x - 20) > 4 or z < 0: g.set(x, 1, z, B('stone_brick_wall') if x % 5 == 0 else B('iron_bars')) if r.random() < .94 else None
     # sign gantry across the southbound side and over the median
     for z in (-15, 15): g.fill(-26, 1, z, -26, 11, z, B('polished_andesite'))
     for z in range(-15, 16): g.set(-26, 11, z, B('polished_andesite')); g.set(-26, 9, z, B('iron_bars')) ; g.set(-26, 10, z, B('iron_bars'))
@@ -165,3 +163,128 @@ def tanker(seed=1):
         if z >= 5 and not is_air(b): g.set(x, y, z + 1, b)
     g.blast(1, 6, -3, 4.2, keep=lambda x, y, z: y < 3)
     return g
+
+
+@site(9, 'large', 'Collapsed overpass')
+def overpass():
+    """The army dropped the bridge to stop the herd. People were still driving on it."""
+    g = Kit('overpass', 201); r = g.rng
+    H = 10; CON = [B('light_gray_concrete')] * 8 + [B('light_gray_concrete_powder'), B('andesite')]
+    g.pave(-30, -46, 30, 46, YARD, SOIL, edge=1, s=8, cut=.66)
+    g.pave(-34, -7, 34, 7, ASPHALT, ASPHALT_WORN, s=6, cut=.7, crack=.03); lane_marks(g, -33, 33, 0, color='yellow', dash=(5, 3))
+    for x in range(-34, 35):
+        for z in (-7, 7): g.set(x, 0, z, g.pick(WALK) if g.noise(x, 0, z, 5) < .7 else B('gravel'))
+    def height(z):
+        a = abs(z)
+        return H if a <= 17 else max(0, H - (a - 17) * 10 / 28)
+    for z in range(-45, 46):                                   # deck across, on earth ramps at both ends
+        h = height(z); y = int(h); half = h - y >= .5
+        for x in range(-7, 8):
+            edge = abs(x) == 7
+            if abs(z) > 17:                                    # retaining walls and fill
+                for q in range(0, y): g.set(x, q, z, g.pick(CON) if edge else B('dirt') if q else B('dirt'))
+            m = g.pick(CON) if edge else g.pick(ASPHALT) if g.noise(x, 1, z, 5) < .7 else B('gray_concrete_powder')
+            if x == 0 and (z // 3) % 2: m = B('yellow_concrete')
+            if abs(x) == 6 and z % 1 == 0: m = B('white_concrete') if r.random() < .8 else m
+            if y or half: g.set(x, y, z, m) if y else None
+            if half and not edge: g.set(x, y + 1, z, B('polished_deepslate_slab' if abs(x) != 6 else 'smooth_stone_slab', type='bottom'))
+            if abs(z) <= 17 and not edge: g.set(x, y - 1, z, B('smooth_stone'))
+            if edge and y > 0: g.set(x, y + 1, z, g.pick(CON)); g.set(x, y + 2, z, B('iron_bars')) if y > 3 and r.random() < .9 else None
+        if abs(z) <= 17:
+            for x in (-5, 0, 5): g.set(x, y - 2, z, B('polished_andesite')); 
+    for z in (-11, 11):                                        # piers either side of the road
+        g.fill(-7, H - 3, z - 1, 7, H - 3, z + 1, B('smooth_stone'))
+        for x in (-5, 0, 5): [g.set(x + a, y, z + c, g.pick(CON)) for a in (-1, 0, 1) for c in (-1, 0, 1) for y in range(0, H - 3)]
+    for z in (-18, 18): g.fill(-7, 0, z, 7, H - 1, z, CON)
+    # the drop: the middle span broke at one pier and hangs down to the road
+    for (x, y, z) in [p for p in g.cells if -9 < p[2] < 9 and p[1] > 4 and abs(p[0]) <= 7]: g.set(x, y, z, AIR)
+    for i in range(17):
+        z = 9 - i; y = 9 - round(i * .58)
+        if y < 0: break
+        for x in range(-7, 8):
+            if g.noise(x, 0, z, 2.6) < .24 - (x == 0) * .2: 
+                if r.random() < .5: g.set(x, y, z, B('iron_bars'))
+                continue
+            g.set(x, y, z, g.pick(CON) if abs(x) == 7 else B('yellow_concrete') if x == 0 and i // 3 % 2 else g.pick(ASPHALT)); 
+            if y > 1: g.set(x, y - 1, z, B('smooth_stone') if r.random() < .85 else B('iron_bars'))
+            if abs(x) == 7 and r.random() < .6: g.set(x, y + 1, z, g.pick(CON))
+    for x in range(-6, 7):                                     # snapped rebar on the north side
+        for k in range(r.randint(0, 3)): g.set(x, H - 1, -8 + k, B('iron_bars'))
+        if g.noise(x, 9, 0, 2) > .45: g.set(x, H, -8, B('light_gray_concrete')); g.set(x, H - 1, -8, B('smooth_stone'))
+    g.rubble(-3, 1, -5, 5, RUBBLE + [B('light_gray_concrete')] * 4, 4, .9); g.rubble(4, 1, -4, 4, RUBBLE + [B('light_gray_concrete')] * 4, 3, .9)
+    # traffic: on the deck, over the edge, and crushed beneath
+    def put(k, x, y, z, t): g.paste(k, x, y, z, t)
+    bs = semi(5, 'red', 'light_gray', .25, length=14)
+    put(car('white', .3, 1, 'wagon'), -4, H, 13, 0); put(car('blue', .5, 2), 3, H, 14, 2); put(car('red', .2, 3, 'pickup'), 4, H, -13, 0)
+    b = bus(3, 'white', .35, 13); put(b, -3, H, -11, 0)       # the bus hangs over the gap
+    put(car('black', .95, 4), 11, 0, -3, 1); put(car('yellow', .7, 5), -13, 0, 3, 3); put(car('white', .5, 6, 'van'), 22, 0, 3, 3); put(humvee(5, True, .3), -23, 0, -3, 1)
+    # shelter under the south span
+    x0 = -6
+    for x in range(-7, 8):
+        for y in range(1, H - 3):
+            if g.noise(x, y, 14, 3) > .22 and not (x in (2, 3) and y < 3): g.set(x, y, 13, r.choice([B('spruce_planks'), B('spruce_planks'), B('waxed_weathered_cut_copper'), B('light_gray_concrete'), B('brown_terracotta')]))
+    g.fill(-6, 0, 14, 6, 0, 17, [B('packed_mud'), B('spruce_planks'), B('coarse_dirt')])
+    g.bed(-5, 1, 15, 'south', 'red'); g.bed(-3, 1, 15, 'south', 'gray'); g.set(0, 1, 15, B('campfire', lit='false', signal_fire='false', facing='north', waterlogged='false')); g.crate(5, 1, 16, 'food'); g.crate(-6, 1, 14, 'utility'); g.barrel(6, 1, 15); g.set(6, 1, 14, B('crafting_table'))
+    for x, y, c in ((-4, 4, 'red'), (-3, 4, 'red'), (-2, 5, 'red'), (0, 4, 'red'), (1, 5, 'red'), (1, 4, 'red'), (4, 4, 'red')): g.set(x, y, 13, B(c + '_concrete')) if not is_air(g.get(x, y, 13)) else None
+    # road signs on the deck edge and a gantry board for the lower road
+    for z in (-24, 24):
+        s = 1 if z > 0 else -1; g.fill(9, 1, z, 9, 6, z, B('andesite_wall'))
+    g.fill(-34, 8, 10, -10, 14, 10, B('green_concrete')); g.text(-33, 9, 10, 'EXIT 9', B('white_concrete')); g.fill(-31, 1, 10, -31, 8, 10, B('polished_andesite')); g.fill(-14, 1, 10, -14, 8, 10, B('polished_andesite'))
+    # barricade the army left on top
+    for x in range(-5, 6):
+        if r.random() < .85: g.set(x, H + 1, 16, B('mud_bricks')); g.slab(x, H + 2, 16, 'mud_brick') if r.random() < .6 else None
+    g.set(0, H + 1, 16, AIR); g.set(0, H + 2, 16, AIR); g.set(1, H + 1, 16, AIR); g.set(1, H + 2, 16, AIR)
+    g.crate(-5, H + 1, 17, 'weapons'); g.crate(5, H + 1, -16, 'weapons'); g.crate(-3, H + 2, -13, 'food'); g.crate(8, 1, -6, 'medical')
+    lamp_post(g, 9, -34, 'west', 7); lamp_post(g, -9, 36, 'east', 7, broken=True); lamp_post(g, 28, 8, 'north', 8)
+    for x, z in ((14, 20), (-16, -22), (20, -30), (-18, 34)): g.set(x, 0, z, B('dirt')); g.tree(x, 1, z, r.randint(5, 7), dead=r.random() < .4)
+    g.vines(.55, 5, .5, skip=('green_concrete', 'white_concrete', 'yellow_concrete'), length=9); g.shrub(-11, 1, 14, 2); g.shrub(12, 1, -13, 2); g.grow(.28)
+    g.sleepers((-30, 1, -9, 30, 1, 9), 12, (('walker', 7), ('runner', 1), ('bloater', 1))); g.sleepers((-6, H + 1, 9, 6, H + 1, 17), 3); g.sleepers((-6, H + 1, -17, 6, H + 1, -9), 3); g.sleepers((-25, 1, -44, 25, 1, 44), 5)
+    return g.finish()
+
+
+@site(11, 'small', 'Roadside diner')
+def diner():
+    """Coffee is still on the counter. The cook barred the kitchen from the inside, and it held."""
+    g = Kit('diner', 211); r = g.rng
+    g.pave(-19, -13, 19, 17, [B('light_gray_concrete')] * 8 + [B('smooth_stone')], WALK_WORN, edge=.8, s=5, cut=.68, crack=.03); g.pave(-22, 14, 22, 21, ASPHALT, ASPHALT_WORN, s=5, cut=.7, crack=.03); lane_marks(g, -21, 21, 18, color='yellow', dash=(4, 3))
+    ST, RD, TQ = B('smooth_quartz'), B('red_concrete'), B('cyan_concrete')
+    x0, x1, z0, z1 = -13, 11, -8, 3
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1): g.set(x, 0, z, B('black_concrete') if (x + z) % 2 else B('white_concrete'))
+    g.walls(x0, 1, z0, x1, 5, z1, B('light_gray_concrete')); g.fill(x0 + 1, 1, z0 + 1, x1 - 1, 5, z1 - 1, AIR)
+    g.walls(x0, 1, z0, x1, 1, z1, TQ); g.walls(x0, 5, z0, x1, 5, z1, RD); g.fill(x0, 6, z0, x1, 6, z1, ST); g.walls(x0 - 1, 6, z0 - 1, x1 + 1, 6, z1 + 1, B('smooth_quartz_slab', type='top')); 
+    for x in range(x0 + 1, x1): g.set(x, 7, z1, B('smooth_quartz_slab', type='bottom')); g.set(x, 7, z0, B('smooth_quartz_slab', type='bottom'))
+    for x in (x0, x1):                                         # rounded chrome ends
+        for z in (z0, z1): g.fill(x, 1, z, x, 6, z, AIR); g.set(x + (1 if x < 0 else -1), 1, z, TQ)
+    for x in range(x0 + 1, x1):
+        for y in (2, 3, 4): g.set(x, y, z1, B('polished_andesite') if (x - x0) % 5 == 0 else B('glass_pane') if r.random() < .55 else AIR)
+    for z in range(z0 + 1, z1):
+        for y in (2, 3, 4): g.set(x0, y, z, B('glass_pane') if r.random() < .6 and z > -4 else AIR if z > -4 else B('light_gray_concrete')); g.set(x1, y, z, B('glass_pane') if r.random() < .6 and z > -4 else B('light_gray_concrete') if z <= -4 else AIR)
+    g.door(-1, 1, z1, 'north', 'iron_door', True); g.set(-1, 3, z1, B('light_gray_concrete')); g.set(0, 1, z1, AIR); g.set(0, 2, z1, AIR); g.set(0, 3, z1, B('light_gray_concrete')); g.fill(-2, 1, z1, -2, 4, z1, RD); g.fill(1, 1, z1, 1, 4, z1, RD)
+    for x in (-11, -7, 4, 8):                                  # booths by the window
+        g.stair(x - 1, 1, 2, 'mangrove', 'west'); g.stair(x - 1, 1, 1, 'mangrove', 'west'); g.stair(x + 1, 1, 2, 'mangrove', 'east'); g.stair(x + 1, 1, 1, 'mangrove', 'east'); g.set(x, 1, 2, B('smooth_quartz_slab', type='top')); g.set(x, 1, 1, B('smooth_quartz_slab', type='top')) if r.random() < .8 else None
+    for x in range(-11, 8):                                    # counter with stools
+        g.set(x, 1, -2, RD if x % 2 else ST); g.set(x, 2, -2, B('smooth_quartz_slab', type='bottom')) if r.random() < .9 else None
+        if x % 2 and r.random() < .85: g.set(x, 1, 0, B('mangrove_slab', type='bottom'))
+    g.set(3, 2, -2, B('brewing_stand', has_bottle_0='false', has_bottle_1='true', has_bottle_2='false')); g.set(8, 1, -2, AIR); g.set(-4, 2, -2, B('flower_pot')); g.set(-8, 2, -2, B('potted_dead_bush'))
+    g.fill(x0 + 1, 1, -4, x1 - 1, 5, -4, B('white_concrete')); g.fill(-6, 2, -4, -1, 3, -4, AIR); g.set(-6, 2, -4, B('iron_bars')); g.set(-5, 2, -4, B('iron_bars')); g.door(6, 1, -4, 'north', 'spruce_door', False)
+    for x in range(-10, -5): g.set(x, 3, -3, B('smooth_stone_slab', type='top'))
+    for x, b in ((-11, B('smooth_stone')), (-10, B('smoker', facing='south', lit='false')), (-9, B('smoker', facing='south', lit='false')), (-8, B('smooth_stone')), (-7, B('water_cauldron', level='1')), (-6, B('smooth_stone')), (-3, B('blast_furnace', facing='south', lit='false'))): g.set(x, 1, z0 + 1, b)
+    g.fill(-11, 4, z0 + 1, -7, 4, z0 + 1, B('iron_block')); g.fill(3, 1, z0 + 1, 3, 4, -5, B('white_concrete')); g.set(3, 1, -6, AIR); g.set(3, 2, -6, AIR)
+    g.crate(-1, 1, z0 + 1, 'food'); g.crate(9, 1, -7, 'food'); g.bed(7, 1, -7, 'west', 'red'); g.crate(4, 1, -5, 'weapons')
+    g.set(-12, 1, -3, B('jukebox', has_record='false')); g.set(-12, 2, -3, B('ochre_froglight', axis='y'))
+    for x in range(-9, 10, 6): g.set(x, 5, -1, B('redstone_lamp', lit='false'))
+    # big roof sign on a frame
+    for x in (-9, 7): g.fill(x, 7, 1, x, 9, 1, B('andesite_wall'))
+    g.fill(-12, 9, 2, 10, 15, 2, TQ); g.text(-11 + 1, 10, 2, 'DINER', B('white_concrete')); g.fill(-12, 9, 2, 10, 9, 2, RD); g.fill(-12, 15, 2, 10, 15, 2, RD)
+    for x in range(-12, 11, 2): g.set(x, 16, 2, B('redstone_lamp', lit='false'))
+    g.blast(11, 16, 2, 1.6); ac_unit(g, 3, 7, -6, 2, 2)
+    # arrow sign by the road, cars, bins, outdoor tables
+    g.fill(17, 1, 11, 17, 9, 11, B('andesite_wall')); g.fill(14, 10, 11, 20, 13, 11, RD); g.fill(15, 11, 11, 19, 12, 11, B('yellow_concrete')); g.set(13, 11, 11, RD); g.set(13, 12, 11, RD)
+    g.sign(-3, 3, 4, 'south', ['OPEN 24 HRS', '(crossed out)', 'NOT ANYMORE']); g.paste(car('red', .1, 2, 'pickup'), -9, 0, 9, 2); g.paste(car('white', .55, 3), -3, 0, 10, 2); g.paste(car('black', .9, 4), 9, 0, 9, 0); g.paste(car('orange', .3, 5, 'wagon'), 4, 0, 18, 1)
+    g.fill(14, 1, -7, 16, 2, -6, B('green_concrete')); g.fill(14, 3, -7, 16, 3, -6, B('polished_blackstone_slab', type='bottom')); g.set(14, 1, -4, B('black_wool')); g.set(15, 1, -4, B('black_wool')); g.crate(16, 1, -3, 'utility')
+    for x in (-17, -14): g.set(x, 1, 6, B('spruce_fence')); g.set(x, 2, 6, B('spruce_pressure_plate', powered='false'))
+    lamp_post(g, -18, 12, 'south', 6); g.shrub(17, 1, -10, 2); g.shrub(-17, 1, -10, 1)
+    g.vines(.5, 5, .56, skip=('cyan_concrete', 'white_concrete', 'red_concrete', 'yellow_concrete', 'redstone_lamp')); g.webs((x0 + 1, 1, z0 + 1, x1 - 1, 5, z1 - 1), .5); g.grow(.25)
+    g.sleepers((x0 + 1, 1, -3, x1 - 1, 1, 2), 5, indoor=True); g.sleepers((-18, 1, 4, 18, 1, 20), 6)
+    return g.finish()

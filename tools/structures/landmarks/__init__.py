@@ -10,4 +10,4 @@ def site(weight, size, title, biomes='open', deep=False):
     return wrap
 
 
-from . import military, roadside, civic, industry, wild  # noqa: E402,F401  (they register themselves)
+from . import military, roadside, civic, industry, wild, services  # noqa: E402,F401  (they register themselves)
