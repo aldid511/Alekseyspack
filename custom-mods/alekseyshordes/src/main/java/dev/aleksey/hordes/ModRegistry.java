@@ -117,8 +117,8 @@ public final class ModRegistry {
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
                         out.accept(SUPPLY_CRATE_ITEM.get());
                         out.accept(GUN_REPAIR_KIT.get());
-                        out.accept(MINE_LIFT_ITEM.get());
-                        MEALS.forEach(i -> out.accept(i.get()));
+                        out.accept(ModRegistry.MINE_LIFT_ITEM.get());
+                        ModRegistry.MEALS.forEach(i -> out.accept(i.get()));
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_RUNNER_SPAWN_EGG.get());
