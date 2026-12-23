@@ -24,6 +24,7 @@ import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -398,7 +399,8 @@ public final class Showcase {
             for (int i = 0; i < c.getContainerSize(); i++) {
                 ItemStack s = c.getItem(i);
                 if (s.isEmpty()) continue;
-                String key = s.getHoverName().getString();
+                // every TaCZ round shares one item and one server-side name; the custom data tells the calibres apart
+                String key = BuiltInRegistries.ITEM.getKey(s.getItem()) + " " + s.get(DataComponents.CUSTOM_DATA);
                 counts.merge(key, s.getCount(), Integer::sum);
                 names.putIfAbsent(key, s.getHoverName());
             }
