@@ -84,6 +84,7 @@ walls 30%, turrets 25%, guns and ammo 25%, armor 10%, medicine and the rest 10%.
 - **Ammo chain (target):** H0 and H1 by hand; H2 pressed in Create; H3 onward sequenced assembly; endless fully automated.
 - **Attachments (target):** none at H0 and H1, a sight at H2, sight and muzzle at H3, extended magazine at H4, level 3 magazine at H5.
 - **Ammo types (live):** TaCZ's own ammo magazines, one craft each, in the extended magazine slot. Shotgun slug H1, hollow point H2 (+30% damage, half the armor piercing), FMJ H3 (armor piercing, one more zombie, -10% damage), incendiary H4, high explosive H5. Recipes: `kubejs/server_scripts/ammo_types.js`. Do not add TacZ: Caliber Ammo: it moves damage, armor piercing and range falloff from the gun to the round, which would cancel our per-gun values.
+- **Bayonets (live):** melee is the backup, so ranked bayonets are loot only: no recipe, fixed stats, weapon crates (8% each). Rusted 7 damage from H1, Surplus 10 from H2, Tempered 14 from H3, Warden's 22 from H5 (rare). They fit the AR and AK families, `m870` and `m1897`. TaCZ's own M9 (6) and 6H3 (5) stay as they are. The gun tier bonus applies to them.
 - **Explosives (target):** `m320` from H4, `rpg7` from H5. They are the answer to brutes and juggernauts and must stay expensive.
 
 ## 5. Armor (live numbers)

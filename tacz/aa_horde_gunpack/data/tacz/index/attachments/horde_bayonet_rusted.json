@@ -1,0 +1,8 @@
+{
+  "name": "attachment.alekseyshordes.horde_bayonet_rusted.name",
+  "tooltip": "attachment.alekseyshordes.horde_bayonet_rusted.tooltip",
+  "display": "tacz:horde_bayonet_rusted_display",
+  "data": "tacz:horde_bayonet_rusted_data",
+  "type": "muzzle",
+  "sort": 20
+}
