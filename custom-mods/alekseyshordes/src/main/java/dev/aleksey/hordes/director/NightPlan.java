@@ -16,8 +16,8 @@ public final class NightPlan {
     public enum HordeClass { SOLDIER, CAVALRY, TANK, COMMANDER, RANGED, BREACHER }
 
     public static final int CAMPAIGN_WEEKS = 7;
-    /** Week 1..7. Count per night (per team). Week 7 count is kept in endless: endless never adds mobs. */
-    private static final int[] COUNT = {15, 35, 55, 65, 80, 110, 140};
+    /** Week 1..7. Count per night (per team), fed in under the live cap. Endless keeps the week 7 count: it never adds mobs. */
+    private static final int[] COUNT = {40, 80, 150, 250, 400, 650, 1000};
     /** Tier H0..H5 per campaign week. */
     private static final int[] TIER = {0, 1, 2, 2, 3, 4, 5};
     private static final String[] THEME = {"Shamblers", "Rush", "Acid rain", "Bloat night", "Heavies", "Warband", "Juggernaut"};
@@ -32,9 +32,6 @@ public final class NightPlan {
             {20, 25, 25, 10, 12, 8},
     };
     private static final String[] ENDLESS_THEMES = {"Rush", "Acid rain", "Bloat night", "Heavies", "Warband", "Juggernaut", "Screaming night"};
-
-    /** Hard cap on live horde mobs per team (100) so a big night stays inside the tick budget. */
-    public static final int LIVE_CAP = 100;
 
     /** Squad size 5-10 by tier (H0 5 .. H5 10). One squad is one spawn event. */
     public static int squadSize(int week) { return Math.min(10, 5 + tier(week)); }

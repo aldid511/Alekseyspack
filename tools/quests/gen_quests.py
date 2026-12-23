@@ -64,7 +64,7 @@ BOOK = [
         ('meds0', 6, 1.5, 'Patch yourself up', [
             'Cotton makes bandages. A zombie bite can infect you, so carry a cure before you go looting.'], [item('triage:bandage', 4)], [give(MOD + 'cotton_seeds', 4), give(MOD + 'garlic_seeds', 4)], ['walls0']),
         ('night1', 8, 0, 'The first night', [
-            'About 15 mobs come for each base. The night does not end until they are all dead, and nobody can sleep through it.'], [night(1)], [xp(200), crate(2), kit('basic', 4)], ['gun1'], 'minecraft:zombie_head'),
+            'About 40 mobs come for each base. The night does not end until they are all dead, and nobody can sleep through it.'], [night(1)], [xp(200), crate(2), kit('basic', 4)], ['gun1'], 'minecraft:zombie_head'),
     ]),
     ('andesite', '2. Andesite (H1)', 'create:andesite_alloy', 'Runners, armored zombies and miners join the horde.', [
         ('alloy', 0, 0, 'Andesite alloy', ['Create starts here. Everything that turns is made of this.'], [item('create:andesite_alloy', 16)], [xp(50)], []),
@@ -96,7 +96,7 @@ BOOK = [
         ('parts', 6, -1.5, 'Steel components', ['Used in rifles, turrets and machines of this tier.'], [item('immersiveengineering:component_steel', 8)], [xp(100)], ['steelingot']),
         ('rifle', 6, 0, 'An H3 gun', ['Bullets do little to a brute\'s body. Aim for the head, or use a shotgun up close.',
             'FMJ magazines go through armor, and through one more zombie.'], [gun(3)], [xp(150), crate()], ['steelingot']),
-        ('r3', 6, 1.5, 'Refractory III', ['By now the horde has 80 mobs per base. Spread them out.'], [item(MOD + 'refractory_r3')], [kit('reinforced', 6)], ['steelingot']),
+        ('r3', 6, 1.5, 'Refractory III', ['By now the horde has 400 mobs per base. Spread them out.'], [item(MOD + 'refractory_r3')], [kit('reinforced', 6)], ['steelingot']),
         ('night5', 8, 0, 'Heavies', ['Screamers call others in. Take them down first.'], [night(5)], [xp(700), crate(3), forceload(4)], ['rifle', 'r3'], 'minecraft:zombie_head'),
     ]),
     ('towers', '5. Infested Towers', MOD + 'gravewarden_heart', 'Optional, except that a field hospital needs one cleared.', [
@@ -128,7 +128,7 @@ BOOK = [
         ('fifty', 4, 0, 'An H5 gun', ['A juggernaut has 400 health and most bullets bounce off. A .50 does not.',
             'High explosive magazines are for crowds. Keep them away from your own walls.'], [gun(5)], [xp(300), crate(2)], ['elite']),
         ('r5', 4, 1.5, 'Refractory V', ['Two sheetmetal walls between it and the field: iron outside, steel inside.'], [item(MOD + 'refractory_r5')], [kit('heavy', 6)], ['elite']),
-        ('night7', 6, 0, 'Juggernaut', ['140 mobs for each base, and up to three juggernauts. Win this and the campaign is over.'], [night(7)], [xp(3000), crate(8), forceload(10)], ['fifty', 'r5'], 'minecraft:wither_skeleton_skull'),
+        ('night7', 6, 0, 'Juggernaut', ['1,000 mobs for each base, about fifteen of them juggernauts. Only some are alive at once: as you kill them, the rest move in. Win this and the campaign is over.'], [night(7)], [xp(3000), crate(8), forceload(10)], ['fifty', 'r5'], 'minecraft:wither_skeleton_skull'),
     ]),
     ('endless', '8. Endless', 'mekanism:ultimate_control_circuit', 'The horde stops growing in number and never stops growing in strength.', [
         ('lift', 0, 0, 'Mine Lift', [
