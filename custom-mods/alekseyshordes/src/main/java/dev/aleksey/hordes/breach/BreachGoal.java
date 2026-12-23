@@ -629,8 +629,8 @@ public class BreachGoal extends Goal {
         }
     }
 
-    /** Places along a wall, as offsets from the route's crossing: thickest in the middle, out to 4 either side. */
-    private static final int[] LANES = {0, 0, 1, -1, 1, -1, 2, -2, 3, -3, 4, -4};
+    /** Places along a wall, as offsets from the route's crossing: thickest in the middle, thinning out to 8 either side. */
+    private static final int[] LANES = {0, 0, 1, -1, 2, -2, 3, -3, 4, -4, 6, -6, 8, -8};
     private Vec3 lanePos = Vec3.ZERO;
     private long laneMovedAt, laneOffUntil;
 
@@ -643,6 +643,14 @@ public class BreachGoal extends Goal {
     private BreachPath.Step lane(ServerLevel level, BlockPos wallFeet, int dx, int dz) {
         if (!horde() || now() < laneOffUntil || Math.abs(dx) + Math.abs(dz) != 1 || BreachPathfinder.isWide(body())) return null;
         int k = LANES[Math.floorMod(mob.getId(), LANES.length)];
+        BreachPath.Step far = column(level, wallFeet, dx, dz, k);
+        // Past the end of a short wall (or blocked): take a place half as far out.
+        return far != null || Math.abs(k) < 2 ? far : column(level, wallFeet, dx, dz, k / 2);
+    }
+
+    /** The column {@code k} blocks along the wall from {@code wallFeet}, or null; see {@link #lane}. */
+    @Nullable
+    private BreachPath.Step column(ServerLevel level, BlockPos wallFeet, int dx, int dz, int k) {
         int tall = BreachPathfinder.cellsTall(body());
         // Thick walls: the column may already be dug a block or two in.
         for (int depth = 0; depth <= 2; depth++) {
