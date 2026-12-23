@@ -28,6 +28,25 @@ public final class TargetChoice {
 
     private TargetChoice() {}
 
+    private static long statsTick, tickNanos, worstNanos, totalNanos;
+    private static int searches;
+
+    private static void timed(long gameTime, long nanos, int ran) {
+        if (gameTime != statsTick) { statsTick = gameTime; tickNanos = 0; }
+        tickNanos += nanos;
+        totalNanos += nanos;
+        worstNanos = Math.max(worstNanos, tickNanos);
+        searches += ran;
+    }
+
+    /** Route-search cost of the target choice since the last call, for /horde testplayer stats. */
+    public static String takeStats() {
+        String s = "searches " + searches + ", total " + totalNanos / 1_000_000 + " ms, worst tick " + worstNanos / 1_000_000 + " ms";
+        searches = 0;
+        totalNanos = worstNanos = 0;
+        return s;
+    }
+
     /** Horde-night mobs may only take a player as target when TargetChoice allows it (or the player just hit them). */
     @net.neoforged.bus.api.SubscribeEvent
     public static void onTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
@@ -103,8 +122,11 @@ public final class TargetChoice {
         BlockPos from = mob.getRootVehicle().blockPosition();
         boolean climbs = BreachPathfinder.fitsLadder(mob);
         BreachPath toHome = squad == null ? null : SquadPlans.get(level, squad);
+        long t0 = System.nanoTime();
+        int ran = toHome == null ? 2 : 1;
         if (toHome == null) toHome = BreachPathfinder.findSiege(level, from, home.get().pos(), climbs);
         BreachPath toPlayer = BreachPathfinder.findSiege(level, from, player.blockPosition(), climbs);
+        timed(now, System.nanoTime() - t0, ran);
         boolean pick = toPlayer.complete() && toPlayer.blocksToBreak() < toHome.blocksToBreak();
         CACHE.put(key, new Choice(pick, now));
         return pick;
