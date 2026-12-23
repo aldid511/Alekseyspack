@@ -342,12 +342,9 @@ def testlab(rc):
             first = 'alekseyshordes breach hp'   # the oak lane: five walkers must damage the wall
             rc(f'execute at @e[type=marker,tag=lab_walls,limit=1] align xyz run function test_world:test/walls/w5_0')
             time.sleep(45)
-            rc('alekseyshordes defenses')   # where the walkers are and what they can want, if the check below fails
-            for k in range(5):
-                rc(f'data get entity @e[tag=lab_e_walls,limit=1,sort=random] Pos')
-            wall = [rc(f'{first} {x - 25 + dx} {y + dy} {z + 8}') for dx in (-2, -1, 0, 1, 2) for dy in (0, 1)]
+            wall = [rc(f'{first} {x - 25 + dx} {y + dy} {z + 8}') for dx in (-2, -1, 0, 1, 2, 3) for dy in (0, 1)]
             gone = sum('passed' not in rc(f'execute if block {x - 25 + dx} {y + dy} {z + 8} minecraft:oak_log')
-                       for dx in (-2, -1, 0, 1, 2) for dy in (0, 1))
+                       for dx in (-2, -1, 0, 1, 2, 3) for dy in (0, 1))
             full = sum('300 / 300' in w or '300/300' in w for w in wall)
             check('walkers attack the oak test wall', gone > 0 or full < len(wall), wall[0])
         for fn in a['functions']:

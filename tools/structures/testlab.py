@@ -323,9 +323,9 @@ def walls_area():
     a.fill(-28, 6, 3, 28, 6, 22, 'barrier')
     for i, (block, label, hp, deep) in enumerate(lanes):
         x = first + 7 * i + 3
-        a.fill(x - 2, 0, 3, x + 2, 5, 3, 'barrier')
+        a.fill(x - 2, 0, 3, x + 3, 5, 3, 'barrier')
         a.lure(x, 0, 5)
-        a.fill(x - 2, 0, 8, x + 2, 5, 8 + deep - 1, block)
+        a.fill(x - 2, 0, 8, x + 3, 5, 8 + deep - 1, block)   # the whole 6 wide lane
         a.put(x - 2, -1, 6, 'sea_lantern')
         a.put(x - 2, -1, 15, 'sea_lantern')
         a.sign(x - 2, 0, 1, [label, '%d HP' % hp])

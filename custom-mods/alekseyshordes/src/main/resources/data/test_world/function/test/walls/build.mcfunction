@@ -18,10 +18,10 @@ fill ~21 ~ ~3 ~21 ~5 ~22 bedrock
 fill ~28 ~ ~3 ~28 ~5 ~22 bedrock
 fill ~-28 ~ ~22 ~28 ~5 ~22 bedrock
 fill ~-28 ~6 ~3 ~28 ~6 ~22 barrier
-fill ~-27 ~ ~3 ~-23 ~5 ~3 barrier
+fill ~-27 ~ ~3 ~-22 ~5 ~3 barrier
 setblock ~-25 ~ ~5 alekseyshordes:refractory_r1
 hordetest lure ~-25 ~ ~5
-fill ~-27 ~ ~8 ~-23 ~5 ~8 oak_log
+fill ~-27 ~ ~8 ~-22 ~5 ~8 oak_log
 setblock ~-27 ~-1 ~6 sea_lantern
 setblock ~-27 ~-1 ~15 sea_lantern
 setblock ~-27 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Oak log"}','{"text": "300 HP"}','{"text": ""}','{"text": ""}']}}
@@ -29,10 +29,10 @@ setblock ~-26 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"tex
 setblock ~-25 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/w5_0"}}','{"text": "5 walkers", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-24 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/b_0"}}','{"text": "1 brute", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-23 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/j_0"}}','{"text": "Juggernaut", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-fill ~-20 ~ ~3 ~-16 ~5 ~3 barrier
+fill ~-20 ~ ~3 ~-15 ~5 ~3 barrier
 setblock ~-18 ~ ~5 alekseyshordes:refractory_r1
 hordetest lure ~-18 ~ ~5
-fill ~-20 ~ ~8 ~-16 ~5 ~8 cobblestone
+fill ~-20 ~ ~8 ~-15 ~5 ~8 cobblestone
 setblock ~-20 ~-1 ~6 sea_lantern
 setblock ~-20 ~-1 ~15 sea_lantern
 setblock ~-20 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cobblestone"}','{"text": "400 HP"}','{"text": ""}','{"text": ""}']}}
@@ -40,10 +40,10 @@ setblock ~-19 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"tex
 setblock ~-18 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/w5_1"}}','{"text": "5 walkers", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-17 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/b_1"}}','{"text": "1 brute", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-16 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/j_1"}}','{"text": "Juggernaut", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-fill ~-13 ~ ~3 ~-9 ~5 ~3 barrier
+fill ~-13 ~ ~3 ~-8 ~5 ~3 barrier
 setblock ~-11 ~ ~5 alekseyshordes:refractory_r1
 hordetest lure ~-11 ~ ~5
-fill ~-13 ~ ~8 ~-9 ~5 ~8 stone_bricks
+fill ~-13 ~ ~8 ~-8 ~5 ~8 stone_bricks
 setblock ~-13 ~-1 ~6 sea_lantern
 setblock ~-13 ~-1 ~15 sea_lantern
 setblock ~-13 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Stone brick"}','{"text": "800 HP"}','{"text": ""}','{"text": ""}']}}
@@ -51,10 +51,10 @@ setblock ~-12 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"tex
 setblock ~-11 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/w5_2"}}','{"text": "5 walkers", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-10 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/b_2"}}','{"text": "1 brute", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-9 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/j_2"}}','{"text": "Juggernaut", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-fill ~-6 ~ ~3 ~-2 ~5 ~3 barrier
+fill ~-6 ~ ~3 ~-1 ~5 ~3 barrier
 setblock ~-4 ~ ~5 alekseyshordes:refractory_r1
 hordetest lure ~-4 ~ ~5
-fill ~-6 ~ ~8 ~-2 ~5 ~8 deepslate_bricks
+fill ~-6 ~ ~8 ~-1 ~5 ~8 deepslate_bricks
 setblock ~-6 ~-1 ~6 sea_lantern
 setblock ~-6 ~-1 ~15 sea_lantern
 setblock ~-6 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Deepslate"}','{"text": "1000 HP"}','{"text": ""}','{"text": ""}']}}
@@ -62,10 +62,10 @@ setblock ~-5 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text
 setblock ~-4 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/w5_3"}}','{"text": "5 walkers", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-3 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/b_3"}}','{"text": "1 brute", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-2 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/j_3"}}','{"text": "Juggernaut", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-fill ~1 ~ ~3 ~5 ~5 ~3 barrier
+fill ~1 ~ ~3 ~6 ~5 ~3 barrier
 setblock ~3 ~ ~5 alekseyshordes:refractory_r1
 hordetest lure ~3 ~ ~5
-fill ~1 ~ ~8 ~5 ~5 ~8 gray_concrete
+fill ~1 ~ ~8 ~6 ~5 ~8 gray_concrete
 setblock ~1 ~-1 ~6 sea_lantern
 setblock ~1 ~-1 ~15 sea_lantern
 setblock ~1 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Concrete"}','{"text": "1600 HP"}','{"text": ""}','{"text": ""}']}}
@@ -73,10 +73,10 @@ setblock ~2 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text"
 setblock ~3 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/w5_4"}}','{"text": "5 walkers", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~4 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/b_4"}}','{"text": "1 brute", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~5 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/j_4"}}','{"text": "Juggernaut", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-fill ~8 ~ ~3 ~12 ~5 ~3 barrier
+fill ~8 ~ ~3 ~13 ~5 ~3 barrier
 setblock ~10 ~ ~5 alekseyshordes:refractory_r1
 hordetest lure ~10 ~ ~5
-fill ~8 ~ ~8 ~12 ~5 ~8 immersiveengineering:sheetmetal_iron
+fill ~8 ~ ~8 ~13 ~5 ~8 immersiveengineering:sheetmetal_iron
 setblock ~8 ~-1 ~6 sea_lantern
 setblock ~8 ~-1 ~15 sea_lantern
 setblock ~8 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Iron sheet"}','{"text": "2400 HP"}','{"text": ""}','{"text": ""}']}}
@@ -84,10 +84,10 @@ setblock ~9 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text"
 setblock ~10 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/w5_5"}}','{"text": "5 walkers", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~11 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/b_5"}}','{"text": "1 brute", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~12 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/j_5"}}','{"text": "Juggernaut", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-fill ~15 ~ ~3 ~19 ~5 ~3 barrier
+fill ~15 ~ ~3 ~20 ~5 ~3 barrier
 setblock ~17 ~ ~5 alekseyshordes:refractory_r1
 hordetest lure ~17 ~ ~5
-fill ~15 ~ ~8 ~19 ~5 ~8 immersiveengineering:sheetmetal_steel
+fill ~15 ~ ~8 ~20 ~5 ~8 immersiveengineering:sheetmetal_steel
 setblock ~15 ~-1 ~6 sea_lantern
 setblock ~15 ~-1 ~15 sea_lantern
 setblock ~15 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Steel sheet"}','{"text": "3600 HP"}','{"text": ""}','{"text": ""}']}}
@@ -95,10 +95,10 @@ setblock ~16 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text
 setblock ~17 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/w5_6"}}','{"text": "5 walkers", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~18 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/b_6"}}','{"text": "1 brute", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~19 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Send", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_walls,limit=1,sort=nearest] align xyz run function test_world:test/walls/j_6"}}','{"text": "Juggernaut", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-fill ~22 ~ ~3 ~26 ~5 ~3 barrier
+fill ~22 ~ ~3 ~27 ~5 ~3 barrier
 setblock ~24 ~ ~5 alekseyshordes:refractory_r1
 hordetest lure ~24 ~ ~5
-fill ~22 ~ ~8 ~26 ~5 ~9 immersiveengineering:sheetmetal_steel
+fill ~22 ~ ~8 ~27 ~5 ~9 immersiveengineering:sheetmetal_steel
 setblock ~22 ~-1 ~6 sea_lantern
 setblock ~22 ~-1 ~15 sea_lantern
 setblock ~22 ~ ~1 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Steel x2"}','{"text": "7200 HP"}','{"text": ""}','{"text": ""}']}}
