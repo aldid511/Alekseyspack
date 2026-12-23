@@ -1,0 +1,5 @@
+__pycache__/
+.venv/
+**/output/*
+!**/output/.gitkeep
+mod_blocks.json
