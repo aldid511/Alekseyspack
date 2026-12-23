@@ -21,6 +21,8 @@ Rules for the code:
 - One building per file, with exactly one function `def <name>(cond='looted', seed=1)` that returns `finish(...)`. Helper code goes inside that function.
 - Start with `from ruin import *` and import nothing else.
 - Use only the functions in the reference, with exactly these arguments. Do not invent any.
+- Outdoor places are welcome too: gardens, parks, backyards, pools, dog parks. Each one still needs one small walled and roofed building made with `shell`, such as a shed, greenhouse or changing room, at least 10 x 6 blocks, listed in `rooms` and passed to `finish`. Without it the build fails. For these lots, use `'grass_block'` for the ground, and the building may be smaller than the size in the reference.
+- Do not design streets, crossings or whole neighborhoods. Those are laid out by another program. If I ask for a neighborhood, suggest a list of single lots for it and ask which one to start with.
 - Before you answer, check your code against "Usual mistakes" and "Sizes" in the reference.
 
 ===== REFERENCE =====

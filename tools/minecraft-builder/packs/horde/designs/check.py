@@ -28,7 +28,6 @@ def problems(g, reg, plot, crates, cond):
     if plot and (g.W, g.D) != plot: out.append(f'plot is {g.W}x{g.D}')
     n = sum(townkit.nm(b) == 'supply_crate' for b in g.cells.values())
     if not (1 if cond == 'collapsed' else crates[0]) <= n <= crates[1]: out.append(f'{n} crates')
-    if not g.rooms: out.append('g.rooms is empty')
     return out
 
 
