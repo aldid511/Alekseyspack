@@ -259,5 +259,13 @@
   "description.agricraft.alekseyshordes.opiate_poppy": "Bred from medicinal poppy and tobacco. Makes combat stims.",
   "plant.agricraft.alekseyshordes.cured_tobacco": "Cured-Leaf Tobacco",
   "seed.agricraft.alekseyshordes.cured_tobacco": "Cured-Leaf Tobacco Seeds",
-  "description.agricraft.alekseyshordes.cured_tobacco": "Bred from tobacco and wheat. Makes packaged cigarettes."
+  "description.agricraft.alekseyshordes.cured_tobacco": "Bred from tobacco and wheat. Makes packaged cigarettes.",
+  "attachment.alekseyshordes.horde_bayonet_rusted.name": "§7Rusted Bayonet",
+  "attachment.alekseyshordes.horde_bayonet_rusted.tooltip": "Rank 1 of 4. 7 melee damage (V). Found in supply crates only.",
+  "attachment.alekseyshordes.horde_bayonet_surplus.name": "§aSurplus Bayonet",
+  "attachment.alekseyshordes.horde_bayonet_surplus.tooltip": "Rank 2 of 4. 10 melee damage (V). Found in supply crates only.",
+  "attachment.alekseyshordes.horde_bayonet_tempered.name": "§9Tempered Bayonet",
+  "attachment.alekseyshordes.horde_bayonet_tempered.tooltip": "Rank 3 of 4. 14 melee damage (V). Found in supply crates only.",
+  "attachment.alekseyshordes.horde_bayonet_warden.name": "§6Warden's Bayonet",
+  "attachment.alekseyshordes.horde_bayonet_warden.tooltip": "Rank 4 of 4. 22 melee damage (V). Found in supply crates only."
 }

@@ -1,0 +1,13 @@
+{
+  "weight": 0.34,
+  "ads": {
+    "addend": 0.03
+  },
+  "melee": {
+    "distance": 2.5,
+    "range_angle": 60,
+    "damage": 22,
+    "knockback": 0.8,
+    "prep": 0.1
+  }
+}

@@ -53,8 +53,8 @@ public final class BreachPathfinder {
         return 1f + 0.6f * ((h & 0xffff) / 65535f);
     }
 
-    /** Flat break cost of a cell on horde night. A 2-high wall costs about 12, so a zombie walks up to ~12 steps to use a hole that already exists (a breach in the next wall) rather than break its own spot. */
-    private static final float FLAT_BREAK = 6f;
+    /** Flat break cost of a cell on horde night. A 2-high wall costs about 5 steps (2 cells, times taste), so a zombie walks only about 5 extra steps to use a hole that already exists rather than break its own spot. */
+    private static final float FLAT_BREAK = 2.5f;
 
     /** Break cost of a cell for the current search: the real one, or a flat one with taste on horde night. */
     private static float bc(ServerLevel level, BlockPos p) {

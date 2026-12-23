@@ -208,7 +208,7 @@ metafile = true
 
 [[files]]
 file = "mods/aleksey-s-hordes.pw.toml"
-hash = "5f27b8f94659107eb319d67c2f289a1d23c07297d50ca2283b8cf6baf18d5b1a"
+hash = "62346da5d919770602076c3f982d600587bc43ae7ae3d196b101af39709627d2"
 metafile = true
 
 [[files]]
@@ -969,8 +969,40 @@ hash = "b1022ab932f8f0ea0cf78d9f312e95b85a4f96f59ca430e63f9a435e512d1186"
 preserve = true
 
 [[files]]
+file = "tacz/aa_horde_gunpack/assets/tacz/display/attachments/horde_bayonet_rusted_display.json"
+hash = "c8fd3a2d6432b9b9e0f125138ba6b88429cd2242bfbfa09b07bbc0a050dea079"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/assets/tacz/display/attachments/horde_bayonet_surplus_display.json"
+hash = "c8fd3a2d6432b9b9e0f125138ba6b88429cd2242bfbfa09b07bbc0a050dea079"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/assets/tacz/display/attachments/horde_bayonet_tempered_display.json"
+hash = "4ab6710589b4d47e9d73b321d2befd96efe105cb812e034a8b857443fee9a987"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/assets/tacz/display/attachments/horde_bayonet_warden_display.json"
+hash = "4ab6710589b4d47e9d73b321d2befd96efe105cb812e034a8b857443fee9a987"
+
+[[files]]
 file = "tacz/aa_horde_gunpack/data/tacz/data/attachments/ammo_mod_fmj_data.json"
 hash = "7410a2ddd16121fdc89f53b5b45e9d0998db164527c6636963461d4b68c51c74"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/data/attachments/horde_bayonet_rusted_data.json"
+hash = "c6a23ebe9a68af6edb576a61da66776e178a74e7b6788cd39075838013c07fe9"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/data/attachments/horde_bayonet_surplus_data.json"
+hash = "24286ba05a583bb850791d5ed12e6a8d0155e5d4b8fb1c647ff994b36bd47cf7"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/data/attachments/horde_bayonet_tempered_data.json"
+hash = "7fb05fdbc8fe16dc5132eb5edb4bff62e1a9d6b5d3337ea35ca2e0a70442f46a"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/data/attachments/horde_bayonet_warden_data.json"
+hash = "c79d23b0c083f9d746156c1ff531511a7cb5e00e65f9dafd563fc2951c33749f"
 
 [[files]]
 file = "tacz/aa_horde_gunpack/data/tacz/data/guns/aa12_data.json"
@@ -1251,6 +1283,38 @@ hash = "7c7d1f75b3b0436f5087f9a0320cc383dfb8ad25ee1dfa78e17d69d5dd1b8134"
 [[files]]
 file = "tacz/aa_horde_gunpack/data/tacz/data/guns/vector45_data.json"
 hash = "01a3e207e98ba450158c7a32833031c30d47f9290f121c88cf733d476b4642af"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/index/attachments/horde_bayonet_rusted.json"
+hash = "1dce3a4165a67d5af1a1acfbf4bbec848ace525a87778d35d3dcf60910f3bde2"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/index/attachments/horde_bayonet_surplus.json"
+hash = "45820e8d6e1e58824adcd32a73c8cf4444e048f5e3635f3119b1f1cd48bad503"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/index/attachments/horde_bayonet_tempered.json"
+hash = "1390b5c0357a564370c90b22ea36c15ceddf69610ff92d3aa56cedadb3b06cd7"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/index/attachments/horde_bayonet_warden.json"
+hash = "ccf816fb1a20ff6023f70809eb56293ea0bf24219c35f5e86649ddcc318bf5ef"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/tacz_tags/attachments/allow_attachments/m1897.json"
+hash = "cd11b00a49ce83120ac94698e1658e2df6082715a4eaf5a8ca0e4868b659d214"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/tacz_tags/attachments/allow_attachments/m870.json"
+hash = "57395370909f6f1210a516c10ace675a4be89124ba808b8ba53fcacf17cc299b"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/tacz_tags/attachments/bayonet_ak.json"
+hash = "bcc209e8946cd8841021d59b2db551f9c1f3702f6ac15185038f9c8aee9960d5"
+
+[[files]]
+file = "tacz/aa_horde_gunpack/data/tacz/tacz_tags/attachments/bayonet_ar.json"
+hash = "e40197d723b02d39e0f31f93ea648a02c3ed2404fc6505edd9c8e1127ed996ac"
 
 [[files]]
 file = "tacz/aa_horde_gunpack/gunpack.meta.json"
