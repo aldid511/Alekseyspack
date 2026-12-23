@@ -10,6 +10,7 @@
   "block.alekseyshordes.refractory_r7": "Refractory VII",
   "tooltip.alekseyshordes.health": "Health: %s / %s",
   "tooltip.alekseyshordes.tier": "Tier %s refractory",
+  "message.alekseyshordes.gunfire_herd": "The shooting has drawn a herd.",
   "message.alekseyshordes.status": "%s: %s / %s health",
   "message.alekseyshordes.already_placed": "You already have a %s",
   "message.alekseyshordes.destroyed": "Your %s was destroyed! %s defense blocks left.",

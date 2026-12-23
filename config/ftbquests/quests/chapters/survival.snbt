@@ -235,6 +235,15 @@
 					}
 					count: 4
 				}
+				{
+					id: "2EFF67CC44D9860E"
+					type: "item"
+					item: {
+						count: 1
+						id: "alekseyshordes:yarrow_seeds"
+					}
+					count: 2
+				}
 			]
 		}
 		{
