@@ -161,8 +161,20 @@ class Grid:
         return top
 
     # ---- openings
+    def ledge(self, block, side, half):
+        """A sill or lintel given by name: stairs and slabs get the right shape, full blocks stay as they are."""
+        if not isinstance(block, str): return block
+        name = block.split(':')[-1]
+        if name.endswith('_stairs') or name in ('oak', 'spruce', 'birch', 'dark_oak', 'brick', 'stone_brick', 'deepslate_brick', 'deepslate_tile', 'quartz_block'):
+            name = name if name.endswith('_stairs') else name.replace('_block', '') + '_stairs'
+            return B(name, facing=opp(side), half=half, shape='straight')
+        if name.endswith('_slab'): return B(name, type=half)
+        if name.endswith('_trapdoor'): return B(name, facing=side, half=half, open=False)
+        return B(name)
+
     def door(self, x, y, z, f, mat='oak', hinge='left', open=False):
         """f = the way you walk when you go in."""
+        mat = mat.removesuffix('_door')
         for h, yy in (('lower', y), ('upper', y + 1)):
             self.set(x, yy, z, B(mat + '_door', facing=f, half=h, hinge=hinge, open=open, powered=False), 'door')
 
@@ -171,6 +183,7 @@ class Grid:
         state: ok, broken, boarded, bars."""
         dx, dz = (1, 0) if side in ('north', 'south') else (0, 1)
         ox, oz = DIRS[side]
+        if shutters: shutters = shutters.removesuffix('_trapdoor')
         for i in range(w):
             for j in range(h):
                 p = (x + dx * i, y + j, z + dz * i)
@@ -184,10 +197,10 @@ class Grid:
                 self.set(*p, b, role)
             if sill:
                 q = (x + dx * i + ox, y - 1, z + dz * i + oz)
-                if self.empty(*q): self.set(*q, sill if isinstance(sill, tuple) else B(sill, facing=opp(side), half='top', shape='straight'), 'trim')
+                if self.empty(*q): self.set(*q, self.ledge(sill, side, 'top'), 'trim')
             if head:
                 q = (x + dx * i + ox, y + h, z + dz * i + oz)
-                if self.empty(*q): self.set(*q, head, 'trim')
+                if self.empty(*q): self.set(*q, self.ledge(head, side, 'bottom'), 'trim')
         if shutters:
             for i in (-1, w):
                 for j in range(h):
@@ -204,6 +217,7 @@ class Grid:
         self.set(x, y, z, b, 'furn', nbt)
 
     def seat(self, x, y, z, f, mat='oak'):
+        mat = mat.removesuffix('_stairs').removesuffix('_slab').removesuffix('_planks')
         self.furn(x, y, z, B(mat + '_stairs', facing=opp(f), half='bottom', shape='straight'))
 
     def sofa(self, x, y, z, f, n=3, mat='andesite', arms='spruce'):
