@@ -1,6 +1,7 @@
 package dev.aleksey.hordes.client;
 
 import dev.aleksey.hordes.AlekseysHordes;
+import dev.aleksey.hordes.WorldConfig;
 import dev.aleksey.hordes.hud.HudState;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -11,7 +12,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
-/** Stress bar (bottom left) and a small camera sway from 60 stress up. */
+/** Stress bar (bottom left) and a small camera sway at high stress (WorldConfig, [stress_meter]). */
 public final class StressOverlay {
     private StressOverlay() {}
 
@@ -28,9 +29,10 @@ public final class StressOverlay {
         @SubscribeEvent
         public static void sway(ViewportEvent.ComputeCameraAngles event) {
             int s = HudState.stress();
-            if (s < 60) return;
+            int from = WorldConfig.STRESS_SWAY_FROM.get();
+            if (s < from) return;
             double t = System.currentTimeMillis() / 700.0;
-            float amp = (s - 55) / 45f * 0.6f;
+            float amp = (s - from + 5) / (105f - from) * WorldConfig.STRESS_SWAY.get().floatValue();
             event.setYaw(event.getYaw() + (float) Math.sin(t) * amp);
             event.setPitch(event.getPitch() + (float) Math.cos(t * 1.3) * amp * 0.6f);
         }

@@ -73,33 +73,33 @@ public final class Kits {
                     "EXTENDED_MAG=sniper_extended_mag_3") : gun("m107", "SEMI", 10, "SCOPE=scope_standard_8x"), 1});
             l.add(new Object[] {ammo("50bmg"), spare(tier) * (tier >= 5 ? 20 : 10)});
         }
-        // Medical (Triage)
+        // Medical: what a player should be able to make at this tier (med.HordeMed)
         l.add(new Object[] {"triage:bandage", 4 * tier});
         l.add(new Object[] {"triage:painkillers", 2 * tier});
         l.add(new Object[] {"triage:splint", Math.max(2, tier + 1)});
         l.add(new Object[] {"triage:antiseptic", tier + 1});
+        l.add(new Object[] {tier >= 2 ? "alekseyshordes:wound_gel" : "alekseyshordes:herbal_salve", 2 + tier});
+        l.add(new Object[] {tier >= 2 ? "triage:antibiotics" : "alekseyshordes:herbal_antibiotics", tier});
         if (tier >= 2) {
             l.add(new Object[] {"triage:tourniquet", tier});
-            l.add(new Object[] {"triage:antibiotics", 2 * tier});
+            l.add(new Object[] {"alekseyshordes:sterile_gauze", 2 * tier});
             l.add(new Object[] {"triage:medkit", tier - 1});
         }
         if (tier >= 3) {
             l.add(new Object[] {"triage:morphine", tier - 1});
-            l.add(new Object[] {"triage:epinephrine", tier - 1});
-            l.add(new Object[] {"triage:burn_salve", tier});
+            l.add(new Object[] {"triage:surgical_kit", tier - 2});
+            l.add(new Object[] {"alekseyshordes:plaster_cast", 2});
         }
         if (tier >= 4) {
-            l.add(new Object[] {"triage:decompression_needle", 2});
             l.add(new Object[] {"triage:saline", 2});
-            l.add(new Object[] {"triage:naloxone", 1});
-            l.add(new Object[] {"triage:anaesthetic", 2});
-            l.add(new Object[] {"triage:surgical_kit", 1});
+            l.add(new Object[] {"alekseyshordes:hemostatic_dressing", tier - 1});
+            l.add(new Object[] {"alekseyshordes:antiviral_injector", 1});
+            l.add(new Object[] {"alekseyshordes:bone_knit_serum", tier - 2});
         }
         if (tier >= 5) {
-            l.add(new Object[] {"triage:blood_bag_filled", 2});
+            l.add(new Object[] {"alekseyshordes:combat_stim", 3});
             l.add(new Object[] {"alekseyshordes:panacea_injector", 3});
         }
-        l.add(new Object[] {"triage:water_flask", 2});
         // Food, utility, repair
         l.add(new Object[] {tier >= 3 ? "minecraft:golden_carrot" : "minecraft:cooked_beef", 64});
         l.add(new Object[] {"minecraft:cobblestone", 64 * Math.min(tier, 3)});
@@ -108,11 +108,6 @@ public final class Kits {
         return l;
     }
 
-    public static final String[] MEDS = {"bandage", "tourniquet", "splint", "medkit", "surgical_kit", "painkillers",
-            "antiseptic", "burn_salve", "antibiotics", "worming", "morphine", "epinephrine", "naloxone", "anaesthetic",
-            "saline", "blood_bag", "decompression_needle", "anticoagulant", "antipsychotic", "bracelet", "heat_pack",
-            "cooling_cloth", "rehydration_salts", "salts_flask", "water_flask", "thermometer", "stethoscope",
-            "triage_tag", "bandage_scissors", "forceps", "bone_saw"};
     public static final String[] GUNS = {"glock_17", "cz75", "m1911", "deagle", "m9a4", "uzi", "ump45", "p90",
             "hk_mp5a5", "hk_mp7a1", "vector45", "ak47", "ak74m", "m4a1", "hk416d", "scar_h", "scar_l", "aug", "g36k",
             "mk14", "m249", "rpk", "pkm", "m870", "spas_12", "aa12", "m107", "m95", "m700", "svd", "kar98", "rpg7"};

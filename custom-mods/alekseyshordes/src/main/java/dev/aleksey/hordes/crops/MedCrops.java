@@ -27,6 +27,13 @@ import net.neoforged.neoforge.registries.DeferredItem;
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class MedCrops {
     public static final List<String> IDS = List.of("cotton", "yarrow", "aloe", "garlic", "medicinal_poppy", "tobacco");
+    /**
+     * Bred strains: only the produce is an item here. They grow on AgriCraft crop sticks and are only got by
+     * cross-breeding (data/alekseyshordes/agricraft, written by scripts/gen-med-crops.py).
+     */
+    public static final List<String> STRAIN_IDS = List.of("long_staple_cotton", "surgical_cotton", "healing_yarrow",
+            "regenerative_aloe", "black_garlic", "antiseptic_garlic", "opiate_poppy", "cured_tobacco");
+    private static final List<DeferredItem<Item>> STRAINS = new java.util.ArrayList<>();
     private static final List<DeferredItem<Item>> SEEDS = new java.util.ArrayList<>();
     /** Chance (percent) that breaking tall grass or grass drops a seed. */
     private static final int SEED_CHANCE = 6;
@@ -44,9 +51,12 @@ public final class MedCrops {
                     () -> new MedCrop(BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT), seeds));
             SEEDS.add(seeds);
         }
+        for (String id : STRAIN_IDS) STRAINS.add(ModRegistry.ITEMS.registerSimpleItem(id, new Item.Properties()));
     }
 
     public static List<DeferredItem<Item>> seeds() { return SEEDS; }
+
+    public static List<DeferredItem<Item>> strains() { return STRAINS; }
 
     /** A wheat-like crop whose seed item is its own. */
     public static final class MedCrop extends CropBlock {

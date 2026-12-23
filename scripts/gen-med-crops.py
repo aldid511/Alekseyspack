@@ -57,14 +57,38 @@ for cid, leaf, prod in CROPS:
          "entries": [{"type": "minecraft:item", "name": f"alekseyshordes:{cid}", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]}]}]},
          D, "loot_table", "blocks", f"{cid}_crop.json")
 
-# hand-craft recipes into Triage meds (early game); tobacco feeds cigarettes
-def shapeless(name, ings, result, count=1):
-    dump({"type": "minecraft:crafting_shapeless", "category": "misc",
-          "ingredients": [{"item": i} for i in ings], "result": {"id": result, "count": count}}, D, "recipe", f"{name}.json")
+# Bred strains: child, parent, parent, the wild crop it looks like. Produce is an item; the plant only exists on AgriCraft
+# crop sticks (no seeds listed, so the only way to get one is cross-breeding).
+STRAINS = [("long_staple_cotton", "alekseyshordes:cotton", "minecraft:wheat", "cotton"),
+           ("surgical_cotton", "alekseyshordes:long_staple_cotton", "alekseyshordes:aloe", "cotton"),
+           ("healing_yarrow", "alekseyshordes:yarrow", "alekseyshordes:aloe", "yarrow"),
+           ("regenerative_aloe", "alekseyshordes:healing_yarrow", "minecraft:sweet_berries", "aloe"),
+           ("black_garlic", "alekseyshordes:garlic", "minecraft:sweet_berries", "garlic"),
+           ("antiseptic_garlic", "alekseyshordes:black_garlic", "alekseyshordes:aloe", "garlic"),
+           ("opiate_poppy", "alekseyshordes:medicinal_poppy", "alekseyshordes:tobacco", "medicinal_poppy"),
+           ("cured_tobacco", "alekseyshordes:tobacco", "minecraft:wheat", "tobacco")]
+TIER3 = {"surgical_cotton", "regenerative_aloe", "antiseptic_garlic", "opiate_poppy"}
 
-shapeless("bandage_from_cotton", ["alekseyshordes:cotton"] * 3, "triage:bandage")
-shapeless("antiseptic_from_garlic", ["alekseyshordes:garlic", "alekseyshordes:garlic", "minecraft:glass_bottle"], "triage:antiseptic")
-shapeless("painkillers_from_herbs", ["alekseyshordes:yarrow", "alekseyshordes:medicinal_poppy", "minecraft:paper"], "triage:painkillers", 2)
-shapeless("burn_salve_from_aloe", ["alekseyshordes:aloe", "alekseyshordes:aloe", "minecraft:bowl"], "triage:burn_salve")
-shapeless("cigarette", ["minecraft:paper", "alekseyshordes:tobacco"], "alekseyshordes:cigarette", 2)
-print("medicine crop assets written")
+
+def plant(cid, seeds, growth):
+    """AgriCraft plant with wheat's soil needs, so one farm suits every medicine crop."""
+    dump({"cloneable": True, "growth_bonus": 0.025, "growth_chance": growth, "harvest_stage": 4, "mods": [],
+          "products": [{"chance": 0.95, "item": f"alekseyshordes:{cid}", "max": 3, "min": 1, "required": True}],
+          "requirement": {"light_tolerance_factor": 0.5, "max_light": 16, "min_light": 10, "seasons": ["spring", "summer", "autumn"],
+                          "soil_acidity": {"type": "equal", "tolerance_factor": 0.2, "value": "slightly_acidic"},
+                          "soil_humidity": {"type": "equal", "tolerance_factor": 0.15, "value": "wet"},
+                          "soil_nutrients": {"type": "equal_or_higher", "tolerance_factor": 0.1, "value": "high"}},
+          "seeds": [{"grass_drop_chance": 0.0, "item": s, "override_planting": False, "seed_drop_bonus": 0.0, "seed_drop_chance": 1.0} for s in seeds],
+          "spread_chance": 0.1, "stages": [2, 4, 6, 8, 10, 12, 14, 16]}, D, "agricraft", "plants", f"{cid}.json")
+    for a in range(8):
+        dump({"parent": "agricraft:crop/crop_hash", "textures": {"crop": f"alekseyshordes:block/{cid}_s{MAP[a]}"}},
+             A, "models", "crop", f"{cid}_stage{a}.json")
+    dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"alekseyshordes:item/{cid}_seeds"}}, A, "models", "seed", f"{cid}.json")
+
+
+for cid, _, _ in CROPS: plant(cid, [f"alekseyshordes:{cid}_seeds"], 0.75)
+for cid, p1, p2, _ in STRAINS:
+    plant(cid, [], 0.5 if cid in TIER3 else 0.65)
+    dump({"chance": 0.25 if cid in TIER3 else 0.5, "child": f"alekseyshordes:{cid}", "parent1": p1, "parent2": p2}, D, "agricraft", "mutations", f"{cid}.json")
+    dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"alekseyshordes:item/{cid}"}}, A, "models", "item", f"{cid}.json")
+print("medicine crop assets written (recipes: scripts/gen-med-recipes.py; textures: scripts/gen-gritty-art.py)")

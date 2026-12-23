@@ -12,22 +12,22 @@
       "item": "triage:bandage"
     },
     {
-      "item": "triage:antiseptic"
+      "item": "triage:bandage"
     },
     {
-      "item": "triage:antiseptic"
+      "item": "alekseyshordes:herbal_salve"
     },
     {
-      "item": "triage:painkillers"
+      "item": "alekseyshordes:herbal_salve"
     },
     {
-      "item": "triage:painkillers"
+      "item": "alekseyshordes:herbal_antibiotics"
     },
     {
-      "item": "triage:burn_salve"
+      "item": "alekseyshordes:herbal_antibiotics"
     },
     {
-      "item": "triage:burn_salve"
+      "item": "alekseyshordes:herbal_antibiotics"
     }
   ],
   "result": {

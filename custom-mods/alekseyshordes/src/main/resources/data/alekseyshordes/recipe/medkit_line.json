@@ -1,0 +1,105 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "tag": "c:plates/steel"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "triage:medkit",
+      "count": 2
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:sterile_gauze"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:sterile_gauze"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:wound_gel"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "triage:painkillers"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "alekseyshordes:unfinished_med"
+  }
+}

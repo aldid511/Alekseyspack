@@ -1,0 +1,105 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "alekseyshordes:auto_injector"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "alekseyshordes:combat_stim",
+      "count": 1
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:opiate_poppy"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:regenerative_aloe"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:medical_alcohol"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "mekanism:alloy_reinforced"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "alekseyshordes:unfinished_med"
+  }
+}

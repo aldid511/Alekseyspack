@@ -26,7 +26,7 @@ import org.slf4j.Logger;
 /**
  * The "doing it" animation for timed Triage medicine: in third person the arm is held up working on
  * the body (brush pose); in first person the item is brought in toward the chest and worked back
- * and forth. Registered on Triage's items from outside, through NeoForge's client item extensions.
+ * and forth. Also used by the pack's own meds. Registered on Triage's items from outside, through NeoForge's client item extensions.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class MedicineAnimation {
@@ -64,7 +64,8 @@ public final class MedicineAnimation {
         List<Item> items = new ArrayList<>();
         for (Item item : BuiltInRegistries.ITEM) {
             var key = BuiltInRegistries.ITEM.getKey(item);
-            if (key.getNamespace().equals("triage") && item.getClass().getSimpleName().equals("MedicineItem")) {
+            if (item instanceof dev.aleksey.hordes.med.MedItem
+                    || key.getNamespace().equals("triage") && item.getClass().getSimpleName().equals("MedicineItem")) {
                 items.add(item);
             }
         }

@@ -1,0 +1,6 @@
+{
+  "chance": 0.5,
+  "child": "alekseyshordes:long_staple_cotton",
+  "parent1": "alekseyshordes:cotton",
+  "parent2": "minecraft:wheat"
+}

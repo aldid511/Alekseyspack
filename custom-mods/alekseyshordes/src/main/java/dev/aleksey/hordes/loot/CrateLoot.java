@@ -21,13 +21,19 @@ public final class CrateLoot {
     /** One pool entry: item spec for Kits.parse, the first H tier it can appear at, and its max stack count. */
     private record Entry(String spec, int minTier, int maxCount) {}
 
+    // Each med turns up one tier before players can comfortably make it, or at its own tier for the strong ones.
     private static final List<Entry> MEDICAL = List.of(
             new Entry("triage:bandage", 1, 4), new Entry("triage:painkillers", 1, 2),
-            new Entry("triage:antiseptic", 1, 2), new Entry("triage:tourniquet", 2, 1),
-            new Entry("triage:splint", 2, 1), new Entry("triage:water_flask", 2, 2),
-            new Entry("triage:medkit", 3, 1), new Entry("triage:antibiotics", 3, 2),
-            new Entry("triage:burn_salve", 3, 1), new Entry("triage:morphine", 4, 1),
-            new Entry("triage:epinephrine", 4, 1), new Entry("alekseyshordes:panacea_injector", 5, 1));
+            new Entry("triage:antiseptic", 1, 2), new Entry("triage:splint", 1, 2),
+            new Entry("alekseyshordes:herbal_salve", 1, 2), new Entry("alekseyshordes:herbal_antibiotics", 1, 1),
+            new Entry("alekseyshordes:cigarette", 1, 4), new Entry("triage:tourniquet", 2, 1),
+            new Entry("triage:medkit", 2, 1), new Entry("triage:antibiotics", 2, 1),
+            new Entry("alekseyshordes:sterile_gauze", 2, 3), new Entry("alekseyshordes:wound_gel", 2, 2),
+            new Entry("triage:morphine", 3, 1), new Entry("triage:saline", 3, 1),
+            new Entry("triage:surgical_kit", 3, 1), new Entry("alekseyshordes:plaster_cast", 3, 1),
+            new Entry("alekseyshordes:hemostatic_dressing", 4, 1), new Entry("alekseyshordes:bone_knit_serum", 4, 1),
+            new Entry("alekseyshordes:antiviral_injector", 4, 1), new Entry("alekseyshordes:combat_stim", 5, 1),
+            new Entry("alekseyshordes:panacea_injector", 5, 1));
 
     private static final List<Entry> FOOD = List.of(
             new Entry("minecraft:bread", 1, 8), new Entry("minecraft:apple", 1, 8),

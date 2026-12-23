@@ -14,7 +14,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 - **`breach/`:** Custom block HP (`BlockHealth`, `BlockDamage`), budgeted breach A* (`BreachPathfinder`, `RouteCache`), and `BreachGoal`.
 - **`sleep/` (`Sleepers`, `DenRoamGoal`, `DenCombat`):** Skyscraper den zombie lifecycle (`ASLEEP` → `WAKING` → `ROAMING` / `SHUFFLING` → `HUNTING` ↔ `DORMANT`, capped at 40 active mobs). `Sleepers.isInactive` keeps non-hunting den mobs out of `Swarm`; `Sleepers.spot` hands spotted players to `SwarmMob.ah$setSeen`, and `Swarm.loseTrack` calls `Sleepers.lostTrack` to return lost hunters to corner-lurking (`ROAMING`).
 - **`mob/` (`BlightedZombie` + `BlightedKind`: GeckoLib walker/runner/brute zombies with telegraphed attacks and den sleep-pose animations; `GravewardenEntity`, `CementPalletEntity`, `ArenaBounds`):** Animated GeckoLib skyscraper boss (weak-point TaCZ bullet hits, pallet throws, dust fog, charge, wall-unstuck smash, 40% HP rage scream that tags den mobs `den_alert`).
-- **`med/` (`TriageBridge`, `TimedMedicine`):** Reflection bridge to `com.claudemods.triage` (compiles and runs even without Triage on the compile classpath) + Tarkov-style timed medical animations.
+- **`med/` (`TriageBridge`, `TimedMedicine`):** Reflection bridge to `com.claudemods.triage` (compiles and runs even without Triage on the compile classpath) + Tarkov-style timed medical animations. `HordeMed` lists the pack's own meds, their tier and what each treats; `TriageBody` applies them. Recipes come from `scripts/gen-med-recipes.py`.
 - **`defense/` + `repair/` + `hud/` + `kit/`:** Home Block & Refractory tiers R1–R7, defense HUD panel, repair kits, and T1–T5 combat dev kits (`/hordekit`).
 
 ## 3. Generated Files — NEVER Edit by Hand
@@ -24,6 +24,8 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 | `saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt` | `tools/structures/den_skyscraper.py` | `python3 tools/structures/den_skyscraper.py` |
 | `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/{geo,animations,textures}/entity/{gravewarden,blighted_*}*` | `tools/mob-models/{mobs.js,lib.js,gen_anims.py,gen_blighted.py,export.js}` | See [`tools/mob-models/README.md`](tools/mob-models/README.md) |
 | `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/textures/block/*.png` | `scripts/gen-placeholder-textures.py` | `python3 scripts/gen-placeholder-textures.py` |
+| `custom-mods/alekseyshordes/.../recipe/*` for medicine, `kubejs/server_scripts/meds.js` | `scripts/gen-med-recipes.py` | `python3 scripts/gen-med-recipes.py` |
+| Medicine crop assets, `data/alekseyshordes/agricraft/**`; medicine and crate item art | `scripts/gen-med-crops.py`; `scripts/gen-gritty-art.py` | run the script |
 | `index.toml` & `pack.toml` `[index] hash` | `.packwizignore` + tracked pack files | `packwiz refresh` + `preserve.py` |
 
 ## 4. Multi-Agent Orchestration & `/swarm` Partitioning
@@ -42,7 +44,7 @@ When splitting tasks across parallel workers (`/swarm`, `/teamwork`, or backgrou
 ### Conflict-Free Versioning Rules
 1. **Always compile locally before committing/PRing:** Never push uncompiled Java changes. Run `(cd custom-mods/alekseyshordes && ./gradlew build)` locally.
 2. **Defer `packwiz refresh` and `mod_version` bumps to the final integration/verifier step:** Parallel workers touching `index.toml`, `pack.toml`, or `mod_version` will collide. Let `@verifier` (or the final commit before PR) run generators + `packwiz refresh` once.
-3. **Preserve test-world flags & Triage config propagation:** Whenever `defaultconfigs/triage-server.toml` changes, copy it into `saves/GravewardenCity/serverconfig/triage-server.toml` and `saves/HordeTest/serverconfig/triage-server.toml`. After `packwiz refresh`, enforce `preserve = true` on both test worlds:
+3. **Triage config and test-world flags:** `config/triage-server.toml` is the only copy. NeoForge reads server configs from `config/` for every world unless the world has its own file in `serverconfig/`, so never add one to `defaultconfigs/` or a shipped save. After `packwiz refresh`, enforce `preserve = true` on both test worlds:
    ```bash
    packwiz refresh
    python3 scripts/test-worlds/preserve.py index.toml "saves/HordeTest/"

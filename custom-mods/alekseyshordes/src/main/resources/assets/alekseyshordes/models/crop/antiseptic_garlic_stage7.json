@@ -1,0 +1,6 @@
+{
+  "parent": "agricraft:crop/crop_hash",
+  "textures": {
+    "crop": "alekseyshordes:block/antiseptic_garlic_s3"
+  }
+}
