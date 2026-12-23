@@ -291,7 +291,7 @@ def build(cells, entities=(), keep=lambda x, y, z: True, ground=None, margin=0, 
         gb = ('minecraft:grass_block', ())
         for x in range(min(xs) - margin, max(xs) + margin + 1):
             for z in range(min(zs) - margin, max(zs) + margin + 1):
-                if not (min(xs) <= x <= max(xs) and min(zs) <= z <= max(zs)) or not any((x, y, z) in cells for y in range(ground - 2, ground + 1)):
+                if not (min(xs) <= x <= max(xs) and min(zs) <= z <= max(zs)) or not any((x, y, z) in cells for y in range(ground - 6, ground + 1)):
                     if keep(x, ground, z):
                         cells[(x, ground, z)] = gb
                         if r.random() < 0.06 and (x, ground + 1, z) not in cells:

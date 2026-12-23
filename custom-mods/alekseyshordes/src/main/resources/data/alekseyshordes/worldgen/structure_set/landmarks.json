@@ -13,6 +13,10 @@
       "weight": 14
     },
     {
+      "structure": "alekseyshordes:landmark_diner",
+      "weight": 11
+    },
+    {
       "structure": "alekseyshordes:landmark_church",
       "weight": 10
     },
@@ -22,6 +26,14 @@
     },
     {
       "structure": "alekseyshordes:landmark_water_tower",
+      "weight": 9
+    },
+    {
+      "structure": "alekseyshordes:landmark_motel",
+      "weight": 9
+    },
+    {
+      "structure": "alekseyshordes:landmark_fire_station",
       "weight": 9
     }
   ],

@@ -1,0 +1,10 @@
+{
+  "type": "alekseyshordes:landmark",
+  "biomes": "#alekseyshordes:has_landmark_open",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "alekseyshordes:landmark/motel",
+  "radius": 26,
+  "max_slope": 7
+}

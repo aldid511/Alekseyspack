@@ -1,0 +1,16 @@
+{
+  "name": "alekseyshordes:landmark/motel",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "alekseyshordes:grounded",
+        "location": "alekseyshordes:landmark/motel",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "ground": 5
+      }
+    }
+  ]
+}

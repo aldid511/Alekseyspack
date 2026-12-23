@@ -58,7 +58,7 @@ def rot_block(b, k, mirror=False):
     if mirror:
         for key in ('hinge', 'shape', 'type'):
             if key in d:
-                d[key] = d[key].translate(str.maketrans('', '')) if False else (d[key].replace('left', '#').replace('right', 'left').replace('#', 'right'))
+                d[key] = d[key].replace('left', '#').replace('right', 'left').replace('#', 'right')
     if 'orientation' in d:
         a, c = d['orientation'].split('_'); d['orientation'] = f'{f(a)}_{f(c)}'
     return (b[0], tuple(sorted(d.items())))
@@ -264,7 +264,7 @@ class Kit:
                 if not is_air(self.get(*q)) or self.noise(*q, s) < cut or self.rng.random() > p: continue
                 if not self.sky(q[0], y, q[2]): continue
                 for h in range(self.rng.randint(1, length)):
-                    if y - h < 1 or not is_air(self.get(q[0], y - h, q[2])): break
+                    if y - h < 1 or not is_air(self.get(q[0], y - h, q[2])) or bid(self.get(x, y - h, z)) in skip: break
                     if h and not is_full(self.get(x, y - h, z)) and self.rng.random() < 0.4: break
                     self.set(q[0], y - h, q[2], B('vine', **{OPP[d]: 'true'}))
 

@@ -157,7 +157,7 @@ def army_truck(seed=1, cover=True, load=True, wreck=0.0):
     for x in range(-1, 2): g.set(x, 3, 11, B('polished_tuff_slab', type='bottom')); trap(g, x, 2, 13, 'south', 'iron')
     for x in (-2, 2): door_button(g, x, 2, 13, 'south', 'birch')
     if load:
-        g.barrel(-1, 3, 2); g.barrel(1, 3, 4); g.set(1, 3, 5, B('hay_block', axis='y')) if False else None
+        g.barrel(-1, 3, 2); g.barrel(1, 3, 4)
     if wreck:
         for (x, y, z), b in list(g.cells.items()):
             if y > 2 and g.rng.random() < wreck * 0.2: g.set(x, y, z, AIR)
@@ -336,7 +336,7 @@ def shelf(g, x, y, z, facing='south', full=0.5, n=3):
 
 def lamp_post(g, x, z, facing='south', h=6, y=1, broken=False):
     dx, dz = DIRS[facing]
-    for k in range(h): g.set(x, y + k, z, B('polished_deepslate_wall') if k == 0 else B('iron_bars') if False else B('andesite_wall'))
+    for k in range(h): g.set(x, y + k, z, B('polished_deepslate_wall') if k == 0 else B('andesite_wall'))
     if broken: return
     g.set(x, y + h, z, B('smooth_stone_slab', type='bottom')); g.set(x + dx, y + h, z + dz, B('smooth_stone_slab', type='bottom'))
     g.set(x + 2 * dx, y + h, z + 2 * dz, B('smooth_stone_slab', type='bottom')); g.set(x + 2 * dx, y + h - 1, z + 2 * dz, B('redstone_lamp', lit='false'))
@@ -364,7 +364,7 @@ def pallets(g, x, z, n=1, y=1, mats=None, h=2):
         m = g.pick(mats or [B('white_wool'), B('light_gray_wool'), B('barrel', facing='up', open='false'), B('green_terracotta')])
         for a in (0, 1):
             for c in (0, 1):
-                g.slab(x + i * 3 + a, y, z + c, 'spruce', 'bottom') if False else g.set(x + i * 3 + a, y, z + c, B('spruce_trapdoor', half='bottom', facing='north', open='false', powered='false', waterlogged='false')) if g.rng.random() < .12 else g.set(x + i * 3 + a, y, z + c, m)
+                g.set(x + i * 3 + a, y, z + c, B('spruce_trapdoor', half='bottom', facing='north', open='false', powered='false', waterlogged='false')) if g.rng.random() < .12 else g.set(x + i * 3 + a, y, z + c, m)
                 if h > 1 and g.rng.random() < .6: g.set(x + i * 3 + a, y + 1, z + c, m)
 
 
@@ -439,7 +439,7 @@ def desk(g, x, y, z, facing='south', wood='spruce', pc=True):
     dx, dz = DIRS[facing]; sx, sz = abs(dz), abs(dx)
     for i in (0, 1): g.set(x + sx * i, y, z + sz * i, B(wood + '_slab', type='top'))
     if g.rng.random() < .8: g.stair(x + dx, y, z + dz, 'dark_oak', facing)
-    if pc and g.rng.random() < .7: g.set(x + sx, y + 1, z + sz, B('heavy_weighted_pressure_plate', power='0')) if False else g.set(x + sx, y + 1, z + sz, B('iron_trapdoor', facing=facing, half='bottom', open='true', powered='false', waterlogged='false'))
+    if pc and g.rng.random() < .7: g.set(x + sx, y + 1, z + sz, B('iron_trapdoor', facing=facing, half='bottom', open='true', powered='false', waterlogged='false'))
 
 
 def cop_car(seed=1, wreck=.2):
@@ -475,3 +475,115 @@ def tractor(seed=1, color='green'):
 
 def fir(g, x, z, h=8, y=1):
     g.tree(x, y, z, h, 'spruce_leaves', 'spruce_log')
+
+
+def blackhawk(seed=1, wreck=0.0):
+    """Parked army helicopter: 5 wide, 26 long with the tail, nose to the south."""
+    g = Kit('heli', seed); OL = [B('green_terracotta')] * 6 + [B('gray_terracotta')]
+    for z in range(-8, 8):
+        for x in range(-2, 3):
+            for y in range(2, 6):
+                if abs(x) == 2 and y == 5 or z == 7 and (abs(x) == 2 or y > 3) or z == 6 and y == 5: continue
+                skin = abs(x) == 2 or y in (2, 5) or z in (-8, 6, 7)
+                g.set(x, y, z, g.pick(OL) if skin else AIR)
+        if z < 6:
+            for x in (-2, 2): g.slab(x, 5, z, 'polished_tuff')
+    for x in (-2, 2):
+        for z in (-2, -1, 0, 1):
+            for y in (3, 4): g.set(x, y, z, AIR)
+        g.set(x, 4, 4, B('gray_stained_glass')); g.set(x, 4, 3, B('gray_stained_glass')); g.set(x, 1, 3, B('black_concrete')); g.set(x, 1, -5, B('polished_blackstone_wall'))
+    for x in (-1, 0, 1): g.set(x, 4, 6, B('gray_stained_glass')); g.set(x, 5, 5, B('gray_stained_glass')); g.slab(x, 6, 3, 'polished_tuff')
+    for x in (-1, 0, 1):
+        for z in range(-6, 3): g.set(x, 6, z, g.pick(OL) if x == 0 or z in (-5, -4, 0, 1) else B('polished_tuff_slab', type='bottom'))
+    for z in range(-18, -8):
+        g.set(0, 4, z, g.pick(OL)); g.set(0, 5, z, g.pick(OL) if z > -14 else B('polished_tuff_slab', type='bottom'))
+    for y in range(4, 9): g.set(0, y, -18, g.pick(OL)); g.set(0, y, -17, g.pick(OL)) if y < 7 else None
+    for i in (-2, -1, 1, 2): g.set(1, 7 + i, -18, B('iron_bars')); g.set(1, 7, -18 + i, B('iron_bars'))
+    g.set(1, 7, -18, B('polished_deepslate')); g.set(0, 1, -14, B('polished_blackstone_wall')); g.set(0, 2, -14, B('polished_blackstone_wall')); g.set(0, 3, -14, B('polished_blackstone_wall'))
+    for x in (-1, 0, 1): g.slab(x, 4, -15, 'polished_tuff')
+    g.set(0, 7, -1, B('polished_deepslate')); g.set(0, 8, -1, B('polished_deepslate'))
+    for a in range(1, 10):
+        for p in ((a, -1), (-a, -1), (0, -1 + a), (0, -1 - a)):
+            if not (wreck and p[0] > 4): g.set(p[0], 8 if a < 7 else 7, p[1], B('polished_deepslate_slab', type='top' if a >= 7 else 'bottom'))
+    return g
+
+
+def quonset(g, x, z, r, L, mat, floor, axis='z', ribs=5, end=True, door=2, y=0):
+    """Half-round hut, r blocks from the middle to the wall, L long. x, z is the middle of the south (or east) doorway."""
+    import math
+    h = Kit('hut', 1); h.rng = g.rng; h.noise = g.noise
+    for c in range(-L + 1, 1):
+        for a in range(-r, r + 1):
+            h.set(a, 0, c, h.pick(floor))
+            for b in range(1, r + 2):
+                d = math.hypot(a, b - .5)
+                if d <= r + .4:
+                    skin = d > r - .75
+                    wall = end and c in (0, -L + 1)
+                    if skin or wall: h.set(a, b, c, h.pick(mat) if not (c % ribs == 0 and skin and not wall) else B('smooth_stone'))
+                    else: h.set(a, b, c, AIR)
+    for a in range(-door + 1, door):
+        for b in range(1, max(3, door + 1) + 1): h.set(a, b, 0, AIR)
+    g.paste(h, x, y, z, {'z': 0, 'x': 3, '-z': 2, '-x': 1}[axis])
+
+
+def coil(g, pts, y=1):
+    """Loose razor wire on the ground."""
+    for x, z in pts:
+        if g.rng.random() < .85: g.set(x, y, z, B('iron_bars'))
+
+
+def fire_engine(seed=1, raised=False, wreck=.1):
+    """5 wide, 13 long, front to the south. raised puts the ladder up at an angle."""
+    g = Kit('engine', seed); R, W, K, S = B('red_concrete'), B('white_concrete'), B('black_concrete'), B('light_gray_concrete')
+    n = 13
+    g.fill(-2, 1, 0, 2, 1, n - 1, B('polished_blackstone')); g.fill(-2, 2, 0, 2, 3, n - 1, R)
+    for z in (1, 2, 9, 10):
+        for x in (-2, 2): g.set(x, 1, z, K)
+    for z in range(n):
+        for x in (-2, 2):
+            if z not in (1, 2, 9, 10): g.set(x, 1, z, R)
+            g.set(x, 2, z, W if z < 8 else R)
+    for z in range(1, 7, 2):                                   # shutters along the sides
+        for x in (-2, 2): g.set(x, 3, z, S); g.set(x, 3, z + 1, S)
+    g.fill(-1, 2, 8, 1, 4, 11, AIR); g.fill(-2, 4, 8, 2, 4, 12, R)
+    for x in (-2, 2):
+        for z in (8, 9, 11): g.set(x, 3, z, B('gray_stained_glass') if g.rng.random() > wreck else AIR)
+    for x in range(-2, 3): g.set(x, 3, 12, B('gray_stained_glass') if g.rng.random() > wreck else AIR); g.set(x, 1, 12, W if x % 2 else S); g.set(x, 4, 12, B('mangrove_slab', type='bottom'))
+    g.stair(-1, 2, 11, 'polished_blackstone', 'south'); g.stair(1, 2, 11, 'polished_blackstone', 'south')
+    for x in (-1, 1): g.set(x, 5, 10, B('red_stained_glass')); g.set(x, 5, 9, B('blue_stained_glass'))
+    for z in range(0, 8): g.set(0, 4, z, B('polished_andesite_slab', type='bottom'))
+    if raised:
+        g.fill(-1, 4, 0, 1, 4, 2, S)
+        for i in range(18):
+            y, z = 5 + i * 3 // 4, 1 + i
+            for x in (-1, 1): g.set(x, y, z, S); g.set(x, y + 1, z, B('iron_bars'))
+            g.set(0, y, z, B('iron_bars') if i % 2 else S)
+        g.fill(-1, y, z + 1, 1, y, z + 2, B('smooth_stone')); g.walls(-1, y + 1, z + 1, 1, y + 1, z + 3, B('iron_bars')); g.set(0, y + 1, z + 2, AIR); g.fill(-1, y, z + 3, 1, y, z + 3, B('smooth_stone'))
+    else:
+        for z in range(0, 13):
+            for x in (-1, 1): g.set(x, 5, z, S) if z < 8 or z % 2 else g.set(x, 5, z, B('light_gray_concrete'))
+            if z % 2: g.set(0, 5, z, B('iron_bars'))
+    return g
+
+
+def ambulance(seed=1, wreck=.2):
+    """5 wide, 9 long, front to the south, back doors open."""
+    g = Kit('ambulance', seed); W, R, K = B('white_concrete'), B('red_concrete'), B('black_concrete')
+    g.fill(-1, 1, 0, 1, 1, 8, B('smooth_stone'))
+    for z in range(9):
+        for x in (-2, 2): g.set(x, 1, z, K if z in (1, 7) else W)
+    for z in range(6):
+        for x in (-2, 2): g.set(x, 2, z, R if z % 5 else W); g.set(x, 3, z, W)
+        for x in range(-2, 3): g.set(x, 4, z, W)
+    for x in (-1, 0, 1): g.set(x, 2, 5, W); g.set(x, 3, 5, W)
+    for x in (-2, 2): g.set(x, 2, 6, W); g.set(x, 3, 6, B('gray_stained_glass') if g.rng.random() > wreck else AIR); g.set(x, 2, 7, W)
+    for x in range(-2, 3): g.set(x, 4, 6, B('smooth_quartz_slab', type='bottom')); g.set(x, 3, 7, B('gray_stained_glass') if g.rng.random() > wreck else AIR); g.set(x, 2, 8, B('smooth_quartz_slab', type='bottom')); g.set(x, 1, 8, W); g.set(x, 2, 7, W)
+    g.fill(-2, 4, 7, 2, 4, 7, B('smooth_quartz_slab', type='bottom'))
+    for x in (-1, 1): g.set(x, 5, 5, B('red_stained_glass' if x < 0 else 'blue_stained_glass'))
+    g.set(1, 2, 3, B('white_wool')); g.set(1, 2, 2, B('white_wool')); g.set(-1, 2, 4, B('barrel', facing='up', open='false'))
+    return g
+
+
+def shopping_cart(g, x, y, z, facing='south'):
+    g.set(x, y, z, B('hopper', facing='down', enabled='true')) if g.rng.random() < .3 else g.set(x, y, z, B('iron_trapdoor', facing=facing, half='bottom', open='false', powered='false', waterlogged='false'))
