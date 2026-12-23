@@ -51,7 +51,8 @@ BOOK = [
             'Mobs on a horde night appear at least 64 blocks away from it.'], [item(MOD + 'home_block')], [xp(50), kit('basic', 2)], ['start']),
         ('light', 2, 1.5, 'Keep the lights on', [
             'Zombies do not spawn on their own where block light is 5 or more, by day or by night.',
-            'They do not burn in daylight, so an unlit yard stays dangerous at noon.'], [item('minecraft:torch', 64)], [xp(30)], ['start']),
+            'They do not burn in daylight, so an unlit yard stays dangerous at noon.',
+            'Shooting is loud. Zombies come from 64 blocks away to look, and a long firefight draws a whole herd.'], [item('minecraft:torch', 64)], [xp(30)], ['start']),
         ('walls0', 4, 0, 'Walls first', [
             'Every block has its own health. Cobblestone has 400, oak logs have 300.',
             'Build the strong wall inside and the cheap wall outside.'], [item('minecraft:cobblestone', 256)], [xp(50), give('minecraft:oak_log', 32)], ['home']),
@@ -62,7 +63,7 @@ BOOK = [
             'Craft one at a gun workbench, or find one in a supply crate in a ruined house.',
             'Basic ammunition can always be made by hand.'], [gun(1)], [xp(80), crate()], ['walls0']),
         ('meds0', 6, 1.5, 'Patch yourself up', [
-            'Cotton makes bandages. A zombie bite can infect you, so carry a cure before you go looting.'], [item('triage:bandage', 4)], [give(MOD + 'cotton_seeds', 4), give(MOD + 'garlic_seeds', 4)], ['walls0']),
+            'Cotton makes bandages. From day 4 a zombie bite can infect you, so carry a cure when you go looting: garlic, yarrow and a glass bottle make herbal antibiotics, which work in the first five minutes.'], [item('triage:bandage', 4)], [give(MOD + 'cotton_seeds', 4), give(MOD + 'garlic_seeds', 4), give(MOD + 'yarrow_seeds', 2)], ['walls0']),
         ('night1', 8, 0, 'The first night', [
             'About 40 mobs come for each base. The night does not end until they are all dead, and nobody can sleep through it.'], [night(1)], [xp(200), crate(2), kit('basic', 4)], ['gun1'], 'minecraft:zombie_head'),
     ]),
@@ -83,7 +84,7 @@ BOOK = [
         ('precision', 2, 0, 'Precision mechanism', ['Your first sequenced assembly. Ammunition lines use the same idea later.'], [item('create:precision_mechanism', 4)], [xp(120)], ['brassingot']),
         ('deployer', 4, 1.5, 'Hands for the machine', ['Deployers put items onto parts moving past. Automated cartridges need them.',
             'An ammo line costs half of hand-made ammo. Start it with one round of the caliber you want, deploy a copper sheet, gunpowder and a nugget (iron for pistols and shotguns, steel for rifles), then press.'], [item('create:deployer', 2)], [xp(80)], ['precision']),
-        ('smg', 4, 0, 'An H2 gun', ['A gun does 50% more damage for each tier it is above the mob you hit.',
+        ('smg', 4, 0, 'An H2 gun', ['A gun does 25% more damage for each tier it is above the mob you hit.',
             'Hollow point magazines hit bare zombies harder but do badly against armor. Craft them at the gun smith table.'], [gun(2)], [xp(120), crate()], ['precision']),
         ('gunkit', 4, -1.5, 'Guns wear out', ['A worn gun jams. Keep a repair kit with you.'], [item(MOD + 'gun_repair_kit')], [xp(60)], ['precision']),
         ('r2', 6, 0, 'Refractory II', ['Put it far enough from the first that one breach does not reach both.'], [item(MOD + 'refractory_r2')], [kit('reinforced', 4)], ['smg']),

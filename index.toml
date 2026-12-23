@@ -30,7 +30,7 @@ hash = "b446e331a954e2023ccdd3390f5858c8dbdca9211001fcb859bf326db9be5cf5"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/survival.snbt"
-hash = "0dd16abc3cc9672f5d8133ef44c7660328bb846841853c99666ce630eb6819ca"
+hash = "3dbdb2aa6aad80df035cd9457355fdaeaa3e8202d47822dfac30475fcf48262e"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/towers.snbt"
@@ -42,7 +42,7 @@ hash = "34750d641cbd052e52e7c9998d709cf17a77f884f3274629b64615ec156debe4"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "fa9d95ec44df2e2a6634a124867c04f3632e1975bfa271f0c68d7ef53c2ce395"
+hash = "b08a7cf341f3e7e8495ef64876ab75295100973e6b768f9a36716738f25221a2"
 
 [[files]]
 file = "config/lostcities/profiles/gwcity.json"
@@ -216,7 +216,7 @@ metafile = true
 
 [[files]]
 file = "mods/aleksey-s-hordes.pw.toml"
-hash = "902f64ccf84f244f1a10c9f975dfe6bcdeca29fdceaa3cabd2fc1ab999530daf"
+hash = "ce3ceceef50dd8886bf7c314e6b788e27071124bd81a659b831bbd6f500167f5"
 metafile = true
 
 [[files]]
