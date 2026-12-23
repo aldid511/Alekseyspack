@@ -18,6 +18,8 @@ public final class NightPlan {
     public static final int CAMPAIGN_WEEKS = 7;
     /** Week 1..7. Count per night (per team), fed in under the live cap. Endless keeps the week 7 count: it never adds mobs. */
     private static final int[] COUNT = {40, 80, 150, 250, 400, 650, 1000};
+    /** Horde mobs have this much more health than the same mob in a den or cave. Brutes and juggernauts do not: they already take only 30% from bullets. */
+    public static final double HORDE_HEALTH = 1.5;
     /** Tier H0..H5 per campaign week. */
     private static final int[] TIER = {0, 1, 2, 2, 3, 4, 5};
     private static final String[] THEME = {"Shamblers", "Rush", "Acid rain", "Bloat night", "Heavies", "Warband", "Juggernaut"};

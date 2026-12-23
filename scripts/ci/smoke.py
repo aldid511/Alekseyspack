@@ -212,8 +212,7 @@ def mining(rc):
 
 
 def prepare_horde():
-    """Before the first start: a Home Block in the saved data at 0 251 0 (a night needs a team, and there is no player),
-    and a director config from 0.7.60 with the old live cap."""
+    """Before the first start: a Home Block in the saved data at 0 251 0 (a night needs a team, and there is no player)."""
     def name(s): return struct.pack('>H', len(s)) + s.encode()
     def ints(key, *v): return b'\x0b' + name(key) + struct.pack(f'>i{len(v)}i', len(v), *v)
     def text(key, v): return b'\x08' + name(key) + name(v)
@@ -222,8 +221,6 @@ def prepare_horde():
     os.makedirs('world/data', exist_ok=True)
     with gzip.open('world/data/alekseyshordes_defenses.dat', 'wb') as f:
         f.write(b'\x0a' + name('') + data + b'\x03' + name('DataVersion') + struct.pack('>i', 3955) + b'\0')
-    os.makedirs('config', exist_ok=True)
-    open('config/alekseyshordes-director.toml', 'w').write('liveCap = 100\n')
 
 
 def horde(rc):
@@ -232,14 +229,11 @@ def horde(rc):
         m = re.search(r'live (\d+) .*queued (\d+)', rc('horde status'))
         return (int(m[1]), int(m[2])) if m else (-1, -1)
 
-    out = rc('horde cap')
-    check('an old config file gets the new live cap', '250' in out, out)
     rc('horde cap 60')
-    check('/horde cap is saved', 'maxAlive = 60' in open('config/alekseyshordes-director.toml').read())
+    check('/horde cap is saved', 'liveCap = 60' in open('config/alekseyshordes-director.toml').read())
     rc('forceload add -96 -96 95 95')
     time.sleep(20)
     rc('fill -85 250 -85 85 250 85 obsidian')   # flat ground, whatever the land below is
-    rc('setblock 0 251 0 alekseyshordes:home_block')
     rc('horde week 7')
     rc('horde night start')
     time.sleep(12)
@@ -254,8 +248,27 @@ def horde(rc):
     live, queued = state()
     check('raising the cap works during a night', 230 <= live <= 250, f'{live} alive, {queued} queued')
     rc('tick query')
+    check('horde walkers have 36 health', '36' in rc('attribute @e[type=alekseyshordes:blighted_walker,tag=horde_night,limit=1] minecraft:generic.max_health get'))
     rc('horde night end')
     rc('horde clear')
+    # FORTS="h2:3" (tier:week) measures how much of a night the turrets of that fort kill alone in two minutes.
+    # One fort per run: building the next one removes the Home Block, and only a player can place a new one.
+    for spec in os.environ.get('FORTS', '').split()[:1]:
+        tier, week = spec.split(':')
+        rc('horde cap 100')
+        rc(f'execute positioned 0 251 0 run function test_world:fort2_here_{tier}')
+        rc('setblock 0 251 0 alekseyshordes:home_block')
+        time.sleep(5)
+        rc(f'horde week {week}')
+        rc('horde night start')
+        total = max(sum(state()), 1)
+        time.sleep(120)
+        left = sum(state())
+        print(f'MEASURED fort {tier}, week {week}: {total - left} of {total} killed after 2 minutes', flush=True)
+        rc('data get block 0 251 0 Health')
+        rc('tick query')
+        rc('horde night end')
+        rc('horde clear')
     rc('forceload remove -96 -96 95 95')
 
 

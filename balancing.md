@@ -23,7 +23,7 @@ Status tags: **live** = in the code. **target** = decided here, not enforced by 
 | Week (live) | 1 | 2 | 3, 4 | 5 | 6 | 7 | 8+ |
 | Theme (live) | Shamblers | Rush | Acid rain, Bloat night | Heavies | Warband | Juggernaut | rotates |
 | Mobs per base (live) | 40 | 80 | 150, 250 | 400 | 650 | 1,000 | 1,000 |
-| Total mob HP (live) | 960 | 1,850 | 3,250, 5,420 | 12,900 | 29,700 | 51,200 | 51,200 x (1 + 0.10 per week) |
+| Total mob HP (live) | 1,440 | 2,780 | 4,860, 8,280 | 16,700 | 40,700 | 66,900 | 66,900 x (1 + 0.10 per week) |
 | Gate material | iron | iron + redstone, gold | Create brass | IE steel | Mekanism alloys | netherite + elite circuits | ultimate circuits, atomic alloy, nether star |
 | Main gun | `glock_17`, `db_short` | `m9a4`, `m870`, `deagle` | `ump45`, `uzi`, `p90` | `ak47`, `m4a1`, `fn_fal` | `mk14`, `rpk`, `svd` | `pkm`, `m107`, `ai_awp` | `fn_evolys`, `minigun`, `m107`, `hm50b` |
 | Ammo | 9mm, 12g | 9mm, 12g | 45acp, 9mm | 762x39, 556x45, 308 | 308, 762x39 | 762x54, 50bmg | 308, 50bmg |
@@ -41,6 +41,8 @@ Status tags: **live** = in the code. **target** = decided here, not enforced by 
 All gun names are `tacz:` ids. Refractory blocks are `alekseyshordes:refractory_r1` to `_r7`.
 
 ### What you meet at each tier (live)
+HP is the mob in a den or cave. In a horde every mob has 1.5 times that, except brutes and juggernauts, which already take only 30% from bullets.
+
 | Tier | New mob | HP | Damage | What answers it |
 |---|---|---|---|---|
 | H0 | Walker | 24 | 4 | anything |
@@ -51,7 +53,7 @@ All gun names are `tacz:` ids. Refractory blocks are `alekseyshordes:refractory_
 | H5 | Juggernaut (1 to 3) | 400 | 25 | .50 cal, RPG |
 | E | stats only | +10% per week, no cap | +4% per week, max +60% | resistance also +2% per week, max 60% |
 
-**Horde size (live):** the count is the whole night. At most 250 of them are alive at once per base (`maxAlive` in `config/alekseyshordes-director.toml`, or `/horde cap <n>` in game); the rest wait and move in as these die. So weeks 1 to 4 can come all at once, and from week 5 the horde stays at the cap until its queue is empty. The night does not end before the last one is dead. The safety that ends it anyway needs 20 minutes without a single kill.
+**Horde size (live):** the count is the whole night. At most 100 of them are alive at once per base (`liveCap` in `config/alekseyshordes-director.toml`, or `/horde cap <n>` in game); the rest wait and move in as these die. So weeks 1 and 2 come all at once, and from week 3 the horde stays at the cap until its queue is empty. The night does not end before the last one is dead. The safety that ends it anyway needs 20 minutes without a single kill.
 
 ## 3. Gate materials and weekly budget
 
@@ -86,9 +88,9 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
 
 ## 4. Weapons and ammo
 
-- **Gun tier bonus (live):** a player's gun does +50% damage for every tier it is above the mob. Turret shots do not get this bonus.
-- **Rounds one player fires on a night**, at 50% hits, doing half of the killing: H0 160, H1 250, H2 500 (week 4), H3 2,650, H4 2,700, H5 1,650 of .50 cal (or about 6,800 of `762x54`). Calculated from live mob HP, gun damage and bullet resistance, scaled up to the current counts; not measured with a player.
-- **Rounds all turrets fire together in 5 minutes with no player** (measured from turret inventories on 0.7.54, with the old hordes of 15 to 140; H0 to H2 can be higher because those turrets also refill from their barrel): H0 850, H1 870, H2 1,340, H3 1,880, H4 2,340, H5 1,630, E 2,170. A whole night now needs about 2.3 to 7 times that, more than the 10 stacks inside each turret from H3 on, so refill them during the night.
+- **Gun tier bonus (live):** a player's gun does +25% damage for every tier it is above the mob. Turret shots do not get this bonus.
+- **Rounds one player fires on a night**, at 50% hits, doing half of the killing: H0 240, H1 380, H2 750 (week 4), H3 3,000, H4 3,300, H5 1,900 of .50 cal (or about 7,900 of `762x54`). Calculated from live mob HP, gun damage and bullet resistance, scaled up to the current counts and HP; not measured with a player.
+- **Rounds all turrets fire together in 5 minutes with no player** (measured from turret inventories on 0.7.54, with the old hordes of 15 to 140; H0 to H2 can be higher because those turrets also refill from their barrel): H0 850, H1 870, H2 1,340, H3 1,880, H4 2,340, H5 1,630, E 2,170. Estimate for a whole night now: H0 1,700, H1 1,500, H2 3,900, H3 6,100, H4 9,500, H5 7,600, E 10,100, close to what fits inside the turrets from H3 on.
 - **Stock before a night (target): three times those numbers.** A miss-heavy player should not run dry.
 - **Ammo chain (live):** every caliber can be made by hand at the gun smith table, at every tier, so nobody runs dry. A Create line makes it for about half the price: put one round of the caliber on the line as a pattern, deploy a copper sheet, gunpowder and an iron nugget (steel for rifle calibers), then press. The pattern round comes back with the batch. Every caliber has the same steps, so the pattern is what tells Create which ammo to make. 40mm and rockets have no line.
 - **Attachments (target):** none at H0 and H1, a sight at H2, sight and muzzle at H3, level 1 magazine at H3, level 2 at H4, level 3 at H5. Only the magazines have tiered recipes.
@@ -109,15 +111,15 @@ MekaSuit pieces (item tag `alekseyshordes:power_armor`) count as `military_h5`.
 | Scrap | H0, H1 | 120 | 2 | x4.5 | nothing |
 | Brass | H2 | 200 | 6 | x0.85 | a spinning small cogwheel beside it, 64 rpm for full fire rate |
 | Modern | H2 | 200 | 6 | x0.85 | nothing: the choice for players who skip Create |
-| Steel | H3 | 200 | 6 | x0.3 | power |
-| Industrial | H3 | 300 | 10 | x0.3 | nothing |
-| Basic | H3 | 200 | 6 | x0.3 | power: only a step towards Advanced |
-| Advanced | H4 | 250 | 8 | x0.24 | power |
-| Tactical | H4 | 220 | 8 | x0.24 | nothing |
-| Elite | H5 | 300 | 10 | x0.14 | power |
-| Ultimate | E | 400 | 14 | x0.13 | power |
+| Steel | H3 | 200 | 6 | x0.2 | power |
+| Industrial | H3 | 300 | 10 | x0.2 | nothing |
+| Basic | H3 | 200 | 6 | x0.2 | power: only a step towards Advanced |
+| Advanced | H4 | 250 | 8 | x0.16 | power |
+| Tactical | H4 | 220 | 8 | x0.16 | nothing |
+| Elite | H5 | 300 | 10 | x0.1 | power |
+| Ultimate | E | 400 | 14 | x0.1 | power |
 
-**Settings (live, `config/tacz_turrets-server.toml`):** every turret shoots 40 blocks (60 with a sniper gun) and does 12% of its gun's damage. Fire rate is relative to the gun. Before, range was 48 to 96 blocks and damage 100%, and turrets alone killed the H2, H3, H5 and endless hordes within 40 seconds.
+**Settings (live, `config/tacz_turrets-server.toml`):** every turret shoots 40 blocks (60 with a sniper gun) and does 24% of its gun's damage. Fire rate is relative to the gun; 0.1 is the lowest the mod allows. Before, range was 48 to 96 blocks and damage 100%, and turrets alone killed the H2, H3, H5 and endless hordes within 40 seconds.
 
 One horde night per tier on the section 10 forts, flat open world, **no player**, with the old hordes of 15 to 140 mobs (H0 to H3 on 0.7.54; H4, H5 and E with the sheetmetal walls):
 
@@ -127,8 +129,10 @@ One horde night per tier on the section 10 forts, flat open world, **no player**
 | Horde killed after 5 minutes | 73% | 60% | 83% | 83% | 90% | 96% | 91% |
 | Home Block after 5 minutes (of 2,000) | 952 | 183 | 1,686 | 2,000 | 2,000 | 2,000 | 2,000 |
 
+- Those runs used the turret settings before the big hordes: 12% damage, and x0.3, x0.24, x0.14 and x0.13 fire rate for H3, H4, H5 and E.
 - These are single runs, so expect them to vary. Nights with a player in the fort are not measured yet.
 - Modern, Industrial, Basic and Tactical were not tested. They copy the tested turret of their tier.
+- **Player against turrets (calculated, not measured):** a player who fires half the time and hits half the time out-damaged a fort's turrets about 6 times at H0 and H1, 4 times at H2 and 2 times at H3. With 1.5x horde HP, 24% turret damage and the +25% tier bonus it is about 3, 2 and 1.5 times, and about even at H4 and H5. Turrets gain most at H0 to H2 because the gap is there.
 - A player's guns are not affected by these settings.
 - A turret takes ammo and power **from the one block it stands on**. On a barrel it reloads itself; on an energy cube it is powered and lives on the 10 ammo stacks inside it.
 - It uses 10 FE per shot and stores 10,000 FE. Powering a fort is cheap, so the cost belongs in the turret, not the generator.
@@ -180,8 +184,8 @@ Recipes come from `scripts/gen-med-recipes.py`.
 3. **Sights, scopes, muzzles, grips and stocks are not gated.** They cost what TaCZ asks.
 4. **The iron prices are estimates.** Check the weekly budget in section 3 after a real playthrough.
 5. **Mekanism laser turrets** are decoration (section 6).
-6. **The big hordes (40 to 1,000) are not balanced yet.** Turrets, walls, armor and prices were tuned for 15 to 140. Ammo for one night from H3 on, player and turrets together, now costs an estimated 900 to 1,500 iron even on a Create line, against a guns and ammo budget of 300 to 1,250. Decide after playing: cheaper ammo, a bigger budget, or fewer mobs.
-7. **The live cap (250 per base) is provisional** until it is tested in game.
+6. **The big hordes (40 to 1,000) are not balanced yet.** Turrets, walls, armor and prices were tuned for 15 to 140. Ammo for one night from H3 on, player and turrets together, now costs an estimated 700 to 1,250 iron even on a Create line, against a guns and ammo budget of 300 to 1,250. Decide after playing: cheaper ammo, a bigger budget, or fewer mobs.
+7. **The live cap (100 per base) is provisional** until it is tested in game.
 
 ## 10. See a tier in the game
 
