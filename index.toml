@@ -74,7 +74,7 @@ hash = "dbde2f7f61538b02a943cc7f0008e642c8f9039e6e480c454df63c2f0684858a"
 
 [[files]]
 file = "kubejs/data/enhancedcelestials/enhancedcelestials/lunar/event/blood_moon.json"
-hash = "2a0e6b8b5d3c03f06f008c461442031797ac9e91049eeb93dda4d4063bae5f09"
+hash = "f494c0e2ea784ced8832f09514a0604a27cf5dcb026f7a94c5b399083f87b089"
 
 [[files]]
 file = "kubejs/data/enhancedcelestials/enhancedcelestials/lunar/event/super_blood_moon.json"
@@ -659,7 +659,7 @@ hash = "d1ba2e809679e636cf1290c4fda33a64d1ed9c63f4bd7a243696fc554907d62e"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/fort_stock.mcfunction"
-hash = "8d863b9e15600505497c610ebc2949405f52c77bae9b3cff06d63c241412d162"
+hash = "4ffd25cd79c321b4bd0e75b0e018fe141b8cf8ebe9dcf90bb4662a7e0f1ad540"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/function/go.mcfunction"
@@ -884,7 +884,7 @@ hash = "d1ba2e809679e636cf1290c4fda33a64d1ed9c63f4bd7a243696fc554907d62e"
 
 [[files]]
 file = "saves/HordeTest/datapacks/test_world/data/test_world/function/fort_stock.mcfunction"
-hash = "8d863b9e15600505497c610ebc2949405f52c77bae9b3cff06d63c241412d162"
+hash = "4ffd25cd79c321b4bd0e75b0e018fe141b8cf8ebe9dcf90bb4662a7e0f1ad540"
 
 [[files]]
 file = "saves/HordeTest/datapacks/test_world/data/test_world/function/rules.mcfunction"
