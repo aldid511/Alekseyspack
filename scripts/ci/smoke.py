@@ -47,7 +47,7 @@ class Rcon:
                 time.sleep(5)
             print(open('console.log', errors='replace').read()[-5000:])
             raise
-        print(f'> {cmd}\n  {out[:400]}', flush=True)
+        print(f'> {cmd}\n  {out[:900]}', flush=True)
         return out
 
 
@@ -89,7 +89,7 @@ def main():
         if re.search(r'ballistix|tacz-?turrets|turrets-?fences|iron-?jetpacks|triage', jar.lower()):
             with zipfile.ZipFile(jar) as z:
                 print(jar, sorted({m[1] for n in z.namelist() if (m := re.fullmatch(r'assets/[^/]+/models/item/(.*)\.json', n))})[:250])
-    describe('[Ee]nhanced.?[Cc]elestials', r'data/enhancedcelestials/.*/(blood_moon|super_blood_moon)\.json', r'.*/[A-Z]\w*(Command|Forecast)\w*')
+    describe('[Ee]nhanced.?[Cc]elestials', r'data/enhancedcelestials/.*/super_blood_moon\.json', r'none')
     log = open('console.log', 'w')
     srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
     start = time.time()
@@ -191,7 +191,15 @@ def compat(rc):
             break
     check('an EMP puts tower mobs to sleep', before == 0 and count(rc, '@e[tag=emp_test,tag=den_asleep]') == 1, f'asleep before: {before}')
     rc('kill @e[tag=emp_test]')
-    rc('help enhancedcelestials')
+    # the moon is red on a horde night and only then
+    rc('horde night start')
+    time.sleep(3)
+    night = rc('enhancedcelestials lunarForecast')
+    rc('horde night end')
+    time.sleep(3)
+    after = rc('enhancedcelestials lunarForecast')
+    check('the blood moon rises on horde night', 'lood' in night, night)
+    check('no other blood moon is forecast', 'lood' not in after.replace('Super Blood', ''), after)
 
 
 def mining(rc):
