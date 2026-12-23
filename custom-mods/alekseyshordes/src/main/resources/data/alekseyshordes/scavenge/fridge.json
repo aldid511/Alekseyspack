@@ -1,0 +1,11 @@
+{
+ "rolls": "2-3",
+ "entries": [
+  {"id": "minecraft:rotten_flesh", "w": 14, "n": "1-4"},
+  {"id": "#food", "w": 26},
+  {"id": "minecraft:milk_bucket", "w": 4},
+  {"id": "minecraft:sweet_berries", "w": 5, "n": "2-5"},
+  {"id": "minecraft:poisonous_potato", "w": 4},
+  {"id": "minecraft:egg", "w": 5, "n": "1-4"}
+ ]
+}

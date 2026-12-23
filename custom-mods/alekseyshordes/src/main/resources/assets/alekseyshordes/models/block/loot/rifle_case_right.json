@@ -1,0 +1,148 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "front_r": "alekseyshordes:block/loot/rifle_case_front_r",
+  "side": "alekseyshordes:block/loot/rifle_case_side",
+  "top_r": "alekseyshordes:block/loot/rifle_case_top_r",
+  "shared_dark": "alekseyshordes:block/loot/shared_dark",
+  "particle": "alekseyshordes:block/loot/rifle_case_front_r"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    3
+   ],
+   "to": [
+    16,
+    5,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      11,
+      14,
+      16
+     ],
+     "texture": "#front_r"
+    },
+    "south": {
+     "uv": [
+      2,
+      11,
+      16,
+      16
+     ],
+     "texture": "#front_r"
+    },
+    "west": {
+     "uv": [
+      3,
+      11,
+      13,
+      16
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      13,
+      11,
+      3,
+      16
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      14,
+      13,
+      0,
+      3
+     ],
+     "texture": "#top_r"
+    },
+    "down": {
+     "uv": [
+      0,
+      3,
+      14,
+      13
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  },
+  {
+   "from": [
+    13,
+    1,
+    2
+   ],
+   "to": [
+    16,
+    2,
+    3
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      14,
+      3,
+      15
+     ],
+     "texture": "#shared_dark"
+    },
+    "south": {
+     "uv": [
+      13,
+      14,
+      16,
+      15
+     ],
+     "texture": "#shared_dark"
+    },
+    "west": {
+     "uv": [
+      2,
+      14,
+      3,
+      15
+     ],
+     "texture": "#shared_dark"
+    },
+    "east": {
+     "uv": [
+      3,
+      14,
+      2,
+      15
+     ],
+     "texture": "#shared_dark"
+    },
+    "up": {
+     "uv": [
+      3,
+      14,
+      0,
+      13
+     ],
+     "texture": "#shared_dark"
+    },
+    "down": {
+     "uv": [
+      0,
+      2,
+      3,
+      3
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  }
+ ]
+}

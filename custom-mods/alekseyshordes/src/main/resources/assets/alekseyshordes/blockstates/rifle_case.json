@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "facing=north,looted=false,part=left": {
+   "model": "alekseyshordes:block/loot/rifle_case_left"
+  },
+  "facing=east,looted=false,part=left": {
+   "model": "alekseyshordes:block/loot/rifle_case_left",
+   "y": 90
+  },
+  "facing=south,looted=false,part=left": {
+   "model": "alekseyshordes:block/loot/rifle_case_left",
+   "y": 180
+  },
+  "facing=west,looted=false,part=left": {
+   "model": "alekseyshordes:block/loot/rifle_case_left",
+   "y": 270
+  },
+  "facing=north,looted=false,part=right": {
+   "model": "alekseyshordes:block/loot/rifle_case_right"
+  },
+  "facing=east,looted=false,part=right": {
+   "model": "alekseyshordes:block/loot/rifle_case_right",
+   "y": 90
+  },
+  "facing=south,looted=false,part=right": {
+   "model": "alekseyshordes:block/loot/rifle_case_right",
+   "y": 180
+  },
+  "facing=west,looted=false,part=right": {
+   "model": "alekseyshordes:block/loot/rifle_case_right",
+   "y": 270
+  },
+  "facing=north,looted=true,part=left": {
+   "model": "alekseyshordes:block/loot/rifle_case_left_open"
+  },
+  "facing=east,looted=true,part=left": {
+   "model": "alekseyshordes:block/loot/rifle_case_left_open",
+   "y": 90
+  },
+  "facing=south,looted=true,part=left": {
+   "model": "alekseyshordes:block/loot/rifle_case_left_open",
+   "y": 180
+  },
+  "facing=west,looted=true,part=left": {
+   "model": "alekseyshordes:block/loot/rifle_case_left_open",
+   "y": 270
+  },
+  "facing=north,looted=true,part=right": {
+   "model": "alekseyshordes:block/loot/rifle_case_right_open"
+  },
+  "facing=east,looted=true,part=right": {
+   "model": "alekseyshordes:block/loot/rifle_case_right_open",
+   "y": 90
+  },
+  "facing=south,looted=true,part=right": {
+   "model": "alekseyshordes:block/loot/rifle_case_right_open",
+   "y": 180
+  },
+  "facing=west,looted=true,part=right": {
+   "model": "alekseyshordes:block/loot/rifle_case_right_open",
+   "y": 270
+  }
+ }
+}

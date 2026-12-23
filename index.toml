@@ -216,7 +216,7 @@ metafile = true
 
 [[files]]
 file = "mods/aleksey-s-hordes.pw.toml"
-hash = "ce3ceceef50dd8886bf7c314e6b788e27071124bd81a659b831bbd6f500167f5"
+hash = "70d731f761958b13269fbf80673ec11da0e222c11287397f8d94f381aaf5c81c"
 metafile = true
 
 [[files]]
@@ -817,6 +817,18 @@ preserve = true
 file = "saves/GravewardenCity/serverconfig/readme.txt"
 hash = "b1022ab932f8f0ea0cf78d9f312e95b85a4f96f59ca430e63f9a435e512d1186"
 preserve = true
+
+[[files]]
+file = "saves/HordeShowcase/datapacks/showcase/data/alekseyshordes/showcase/marker.json"
+hash = "0cefbd62b34625f2553d01c1abe97359c691ce8c02dce5883036bb347cd77593"
+
+[[files]]
+file = "saves/HordeShowcase/datapacks/showcase/pack.mcmeta"
+hash = "3aa8e3c78a74ed243ad5502e6a987a578c605a6a2c753cbafa30ece2d1f9d41f"
+
+[[files]]
+file = "saves/HordeShowcase/level.dat"
+hash = "c32cc4687efba4b57c042f129861f37eea7b4bbf9e2bcd81a8b35e482a365175"
 
 [[files]]
 file = "saves/HordeTest/DIM-1/data/neoforge_data_attachments.dat"

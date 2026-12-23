@@ -29,9 +29,11 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 | `custom-mods/alekseyshordes/.../data/alekseyshordes/structure/town/**`, `worldgen/template_pool/town/**`, `worldgen/structure/town_*`, structure sets `towns` and `homesteads` | `tools/structures/town/*.py` | `python3 tools/structures/town/gen_town.py` |
 | `config/ftbquests/quests/**` | `tools/quests/gen_quests.py` | `python3 tools/quests/gen_quests.py` |
 | `custom-mods/alekseyshordes/src/main/resources/data/test_world/function/fort2_*.mcfunction` | `tools/structures/fort2.py` (its `TIERS` follow `balancing.md`) | `python3 tools/structures/fort2.py` |
+| `custom-mods/alekseyshordes/src/main/resources/data/test_world/function/{tests.mcfunction,test/**}`, `scripts/ci/testlab.json` | `tools/structures/testlab.py` (uses `fort2.py` loadouts) | `python3 tools/structures/testlab.py` |
 | `kubejs/server_scripts/balance.js`; `custom-mods/alekseyshordes/.../recipe/{military_h*,*_repair_kit,refractory_*,field_hospital}.json` (not `gun_repair_kit`) | `scripts/gen-balance-recipes.py` (prices and gates follow `balancing.md`) | `python3 scripts/gen-balance-recipes.py` |
 | `custom-mods/alekseyshordes/.../recipe/*` for medicine, `kubejs/server_scripts/meds.js` | `scripts/gen-med-recipes.py` | `python3 scripts/gen-med-recipes.py` |
 | `custom-mods/alekseyshordes/.../structure/city/*.nbt`, `worldgen/template_pool/city/**`, `worldgen/structure/city.json`, `worldgen/structure_set/cities.json` | `tools/minecraft-builder/packs/horde/designs/city/*.py` (designs), `tools/structures/gen_city.py` (pools, zones) | `python3 tools/structures/gen_city.py` |
+| Loot containers: `models/block/loot/**`, `textures/block/loot/**`, their block states and item models, `supply_crate*_open`; loot pools `data/alekseyshordes/scavenge/**` | `scripts/gen-loot-containers.py`; `scripts/gen-loot-tables.py` | run the script; `tools/loot/report.sh` prints what the pools are worth |
 | Medicine crop assets, `data/alekseyshordes/agricraft/**`; medicine and crate item art | `scripts/gen-med-crops.py`; `scripts/gen-gritty-art.py` | run the script |
 | `index.toml` & `pack.toml` `[index] hash` | `.packwizignore` + tracked pack files | `packwiz refresh` + `preserve.py` |
 

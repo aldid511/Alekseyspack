@@ -1,0 +1,80 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "front": "alekseyshordes:block/loot/ration_crate_front",
+  "side": "alekseyshordes:block/loot/ration_crate_side",
+  "top": "alekseyshordes:block/loot/ration_crate_top",
+  "shared_dark": "alekseyshordes:block/loot/shared_dark",
+  "particle": "alekseyshordes:block/loot/ration_crate_front"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    8,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      8,
+      15,
+      16
+     ],
+     "texture": "#front"
+    },
+    "south": {
+     "uv": [
+      1,
+      8,
+      15,
+      16
+     ],
+     "texture": "#front"
+    },
+    "west": {
+     "uv": [
+      1,
+      8,
+      15,
+      16
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      15,
+      8,
+      1,
+      16
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      15,
+      15,
+      1,
+      1
+     ],
+     "texture": "#top"
+    },
+    "down": {
+     "uv": [
+      1,
+      1,
+      15,
+      15
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  }
+ ]
+}

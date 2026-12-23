@@ -1,0 +1,217 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "front": "alekseyshordes:block/loot/gun_safe_front",
+  "side": "alekseyshordes:block/loot/gun_safe_side",
+  "top": "alekseyshordes:block/loot/gun_safe_top",
+  "shared_dark": "alekseyshordes:block/loot/shared_dark",
+  "shared_steel": "alekseyshordes:block/loot/shared_steel",
+  "particle": "alekseyshordes:block/loot/gun_safe_front"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    2
+   ],
+   "to": [
+    15,
+    16,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      0,
+      15,
+      16
+     ],
+     "texture": "#front"
+    },
+    "south": {
+     "uv": [
+      1,
+      0,
+      15,
+      16
+     ],
+     "texture": "#side"
+    },
+    "west": {
+     "uv": [
+      2,
+      0,
+      15,
+      16
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      15,
+      0,
+      2,
+      16
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      15,
+      14,
+      1,
+      1
+     ],
+     "texture": "#top"
+    },
+    "down": {
+     "uv": [
+      1,
+      2,
+      15,
+      15
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    7,
+    1
+   ],
+   "to": [
+    11,
+    10,
+    2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      6,
+      8,
+      9
+     ],
+     "texture": "#shared_steel"
+    },
+    "south": {
+     "uv": [
+      8,
+      6,
+      11,
+      9
+     ],
+     "texture": "#shared_steel"
+    },
+    "west": {
+     "uv": [
+      1,
+      6,
+      2,
+      9
+     ],
+     "texture": "#shared_steel"
+    },
+    "east": {
+     "uv": [
+      2,
+      6,
+      1,
+      9
+     ],
+     "texture": "#shared_steel"
+    },
+    "up": {
+     "uv": [
+      8,
+      15,
+      5,
+      14
+     ],
+     "texture": "#shared_steel"
+    },
+    "down": {
+     "uv": [
+      5,
+      1,
+      8,
+      2
+     ],
+     "texture": "#shared_steel"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    6,
+    1
+   ],
+   "to": [
+    6,
+    10,
+    2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10,
+      6,
+      11,
+      10
+     ],
+     "texture": "#shared_steel"
+    },
+    "south": {
+     "uv": [
+      5,
+      6,
+      6,
+      10
+     ],
+     "texture": "#shared_steel"
+    },
+    "west": {
+     "uv": [
+      1,
+      6,
+      2,
+      10
+     ],
+     "texture": "#shared_steel"
+    },
+    "east": {
+     "uv": [
+      2,
+      6,
+      1,
+      10
+     ],
+     "texture": "#shared_steel"
+    },
+    "up": {
+     "uv": [
+      11,
+      15,
+      10,
+      14
+     ],
+     "texture": "#shared_steel"
+    },
+    "down": {
+     "uv": [
+      10,
+      1,
+      11,
+      2
+     ],
+     "texture": "#shared_steel"
+    }
+   }
+  }
+ ]
+}

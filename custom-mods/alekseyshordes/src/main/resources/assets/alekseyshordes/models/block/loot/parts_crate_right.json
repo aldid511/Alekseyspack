@@ -1,0 +1,148 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "front_r": "alekseyshordes:block/loot/parts_crate_front_r",
+  "side": "alekseyshordes:block/loot/parts_crate_side",
+  "top_r": "alekseyshordes:block/loot/parts_crate_top_r",
+  "shared_dark": "alekseyshordes:block/loot/shared_dark",
+  "particle": "alekseyshordes:block/loot/parts_crate_front_r"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    16,
+    11,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      5,
+      15,
+      16
+     ],
+     "texture": "#front_r"
+    },
+    "south": {
+     "uv": [
+      1,
+      5,
+      16,
+      16
+     ],
+     "texture": "#front_r"
+    },
+    "west": {
+     "uv": [
+      1,
+      5,
+      15,
+      16
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      15,
+      5,
+      1,
+      16
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      15,
+      15,
+      0,
+      1
+     ],
+     "texture": "#top_r"
+    },
+    "down": {
+     "uv": [
+      0,
+      1,
+      15,
+      15
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  },
+  {
+   "from": [
+    0.5,
+    11,
+    0.5
+   ],
+   "to": [
+    16,
+    12,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      4,
+      15.5,
+      5
+     ],
+     "texture": "#front_r"
+    },
+    "south": {
+     "uv": [
+      0.5,
+      4,
+      16,
+      5
+     ],
+     "texture": "#front_r"
+    },
+    "west": {
+     "uv": [
+      0.5,
+      4,
+      15.5,
+      5
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      15.5,
+      4,
+      0.5,
+      5
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      15.5,
+      15.5,
+      0,
+      0.5
+     ],
+     "texture": "#top_r"
+    },
+    "down": {
+     "uv": [
+      0,
+      0.5,
+      15.5,
+      15.5
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  }
+ ]
+}

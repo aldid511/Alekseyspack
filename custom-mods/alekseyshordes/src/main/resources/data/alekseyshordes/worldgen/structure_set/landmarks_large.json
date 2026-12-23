@@ -79,6 +79,14 @@
       {
         "other_set": "alekseyshordes:dens",
         "chunk_count": 24
+      },
+      {
+        "other_set": "alekseyshordes:towns",
+        "chunk_count": 11
+      },
+      {
+        "other_set": "alekseyshordes:homesteads",
+        "chunk_count": 5
       }
     ]
   }

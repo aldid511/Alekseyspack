@@ -1,0 +1,78 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "front": "alekseyshordes:block/loot/medicine_cabinet_front",
+  "side": "alekseyshordes:block/loot/medicine_cabinet_side",
+  "particle": "alekseyshordes:block/loot/medicine_cabinet_front"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    1,
+    11
+   ],
+   "to": [
+    14,
+    15,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      1,
+      14,
+      15
+     ],
+     "texture": "#front"
+    },
+    "south": {
+     "uv": [
+      2,
+      1,
+      14,
+      15
+     ],
+     "texture": "#side"
+    },
+    "west": {
+     "uv": [
+      11,
+      1,
+      16,
+      15
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      16,
+      1,
+      11,
+      15
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      14,
+      5,
+      2,
+      0
+     ],
+     "texture": "#side"
+    },
+    "down": {
+     "uv": [
+      2,
+      11,
+      14,
+      16
+     ],
+     "texture": "#side"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "rolls": "3-5",
+ "entries": [
+  {"id": "#food", "w": 20},
+  {"id": "minecraft:golden_carrot", "w": 3, "n": "1-3", "tier": "2-6", "r": 1}
+ ]
+}
