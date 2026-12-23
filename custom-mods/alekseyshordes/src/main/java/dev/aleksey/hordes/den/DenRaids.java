@@ -45,7 +45,7 @@ public final class DenRaids {
         }
         HordeState st = HordeState.get(level.getServer());
         long day = level.getDayTime() / 24000L, tod = level.getDayTime() % 24000L;
-        if (!st.enabled || !DirectorConfig.denRaids() || st.night || day == st.nightDay || st.lastRaidDay == day
+        if (!st.enabled || !DirectorConfig.denRaids() || st.night || day == st.nightDay || st.lastRaidDay == day || day < st.raidsOffUntil
                 || tod < RAID_TOD || tod > RAID_TOD + 2000) return;
         st.lastRaidDay = day;
         st.touch();

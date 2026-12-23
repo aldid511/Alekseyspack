@@ -70,7 +70,7 @@ def describe(jar_name, data, classes):
         with zipfile.ZipFile(jar) as z:
             files = [n for n in z.namelist() if data and re.fullmatch(data, n) and n.endswith('.json')]
             if files:
-                print(jar, files, '\n', z.read(files[0]).decode()[:1500])
+                print(jar, files, '\n', z.read(files[0]).decode())
             found = [n[:-6].replace('/', '.') for n in z.namelist() if n.endswith('.class') and re.fullmatch(classes, n[:-6])]
         print(jar, found[:80])
         if found:
@@ -89,9 +89,7 @@ def main():
         if re.search(r'ballistix|tacz-?turrets|turrets-?fences|iron-?jetpacks|triage', jar.lower()):
             with zipfile.ZipFile(jar) as z:
                 print(jar, sorted({m[1] for n in z.namelist() if (m := re.fullmatch(r'assets/[^/]+/models/item/(.*)\.json', n))})[:250])
-    describe('ImmersiveEngineering', r'data/immersiveengineering/recipe/mineral/.*', r'.*api/(excavator|multiblocks)/[A-Z]\w*(Mix|Vein|Handler|Event)\w*')
-    describe('ballistix', None, r'.*/(EntityBlast|EntityExplosion|Blast|BlastEMP|BlastEmp|ConstructBlastEvent|PreConstructBlastEvent|PostBlastEvent)')
-    describe('[Ee]nhanced.?[Cc]elestials', r'data/enhancedcelestials/.*lunar.*', r'.*/api/.*|.*/(EnhancedCelestialsContext|LunarForecast)')
+    describe('[Ee]nhanced.?[Cc]elestials', r'data/enhancedcelestials/.*/(blood_moon|super_blood_moon)\.json', r'.*/[A-Z]\w*(Command|Forecast)\w*')
     log = open('console.log', 'w')
     srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
     start = time.time()
@@ -122,7 +120,7 @@ def main():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, mobs, turrets, mining, village, den):
+    for part in (quests, mobs, turrets, compat, mining, village, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -175,6 +173,25 @@ def turrets(rc):
         after = 'passed' in rc(f'execute if block 8 250 8 {b}')
         check(f'{b} breaks to a wreck and comes back', wreck and after, broke)
         rc('setblock 8 250 8 air')
+
+
+def compat(rc):
+    # other mods our code reaches by name
+    log = open('console.log', errors='replace').read()
+    check('the excavator lock found Immersive Engineering', 'Excavator lock active' in log)
+    rc('fill 0 200 0 6 200 6 obsidian')
+    rc('summon alekseyshordes:blighted_walker 3 201 3 {Tags:["den_sleeper","emp_test"],PersistenceRequired:1b,NoAI:1b}')
+    time.sleep(1)
+    before = count(rc, '@e[tag=emp_test,tag=den_asleep]')
+    rc('setblock 5 201 5 ballistix:emp')
+    rc('setblock 5 202 5 redstone_block')
+    for _ in range(20):
+        time.sleep(1)
+        if 'EMP at' in open('console.log', errors='replace').read():
+            break
+    check('an EMP puts tower mobs to sleep', before == 0 and count(rc, '@e[tag=emp_test,tag=den_asleep]') == 1, f'asleep before: {before}')
+    rc('kill @e[tag=emp_test]')
+    rc('help enhancedcelestials')
 
 
 def mining(rc):
