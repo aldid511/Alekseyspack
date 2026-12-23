@@ -16,7 +16,6 @@ cf ftb-quests-forge
 
 # Design: https://claude.ai/artifact/FSq7mr2xyUGm6koN8kvndD
 # Hordes and mobs
-cf the-hordes
 cf enhanced-celestials
 cf enhanced-ai
 mr zombie-variants
