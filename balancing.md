@@ -127,7 +127,15 @@ One horde night per tier on the section 11 forts, flat open world, **no player**
 | Horde killed after 5 minutes | 73% | 60% | 83% | 83% | 90% | 96% | 91% |
 | Home Block after 5 minutes (of 2,000) | 952 | 183 | 1,686 | 2,000 | 2,000 | 2,000 | 2,000 |
 
-- Those runs used the turret settings before the big hordes: 12% damage, and x0.3, x0.24, x0.14 and x0.13 fire rate for H3, H4, H5 and E.
+Turrets alone against the big hordes (current settings, live cap 100, first 2 minutes, GitHub test server, single runs):
+
+| | H0 | H1 | H2 (week 3) | H3 | H4 | H5 |
+|---|---|---|---|---|---|---|
+| Killed | 23 of 40 | 25 of 80 | 82 of 150 | 110 of 400 | 92 of 650 | 121 of 1,000 |
+| Old settings and horde, same 2 minutes | 8 of 15 | 10 of 35 | 26 of 55 | 44 of 80 | 58 of 110 | 84 of 140 |
+| Whole horde at that rate, turrets alone | 3 min | 6 min | 4 min | 7 min | 14 min | 17 min |
+
+- The first table used the turret settings before the big hordes: 12% damage, and x0.3, x0.24, x0.14 and x0.13 fire rate for H3, H4, H5 and E.
 - These are single runs, so expect them to vary. Nights with a player in the fort are not measured yet.
 - Modern, Industrial, Basic and Tactical were not tested. They copy the tested turret of their tier.
 - **Player against turrets (calculated, not measured):** a player who fires half the time and hits half the time out-damaged a fort's turrets about 6 times at H0 and H1, 4 times at H2 and 2 times at H3. With 24% turret damage it is about 3, 2 and 1.5 times, and about even at H4 and H5. Turrets gain most at H0 to H2 because the gap is there.
