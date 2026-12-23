@@ -3,21 +3,25 @@ package dev.aleksey.hordes.command;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 
-/** /hordevillage: builds houses and a village centred where you stand, on the ground under you. Op level 2. */
+/**
+ * /hordevillage [town | suburb | trailers | roadside]: builds ruins around you, on the ground, whatever the land is
+ * like. Op level 2. The buildings come from tools/structures/town.
+ */
 public final class VillageCommand {
     private VillageCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("hordevillage").requires(s -> s.hasPermission(2)).executes(c -> {
-            var src = c.getSource();
-            BlockPos p = BlockPos.containing(src.getPosition());
-            int n = dev.aleksey.hordes.village.VillageFeature.build(src.getLevel(), p.getX(), p.getZ(),
-                    src.getLevel().getRandom(), false, 0, 0);
-            src.sendSuccess(() -> Component.literal("Village: " + n + " house(s) placed."), false);
-            return Math.max(n, 0);
-        }));
+        d.register(Commands.literal("hordevillage").requires(s -> s.hasPermission(2))
+                .executes(c -> place(c.getSource(), "town_main"))
+                .then(Commands.literal("town").executes(c -> place(c.getSource(), "town_main")))
+                .then(Commands.literal("suburb").executes(c -> place(c.getSource(), "town_suburb")))
+                .then(Commands.literal("trailers").executes(c -> place(c.getSource(), "town_trailer_park")))
+                .then(Commands.literal("roadside").executes(c -> place(c.getSource(), "town_roadside"))));
+    }
+
+    private static int place(CommandSourceStack src, String structure) {
+        src.getServer().getCommands().performPrefixedCommand(src, "place structure alekseyshordes:" + structure);
+        return 1;
     }
 }

@@ -1,0 +1,9 @@
+{
+ "rolls": "3-5",
+ "entries": [
+  {"id": "#meds", "w": 10}
+ ],
+ "chances": [
+  {"id": "triage:medkit", "tier": "1-6", "r": 1, "p": 0.1}
+ ]
+}

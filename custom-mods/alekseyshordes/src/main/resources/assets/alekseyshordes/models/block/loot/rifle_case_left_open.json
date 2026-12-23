@@ -1,0 +1,226 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "front_l": "alekseyshordes:block/loot/rifle_case_front_l",
+  "side": "alekseyshordes:block/loot/rifle_case_side",
+  "foam_l": "alekseyshordes:block/loot/rifle_case_foam_l",
+  "shared_dark": "alekseyshordes:block/loot/shared_dark",
+  "top_l": "alekseyshordes:block/loot/rifle_case_top_l",
+  "particle": "alekseyshordes:block/loot/rifle_case_front_l"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    3
+   ],
+   "to": [
+    14,
+    3,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      13,
+      16,
+      16
+     ],
+     "texture": "#front_l"
+    },
+    "south": {
+     "uv": [
+      0,
+      13,
+      14,
+      16
+     ],
+     "texture": "#front_l"
+    },
+    "west": {
+     "uv": [
+      3,
+      13,
+      13,
+      16
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      13,
+      13,
+      3,
+      16
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      16,
+      13,
+      2,
+      3
+     ],
+     "texture": "#foam_l"
+    },
+    "down": {
+     "uv": [
+      2,
+      3,
+      16,
+      13
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    3,
+    11
+   ],
+   "to": [
+    14,
+    13,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      3,
+      16,
+      13
+     ],
+     "texture": "#shared_dark"
+    },
+    "south": {
+     "uv": [
+      0,
+      3,
+      14,
+      13
+     ],
+     "texture": "#top_l"
+    },
+    "west": {
+     "uv": [
+      11,
+      3,
+      13,
+      13
+     ],
+     "texture": "#top_l"
+    },
+    "east": {
+     "uv": [
+      13,
+      3,
+      11,
+      13
+     ],
+     "texture": "#top_l"
+    },
+    "up": {
+     "uv": [
+      16,
+      5,
+      2,
+      3
+     ],
+     "texture": "#top_l"
+    },
+    "down": {
+     "uv": [
+      2,
+      11,
+      16,
+      13
+     ],
+     "texture": "#top_l"
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     3,
+     13
+    ]
+   }
+  },
+  {
+   "from": [
+    0,
+    1,
+    2
+   ],
+   "to": [
+    3,
+    2,
+    3
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      13,
+      14,
+      16,
+      15
+     ],
+     "texture": "#shared_dark"
+    },
+    "south": {
+     "uv": [
+      0,
+      14,
+      3,
+      15
+     ],
+     "texture": "#shared_dark"
+    },
+    "west": {
+     "uv": [
+      2,
+      14,
+      3,
+      15
+     ],
+     "texture": "#shared_dark"
+    },
+    "east": {
+     "uv": [
+      3,
+      14,
+      2,
+      15
+     ],
+     "texture": "#shared_dark"
+    },
+    "up": {
+     "uv": [
+      16,
+      14,
+      13,
+      13
+     ],
+     "texture": "#shared_dark"
+    },
+    "down": {
+     "uv": [
+      13,
+      2,
+      16,
+      3
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  }
+ ]
+}

@@ -25,6 +25,9 @@ public final class DenCombat {
     private static final ResourceLocation DAMAGE = AlekseysHordes.id("den_tier_damage");
     public static final float ARMOR_KEPT = 0.5f, ENCHANT_KEPT = 0.5f;
 
+    /** Sleepers of roadside ruins: ordinary zombies that a new player can fight. */
+    private static final String RUIN = "den_tier_ruin";
+
     private DenCombat() {}
 
     /** Adds the tier's attack bonus once (attribute modifiers are saved with the mob). */
@@ -32,14 +35,14 @@ public final class DenCombat {
         var attack = m.getAttribute(Attributes.ATTACK_DAMAGE);
         if (attack == null || attack.hasModifier(DAMAGE)) return;
         // flat, much harder than before (doubled 2.5 / 4 / 6): the den hits hard, the bleed side is Triage's (see note)
-        double bonus = m.getTags().contains("den_tier_high") ? 12 : m.getTags().contains("den_tier_low") ? 5 : 8;
+        double bonus = m.getTags().contains(RUIN) ? 1.5 : m.getTags().contains("den_tier_high") ? 12 : m.getTags().contains("den_tier_low") ? 5 : 8;
         attack.addPermanentModifier(new AttributeModifier(DAMAGE, bonus, AttributeModifier.Operation.ADD_VALUE));
     }
 
     @SubscribeEvent
     public static void onHit(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof Player)) return;
-        if (!(event.getSource().getEntity() instanceof Mob m) || !m.getTags().contains(Sleepers.TAG_SLEEPER)) return;
+        if (!(event.getSource().getEntity() instanceof Mob m) || !m.getTags().contains(Sleepers.TAG_SLEEPER) || m.getTags().contains(RUIN)) return;
         event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> reduction * ARMOR_KEPT);
         event.addReductionModifier(DamageContainer.Reduction.ENCHANTMENTS, (container, reduction) -> reduction * ENCHANT_KEPT);
     }

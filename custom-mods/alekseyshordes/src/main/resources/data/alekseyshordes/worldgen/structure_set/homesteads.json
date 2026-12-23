@@ -1,0 +1,25 @@
+{
+  "structures": [
+    {
+      "structure": "alekseyshordes:town_roadside",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "alekseyshordes:den_spread",
+    "spacing": 16,
+    "separation": 8,
+    "salt": 20417755,
+    "min_distance": 100,
+    "avoid": [
+      {
+        "other_set": "alekseyshordes:towns",
+        "chunk_count": 11
+      },
+      {
+        "other_set": "alekseyshordes:dens",
+        "chunk_count": 9
+      }
+    ]
+  }
+}

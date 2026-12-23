@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Loot pools of every container: writes data/alekseyshordes/scavenge/*.json (read by loot/ScavengeTables.java, rolled by loot/LootRoller.java).
+Targets: balancing.md section 12. Run from the repo root: python3 scripts/gen-loot-tables.py, then tools/loot/report.sh for the numbers.
+
+Entry: item(id, weight, count, tiers, rarity). Tiers are H0..H5 and 6 = endless; "2" = from H2 on, "0-1" = only H0 and H1.
+Rarity: 0 common, 1 uncommon, 2 rare, 3 epic. Dangerous places raise the weight of everything above common.
+Ids starting with @ are made by the roller for the week's tier (@gun, @pistol, @long, @ammo, @armor, @sight, @magazine, @bayonet, @heavy);
+ids starting with # roll once in another pool.
+rolls = how many stacks; chances = extra finds, each with its own chance (also higher in dangerous places).
+"""
+import json, os, re
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+RES = os.path.join(ROOT, "custom-mods/alekseyshordes/src/main")
+OUT = os.path.join(RES, "resources/data/alekseyshordes/scavenge")
+AH = "alekseyshordes:"
+
+
+def item(id, w=10, n="1", tier="0", r=0):
+    e = {"id": id if ":" in id or id[0] in "@#" else "minecraft:" + id, "w": w}
+    if n != "1": e["n"] = n
+    if tier != "0": e["tier"] = tier if "-" in tier else tier + "-6"
+    if r: e["r"] = r
+    return e
+
+
+def find(id, p, n="1", tier="0", r=0):
+    e = item(id, 0, n, tier, r); del e["w"]; e["p"] = p
+    return e
+
+
+FOOD = [item("bread", 14, "1-3"), item("baked_potato", 12, "1-4"), item("carrot", 9, "2-4"), item("apple", 9, "1-3"), item("beetroot_soup", 4), item("mushroom_stew", 4),
+        item("cooked_chicken", 7, "1-3", "1"), item("cooked_porkchop", 6, "1-3", "1"), item("cooked_beef", 6, "1-3", "1"), item("farmersdelight:beef_stew", 3, "1", "1", 1),
+        item("honey_bottle", 3, "1", "0", 1), item("golden_carrot", 6, "2-5", "3", 1), item("golden_apple", 2, "1", "5", 2)]
+MEDS_BASIC = [item("triage:bandage", 26, "1-3"), item("triage:painkillers", 12, "1-2"), item("triage:antiseptic", 9), item(AH + "herbal_salve", 9), item("triage:splint", 6),
+              item(AH + "cigarette", 5, "1-3"), item(AH + "herbal_antibiotics", 4, "1", "0", 1), item("triage:tourniquet", 6, "1", "0", 1), item(AH + "sterile_gauze", 10, "1-2", "2"),
+              item("triage:antibiotics", 4, "1", "1", 1)]
+MEDS = MEDS_BASIC + [item(AH + "sterile_gauze", 8, "1-3", "1-1"), item(AH + "wound_gel", 9, "1-2", "1"), item("triage:morphine", 5, "1", "2", 1), item("triage:saline", 5, "1", "2", 1),
+                     item("triage:medkit", 5, "1", "2", 1), item(AH + "plaster_cast", 4, "1", "2", 1), item("triage:surgical_kit", 3, "1", "2", 2),
+                     item(AH + "hemostatic_dressing", 7, "1-2", "4", 1), item(AH + "antiviral_injector", 3, "1", "3", 2), item(AH + "bone_knit_serum", 3, "1", "3", 2),
+                     item(AH + "combat_stim", 3, "1", "4", 2), item(AH + "panacea_injector", 1, "1", "5", 3)]
+MATERIALS = [item("iron_ingot", 22, "2-6", "0-1"), item("iron_ingot", 22, "4-10", "2-3"), item("iron_ingot", 20, "8-18", "4"), item("copper_ingot", 14, "3-8"), item("coal", 9, "3-8"),
+             item("gunpowder", 9, "2-6"), item("redstone", 12, "4-10", "1"), item("gold_ingot", 6, "1-4", "1", 1), item("create:andesite_alloy", 10, "3-8", "2"), item("create:brass_ingot", 12, "3-8", "2"),
+             item("create:precision_mechanism", 3, "1", "2", 2), item("immersiveengineering:ingot_steel", 14, "3-8", "3"), item("immersiveengineering:component_steel", 5, "1-2", "3", 1),
+             item("mekanism:alloy_infused", 10, "2-6", "4"), item("mekanism:advanced_control_circuit", 5, "1-2", "4", 1), item("diamond", 3, "1-2", "4", 2),
+             item("mekanism:alloy_reinforced", 6, "1-3", "5", 1), item("mekanism:elite_control_circuit", 3, "1", "5", 2), item("netherite_scrap", 2, "1-2", "5", 3),
+             item("mekanism:alloy_atomic", 3, "1-2", "6", 2), item("mekanism:ultimate_control_circuit", 1, "1", "6", 3)]
+TOOLS = [item("torch", 12, "4-10"), item("iron_nugget", 10, "4-12"), item("string", 8, "1-4"), item("flint_and_steel", 4), item("bucket", 4), item("shears", 3), item("iron_axe", 3, "1", "0", 1),
+         item("iron_pickaxe", 3, "1", "0", 1), item(AH + "basic_repair_kit", 6, "1", "0-1", 1), item(AH + "reinforced_repair_kit", 5, "1", "2-3", 1), item(AH + "heavy_repair_kit", 5, "1", "4", 1),
+         item(AH + "gun_repair_kit", 5, "1", "0", 1)]
+
+T = {}
+
+
+def table(name, rolls, entries, chances=()):
+    T[name] = {"rolls": rolls, "entries": entries, **({"chances": list(chances)} if chances else {})}
+
+
+# shared pools
+table("food", "1", FOOD)
+table("meds_basic", "1", MEDS_BASIC)
+table("meds", "1", MEDS)
+table("materials", "1", MATERIALS)
+table("tools", "1", TOOLS)
+
+# military
+table("military_crate", "3-5", [item("@ammo", 40), item("#meds", 16), item("@armor", 9, r=1), item("#tools", 8), item(AH + "field_kit_meal", 5, "1", "2", 1), item("gunpowder", 8, "3-8"),
+                                item("@heavy", 4, tier="4", r=2)],
+      [find("@gun", .30), find("@sight", .15, tier="2"), find("@magazine", .08, tier="1"), find("@bayonet", .08)])
+table("ordnance_crate", "2-4", [item("gunpowder", 26, "4-12"), item("tnt", 8, "1-3", "1", 1), item("@heavy", 18, tier="4", r=1), item("@ammo", 20), item("fire_charge", 6, "1-3", "1")],
+      [find("@magazine", .35, tier="1"), find("@launcher", .06, tier="4")])
+table("rifle_case", "1-2", [item("@ammo", 10)], [find("@long", .70), find("@sight", .35, tier="2"), find("@bayonet", .15)])
+table("ammo_box", "2-3", [item("@ammo", 10)], [find("@magazine", .05, tier="1"), find(AH + "bandoleer", .03, r=2)])
+table("gun_safe", "1-3", [item("@ammo", 30), item("gold_ingot", 5, "2-5", "1"), item(AH + "gun_repair_kit", 5, r=1)],
+      [find("@gun", .80), find("@pistol", .30), find("@sight", .30, tier="2"), find("@magazine", .10, tier="1"), find("@bayonet", .15)])
+table("airdrop_crate", "5-7", [item("@ammo", 40), item("#meds", 22), item("#materials", 14), item("@armor", 8, r=1), item("@heavy", 6, tier="4", r=1), item("#food", 8)],
+      [find("@gun", 1), find("@armor", 1), find("@gun", .30), find("@sight", .60, tier="2"), find("@magazine", .50, tier="1"), find(AH + "bandoleer", .15, r=2)])
+
+# supplies
+table("medical_chest", "3-5", [item("#meds", 10)], [find("triage:medkit", .10, tier="1", r=1)])
+table("ration_crate", "3-4", [item("bread", 10, "3-7"), item("baked_potato", 10, "4-8"), item("cooked_beef", 9, "3-6"), item("golden_carrot", 8, "4-9", "3"), item(AH + "sentry_rations", 4, "1", "1", 1),
+                              item(AH + "field_kit_meal", 4, "1", "2", 1), item(AH + "siege_feast", 2, "1", "5", 2)])
+table("parts_crate", "3-5", [item("#materials", 40), item("#tools", 6)], [find("create:precision_mechanism", .06, tier="2", r=2)])
+table("tool_chest", "2-4", [item("#tools", 24), item("#materials", 14)], [find(AH + "gun_repair_kit", .08, r=1)])
+table("cooler", "1-3", [item("#food", 20), item("melon_slice", 8, "2-5"), item("sweet_berries", 7, "2-6"), item(AH + "vodka", 3, r=1), item("cooked_cod", 6, "1-3")])
+
+# homes and offices
+table("kitchen_cabinet", "2-4", [item("#food", 34), item("bowl", 5, "1-2"), item("glass_bottle", 8, "1-2"), item("sugar", 6, "1-4"), item("farmersdelight:iron_knife", 2, r=1), item(AH + "garlic_seeds", 4, "1-2")],
+      [find("#meds_basic", .06), find("flint_and_steel", .04)])
+table("fridge", "2-3", [item("rotten_flesh", 14, "1-4"), item("#food", 26), item("milk_bucket", 4), item("sweet_berries", 5, "2-5"), item("poisonous_potato", 4), item("egg", 5, "1-4")])
+table("medicine_cabinet", "1-2", [item("#meds_basic", 30), item("glass_bottle", 5), item("paper", 4, "1-2")])
+table("dresser", "1-3", [item("string", 12, "1-3"), item("leather", 10, "1-3"), item("white_wool", 6, "1-2"), item("gold_nugget", 6, "2-6"), item(AH + "cigarette", 7, "1-3"), item("leather_chestplate", 4), item("leather_boots", 4),
+                         item("leather_helmet", 3), item("leather_leggings", 3), item("book", 3), item("#meds_basic", 7)],
+      [find("@pistol", .05), find("@ammo", .10), find("clock", .02, r=1)])
+table("filing_cabinet", "1-3", [item("paper", 18, "2-5"), item("book", 8), item("ink_sac", 5), item("iron_nugget", 5, "2-6"), item(AH + "cigarette", 6, "1-2"), item("experience_bottle", 5, "1-2", r=1), item("compass", 2, r=1)],
+      [find("@ammo", .08), find("@pistol", .02)])
+table("duffel_bag", "3-4", [item("#food", 24), item("@ammo", 22), item("#meds_basic", 22), item("#tools", 14), item("#materials", 8)], [find("@pistol", .10), find("@gun", .05), find(AH + "bandoleer", .02, r=2)])
+table("trash_pile", "1-2", [item("rotten_flesh", 14, "1-2"), item("bone", 8, "1-2"), item("string", 9, "1-2"), item("paper", 8, "1-3"), item("glass_bottle", 9), item("iron_nugget", 12, "2-6"), item("copper_ingot", 5, "1-2"),
+                            item("leather", 5), item(AH + "garlic_seeds", 4)], [find("@ammo", .05), find("#meds_basic", .04)])
+
+# the four old crates
+table("supply_crate_medical", "3-4", [item("#meds", 10)])
+table("supply_crate_food", "3-5", [item("#food", 20), item("golden_carrot", 3, "1-3", "2", 1)])
+table("supply_crate_utility", "3-5", [item("#materials", 20), item("#tools", 14)])
+table("supply_crate_weapons", "2-4", [item("@ammo", 30), item("gunpowder", 5, "2-5"), item("@armor", 3, r=1)], [find("@gun", .22), find("@sight", .10, tier="2"), find("@bayonet", .08)])
+
+# ---------------------------------------------------------------- guns: tier from GearTuning, week 1 and endless picked by hand, ammo and magazine from the gun pack
+H0 = {"glock_17": 20, "db_short": 14, "taurus943": 10, "m1911": 8, "p320": 8, "m1866": 6}
+ENDLESS = {"fn_evolys", "minigun", "hm50b"}
+MAIN = {"m9a4", "m870", "deagle", "ump45", "uzi", "p90", "ak47", "m4a1", "fn_fal", "mk14", "rpk", "svd", "pkm", "m107", "ai_awp", "fn_evolys"}
+RARE = {"deagle_golden", "lonetrail", "springfield1873", "minigun", "taurus500"}
+LAUNCHERS = {"m320", "rpg7"}
+PISTOLS = {"glock_17", "taurus943", "m1911", "p320", "m9a4", "deagle", "deagle_golden", "rhino357", "hk_mk23", "cz75", "timeless50", "b93r", "tec_9", "taurus500"}
+
+
+def guns():
+    java = open(os.path.join(RES, "java/dev/aleksey/hordes/gear/GearTuning.java")).read()
+    out = []
+    for g, t in re.findall(r'entry\("tacz:(\w+)", (\d)\)', java):
+        d = json.load(open(os.path.join(ROOT, f"tacz/aa_horde_gunpack/data/tacz/data/guns/{g}_data.json")))
+        t = 0 if g in H0 else 6 if g in ENDLESS else int(t)
+        kind = "launcher" if g in LAUNCHERS else "pistol" if g in PISTOLS else "long"
+        out.append({"id": g, "tier": t, "w": H0.get(g) or (2 if g in RARE else 20 if g in MAIN else 6), "kind": kind, "ammo": d["ammo"].split(":")[1],
+                    "mag": d.get("ammo_amount") or 100, "mode": d["fire_mode"][0].upper()})
+    return sorted(out, key=lambda e: (e["tier"], e["id"]))
+
+
+def ammo(*rows): return [{"id": i, "w": w, "n": n} for i, w, n in rows]
+
+
+AMMO = [ammo(("9mm", 20, "10-22"), ("12g", 12, "5-11"), ("45acp", 6, "8-16"), ("22wmr", 4, "10-20")),
+        ammo(("9mm", 20, "14-30"), ("12g", 14, "6-14"), ("50ae", 6, "7-14"), ("45acp", 5, "10-20"), ("357mag", 3, "6-12")),
+        ammo(("45acp", 20, "20-40"), ("9mm", 16, "20-45"), ("57x28", 8, "25-50"), ("12g", 7, "8-16"), ("46x30", 4, "20-40")),
+        ammo(("762x39", 20, "25-60"), ("556x45", 20, "25-60"), ("308", 12, "15-40"), ("545x39", 7, "25-60"), ("12g", 4, "10-20"), ("58x42", 3, "25-50")),
+        ammo(("308", 20, "25-55"), ("762x39", 14, "35-75"), ("556x45", 10, "35-75"), ("762x54", 8, "20-45"), ("792x57", 3, "8-20")),
+        ammo(("762x54", 20, "35-75"), ("50bmg", 12, "6-14"), ("338", 8, "8-18"), ("308", 10, "30-60"), ("30_06", 3, "10-20")),
+        ammo(("308", 20, "45-90"), ("50bmg", 14, "8-18"), ("762x54", 12, "45-90"), ("338", 6, "10-20"))]
+HEAVY = [{"id": "40mm", "tier": 4, "w": 10, "n": "1-3"}, {"id": "rpg_rocket", "tier": 5, "w": 8, "n": "1-2"}]
+# balancing.md section 4: sights from H2, muzzles from H3; ammo types and magazine levels by tier
+SIGHTS = [("sight_rmr_dot", 2, 12), ("sight_t2", 2, 12), ("laser_compact", 2, 8), ("scope_acog_ta31", 3, 8), ("muzzle_brake_cyclone_d2", 3, 8), ("muzzle_silencer_ursus", 3, 6), ("grip_magpul_afg", 3, 6),
+          ("scope_elcan_4x", 3, 6), ("scope_standard_8x", 4, 6), ("muzzle_silencer_phantom_s1", 4, 5), ("scope_mk5hd", 5, 5), ("muzzle_silencer_vulture", 5, 4)]
+MAGAZINES = [("ammo_mod_slug", 1, 10), ("ammo_mod_hp", 2, 10), ("extended_mag_1", 3, 10), ("light_extended_mag_1", 3, 8), ("shotgun_extended_mag_1", 3, 5), ("ammo_mod_fmj", 3, 8), ("extended_mag_2", 4, 10),
+             ("light_extended_mag_2", 4, 6), ("sniper_extended_mag_2", 4, 6), ("ammo_mod_i", 4, 7), ("extended_mag_3", 5, 8), ("sniper_extended_mag_3", 5, 6), ("ammo_mod_he", 5, 5)]
+BAYONETS = [("horde_bayonet_rusted", 1, 60), ("horde_bayonet_surplus", 2, 30), ("horde_bayonet_tempered", 3, 15), ("horde_bayonet_warden", 5, 4)]
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for f in os.listdir(OUT): os.remove(os.path.join(OUT, f))
+    parts = lambda rows: [{"id": i, "tier": t, "w": w} for i, t, w in rows]
+    files = dict(T); files["_gear"] = {"guns": guns(), "ammo": AMMO, "heavy": HEAVY, "sights": parts(SIGHTS), "magazines": parts(MAGAZINES), "bayonets": parts(BAYONETS)}
+    for name, v in files.items():
+        text = json.dumps(v, indent=1)
+        text = re.sub(r"\{\s+([^{}\[\]]*?)\s+\}", lambda m: "{" + re.sub(r"\s*\n\s*", " ", m[1]) + "}", text)     # one entry per line
+        with open(os.path.join(OUT, name + ".json"), "w") as f: f.write(text + "\n")
+    print(len(T), "pools,", len(files["_gear"]["guns"]), "guns")
+
+
+if __name__ == "__main__":
+    main()

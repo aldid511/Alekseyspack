@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "facing=north,looted=false": {
+   "model": "alekseyshordes:block/loot/medical_chest"
+  },
+  "facing=east,looted=false": {
+   "model": "alekseyshordes:block/loot/medical_chest",
+   "y": 90
+  },
+  "facing=south,looted=false": {
+   "model": "alekseyshordes:block/loot/medical_chest",
+   "y": 180
+  },
+  "facing=west,looted=false": {
+   "model": "alekseyshordes:block/loot/medical_chest",
+   "y": 270
+  },
+  "facing=north,looted=true": {
+   "model": "alekseyshordes:block/loot/medical_chest_open"
+  },
+  "facing=east,looted=true": {
+   "model": "alekseyshordes:block/loot/medical_chest_open",
+   "y": 90
+  },
+  "facing=south,looted=true": {
+   "model": "alekseyshordes:block/loot/medical_chest_open",
+   "y": 180
+  },
+  "facing=west,looted=true": {
+   "model": "alekseyshordes:block/loot/medical_chest_open",
+   "y": 270
+  }
+ }
+}
