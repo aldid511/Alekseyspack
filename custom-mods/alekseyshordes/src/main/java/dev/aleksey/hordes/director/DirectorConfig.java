@@ -5,6 +5,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Tunables of the horde night director (config/alekseyshordes-director.toml). Read live, no restart needed. */
 public final class DirectorConfig {
     public static final ModConfigSpec SPEC;
+    /** Provisional until tested in game (/horde cap). To raise it for existing worlds too, rename the config key: files keep their old value. */
+    private static final int DEFAULT_LIVE_CAP = 100;
     private static final ModConfigSpec.IntValue LIVE_CAP;
     private static final ModConfigSpec.IntValue SAFE_RADIUS;
     private static final ModConfigSpec.IntValue MAX_SPAWNS_PER_PASS;
@@ -16,7 +18,8 @@ public final class DirectorConfig {
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        LIVE_CAP = b.comment("Most horde mobs alive per team at once").defineInRange("liveCap", 100, 10, 1000);
+        LIVE_CAP = b.comment("Most horde mobs alive per team at once. The rest of the night's horde waits and spawns as these die. In game: /horde cap <n>")
+                .defineInRange("liveCap", DEFAULT_LIVE_CAP, 10, 1000);
         SAFE_RADIUS = b.comment("No horde mob spawns within this many blocks of a Home Block or refractory").defineInRange("safeRadius", 64, 16, 128);
         MAX_SPAWNS_PER_PASS = b.comment("Squads (spawn events) per spawn pass, per team").defineInRange("squadsPerPass", 5, 1, 20);
         GLOW = b.comment("Highlight horde mobs with the glowing outline").define("glow", true);
@@ -29,7 +32,9 @@ public final class DirectorConfig {
 
     private DirectorConfig() {}
 
-    public static int liveCap() { return SPEC.isLoaded() ? LIVE_CAP.get() : 100; }
+    public static int liveCap() { return SPEC.isLoaded() ? LIVE_CAP.get() : DEFAULT_LIVE_CAP; }
+    /** Changes the live cap and saves it to the config file. */
+    public static void setLiveCap(int cap) { LIVE_CAP.set(cap); LIVE_CAP.save(); }
     public static int safeRadius() { return SPEC.isLoaded() ? SAFE_RADIUS.get() : 64; }
     public static int squadsPerPass() { return SPEC.isLoaded() ? MAX_SPAWNS_PER_PASS.get() : 5; }
     public static double defenseDamage() { return SPEC.isLoaded() ? DEFENSE_DAMAGE.get() : 1.0; }

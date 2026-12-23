@@ -7,6 +7,10 @@ on:
     branches-ignore: [main]
     paths: ['custom-mods/**', 'tacz/**', 'scripts/ci/**', 'config/**', 'kubejs/**', 'mods/**', '.github/workflows/smoke.yml']
   workflow_dispatch:
+    inputs:
+      forts:
+        description: 'Also measure the turrets of one fort, as tier:week (h2:3)'
+        default: ''
 
 permissions:
   contents: read
@@ -32,4 +36,6 @@ jobs:
         working-directory: custom-mods/alekseyshordes
         run: ./gradlew build
       - name: Boot and check
+        env:
+          FORTS: ${{ inputs.forts }}
         run: bash scripts/ci/smoke.sh "$(ls custom-mods/alekseyshordes/build/libs/*.jar | grep -v sources | head -1)"
