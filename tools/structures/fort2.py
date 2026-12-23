@@ -10,7 +10,7 @@ Layout (x east, z south, y=0 is where you stand, the Home Block goes at 0,0,0):
   outer yard: medicine farm (west), workshop (east), power yard (north), barracks and storage (south)
   inner wall 27x27 with a north gate, so the way in is never straight
   inner yard: medbay (west), armory (east), kitchen, well, firing range
-  keep 11x11, two floors: Home Block and supplies below, bunks and command above, turrets on the roof
+  keep 11x11, two floors: Home Block, supplies and two loadout lockers below, bunks and command above, turrets on the roof
 """
 import argparse, json, os, re, shutil
 
@@ -41,6 +41,14 @@ GUNS = {'glock_17': ('9mm', 'SEMI', 17), 'm9a4': ('9mm', 'SEMI', 17), 'm870': ('
         'm320': ('40mm', 'SEMI', 1)}
 
 
+# Attachments the tiers use, by the guns that take them (TaCZ's allow_attachments tags).
+RIFLES = {'ump45', 'uzi', 'p90', 'ak47', 'm4a1', 'fn_fal', 'mk14', 'rpk', 'svd', 'pkm', 'fn_evolys'}
+ATTACH_FITS = {'sight_t2': RIFLES | {'deagle', 'm1014', 'm107'}, 'muzzle_brake_cyclone_d2': RIFLES,
+               'scope_acog_ta31': RIFLES | {'m107'},
+               'extended_mag_1': {'ak47', 'm4a1', 'fn_fal', 'mk14', 'rpk', 'pkm', 'fn_evolys'},
+               'scope_standard_8x': {'p90', 'fn_fal', 'mk14', 'rpk', 'svd', 'm107', 'fn_evolys'}}
+
+
 def tier(**kw):
     return kw
 
@@ -65,7 +73,7 @@ TIERS = {
     'h2': tier(n=2, label='H2', outer='stone_bricks', inner='deepslate_bricks', trim='spruce_log', room='spruce_planks',
                door='iron_door', floor='gravel', yard='stone', light='lantern', turret='BRASS', count=6,
                gun='ump45', gun2='m1014', guns=['ump45', 'uzi', 'p90'], armor='alekseyshordes:military_h2_{}',
-               kit='reinforced', refractory=[1, 2], attach=['SCOPE=sight_rmr_dot'],
+               kit='reinforced', refractory=[1, 2], attach=['SCOPE=sight_t2'],
                food=[('minecraft:cooked_beef', 64), ('minecraft:cooked_porkchop', 64)],
                meds=[('alekseyshordes:sterile_gauze', 12), ('triage:bandage', 8), ('triage:painkillers', 8),
                      ('triage:splint', 6), ('triage:tourniquet', 6), ('alekseyshordes:wound_gel', 4),
@@ -118,6 +126,28 @@ TIERS = {
 }
 
 
+# Two loadout lockers in the keep, one gun pair each: (carried first, carried second).
+LOADOUTS = {'h0': [('glock_17', 'db_short'), ('db_short', 'glock_17')], 'h1': [('m9a4', 'm870'), ('m870', 'deagle')],
+            'h2': [('ump45', 'm1014'), ('p90', 'uzi')], 'h3': [('ak47', 'fn_fal'), ('m4a1', 'p90')],
+            'h4': [('rpk', 'm320'), ('mk14', 'svd')], 'h5': [('pkm', 'rpg7'), ('m107', 'pkm')],
+            'endless': [('fn_evolys', 'rpg7'), ('m107', 'fn_evolys')]}
+NIGHT_ROUNDS = [160, 250, 500, 2650, 2700, 1650, 1650]      # what one player fires in a night: balancing.md section 4
+GUN_NAMES = {'glock_17': 'Glock 17', 'db_short': 'Double barrel', 'm9a4': 'M9A4', 'm870': 'M870', 'ump45': 'UMP45', 'p90': 'P90',
+             'ak47': 'AKM', 'm4a1': 'M4A1', 'rpk': 'RPK', 'mk14': 'MK14', 'pkm': 'PKM', 'm107': 'M107', 'fn_evolys': 'FN Evolys'}
+MAX_AMMO = 14                                               # stacks of main ammo in a loadout; the armory holds the rest
+# What one player carries for one night: balancing.md section 8. One entry per tier.
+CARRY = [('bandage', [4, 6, 8, 10, 12, 16, 16]), ('painkiller', [2, 2, 4, 4, 6, 8, 8]), ('cure', [0, 1, 1, 2, 2, 2, 2]),
+         ('medkit', [0, 0, 0, 1, 2, 2, 2]), ('bone', [2] * 7), ('tourniquet', [0, 2, 2, 2, 2, 2, 2]),
+         ('panacea', [0, 0, 0, 0, 0, 1, 3]), ('stim', [0, 0, 0, 0, 0, 2, 2])]
+MEDS = {'bandage': ['triage:bandage'] * 2 + ['alekseyshordes:sterile_gauze'] * 2 + ['alekseyshordes:hemostatic_dressing'] * 3,
+        'painkiller': ['triage:painkillers'] * 7,
+        'cure': ['alekseyshordes:herbal_antibiotics'] * 2 + ['triage:antibiotics'] * 2 + ['alekseyshordes:antiviral_injector'] * 3,
+        'medkit': ['triage:medkit'] * 7,
+        'bone': ['triage:splint'] * 3 + ['alekseyshordes:plaster_cast'] + ['alekseyshordes:bone_knit_serum'] * 3,
+        'tourniquet': ['triage:tourniquet'] * 7, 'panacea': ['alekseyshordes:panacea_injector'] * 7,
+        'stim': ['alekseyshordes:combat_stim'] * 7}
+
+
 # ---------------------------------------------------------------- items
 def stack_size(ammo):
     p = os.path.join(AMMO_INDEX, ammo + '.json')
@@ -136,7 +166,7 @@ def item(spec, count=1, slot=None):
 def gun(gid, attach=()):
     ammo, mode, mag = GUNS[gid]
     att = ''.join(',Attachment%s:{id:"tacz:attachment",count:1,components:{"minecraft:custom_data":{AttachmentId:"tacz:%s"}}}'
-                  % tuple(a.split('=')) for a in attach)
+                  % tuple(a.split('=')) for a in attach if gid in ATTACH_FITS[a.split('=')[1]])
     return ('tacz:modern_kinetic_gun', '{GunId:"tacz:%s",GunFireMode:"%s",GunCurrentAmmoCount:%d,HasBulletInBarrel:1b%s}'
             % (gid, mode, mag, att))
 
@@ -150,8 +180,51 @@ def container(stacks):
     return '{Items:[%s]}' % ','.join(item(s, n, i) for i, (s, n) in enumerate(stacks))
 
 
+def bandoleer(stacks):
+    """A bandoleer with these stacks (at most five) inside."""
+    assert len(stacks) <= 5
+    box = ','.join('{slot:%d,item:%s}' % (i, item(s, n)) for i, (s, n) in enumerate(stacks))
+    return '{%%sid:"alekseyshordes:bandoleer",count:1,components:{"minecraft:container":[%s]}}' % box
+
+
+def loadout(name, t, main, second):
+    """Contents of a loadout locker. Its slots follow the player's screen (LockerBlockEntity): armor 0-3, offhand 4,
+    main inventory 9-35, hotbar 36-44."""
+    n = t['n']
+    slots = {i: item(t['armor'].format(p), 1, i) for i, p in enumerate(('helmet', 'chestplate', 'leggings', 'boots'))}
+    slots[4] = item('minecraft:shield', 1, 4)
+    meds = {k: (MEDS[k][n], c[n]) for k, c in CARRY if c[n]}
+    sword = 'minecraft:%s_sword' % ('iron' if n < 3 else 'diamond' if n < 5 else 'netherite')
+    hotbar = [(gun(main, t['attach']), 1), (gun(second, t['attach']), 1), (sword, 1),
+              ('alekseyshordes:%s_repair_kit' % t['kit'], 1), meds.pop('bandage'), meds.pop('painkiller'),
+              meds.pop('panacea', None) or meds.pop('medkit', None) or meds.pop('cure', None) or meds.pop('bone'),
+              ('minecraft:' + t['outer'] if ':' not in t['outer'] else t['outer'], 64), t['food'][0]]
+    a, b = GUNS[main][0], GUNS[second][0]
+    stacks = ammo_stacks(a, min(MAX_AMMO, -(-NIGHT_ROUNDS[n] // stack_size(a))))
+    bag = []
+    if n:                                                   # the bandoleer keeps one loose stack topped up
+        inside = min(5, len(stacks) - 1)
+        slots[9] = bandoleer(stacks[:inside]) % 'Slot:9b,'
+        stacks = stacks[inside:]
+    if b != a:
+        stacks += ammo_stacks(b, 2)
+    bag += stacks + list(meds.values())
+    if n:
+        bag.append(('alekseyshordes:gun_repair_kit', 4))
+    for i, (s, c) in enumerate(bag):
+        slots[10 + i] = item(s, c, 10 + i)
+    assert len(bag) <= 26, (name, len(bag))
+    for i, (s, c) in enumerate(hotbar):
+        slots[36 + i] = item(s, c, 36 + i)
+    return '{CustomName:\'"%s loadout: %s"\',Items:[%s]}' % (t['label'], GUN_NAMES[main], ','.join(slots[i] for i in sorted(slots)))
+
+
 def ammo_stacks(aid, n):
     return [(ammo(aid), stack_size(aid))] * n
+
+
+for _name, _t in TIERS.items():
+    _t['name'] = _name
 
 
 # ---------------------------------------------------------------- building
@@ -447,6 +520,10 @@ def keep(f, t):
         ('minecraft:iron_pickaxe' if t['n'] < 3 else 'minecraft:diamond_pickaxe', 1), ('minecraft:iron_axe', 1),
         ('minecraft:iron_shovel', 1), ('minecraft:shield', 1), ('minecraft:iron_bars', 64), ('minecraft:torch', 64)]))
     f.put(4, 0, 2, 'chest[facing=west]', container(t['food'] + t['meds'][:4]))
+    for x, (main, second) in zip((-2, 2), LOADOUTS[t['name']]):   # loadout lockers on the north wall
+        for y, half in ((0, 'lower'), (1, 'upper')):
+            f.put(x, y, -4, 'alekseyshordes:loadout_locker[facing=south,half=%s]' % half,
+                  loadout(t['name'], t, main, second) if y == 0 else '')
     f.put(-4, 0, 0, 'crafting_table'); f.put(-4, 0, 1, 'furnace[facing=east]'); f.put(-4, 0, 2, 'anvil[facing=north]')
     f.put(4, 0, -2, 'chest[facing=west]', container([s for g in t['guns'][:2] for s in ammo_stacks(GUNS[g][0], 6)]))
     # upper floor: bunks and command post
