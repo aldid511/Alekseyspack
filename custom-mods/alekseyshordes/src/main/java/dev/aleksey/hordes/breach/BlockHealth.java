@@ -31,6 +31,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class BlockHealth extends SimpleJsonResourceReloadListener {
     public static final BlockHealth INSTANCE = new BlockHealth();
     public static final int UNBREAKABLE = -1;
+    /** SecurityCraft blocks without a vanilla twin (keypad doors, scanners, ...): the same as concrete. */
+    private static final int SECURITYCRAFT_OTHER = 1600;
 
     private final Map<Block, Integer> byBlock = new HashMap<>();
     private final List<Map.Entry<TagKey<Block>, Integer>> byTag = new ArrayList<>();
@@ -84,7 +86,24 @@ public final class BlockHealth extends SimpleJsonResourceReloadListener {
             if (state.is(byTag.get(i).getKey())) return byTag.get(i).getValue();
         }
         float hardness = state.getDestroySpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-        if (hardness < 0) return UNBREAKABLE;
+        if (hardness < 0) return reinforced(state.getBlock());
         return Math.max(10, Math.round(hardness * 100));
+    }
+
+    /**
+     * SecurityCraft's reinforced blocks can't be mined, but the horde can break them: 1.5 times the block they copy.
+     * Every other unbreakable block stays unbreakable.
+     */
+    private int reinforced(Block block) {
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+        if (!id.getNamespace().equals("securitycraft")) return UNBREAKABLE;
+        if (id.getPath().startsWith("reinforced_")) {
+            ResourceLocation plain = ResourceLocation.withDefaultNamespace(id.getPath().substring("reinforced_".length()));
+            if (BuiltInRegistries.BLOCK.containsKey(plain)) {
+                int hp = hp(BuiltInRegistries.BLOCK.get(plain).defaultBlockState());
+                if (hp > 0) return hp * 3 / 2;
+            }
+        }
+        return SECURITYCRAFT_OTHER;
     }
 }

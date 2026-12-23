@@ -81,7 +81,8 @@ BOOK = [
     ('brass', '3. Brass (H2)', 'create:brass_ingot', 'Spitters shoot over walls and bloaters burst against them.', [
         ('brassingot', 0, 0, 'Brass', ['Copper and zinc in a heated mixer.'], [item('create:brass_ingot', 32)], [xp(80)], []),
         ('precision', 2, 0, 'Precision mechanism', ['Your first sequenced assembly. Ammunition lines use the same idea later.'], [item('create:precision_mechanism', 4)], [xp(120)], ['brassingot']),
-        ('deployer', 4, 1.5, 'Hands for the machine', ['Deployers put items onto parts moving past. Automated cartridges need them.'], [item('create:deployer', 2)], [xp(80)], ['precision']),
+        ('deployer', 4, 1.5, 'Hands for the machine', ['Deployers put items onto parts moving past. Automated cartridges need them.',
+            'An ammo line costs half of hand-made ammo. Start it with one round of the caliber you want, deploy a copper sheet, gunpowder and a nugget (iron for pistols and shotguns, steel for rifles), then press.'], [item('create:deployer', 2)], [xp(80)], ['precision']),
         ('smg', 4, 0, 'An H2 gun', ['A gun does 50% more damage for each tier it is above the mob you hit.',
             'Hollow point magazines hit bare zombies harder but do badly against armor. Craft them at the gun smith table.'], [gun(2)], [xp(120), crate()], ['precision']),
         ('gunkit', 4, -1.5, 'Guns wear out', ['A worn gun jams. Keep a repair kit with you.'], [item(MOD + 'gun_repair_kit')], [xp(60)], ['precision']),
@@ -126,7 +127,7 @@ BOOK = [
         ('silo', 4, -1.5, 'Missile launcher', ['Missiles are for the crowd outside your walls. They do not care which blocks are yours.'], [item('ballistix:launcherplatformtier1'), item('ballistix:launchercontrolpaneltier1')], [xp(300)], ['elite']),
         ('fifty', 4, 0, 'An H5 gun', ['A juggernaut has 400 health and most bullets bounce off. A .50 does not.',
             'High explosive magazines are for crowds. Keep them away from your own walls.'], [gun(5)], [xp(300), crate(2)], ['elite']),
-        ('r5', 4, 1.5, 'Refractory V', ['Two obsidian walls between it and the field.'], [item(MOD + 'refractory_r5')], [kit('heavy', 6)], ['elite']),
+        ('r5', 4, 1.5, 'Refractory V', ['Two sheetmetal walls between it and the field: iron outside, steel inside.'], [item(MOD + 'refractory_r5')], [kit('heavy', 6)], ['elite']),
         ('night7', 6, 0, 'Juggernaut', ['140 mobs for each base, and up to three juggernauts. Win this and the campaign is over.'], [night(7)], [xp(3000), crate(8), forceload(10)], ['fifty', 'r5'], 'minecraft:wither_skeleton_skull'),
     ]),
     ('endless', '8. Endless', 'mekanism:ultimate_control_circuit', 'The horde stops growing in number and never stops growing in strength.', [

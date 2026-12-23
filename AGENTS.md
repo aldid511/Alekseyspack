@@ -28,6 +28,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 | `custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/textures/block/*.png` | `scripts/gen-placeholder-textures.py` | `python3 scripts/gen-placeholder-textures.py` |
 | `config/ftbquests/quests/**` | `tools/quests/gen_quests.py` | `python3 tools/quests/gen_quests.py` |
 | `custom-mods/alekseyshordes/src/main/resources/data/test_world/function/fort2_*.mcfunction` | `tools/structures/fort2.py` (its `TIERS` follow `balancing.md`) | `python3 tools/structures/fort2.py` |
+| `kubejs/server_scripts/balance.js`; `custom-mods/alekseyshordes/.../recipe/{military_h*,*_repair_kit,refractory_*,field_hospital}.json` (not `gun_repair_kit`) | `scripts/gen-balance-recipes.py` (prices and gates follow `balancing.md`) | `python3 scripts/gen-balance-recipes.py` |
 | `custom-mods/alekseyshordes/.../recipe/*` for medicine, `kubejs/server_scripts/meds.js` | `scripts/gen-med-recipes.py` | `python3 scripts/gen-med-recipes.py` |
 | Medicine crop assets, `data/alekseyshordes/agricraft/**`; medicine and crate item art | `scripts/gen-med-crops.py`; `scripts/gen-gritty-art.py` | run the script |
 | `index.toml` & `pack.toml` `[index] hash` | `.packwizignore` + tracked pack files | `packwiz refresh` + `preserve.py` |

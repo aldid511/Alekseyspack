@@ -1,20 +1,20 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "building",
+  "category": "misc",
   "pattern": [
-    "BIB",
-    "ICI",
-    "BIB"
+    "CEC",
+    "EME",
+    "CEC"
   ],
   "key": {
-    "B": {
+    "C": {
       "item": "minecraft:stone_bricks"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "E": {
+      "tag": "c:ingots/iron"
     },
-    "C": {
-      "item": "minecraft:redstone_block"
+    "M": {
+      "item": "minecraft:gold_block"
     }
   },
   "result": {

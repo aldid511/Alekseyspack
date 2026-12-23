@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MGM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "mekanism:alloy_reinforced"
+    },
+    "G": {
+      "item": "mekanism:advanced_control_circuit"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:military_h4_helmet",
+    "count": 1
+  }
+}

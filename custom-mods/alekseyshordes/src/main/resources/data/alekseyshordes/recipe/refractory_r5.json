@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "building",
+  "category": "misc",
   "pattern": [
-    "BIB",
-    "ICI",
-    "BIB"
+    "CEC",
+    "EME",
+    "CEC"
   ],
   "key": {
-    "B": {
-      "item": "minecraft:obsidian"
-    },
-    "I": {
-      "item": "minecraft:netherite_scrap"
-    },
     "C": {
+      "tag": "c:ingots/netherite"
+    },
+    "E": {
+      "item": "mekanism:elite_control_circuit"
+    },
+    "M": {
       "item": "minecraft:diamond_block"
     }
   },
