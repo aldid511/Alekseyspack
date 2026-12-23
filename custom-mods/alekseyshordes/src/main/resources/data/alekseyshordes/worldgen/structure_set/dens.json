@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "alekseyshordes:den_skyscraper",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "alekseyshordes:den_spread",
+    "spacing": 160,
+    "separation": 80,
+    "salt": 77120481,
+    "min_distance": 1500
+  }
+}

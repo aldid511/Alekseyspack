@@ -1,0 +1,226 @@
+{
+	id: "7381EFEDF247055C"
+	group: ""
+	order_index: 2
+	filename: "brass"
+	icon: {
+		id: "create:brass_ingot"
+	}
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "0DD9597759E5DEC5"
+			x: 0.0d
+			y: 0.0d
+			tasks: [
+				{
+					id: "2E8A044CBAABCB7E"
+					type: "item"
+					item: {
+						count: 1
+						id: "create:brass_ingot"
+					}
+					count: 32L
+				}
+			]
+			rewards: [
+				{
+					id: "305B86B3D97BAF37"
+					type: "xp"
+					xp: 80
+				}
+			]
+		}
+		{
+			id: "4035A41706ADDD77"
+			x: 2.0d
+			y: 0.0d
+			dependencies: [
+				"0DD9597759E5DEC5"
+			]
+			tasks: [
+				{
+					id: "0583E023B53FE215"
+					type: "item"
+					item: {
+						count: 1
+						id: "create:precision_mechanism"
+					}
+					count: 4L
+				}
+			]
+			rewards: [
+				{
+					id: "48C1C8A40F534559"
+					type: "xp"
+					xp: 120
+				}
+			]
+		}
+		{
+			id: "7FE7117F25A0753A"
+			x: 4.0d
+			y: 1.5d
+			dependencies: [
+				"4035A41706ADDD77"
+			]
+			tasks: [
+				{
+					id: "26681BD2145098EE"
+					type: "item"
+					item: {
+						count: 1
+						id: "create:deployer"
+					}
+					count: 2L
+				}
+			]
+			rewards: [
+				{
+					id: "4291E3B93AE97E80"
+					type: "xp"
+					xp: 80
+				}
+			]
+		}
+		{
+			id: "06B9BBAC94E88AD4"
+			x: 4.0d
+			y: 0.0d
+			dependencies: [
+				"4035A41706ADDD77"
+			]
+			tasks: [
+				{
+					id: "331E7CA9838B0819"
+					type: "advancement"
+					advancement: "alekseyshordes:milestone/gun_h2"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "0B77F2FD73DE2463"
+					type: "xp"
+					xp: 120
+				}
+				{
+					id: "48B796AA34F149F8"
+					type: "item"
+					item: {
+						count: 1
+						id: "alekseyshordes:supply_crate"
+					}
+					count: 1
+				}
+			]
+		}
+		{
+			id: "328B9CBDB52929B2"
+			x: 4.0d
+			y: -1.5d
+			dependencies: [
+				"4035A41706ADDD77"
+			]
+			tasks: [
+				{
+					id: "47F52B509FCAAE2C"
+					type: "item"
+					item: {
+						count: 1
+						id: "alekseyshordes:gun_repair_kit"
+					}
+					count: 1L
+				}
+			]
+			rewards: [
+				{
+					id: "4E00C0C8B05E05E5"
+					type: "xp"
+					xp: 60
+				}
+			]
+		}
+		{
+			id: "67C6624EF4B58DDA"
+			x: 6.0d
+			y: 0.0d
+			dependencies: [
+				"06B9BBAC94E88AD4"
+			]
+			tasks: [
+				{
+					id: "2EA6964EF4D11D70"
+					type: "item"
+					item: {
+						count: 1
+						id: "alekseyshordes:refractory_r2"
+					}
+					count: 1L
+				}
+			]
+			rewards: [
+				{
+					id: "33C96F3C8F59B53B"
+					type: "item"
+					item: {
+						count: 1
+						id: "alekseyshordes:reinforced_repair_kit"
+					}
+					count: 4
+				}
+			]
+		}
+		{
+			id: "0CB8D85903B82B06"
+			x: 8.0d
+			y: 0.0d
+			icon: {
+				id: "minecraft:zombie_head"
+			}
+			size: 1.5d
+			dependencies: [
+				"67C6624EF4B58DDA"
+			]
+			tasks: [
+				{
+					id: "56A3F61078DAF306"
+					type: "advancement"
+					advancement: "alekseyshordes:milestone/night_3"
+					criterion: ""
+				}
+				{
+					id: "5E211D0A32A9E509"
+					type: "advancement"
+					advancement: "alekseyshordes:milestone/night_4"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "6944F730E5F6CCAF"
+					type: "xp"
+					xp: 500
+				}
+				{
+					id: "4AE8DB7C4DA3FA0C"
+					type: "item"
+					item: {
+						count: 1
+						id: "alekseyshordes:supply_crate"
+					}
+					count: 3
+				}
+				{
+					id: "258E2ED47CDEEDB0"
+					type: "command"
+					command: "/ftbchunks admin extra_force_load_chunks {p} add 4"
+					elevate_perms: true
+					silent: true
+				}
+			]
+		}
+	]
+	quest_links: []
+}

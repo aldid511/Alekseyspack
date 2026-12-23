@@ -7,11 +7,13 @@ import dev.aleksey.hordes.director.HordeState;
 import dev.aleksey.hordes.director.NightPlan;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * /horde status | week &lt;n&gt; | warn | night start | night end | clear | enable | disable. Op level 2, for tests.
+ * /horde status | week &lt;n&gt; | warn | night start | night end | clear | raid | squad &lt;week&gt; | hitblock | fixturret | enable | disable. Op level 2, for tests.
  * /horde week n sets the week of the NEXT night (next evening). /horde night start begins the night right now.
  */
 public final class HordeCommand {
@@ -72,6 +74,35 @@ public final class HordeCommand {
                     c.getSource().sendSuccess(() -> Component.literal("Revived " + p.getName().getString() + "."), true);
                     return 1;
                 })))
+                .then(Commands.literal("squad").then(Commands.argument("week", IntegerArgumentType.integer(1, 1000)).executes(c -> {
+                    int n = HordeDirector.testSquad(c.getSource().getLevel(), IntegerArgumentType.getInteger(c, "week"),
+                            BlockPos.containing(c.getSource().getPosition()), 10);
+                    c.getSource().sendSuccess(() -> Component.literal("Spawned " + n + " mobs of that week."), true);
+                    return n;
+                })))
+                .then(Commands.literal("hitblock").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .then(Commands.argument("damage", IntegerArgumentType.integer(1)).executes(c -> {
+                            boolean broke = dev.aleksey.hordes.breach.BlockDamage.hit(c.getSource().getLevel(),
+                                    BlockPosArgument.getLoadedBlockPos(c, "pos"), IntegerArgumentType.getInteger(c, "damage"));
+                            c.getSource().sendSuccess(() -> Component.literal(broke ? "Broken." : "Still standing."), false);
+                            return broke ? 1 : 0;
+                        }))))
+                .then(Commands.literal("fixturret").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+                    boolean ok = dev.aleksey.hordes.defense.TurretWreck.restore(c.getSource().getLevel(), BlockPosArgument.getLoadedBlockPos(c, "pos"));
+                    if (!ok) c.getSource().sendFailure(Component.literal("There is no wrecked turret there."));
+                    return ok ? 1 : 0;
+                })))
+                .then(Commands.literal("raid").executes(c -> {
+                    net.minecraft.server.level.ServerPlayer p = c.getSource().getPlayerOrException();
+                    ServerLevel l = c.getSource().getServer().overworld();
+                    var home = HordeDirector.homes(l).get(p.getUUID());
+                    if (home == null) { c.getSource().sendFailure(Component.literal("Place your Home Block first.")); return 0; }
+                    var den = dev.aleksey.hordes.den.DenSites.nearestUncleared(l, home);
+                    if (den == null) { c.getSource().sendFailure(Component.literal("No uncleared den near your base.")); return 0; }
+                    int n = dev.aleksey.hordes.den.DenRaids.send(l, HordeState.get(l.getServer()), p.getUUID(), home, den, 0.5, p);
+                    if (n == 0) c.getSource().sendFailure(Component.literal("No room for a raid on that side of your base."));
+                    return n;
+                }))
                 .then(Commands.literal("enable").executes(c -> setEnabled(c.getSource(), true)))
                 .then(Commands.literal("disable").executes(c -> setEnabled(c.getSource(), false))));
     }

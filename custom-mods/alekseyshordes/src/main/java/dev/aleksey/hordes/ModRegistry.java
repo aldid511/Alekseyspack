@@ -87,6 +87,14 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("defense", () -> BlockEntityType.Builder.of(DefenseBlockEntity::new,
                     DEFENSE_BLOCKS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
 
+    /** What a turret becomes when the horde breaks it (no item: it only turns back into its turret). */
+    public static final DeferredBlock<dev.aleksey.hordes.defense.TurretWreck> TURRET_WRECK = BLOCKS.register("turret_wreck",
+            () -> new dev.aleksey.hordes.defense.TurretWreck(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(-1.0F, 3_600_000.0F).sound(SoundType.METAL).noCollission().noOcclusion().noLootTable()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.aleksey.hordes.defense.TurretWreck.Wreck>> TURRET_WRECK_BE =
+            BLOCK_ENTITIES.register("turret_wreck", () -> BlockEntityType.Builder.of(
+                    dev.aleksey.hordes.defense.TurretWreck.Wreck::new, TURRET_WRECK.get()).build(null));
+
     public static final DeferredBlock<dev.aleksey.hordes.loot.SupplyCrateBlock> SUPPLY_CRATE =
             BLOCKS.register("supply_crate", () -> new dev.aleksey.hordes.loot.SupplyCrateBlock(
                     dev.aleksey.hordes.loot.SupplyCrateBlock.props()));
@@ -109,6 +117,8 @@ public final class ModRegistry {
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
                         out.accept(SUPPLY_CRATE_ITEM.get());
                         out.accept(GUN_REPAIR_KIT.get());
+                        out.accept(ModRegistry.MINE_LIFT_ITEM.get());
+                        ModRegistry.MEALS.forEach(i -> out.accept(i.get()));
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_RUNNER_SPAWN_EGG.get());
@@ -201,6 +211,24 @@ public final class ModRegistry {
     public static final DeferredItem<dev.aleksey.hordes.ammo.BandoleerItem> BANDOLEER = ITEMS.register("bandoleer",
             () -> new dev.aleksey.hordes.ammo.BandoleerItem(new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 
+    /** Endgame: refills the held gun with every shot. */
+    public static final DeferredItem<dev.aleksey.hordes.ammo.EndlessMagazineItem> ENDLESS_MAGAZINE = ITEMS.register("endless_magazine",
+            () -> new dev.aleksey.hordes.ammo.EndlessMagazineItem(new net.minecraft.world.item.Item.Properties().stacksTo(1)
+                    .fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    /** Meals with buffs. */
+    public static final java.util.List<DeferredItem<dev.aleksey.hordes.food.MealItem>> MEALS = java.util.List.of(
+            ITEMS.register("miners_stew", () -> new dev.aleksey.hordes.food.MealItem(dev.aleksey.hordes.food.MealItem.minersStew())),
+            ITEMS.register("sentry_rations", () -> new dev.aleksey.hordes.food.MealItem(dev.aleksey.hordes.food.MealItem.sentryRations())),
+            ITEMS.register("field_kit_meal", () -> new dev.aleksey.hordes.food.MealItem(dev.aleksey.hordes.food.MealItem.fieldKitMeal())),
+            ITEMS.register("siege_feast", () -> new dev.aleksey.hordes.food.MealItem(dev.aleksey.hordes.food.MealItem.siegeFeast())));
+
+    /** Way to the mining dimension, usable after the campaign. */
+    public static final DeferredBlock<dev.aleksey.hordes.mining.MineLift> MINE_LIFT = BLOCKS.register("mine_lift",
+            () -> new dev.aleksey.hordes.mining.MineLift(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(3.0F, 1200.0F).sound(SoundType.METAL).lightLevel(s -> 10)));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> MINE_LIFT_ITEM = ITEMS.registerSimpleBlockItem("mine_lift", MINE_LIFT);
+
     /** Tab 4: TaCZ guns (full mag), ammo and attachments. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GUN_TAB = TABS.register("guns",
             () -> CreativeModeTab.builder()
@@ -209,6 +237,7 @@ public final class ModRegistry {
                     .withTabsBefore(MED_TAB.getKey())
                     .displayItems((params, out) -> {
                         out.accept(BANDOLEER.get());
+                        out.accept(ENDLESS_MAGAZINE.get());
                         acceptSpecs(params, out, Kits.gunSpecs());
                     })
                     .build());

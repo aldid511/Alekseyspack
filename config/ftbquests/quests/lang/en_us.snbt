@@ -1,0 +1,304 @@
+{
+	"chapter.04A46C02458195AF.chapter_subtitle": [
+		"The first horde comes on the evening of day 7."
+	]
+	"chapter.04A46C02458195AF.title": "1. Survival (H0)"
+	"chapter.3D0426A7399DD147.chapter_subtitle": [
+		"Optional, except that a field hospital needs one cleared."
+	]
+	"chapter.3D0426A7399DD147.title": "5. Infested Towers"
+	"chapter.4053D524CB3C2128.chapter_subtitle": [
+		"The horde stops growing in number and never stops growing in strength."
+	]
+	"chapter.4053D524CB3C2128.title": "8. Endless"
+	"chapter.40CAB90FA57B21F7.chapter_subtitle": [
+		"The last week of the campaign."
+	]
+	"chapter.40CAB90FA57B21F7.title": "7. Strategic Weapons (H5)"
+	"chapter.52AF13D5F24DE321.chapter_subtitle": [
+		"Captains lead the warband, and riders come on horses."
+	]
+	"chapter.52AF13D5F24DE321.title": "6. Heavy Industry (H4)"
+	"chapter.59FC97E08F69CE5D.chapter_subtitle": [
+		"Brutes break whole sections of wall."
+	]
+	"chapter.59FC97E08F69CE5D.title": "4. Steel (H3)"
+	"chapter.5A6166838DA5DF82.chapter_subtitle": [
+		"Runners, armored zombies and miners join the horde."
+	]
+	"chapter.5A6166838DA5DF82.title": "2. Andesite (H1)"
+	"chapter.7381EFEDF247055C.chapter_subtitle": [
+		"Spitters shoot over walls and bloaters burst against them."
+	]
+	"chapter.7381EFEDF247055C.title": "3. Brass (H2)"
+	"quest.06B9BBAC94E88AD4.quest_desc": [
+		"A gun does 50% more damage for each tier it is above the mob you hit."
+	]
+	"quest.06B9BBAC94E88AD4.title": "An H2 gun"
+	"quest.07F0C540D897CBF8.quest_desc": [
+		"Half-built skyscrapers stand at least 1,500 blocks from the middle of the world. Every one is full of sleepers."
+		""
+		"Gunfire wakes them, floor by floor. There are rest rooms on floors 2, 4 and 6."
+	]
+	"quest.07F0C540D897CBF8.title": "A tower on the horizon"
+	"quest.0A9746D18E082A83.quest_desc": [
+		"A horde comes every seventh night and grows each week."
+		""
+		"It walks to your Home Block and breaks whatever is in the way. If the Home Block and every Refractory are lost, your team is out."
+		""
+		"The counter at the top of the screen shows how many days are left."
+	]
+	"quest.0A9746D18E082A83.title": "Seven days"
+	"quest.0CB8D85903B82B06.quest_desc": [
+		"Shoot bloaters before they touch a wall, and keep turrets out of the spitters' sight."
+	]
+	"quest.0CB8D85903B82B06.title": "Acid and bloat"
+	"quest.0DD9597759E5DEC5.quest_desc": [
+		"Copper and zinc in a heated mixer."
+	]
+	"quest.0DD9597759E5DEC5.title": "Brass"
+	"quest.1138EF21EA6B7E83.quest_desc": [
+		"140 mobs for each base, and up to three juggernauts. Win this and the campaign is over."
+	]
+	"quest.1138EF21EA6B7E83.title": "Juggernaut"
+	"quest.150147D696CEF6C6.quest_desc": [
+		"The gate to every H3 item."
+	]
+	"quest.150147D696CEF6C6.title": "Steel"
+	"quest.19C1BCF1A7864CE8.quest_desc": [
+		"A cannon on a mount hits a whole squad at once, and you aim it yourself."
+	]
+	"quest.19C1BCF1A7864CE8.title": "Big cannons"
+	"quest.1CB37C6F14F14FA1.quest_desc": [
+		"Two obsidian walls between it and the field."
+	]
+	"quest.1CB37C6F14F14FA1.title": "Refractory V"
+	"quest.1DC93C3517B6B7D5.quest_desc": [
+		"Create drills cannot break ore, and quarries do not run in the overworld."
+		""
+		"Until week 8, ore comes from your own pickaxe. Strip mining between Y 16 and Y 60 stays fairly safe; deep caves do not."
+	]
+	"quest.1DC93C3517B6B7D5.title": "No free ore"
+	"quest.26E52AA98F901E7D.quest_desc": [
+		"Mobs near a captain are stronger. Find the captain."
+	]
+	"quest.26E52AA98F901E7D.title": "The warband"
+	"quest.2A41A5B399EA99AC.quest_desc": [
+		"Create starts here. Everything that turns is made of this."
+	]
+	"quest.2A41A5B399EA99AC.title": "Andesite alloy"
+	"quest.2A73DC6D1CBCF914.quest_desc": [
+		"Coal becomes coke, and coke becomes steel."
+	]
+	"quest.2A73DC6D1CBCF914.title": "Coke oven"
+	"quest.2FD641A25F9EA98F.quest_desc": [
+		"About 15 mobs come for each base. The night does not end until they are all dead, and nobody can sleep through it."
+	]
+	"quest.2FD641A25F9EA98F.title": "The first night"
+	"quest.3080B0FD7E9EFDB7.quest_desc": [
+		"Each one you clear makes the land around it quieter."
+	]
+	"quest.3080B0FD7E9EFDB7.title": "Three towers"
+	"quest.31785D0BA70BD35D.quest_desc": [
+		"It holds five stacks of ammunition and refills your inventory as you shoot."
+	]
+	"quest.31785D0BA70BD35D.title": "Ammo Bandoleer"
+	"quest.328B9CBDB52929B2.quest_desc": [
+		"A worn gun jams. Keep a repair kit with you."
+	]
+	"quest.328B9CBDB52929B2.title": "Guns wear out"
+	"quest.34E573B6C4880866.quest_desc": [
+		"The mixer makes alloys and, later, gunpowder."
+	]
+	"quest.34E573B6C4880866.title": "Mixer"
+	"quest.36915E412387D3BC.quest_desc": [
+		"Cotton makes bandages. A zombie bite can infect you, so carry a cure before you go looting."
+	]
+	"quest.36915E412387D3BC.title": "Patch yourself up"
+	"quest.36A30E45EE5F73BA.quest_desc": [
+		"Damage to blocks stays until you repair it. Right-click a damaged block with a repair kit; it uses that block's own material."
+		""
+		"Crouch and right-click the air to open the kit."
+	]
+	"quest.36A30E45EE5F73BA.title": "Repair what they break"
+	"quest.37102E9920AAE1D0.quest_desc": [
+		"Zombies do not spawn on their own where block light is 5 or more, by day or by night."
+		""
+		"They do not burn in daylight, so an unlit yard stays dangerous at noon."
+	]
+	"quest.37102E9920AAE1D0.title": "Keep the lights on"
+	"quest.3895D0DDB403152F.quest_desc": [
+		"Missiles are for the crowd outside your walls. They do not care which blocks are yours."
+	]
+	"quest.3895D0DDB403152F.title": "Missile launcher"
+	"quest.3A585AEE48EB5DEC.quest_desc": [
+		"The strongest there are."
+	]
+	"quest.3A585AEE48EB5DEC.title": "Refractories VI and VII"
+	"quest.3AD359A4389AF518.quest_desc": [
+		"The nether is no safer than the overworld. Go in H4 armor or better."
+	]
+	"quest.3AD359A4389AF518.title": "Netherite"
+	"quest.3F9E11FA129BA245.quest_desc": [
+		"This is the heart of your base. Place it where you can build walls on all sides."
+		""
+		"Mobs on a horde night appear at least 64 blocks away from it."
+	]
+	"quest.3F9E11FA129BA245.title": "Put down your Home Block"
+	"quest.3FD6DDC56798755A.quest_desc": [
+		"The outer wall should be concrete by now, and the inner one iron."
+	]
+	"quest.3FD6DDC56798755A.title": "Refractory IV"
+	"quest.3FDA118EDDBA3944.quest_desc": [
+		"Craft one at a gun workbench, or find one in a supply crate in a ruined house."
+		""
+		"Basic ammunition can always be made by hand."
+	]
+	"quest.3FDA118EDDBA3944.title": "Your first gun"
+	"quest.4035A41706ADDD77.quest_desc": [
+		"Your first sequenced assembly. Ammunition lines use the same idea later."
+	]
+	"quest.4035A41706ADDD77.title": "Precision mechanism"
+	"quest.43AA1295ECDC5E1D.quest_desc": [
+		"Screamers call others in. Take them down first."
+	]
+	"quest.43AA1295ECDC5E1D.title": "Heavies"
+	"quest.46FD770BAC4EAAB5.quest_desc": [
+		"It waits near the top. Use the pillars, back away down the stairs, and shoot the glowing heart in its chest."
+	]
+	"quest.46FD770BAC4EAAB5.title": "The Gravewarden"
+	"quest.4C211C4F03669CB4.quest_desc": [
+		"Bullets do little to a brute's body. Aim for the head, or use a shotgun up close."
+	]
+	"quest.4C211C4F03669CB4.title": "An H3 gun"
+	"quest.4D0A10D5A1606662.quest_desc": [
+		"Used in rifles, turrets and machines of this tier."
+	]
+	"quest.4D0A10D5A1606662.title": "Steel components"
+	"quest.4D5A95CBE7D01AD4.quest_desc": [
+		"Plates come from the press. You need a lot of them later."
+	]
+	"quest.4D5A95CBE7D01AD4.title": "Press"
+	"quest.5546DFC89A18C1C5.quest_desc": [
+		"A base within 1,500 blocks of an uncleared tower is raided at night. Clearing the tower stops it."
+	]
+	"quest.5546DFC89A18C1C5.title": "Raiding parties"
+	"quest.56EFFF7B0EF3678A.quest_desc": [
+		"Slow and hungry, so start it early in the week."
+	]
+	"quest.56EFFF7B0EF3678A.title": "Blast furnace"
+	"quest.58246DC7899EAC64.quest_desc": [
+		"A powered turret draws from the one block it stands on. Put it on an energy cube."
+	]
+	"quest.58246DC7899EAC64.title": "Stored power"
+	"quest.597D8AD3D00E1238.quest_desc": [
+		"Tower mobs keep pace with the horde until week 7. Clear one when they are at their worst."
+	]
+	"quest.597D8AD3D00E1238.title": "A tower at full strength"
+	"quest.598FCC7D7E65BE07.quest_desc": [
+		"The gate to H5."
+	]
+	"quest.598FCC7D7E65BE07.title": "Elite control circuit"
+	"quest.5F3E36E31CAD057B.quest_desc": [
+		"Set it up in the mining world and send the ore home."
+	]
+	"quest.5F3E36E31CAD057B.title": "Digital Miner"
+	"quest.6282A70C87A639D4.quest_desc": [
+		"The gate to H4, together with the advanced circuit."
+	]
+	"quest.6282A70C87A639D4.title": "Infused alloy"
+	"quest.64F9B974E382F42E.quest_desc": [
+		"Every block has its own health. Cobblestone has 400, oak logs have 300."
+		""
+		"Build the strong wall inside and the cheap wall outside."
+	]
+	"quest.64F9B974E382F42E.title": "Walls first"
+	"quest.67C6624EF4B58DDA.quest_desc": [
+		"Put it far enough from the first that one breach does not reach both."
+	]
+	"quest.67C6624EF4B58DDA.title": "Refractory II"
+	"quest.6CE03A3704E4BF65.quest_desc": [
+		"Turrets and armor of this tier need these."
+	]
+	"quest.6CE03A3704E4BF65.title": "Advanced control circuit"
+	"quest.6D2AA0978F0DAC91.quest_desc": [
+		"By now the horde has 80 mobs per base. Spread them out."
+	]
+	"quest.6D2AA0978F0DAC91.title": "Refractory III"
+	"quest.711E146608354398.quest_desc": [
+		"Health goes up 10% every week, with no end. How far can you get?"
+	]
+	"quest.711E146608354398.title": "Week 10"
+	"quest.71ABFF5A03A1973D.quest_desc": [
+		"Carry it, and the gun in your hand never runs dry. Ammunition is the last thing that still limits you."
+	]
+	"quest.71ABFF5A03A1973D.title": "Endless Magazine"
+	"quest.72B2335D264606CB.quest_desc": [
+		"Twenty minutes of Resistance, Regeneration, Haste and Speed. Eat it at dusk."
+	]
+	"quest.72B2335D264606CB.title": "Siege Feast"
+	"quest.72CF55869885601F.quest_desc": [
+		"A Refractory is a second home. The horde goes for the nearest one, and you only lose when all of them fall."
+	]
+	"quest.72CF55869885601F.title": "Refractory I"
+	"quest.749ECF02468F592C.quest_desc": [
+		"Riders get off at your walls. Shoot the horse first and they arrive one at a time."
+	]
+	"quest.749ECF02468F592C.title": "An H4 gun"
+	"quest.76A3FF514467A3F7.quest_desc": [
+		"A water wheel gives free rotation for as long as the water runs."
+	]
+	"quest.76A3FF514467A3F7.title": "Something that spins"
+	"quest.7A39C1C775AB3DFD.quest_desc": [
+		"It leads to a mining world: solid stone and ore, with no caves and no monsters."
+		""
+		"It is the only place where a quarry runs. It opens once week 7 is over."
+	]
+	"quest.7A39C1C775AB3DFD.title": "Mine Lift"
+	"quest.7BEF677D9798B72D.quest_desc": [
+		"Kill the miners first: they dig through walls much faster than the others."
+	]
+	"quest.7BEF677D9798B72D.title": "The rush"
+	"quest.7CE95240305E7A96.quest_desc": [
+		"A juggernaut has 400 health and most bullets bounce off. A .50 does not."
+	]
+	"quest.7CE95240305E7A96.title": "An H5 gun"
+	"quest.7EC2529AC64CA01A.quest_desc": [
+		"It treats everybody close to it, and runs on medicine crates."
+	]
+	"quest.7EC2529AC64CA01A.title": "Field hospital"
+	"quest.7F80A9C37C6CE8DD.quest_desc": [
+		"The first Mekanism machine. It makes almost everything after it."
+	]
+	"quest.7F80A9C37C6CE8DD.title": "Metallurgic infuser"
+	"quest.7FE7117F25A0753A.quest_desc": [
+		"Deployers put items onto parts moving past. Automated cartridges need them."
+	]
+	"quest.7FE7117F25A0753A.title": "Hands for the machine"
+	"reward.06EAF87F79C5A37A.title": "10 more force-loaded chunks"
+	"reward.103DC4407EED09F6.title": "10 more force-loaded chunks"
+	"reward.258E2ED47CDEEDB0.title": "4 more force-loaded chunks"
+	"reward.27680AB5AA8C7041.title": "4 more force-loaded chunks"
+	"reward.7843E5F2476D6C5E.title": "6 more force-loaded chunks"
+	"reward.7F7945216FB8675C.title": "4 more force-loaded chunks"
+	"task.061B6C95B6A843C2.title": "I have read this"
+	"task.070AE3811DFCA839.title": "Hold an H1 gun, or a better one"
+	"task.0E6BCCBC17F98BEE.title": "Survive horde night 10"
+	"task.0F2191EF0F5640D2.title": "Clear a tower in week 7 or later"
+	"task.10D26BB8943BD9C5.title": "Clear three towers"
+	"task.1FE811ED42E09145.title": "Survive horde night 6"
+	"task.208C412D7ED36DB4.title": "I have read this"
+	"task.2660E06E5D07FA6F.title": "Hold an H5 gun, or a better one"
+	"task.2F700DA4A170472C.title": "Go down"
+	"task.331E7CA9838B0819.title": "Hold an H2 gun, or a better one"
+	"task.3C37CFEE080932F7.title": "Survive horde night 2"
+	"task.3EAF6F788D0469FC.title": "Hold an H3 gun, or a better one"
+	"task.51568CD1D6E9105A.title": "Survive horde night 7"
+	"task.56A3F61078DAF306.title": "Survive horde night 3"
+	"task.58D0F3C0A7784F87.title": "Survive horde night 1"
+	"task.5E211D0A32A9E509.title": "Survive horde night 4"
+	"task.5F1B2856CFAD9223.title": "Hold an H4 gun, or a better one"
+	"task.60CA90A57C92C771.title": "Survive horde night 5"
+	"task.638067B70C6DA90F.title": "I have read this"
+	"task.663687D9A6FA7A46.title": "Kill a Gravewarden"
+}
