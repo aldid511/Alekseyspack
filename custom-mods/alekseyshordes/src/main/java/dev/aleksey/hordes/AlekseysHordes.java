@@ -19,6 +19,7 @@ public class AlekseysHordes {
         ModEntities.register(modBus);
         dev.aleksey.hordes.den.DenSites.register(modBus);
         dev.aleksey.hordes.landmark.GroundedPoolElement.register(modBus);
+        dev.aleksey.hordes.landmark.LandmarkStructure.register(modBus);
         dev.aleksey.hordes.village.VillageRegistry.register(modBus);
     }
 

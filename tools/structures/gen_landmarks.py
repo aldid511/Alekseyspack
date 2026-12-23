@@ -28,17 +28,18 @@ def main():
     ap.add_argument('--only', nargs='*')
     ap.add_argument('--preview')
     a = ap.parse_args()
-    grounds = {}
+    grounds, radius = {}, {}
     for name, s in SITES.items():
         path = f'worldgen/template_pool/landmark/{name}'
         if a.only and name not in a.only:
             grounds[name] = json.load(open(f'{DATA}/{path}.json'))['elements'][0]['element']['ground']
+            radius[name] = json.load(open(f'{DATA}/worldgen/structure/landmark_{name}.json'))['radius']
             continue
         g = s['make']()
         bad = g.problems()
         if bad: sys.exit(f'{name}: {bad}')
         size, below = g.write(f'{DATA}/structure/landmark/{name}.nbt')
-        grounds[name] = below + 1
+        grounds[name], radius[name] = below + 1, max(size[0], size[2]) // 2
         crates = sum('supply_crate' in bid(b) for b in g.cells.values())
         print(f'{name:16} {size[0]:3}x{size[1]}x{size[2]:<3} {len(g.ents):3} mobs {crates:2} crates, {below} below ground')
         if a.preview: g.preview(f'{a.preview}/{name}')
@@ -49,9 +50,8 @@ def main():
     for name, s in SITES.items():
         dump(f'worldgen/template_pool/landmark/{name}', {'name': f'alekseyshordes:landmark/{name}', 'fallback': 'minecraft:empty', 'elements': [{'weight': 1, 'element': {
             'element_type': 'alekseyshordes:grounded', 'location': f'alekseyshordes:landmark/{name}', 'projection': 'rigid', 'processors': 'minecraft:empty', 'ground': grounds[name]}}]})
-        dump(f'worldgen/structure/landmark_{name}', {'type': 'minecraft:jigsaw', 'biomes': f'#alekseyshordes:has_landmark_{s["biomes"]}', 'step': 'surface_structures', 'spawn_overrides': {},
-            'terrain_adaptation': 'beard_thin', 'start_pool': f'alekseyshordes:landmark/{name}', 'size': 1, 'start_height': {'absolute': 0},
-            'project_start_to_heightmap': 'WORLD_SURFACE_WG', 'max_distance_from_center': 80, 'use_expansion_hack': False})
+        dump(f'worldgen/structure/landmark_{name}', {'type': 'alekseyshordes:landmark', 'biomes': f'#alekseyshordes:has_landmark_{s["biomes"]}', 'step': 'surface_structures', 'spawn_overrides': {},
+            'terrain_adaptation': 'beard_thin', 'start_pool': f'alekseyshordes:landmark/{name}', 'radius': radius[name], 'max_slope': 7 if s['size'] == 'small' else 9})
     for size, p in SETS.items():
         dump(f'worldgen/structure_set/{p["name"]}', {'structures': [{'structure': f'alekseyshordes:landmark_{n}', 'weight': s['weight']} for n, s in SITES.items() if s['size'] == size],
             'placement': {'type': 'alekseyshordes:den_spread', 'spacing': p['spacing'], 'separation': p['separation'], 'salt': p['salt'], 'min_distance': p['min_distance'],
