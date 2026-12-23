@@ -53,25 +53,25 @@ public final class ShowcaseCommand {
                         else c.getSource().sendSuccess(() -> line, false);
                     }
                 }))
-                .then(named("reroll", (c, p) -> {
-                    Showcase.rebuild(c.getSource().getServer().overworld(), p);
-                    c.getSource().sendSuccess(() -> Component.literal("Fresh " + Showcase.title(p.id()) + " in a moment."), false);
-                }))
+                .then(Commands.literal("reroll")
+                        .then(Commands.literal("all").executes(c -> refill(c.getSource(),
+                                ShowcaseState.get(c.getSource().getServer()).plots)))
+                        .then(name((c, p) -> refill(c.getSource(), java.util.List.of(p)))))
                 .then(Commands.literal("tier").then(Commands.argument("h", IntegerArgumentType.integer(1, 5)).executes(c -> {
                     HordeState horde = HordeState.get(c.getSource().getServer());
                     int h = IntegerArgumentType.getInteger(c, "h");
                     horde.week = 1;
                     while (NightPlan.tier(horde.week) < h && horde.week < 100) horde.week++;
                     horde.setDirty();
-                    return build(c.getSource()); // unopened boxes only: everything has to be fresh
+                    return refill(c.getSource(), ShowcaseState.get(c.getSource().getServer()).plots);
                 })))
                 .then(Commands.literal("sleepers").then(Commands.argument("on", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"on", "off"}, b))
                         .executes(c -> {
-                            ShowcaseState st = ShowcaseState.get(c.getSource().getServer());
-                            st.sleepers = StringArgumentType.getString(c, "on").equals("on");
-                            st.setDirty();
-                            return build(c.getSource());
+                            if (busy(c.getSource())) return 0;
+                            Showcase.sleepers(c.getSource().getServer().overworld(),
+                                    StringArgumentType.getString(c, "on").equals("on"));
+                            return 1;
                         })))
                 .then(Commands.literal("highlight").then(Commands.argument("on", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"on", "off"}, b))
@@ -85,7 +85,13 @@ public final class ShowcaseCommand {
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> named(
             String literal, BiConsumer<CommandContext<CommandSourceStack>, ShowcaseState.Plot> run) {
-        return Commands.literal(literal).then(Commands.argument("name", StringArgumentType.greedyString())
+        return Commands.literal(literal).then(name(run));
+    }
+
+    /** A building by its template path, or "here" for the nearest one. */
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> name(
+            BiConsumer<CommandContext<CommandSourceStack>, ShowcaseState.Plot> run) {
+        return Commands.argument("name", StringArgumentType.greedyString())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(
                         java.util.stream.Stream.concat(java.util.stream.Stream.of("here"),
                                 ShowcaseState.get(c.getSource().getServer()).plots.stream().map(p -> Showcase.key(p.id()))), b))
@@ -111,7 +117,18 @@ public final class ShowcaseCommand {
                     }
                     c.getSource().sendFailure(Component.literal("No building called " + name + ". Try /hordeshowcase."));
                     return 0;
-                }));
+                });
+    }
+
+    private static boolean busy(CommandSourceStack src) {
+        if (Showcase.busy()) src.sendFailure(Component.literal("Still working on the last change. Try again in a moment."));
+        return Showcase.busy();
+    }
+
+    private static int refill(CommandSourceStack src, java.util.List<ShowcaseState.Plot> plots) {
+        if (busy(src)) return 0;
+        Showcase.refill(src.getServer().overworld(), java.util.List.copyOf(plots), src.getPosition());
+        return 1;
     }
 
     private static int build(CommandSourceStack src) throws CommandSyntaxException {

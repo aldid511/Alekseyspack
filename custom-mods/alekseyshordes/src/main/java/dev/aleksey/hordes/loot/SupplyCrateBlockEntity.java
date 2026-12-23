@@ -28,7 +28,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
@@ -102,7 +101,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
             else sl.scheduleTick(worldPosition, block(), 8);
         }
         int rows = block().rows();
-        return new ChestMenu(rows == 1 ? MenuType.GENERIC_9x1 : rows == 2 ? MenuType.GENERIC_9x2 : MenuType.GENERIC_9x3, id, inv, this, rows);
+        return LootMenu.open(id, inv, this, rows);
     }
 
     /** Rolls the contents if that has not happened yet. */
@@ -154,6 +153,9 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
     private void finish(ServerLevel sl) {
         if (hidden.isEmpty()) block().setLooted(sl, worldPosition, getBlockState(), true);
     }
+
+    /** Items are still hidden: the window shows the search going on. */
+    boolean searching() { return rolled && !hidden.isEmpty(); }
 
     /** One step of searching or of forcing a lock (scheduled block tick). */
     void step(ServerLevel sl) {

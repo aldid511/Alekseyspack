@@ -28,5 +28,8 @@ export REPO_DATA="$ROOT/custom-mods/alekseyshordes/src/main/resources/data/aleks
 status=0
 python3 "$ROOT/scripts/ci/smoke.py" || status=1
 cp -r "$ROOT/saves/HordeShowcase" showcase
+# a stand-in Gemini design, so the second side is built even while the mod ships none
+G=showcase/datapacks/showcase/data/alekseyshordes/structure/gemini
+mkdir -p "$G"; cp "$REPO_DATA/structure/landmark/police_station.nbt" "$G/ci_stand_in.nbt"
 python3 "$ROOT/scripts/ci/smoke.py" showcase || status=1
 exit $status

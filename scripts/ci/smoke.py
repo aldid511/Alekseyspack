@@ -140,11 +140,45 @@ def showcase_world():
             if name:
                 out = rc(f'hordeshowcase loot {name}')
                 check('showcase finds loot in a landmark', title in out and ' x ' in out, out)
+        out = rc('hordeshowcase list gemini')
+        check('showcase has a Gemini side', '[Ci stand in]' in out, out)
+        out = rc('hordeshowcase loot gemini/ci_stand_in')
+        check('a Gemini design has themed loot', ' x ' in out, out)
+        rc('forceload add -96 14 -17 47')
+        time.sleep(5)
+        out = rc('execute if entity @e[type=text_display,x=-96,y=-40,z=0,dx=80,dy=60,dz=60]')
+        check('the Gemini design stands west of the spawn point', 'passed' in out, out)
+        rc('forceload remove -96 14 -17 47')
         out = rc('hordeshowcase loot den_skyscraper')
         check('showcase reads a building\'s loot', 'Den skyscraper' in out, out)
         rc('hordeshowcase highlight on')
         rc('hordeshowcase reroll den_skyscraper')
         time.sleep(10)
+
+        def done(text, times=1):
+            for _ in range(300):
+                if read().count(text) >= times:
+                    return True
+                time.sleep(2)
+            return False
+
+        # tier and sleepers must leave the buildings alone: a block put inside the first one's box survives both
+        rc('forceload add 14 14 255 255')
+        rc('setblock 15 -25 15 gold_block')
+        rc('hordeshowcase tier 5')
+        check('a tier change refills the loot', done('Loot refilled', 2))  # the reroll above said it once
+        rc('hordeshowcase sleepers on')
+        check('sleepers switch on', done('Sleepers are on'))
+        time.sleep(5)
+        on = count(rc, '@e[tag=den_asleep]')
+        rc('hordeshowcase sleepers off')
+        check('sleepers switch off', done('Sleepers are off'))
+        time.sleep(5)
+        off = count(rc, '@e[tag=den_asleep]')
+        check('sleeping zombies come and go', on > 0 and off == 0, f'{on} with sleepers on, {off} with them off')
+        out = rc('execute if block 15 -25 15 gold_block')
+        check('nothing was rebuilt', 'passed' in out and read().count('Showcase ready') == 2, out)
+        rc('forceload remove 14 14 255 255')
         rc('tick query')
     finally:
         try:
