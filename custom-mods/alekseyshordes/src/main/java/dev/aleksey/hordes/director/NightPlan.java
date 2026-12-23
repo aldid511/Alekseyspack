@@ -74,9 +74,32 @@ public final class NightPlan {
     /** Endless damage resistance, 0..0.60 (+2% per week, cap 60%). Applied by the director's hurt hook. */
     public static double resistance(int week) { return Math.min(0.60, 0.02 * endlessWeek(week)); }
 
-    /** Picks a class by the week's shares; roll is 0..99. */
-    public static HordeClass pick(int week, int roll) {
-        int[] s = shares(week);
+    /** Points an endless theme moves from Soldier to its own class, so the announced theme is what shows up. */
+    private static final int THEME_ACCENT = 12;
+
+    /** Class shares for a night. Campaign: the week table. Endless: week 7 shares plus the theme's accent. */
+    public static int[] shares(int week, String theme) {
+        int[] s = shares(week).clone();
+        if (!isEndless(week)) return s;
+        HordeClass accent = switch (theme) {
+            case "Rush", "Warband" -> HordeClass.CAVALRY;
+            case "Acid rain" -> HordeClass.RANGED;
+            case "Bloat night" -> HordeClass.BREACHER;
+            case "Screaming night" -> HordeClass.COMMANDER;
+            default -> HordeClass.TANK; // Heavies, Juggernaut
+        };
+        int move = Math.min(THEME_ACCENT, s[HordeClass.SOLDIER.ordinal()]);
+        s[HordeClass.SOLDIER.ordinal()] -= move;
+        s[accent.ordinal()] += move;
+        return s;
+    }
+
+    /** Endless ladder rungs: every two endless weeks each class moves one step up its own ladder. */
+    public static int rungs(int week) { return endlessWeek(week) / 2; }
+
+    /** Picks a class by the night's shares; roll is 0..99. */
+    public static HordeClass pick(int week, String theme, int roll) {
+        int[] s = shares(week, theme);
         int acc = 0;
         for (int i = 0; i < s.length; i++) {
             acc += s[i];

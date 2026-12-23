@@ -92,7 +92,7 @@ public final class HordeCommand {
         s.sendSuccess(() -> Component.literal("Horde director " + (st.enabled ? "on" : "off") + ". Week " + st.week + " \"" + theme
                 + "\" (tier H" + NightPlan.tier(st.week) + (NightPlan.isEndless(st.week) ? ", endless" : "") + ", "
                 + NightPlan.count(st.week) + " mobs per base). Today is day " + (dt / 24000L) + ", night on day " + st.nightDay
-                + ". Night running: " + st.night + ", live " + HordeDirector.liveCount(l) + ", queued " + HordeDirector.queued() + "."), false);
+                + ". Night running: " + st.night + ", live " + HordeDirector.liveCount(l) + ", queued " + HordeDirector.queued(st) + "."), false);
         return 1;
     }
 }

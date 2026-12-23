@@ -17,7 +17,8 @@ public final class HudState {
     public static int stress() { return stress; }
     public static boolean hordeServerActive() { return hordeServer; }
     public static void setHordeServerActive(boolean on) { hordeServer = on; }
-    private static volatile int hordeAlive, hordeLeft;
+    private static volatile int hordeAlive, hordeLeft, hordeDays = -1;
+    private static volatile String hordeNext = "";
 
     private HudState() {}
 
@@ -25,11 +26,17 @@ public final class HudState {
         hordeActive = p.active();
         hordeAlive = p.alive();
         hordeLeft = p.left();
+        hordeNext = p.next();
+        hordeDays = p.days();
     }
 
     public static boolean hordeActive() { return hordeActive; }
     public static int hordeAlive() { return hordeAlive; }
     public static int hordeLeft() { return hordeLeft; }
+    /** Week, tier and theme of the running or next horde night. */
+    public static String hordeNext() { return hordeNext; }
+    /** Days until the next horde night, 0 = tonight, -1 = unknown or switched off. */
+    public static int hordeDays() { return hordeDays; }
 
     public static final long ALERT_MILLIS = 4000;
 
@@ -50,5 +57,6 @@ public final class HudState {
         alertKind = "";
         alertUntil = 0;
         hordeActive = false;
+        hordeDays = -1;
     }
 }
