@@ -47,7 +47,7 @@ When splitting tasks across parallel workers (`/swarm`, `/teamwork`, or backgrou
 ### Conflict-Free Versioning Rules
 1. **Always compile locally before committing/PRing:** Never push uncompiled Java changes. Run `(cd custom-mods/alekseyshordes && ./gradlew build)` locally.
 2. **Defer `packwiz refresh` and `mod_version` bumps to the final integration/verifier step:** Parallel workers touching `index.toml`, `pack.toml`, or `mod_version` will collide. Let `@verifier` (or the final commit before PR) run generators + `packwiz refresh` once.
-3. **Triage config and test-world flags:** `config/triage-server.toml` is the only copy. NeoForge reads server configs from `config/` for every world unless the world has its own file in `serverconfig/`, so never add one to `defaultconfigs/` or a shipped save. After `packwiz refresh`, enforce `preserve = true` on both test worlds:
+3. **Triage config and test-world flags:** `config/triage-server.toml` and `config/tacz_turrets-server.toml` are the only copies. NeoForge reads server configs from `config/` for every world unless the world has its own file in `serverconfig/`, so never add them to `defaultconfigs/` or a shipped save. After `packwiz refresh`, enforce `preserve = true` on both test worlds:
    ```bash
    packwiz refresh
    python3 scripts/test-worlds/preserve.py index.toml "saves/HordeTest/"
