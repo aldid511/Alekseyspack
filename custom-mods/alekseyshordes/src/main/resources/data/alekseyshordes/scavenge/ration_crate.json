@@ -1,0 +1,12 @@
+{
+ "rolls": "3-4",
+ "entries": [
+  {"id": "minecraft:bread", "w": 10, "n": "3-7"},
+  {"id": "minecraft:baked_potato", "w": 10, "n": "4-8"},
+  {"id": "minecraft:cooked_beef", "w": 9, "n": "3-6"},
+  {"id": "minecraft:golden_carrot", "w": 8, "n": "4-9", "tier": "3-6"},
+  {"id": "alekseyshordes:sentry_rations", "w": 4, "tier": "1-6", "r": 1},
+  {"id": "alekseyshordes:field_kit_meal", "w": 4, "tier": "2-6", "r": 1},
+  {"id": "alekseyshordes:siege_feast", "w": 2, "tier": "5-6", "r": 2}
+ ]
+}

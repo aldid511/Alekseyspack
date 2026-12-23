@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "alekseyshordes:landmark_police_station",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_field_hospital",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_hospital",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_helicopter",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_train_wreck",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_power_plant",
+      "required": false
+    }
+  ]
+}

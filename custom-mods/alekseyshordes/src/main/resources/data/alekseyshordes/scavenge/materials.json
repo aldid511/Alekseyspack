@@ -1,0 +1,26 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "minecraft:iron_ingot", "w": 22, "n": "2-6", "tier": "0-1"},
+  {"id": "minecraft:iron_ingot", "w": 22, "n": "4-10", "tier": "2-3"},
+  {"id": "minecraft:iron_ingot", "w": 20, "n": "8-18", "tier": "4-6"},
+  {"id": "minecraft:copper_ingot", "w": 14, "n": "3-8"},
+  {"id": "minecraft:coal", "w": 9, "n": "3-8"},
+  {"id": "minecraft:gunpowder", "w": 9, "n": "2-6"},
+  {"id": "minecraft:redstone", "w": 12, "n": "4-10", "tier": "1-6"},
+  {"id": "minecraft:gold_ingot", "w": 6, "n": "1-4", "tier": "1-6", "r": 1},
+  {"id": "create:andesite_alloy", "w": 10, "n": "3-8", "tier": "2-6"},
+  {"id": "create:brass_ingot", "w": 12, "n": "3-8", "tier": "2-6"},
+  {"id": "create:precision_mechanism", "w": 3, "tier": "2-6", "r": 2},
+  {"id": "immersiveengineering:ingot_steel", "w": 14, "n": "3-8", "tier": "3-6"},
+  {"id": "immersiveengineering:component_steel", "w": 5, "n": "1-2", "tier": "3-6", "r": 1},
+  {"id": "mekanism:alloy_infused", "w": 10, "n": "2-6", "tier": "4-6"},
+  {"id": "mekanism:advanced_control_circuit", "w": 5, "n": "1-2", "tier": "4-6", "r": 1},
+  {"id": "minecraft:diamond", "w": 3, "n": "1-2", "tier": "4-6", "r": 2},
+  {"id": "mekanism:alloy_reinforced", "w": 6, "n": "1-3", "tier": "5-6", "r": 1},
+  {"id": "mekanism:elite_control_circuit", "w": 3, "tier": "5-6", "r": 2},
+  {"id": "minecraft:netherite_scrap", "w": 2, "n": "1-2", "tier": "5-6", "r": 3},
+  {"id": "mekanism:alloy_atomic", "w": 3, "n": "1-2", "tier": "6-6", "r": 2},
+  {"id": "mekanism:ultimate_control_circuit", "w": 1, "tier": "6-6", "r": 3}
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "rolls": "2-4",
+ "entries": [
+  {"id": "#tools", "w": 24},
+  {"id": "#materials", "w": 14}
+ ],
+ "chances": [
+  {"id": "alekseyshordes:gun_repair_kit", "r": 1, "p": 0.08}
+ ]
+}

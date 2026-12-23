@@ -1,16 +1,28 @@
 {
-  "variants": {
-    "kind=medical": {
-      "model": "alekseyshordes:block/supply_crate_medical"
-    },
-    "kind=weapons": {
-      "model": "alekseyshordes:block/supply_crate_weapons"
-    },
-    "kind=food": {
-      "model": "alekseyshordes:block/supply_crate_food"
-    },
-    "kind=utility": {
-      "model": "alekseyshordes:block/supply_crate_utility"
-    }
+ "variants": {
+  "kind=medical,looted=false": {
+   "model": "alekseyshordes:block/supply_crate_medical"
+  },
+  "kind=medical,looted=true": {
+   "model": "alekseyshordes:block/supply_crate_medical_open"
+  },
+  "kind=weapons,looted=false": {
+   "model": "alekseyshordes:block/supply_crate_weapons"
+  },
+  "kind=weapons,looted=true": {
+   "model": "alekseyshordes:block/supply_crate_weapons_open"
+  },
+  "kind=food,looted=false": {
+   "model": "alekseyshordes:block/supply_crate_food"
+  },
+  "kind=food,looted=true": {
+   "model": "alekseyshordes:block/supply_crate_food_open"
+  },
+  "kind=utility,looted=false": {
+   "model": "alekseyshordes:block/supply_crate_utility"
+  },
+  "kind=utility,looted=true": {
+   "model": "alekseyshordes:block/supply_crate_utility_open"
   }
+ }
 }

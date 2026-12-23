@@ -105,7 +105,7 @@ def main():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, mobs, walkers, turrets, compat, lag, mining, horde, village, den):
+    for part in (quests, loot, mobs, walkers, turrets, compat, lag, mining, horde, village, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -123,6 +123,40 @@ def quests(rc):
     m = re.search(r'Loaded \d+ chapter groups, (\d+) chapters, (\d+) quests', open('console.log', errors='replace').read())
     quests = text.count('\t\t\tx: ')
     check('quest book loads', bool(m) and int(m[1]) == len(files) and int(m[2]) == quests, f'{m and m[0]}, expected {len(files)} and {quests}')
+
+
+def loot(rc):
+    # loot containers: every pool entry exists, every container fills, restock empties it, caches and airdrops land
+    out = rc('horde loot check')
+    check('every loot pool entry exists', ' 0 problems' in out and number(out) >= 25, out)
+    rc('forceload add -16 -16 47 15')
+    time.sleep(5)
+    rc('fill -8 250 -8 46 250 8 grass_block')
+    rc('execute positioned 0 251 0 rotated 180 0 run horde loot row')
+    out = rc('execute positioned 20 251 -3 run horde loot open 30 3')
+    n = number(out)
+    check('one of each container', n == 22, out)
+    spots = [(x, rc(f'data get block {x} 251 -3 Items')) for x in range(0, 48)]
+    full = [x for x, t in spots if 'has the following block data' in t and 'id:' in t]
+    check('nearly every container holds something', len(full) >= 19, f'{len(full)} of {n}')
+    looks = sum('passed' in rc(f'execute if block {x} 251 -3 #alekseyshordes:loot_containers[looted=true]') for x in full)
+    check('searched containers look searched', looks == len(full), f'{looks} of {len(full)}')
+    held = ' '.join(t for _, t in spots)
+    check('guns and ammo turn up', 'GunId' in held and 'AmmoId' in held)
+    rc('execute positioned 20 251 -3 run horde loot refill 30')
+    left = [x for x in full if 'id:' in rc(f'data get block {x} 251 -3 Items')]
+    check('refill empties them again', not left, str(left))
+    rc('fill -1 251 -8 46 252 8 air')
+    out = rc('horde loot list military_crate 3 3')
+    check('loot list answers', 'military_crate, H3' in out, out)
+    placed = [rc(f'execute positioned {x} 251 4 run place feature alekseyshordes:cache') for x in range(2, 44, 6)]
+    found = number(rc('execute positioned 20 251 4 run horde loot refill 30'))
+    check('caches generate', sum('laced' in o for o in placed) >= 5 and found >= 5, f'{found} containers, {placed[0]}')
+    rc('fill -1 251 -8 46 252 8 air')
+    out = rc('execute positioned 20 251 4 run horde loot airdrop')
+    check('an airdrop lands', 'passed' in rc('execute positioned 20 251 4 if block ~ ~ ~6 alekseyshordes:airdrop_crate') or number(rc('execute positioned 20 251 4 run horde loot refill 10')) == 1, out)
+    rc('fill -8 250 -8 46 252 12 air')
+    rc('forceload remove all')
 
 
 def mobs(rc):
