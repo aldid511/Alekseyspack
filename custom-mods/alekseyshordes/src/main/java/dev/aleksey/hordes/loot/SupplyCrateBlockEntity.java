@@ -64,7 +64,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
     }
 
-    private LootBlock block() { return (LootBlock) getBlockState().getBlock(); }
+    LootBlock block() { return (LootBlock) getBlockState().getBlock(); }
 
     @Override
     public int getContainerSize() { return block().rows() * 9; }

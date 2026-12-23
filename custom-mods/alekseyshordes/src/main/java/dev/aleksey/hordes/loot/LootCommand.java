@@ -26,9 +26,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * /horde loot list &lt;container&gt; [tier 0-6] [danger] | row | open &lt;radius&gt; [danger] | refill &lt;radius&gt; | theme &lt;radius&gt; [danger] | airdrop | check.
+ * /horde loot list &lt;container&gt; [tier 0-6] [danger] | row | open &lt;radius&gt; [danger] | refill &lt;radius&gt; | where &lt;radius&gt; | theme &lt;radius&gt; [danger] | airdrop | check.
  * list = what a container can hold and how often, row = one of each in front of you, open = fill all containers around you
- * at once, refill = make them unsearched again, theme = turn plain supply
+ * at once, refill = make them unsearched again, where = list them, theme = turn plain supply
  * crates into themed containers as new land does, airdrop = land one here, check = pool entries that don't exist.
  */
 public final class LootCommand {
@@ -52,6 +52,11 @@ public final class LootCommand {
                                 .executes(c -> each(c, be -> be.fillNow(c.getSource().getLevel(), IntegerArgumentType.getInteger(c, "danger")))))))
                 .then(Commands.literal("refill").then(Commands.argument("radius", IntegerArgumentType.integer(1, 64))
                         .executes(c -> each(c, be -> { be.clearContent(); be.restock(c.getSource().getLevel(), false); }))))
+                .then(Commands.literal("where").then(Commands.argument("radius", IntegerArgumentType.integer(1, 64))
+                        .executes(c -> each(c, be -> {
+                            BlockPos p = be.getBlockPos();
+                            c.getSource().sendSuccess(() -> Component.literal(be.block().table(be.getBlockState()) + " " + p.getX() + " " + p.getY() + " " + p.getZ() + "; "), false);
+                        }))))
                 .then(Commands.literal("theme").then(Commands.argument("radius", IntegerArgumentType.integer(1, 64))
                         .executes(c -> each(c, be -> LootVariety.settle(c.getSource().getLevel(), be.getBlockPos(), LootDanger.at(c.getSource().getLevel(), be.getBlockPos()))))
                         .then(Commands.argument("danger", IntegerArgumentType.integer(0, LootDanger.MAX))
