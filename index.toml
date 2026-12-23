@@ -42,7 +42,7 @@ hash = "34750d641cbd052e52e7c9998d709cf17a77f884f3274629b64615ec156debe4"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "df66f187f59589e451ab83ab45e22825ca26a99be1ef8ac00b138dfc77e3fe97"
+hash = "fa9d95ec44df2e2a6634a124867c04f3632e1975bfa271f0c68d7ef53c2ce395"
 
 [[files]]
 file = "config/lostcities/profiles/gwcity.json"
@@ -54,7 +54,7 @@ hash = "ff7825a560c916b44e852770c0821d4c9e20cbfda8aefc6e4d1ca5bf47417cb4"
 
 [[files]]
 file = "config/tacz_turrets-server.toml"
-hash = "e0ecc08066048d3800a7778792a4ea3c77551bb3816f105bd98d1940e6e9447a"
+hash = "ded60071bc421f7c4e6145e6b202295124f3891a64d1bcda79b92b38751a8d11"
 
 [[files]]
 file = "config/triage-server.toml"
