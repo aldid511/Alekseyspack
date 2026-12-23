@@ -2,6 +2,7 @@
 import math
 from kit import AIR, B, DIRS, Kit, is_air, is_full, bid
 from parts import *
+import puzzles
 from . import site
 
 
@@ -134,6 +135,14 @@ def train_wreck():
     for x, z in ((-28, 9), (22, -16), (0, 17)): g.set(x, 0, z, B('dirt')); g.tree(x, 1, z, 6, dead=x == 22)
     g.vines(.4, 4, .6); g.grow(.3)
     g.sleepers((-44, 1, -8, 44, 1, 16), 18, (('walker', 7), ('runner', 1), ('bloater', 1))); g.sleepers((-43, 3, -1, 0, 3, 8), 4, indoor=True)
+    # up stacked crates onto the wagon roofs, across the jackknife, to a container left hanging off the last one
+    puzzles.route(g, [(-16, 2, 14, 'red_concrete'), (-16, 3, 11, 'blue_concrete'), (-16, 4, 8, 'red_concrete'), (-14, 5, 7, 'orange_concrete'), (-14, 6, 10, 'green_concrete'), (-14, 7, 13, 'blue_concrete'),
+                      (-12, 8, 13, 'polished_andesite'), (-10, 8, 11, 'polished_andesite'), (-10, 8, 8, None), (-10, 8, 5, None), (-8, 8, 5, None),
+                      (-5, 8, 5, 'polished_andesite'), (-3, 8, 3, 'polished_andesite'), (-3, 8, 0, 'polished_andesite'), (-3, 8, -3, None), (-1, 8, -4, None), (2, 9, -4, 'red_concrete')],
+                  (2, -6, 4, -4), 'military_crate', (2, -6), ledge_block='red_concrete')
+    for x in (2, 4):
+        for z in (-6, -4):
+            for y in range(1, 8): g.set(x, y, z, B('blue_concrete'))
     return g.finish()
 
 
@@ -227,4 +236,11 @@ def warehouse():
     g.swap(['light_gray_concrete', 'smooth_stone', 'blue_concrete'], [B('brown_terracotta'), B('orange_terracotta')], .5, (x0, 4, z0, x1, H + 4, z1), 3, .77)
     g.vines(.5, 6, .57, skip=('white_concrete',), length=9); g.webs((x0 + 1, 2, z0 + 1, x1 - 1, 6, z1 - 1), .12); g.grow(.25); g.shrub(-28, 1, -10, 2)
     g.sleepers((x0 + 1, 2, z0 + 1, x1 - 1, 2, z1 - 1), 16, (('walker', 8), ('runner', 1), ('bloater', 1))); g.sleepers((13, 7, -19, 23, 7, -9), 3); g.sleepers((-28, 1, 9, 28, 1, 27), 8)
+    # up the racking: from the second shelf over barrels and post tops to a loft under the roof
+    for x in (4, 5):
+        for z in range(-18, -8): g.set(x, 10, z, AIR); g.set(x, 11, z, AIR)
+    barrel = B('barrel', facing='up', open='false')
+    puzzles.route(g, [(0, 8, -2, None), (0, 9, -4, barrel), (0, 10, -6, barrel), (0, 11, -8, None), (4, 11, -8, 'blue_terracotta'), (4, 11, -12, 'smooth_stone'), (4, 12, -15, 'spruce_planks')],
+                  (4, -18, 5, -15), 'ammo_box', (4, -17), ledge_block='spruce_planks')
+    for y in (12, 13): g.set(5, y, -18, B('chain', axis='y'))
     return g.finish()

@@ -7,7 +7,7 @@ import math, os, random, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 sys.path += [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('../..', '../../minecraft-builder/packs/horde')]
-import nbtw, guards
+import nbtw, guards, perches
 from nbtw import Int, IntList, DoubleList, Byte
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -527,6 +527,7 @@ def broken_windows(g, share):
         if r == 'glass' and g.rng.random() < share: g.set(*p, AIR)
 
 
+@perches.damage
 def hole(g, cx, cy, cz, r, rubble=True, roles=('wall', 'roof', 'glass', 'floor', 'furn', 'trim', 'ceil', 'board', 'door'), edge=None, floor_y=1):
     """Tears a rough ball out of the building and drops part of it as rubble."""
     n = Noise(g.seed + int(cx * 7 + cz * 13), 2.5)
@@ -554,6 +555,7 @@ def hole(g, cx, cy, cz, r, rubble=True, roles=('wall', 'roof', 'glass', 'floor',
         if solid(g.get(x, y - 1, z)): g.set(x, y, z, b, 'mess')
 
 
+@perches.damage
 def burn(g, cx, cy, cz, r):
     """Chars everything near a point, more the closer it is."""
     n = Noise(g.seed + 77, 3)
@@ -922,6 +924,9 @@ def sleepers(g, n, kinds=(('walker', 8), ('runner', 1)), outside=0):
             used.add(p); many -= 1
             g.ents.append((p, asleep(g.rng.choice(pool), g.rng.randrange(8) * 45.0)))
     stand = lambda x, y, z: (g.empty(x, y, z) or nm(g.get(x, y, z)).endswith('_carpet')) and g.empty(x, y + 1, z) and solid(g.get(x, y - 1, z)) and nm(g.get(x, y - 1, z)) != 'glass'
+    def place(p, name, facing):
+        for q, i, props in perches.halves(p, name, facing): g.set(*q, B(i, **props), 'crate'); g.keep.add(q)
+    perches.apply(g, place, lambda p: g.set(*p, AIR), g.seed)
     moved, added = guards.post(g.cells, stand, [p for p, _ in g.ents], g.seed)
     for i, (p, yaw) in moved.items(): g.ents[i] = (p, {**g.ents[i][1], 'Rotation': [nbtw.Float(yaw), nbtw.Float(0)]})
     g.ents += [(p, asleep(pool[(p[0] * 7 + p[2]) % len(pool)], yaw)) for p, yaw in added]
