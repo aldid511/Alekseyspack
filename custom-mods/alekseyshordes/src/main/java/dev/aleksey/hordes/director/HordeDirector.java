@@ -331,7 +331,7 @@ public final class HordeDirector {
         Map<UUID, BlockPos> out = new LinkedHashMap<>();
         Map<UUID, BlockPos> fallback = new HashMap<>();
         for (DefenseRegistry.Entry e : reg.entries()) {
-            if (!e.dimension().equals(level.dimension()) || reg.hasLost(e.owner())) continue;
+            if (!e.dimension().equals(level.dimension()) || reg.hasLost(e.owner()) || e.owner().equals(DefenseRegistry.TEST_OWNER)) continue;
             if (e.kind() == DefenseKind.HOME) out.put(e.owner(), e.pos());
             else fallback.putIfAbsent(e.owner(), e.pos());
         }

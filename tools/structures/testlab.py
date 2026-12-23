@@ -81,6 +81,11 @@ class Area(Fort):
             x, y, z = spots.pop(0)
             self.chest(x, y, z, stacks[i:i + 27], label + ([str(i // 27 + 1)] if len(stacks) > 27 else []))
 
+    def lure(self, x, y, z, tier=1):
+        """A refractory the zombies walk and break through to."""
+        self.put(x, y, z, '%s:refractory_r%d' % (MOD, tier))
+        self.cmds.append('hordetest lure %s' % self.rel(x, y, z))
+
     def locker(self, x, z, tier, main, second):
         for y, half in ((0, 'lower'), (1, 'upper')):
             self.put(x, y, z, '%s:loadout_locker[facing=north,half=%s]' % (MOD, half),
@@ -223,7 +228,7 @@ def gun_range():
     for x in (-24, 24):
         a.fill(x, 0, 4, x, 3, 57, 'stone_bricks')
     for z in range(8, 58, 8):
-        for x in (-23, 23):
+        for x in (-22, 22):
             a.put(x, 0, z, 'sea_lantern')
 
     def targets(dist):
@@ -269,7 +274,7 @@ def turret_lanes():
     all_turrets = []
     for name, x in zip(names, xs):
         t = TIERS[name]
-        a.put(x, 0, 4, '%s:refractory_r%d' % (MOD, max(1, len(t['refractory']))))
+        a.lure(x, 0, 4, max(1, len(t['refractory'])))
         for dx, g in ((-3, t['gun']), (3, t['gun2'])):
             am = fort2.GUNS[g][0]
             if t['turret'] in ('SCRAP', 'BRASS'):
@@ -319,7 +324,7 @@ def walls_area():
     for i, (block, label, hp, deep) in enumerate(lanes):
         x = first + 7 * i + 3
         a.fill(x - 2, 0, 3, x + 2, 5, 3, 'barrier')
-        a.put(x, 0, 5, '%s:refractory_r1' % MOD)
+        a.lure(x, 0, 5)
         a.fill(x - 2, 0, 8, x + 2, 5, 8 + deep - 1, block)
         a.put(x - 2, -1, 6, 'sea_lantern')
         a.put(x - 2, -1, 15, 'sea_lantern')

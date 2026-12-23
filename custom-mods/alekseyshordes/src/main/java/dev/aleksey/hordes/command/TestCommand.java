@@ -4,6 +4,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.aleksey.hordes.ModEntities;
+import dev.aleksey.hordes.defense.DefenseBlock;
+import dev.aleksey.hordes.defense.DefenseRegistry;
 import dev.aleksey.hordes.infection.Infection;
 import dev.aleksey.hordes.med.TriageBody;
 import dev.aleksey.hordes.stress.Stress;
@@ -11,11 +13,16 @@ import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 
-/** /hordetest ailment &lt;kind&gt;: gives the player one ailment (or heals everything) for the medical test area. */
+/**
+ * For the test areas: /hordetest ailment &lt;kind&gt; gives the player one ailment (or heals everything), and
+ * /hordetest lure &lt;pos&gt; makes the refractory there a zombie target.
+ */
 public final class TestCommand {
     private static final List<String> KINDS = List.of("light_bleed", "heavy_bleed", "fracture", "blacked",
             "infected_wound", "infection", "pain", "blood_loss", "stress", "damage", "heal");
@@ -26,7 +33,19 @@ public final class TestCommand {
         d.register(Commands.literal("hordetest").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("ailment").then(Commands.argument("kind", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(KINDS, b))
-                        .executes(c -> ailment(c.getSource(), StringArgumentType.getString(c, "kind"))))));
+                        .executes(c -> ailment(c.getSource(), StringArgumentType.getString(c, "kind")))))
+                .then(Commands.literal("lure").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .executes(c -> lure(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos"))))));
+    }
+
+    /** A block set by a function is not registered as anyone's base, so zombies ignore it. This makes them want it. */
+    private static int lure(CommandSourceStack src, BlockPos pos) {
+        if (!(src.getLevel().getBlockState(pos).getBlock() instanceof DefenseBlock block)) {
+            src.sendFailure(Component.literal("There is no Home Block or refractory there."));
+            return 0;
+        }
+        DefenseRegistry.get(src.getServer()).add(src.getLevel(), pos, DefenseRegistry.TEST_OWNER, block.kind());
+        return 1;
     }
 
     private static int ailment(CommandSourceStack src, String kind) throws CommandSyntaxException {

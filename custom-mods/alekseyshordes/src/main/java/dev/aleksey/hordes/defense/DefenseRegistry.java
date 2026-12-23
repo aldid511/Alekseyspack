@@ -36,6 +36,9 @@ public class DefenseRegistry extends SavedData {
 
     public record Entry(ResourceKey<Level> dimension, BlockPos pos, UUID owner, DefenseKind kind) {}
 
+    /** Owner of the blocks the test areas register as zombie targets: nobody, so they never get a horde night. */
+    public static final UUID TEST_OWNER = new UUID(0L, 1L);
+
     private final List<Entry> entries = new ArrayList<>();
     /** Owners who lost: their Home Block and every refractory was destroyed. */
     private final Set<UUID> lost = new HashSet<>();

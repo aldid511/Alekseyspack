@@ -23,20 +23,20 @@ setblock ~-23 ~ ~54 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"te
 fill ~-24 ~ ~58 ~24 ~7 ~58 stone_bricks
 fill ~-24 ~ ~4 ~-24 ~3 ~57 stone_bricks
 fill ~24 ~ ~4 ~24 ~3 ~57 stone_bricks
-setblock ~-23 ~ ~8 sea_lantern
-setblock ~23 ~ ~8 sea_lantern
-setblock ~-23 ~ ~16 sea_lantern
-setblock ~23 ~ ~16 sea_lantern
-setblock ~-23 ~ ~24 sea_lantern
-setblock ~23 ~ ~24 sea_lantern
-setblock ~-23 ~ ~32 sea_lantern
-setblock ~23 ~ ~32 sea_lantern
-setblock ~-23 ~ ~40 sea_lantern
-setblock ~23 ~ ~40 sea_lantern
-setblock ~-23 ~ ~48 sea_lantern
-setblock ~23 ~ ~48 sea_lantern
-setblock ~-23 ~ ~56 sea_lantern
-setblock ~23 ~ ~56 sea_lantern
+setblock ~-22 ~ ~8 sea_lantern
+setblock ~22 ~ ~8 sea_lantern
+setblock ~-22 ~ ~16 sea_lantern
+setblock ~22 ~ ~16 sea_lantern
+setblock ~-22 ~ ~24 sea_lantern
+setblock ~22 ~ ~24 sea_lantern
+setblock ~-22 ~ ~32 sea_lantern
+setblock ~22 ~ ~32 sea_lantern
+setblock ~-22 ~ ~40 sea_lantern
+setblock ~22 ~ ~40 sea_lantern
+setblock ~-22 ~ ~48 sea_lantern
+setblock ~22 ~ ~48 sea_lantern
+setblock ~-22 ~ ~56 sea_lantern
+setblock ~22 ~ ~56 sea_lantern
 kill @e[tag=lab_e_range,type=!marker,distance=..160]
 summon alekseyshordes:blighted_walker ~-19.5 ~0 ~14.5 {Tags:["lab_e_range"],PersistenceRequired:1b,NeoForgeData:{ah_week:1},CustomName:'{"text": "Walker 24 HP"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
 summon alekseyshordes:blighted_runner ~-15.5 ~0 ~14.5 {Tags:["lab_e_range"],PersistenceRequired:1b,NeoForgeData:{ah_week:2},CustomName:'{"text": "Runner 18 HP"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
