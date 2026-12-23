@@ -13,8 +13,8 @@ def protect(g, x0, y0, z0, x1, y1, z1):
 def finish(g, rooms, cond, box, top, loot=LOOT, hits=2):
     """box = outside walls (x0, z0, x1, z1), top = roof height, loot = one crate per kind, each in its own room."""
     x0, z0, x1, z1 = box
-    if cond == 'collapsed': collapse(g, max(5, top * .4), top * 1.05, g.seed)
-    for _ in range(hits + (cond == 'burnt')):
+    if cond == 'collapsed' and rooms: collapse(g, max(5, top * .4), top * 1.05, g.seed)
+    for _ in range(hits + (cond == 'burnt') if rooms else 0):
         side, y, r = g.rng.choice(RING), g.rng.randint(min(4, top), max(4, top - 1)), g.rng.uniform(2, 3.6)
         if side in ('north', 'south'): x, z = g.rng.randint(x0 + 3, x1 - 3), z0 if side == 'north' else z1
         else: x, z = x0 if side == 'west' else x1, g.rng.randint(z0 + 3, z1 - 3)
@@ -23,7 +23,14 @@ def finish(g, rooms, cond, box, top, loot=LOOT, hits=2):
     drop_loose(g)
     g.rooms = usable(g, rooms, cond)
     order = g.rooms[:]; g.rng.shuffle(order)
-    crates(g, loot[:2] if cond == 'collapsed' else loot, order)
+    loot = loot[:2] if cond == 'collapsed' else loot
+    if rooms: crates(g, loot, order)
+    else:                                   # an outdoor lot: crates on open ground, away from each other
+        seen = reach(g)
+        open_ = [(x, z) for x, z in free_spots(g, x0, 1, z0, x1, z1) if (x, 1, z) in seen]
+        for i, kind in enumerate(loot):
+            part = [s for s in open_ if g.empty(s[0], 1, s[1]) and i * (x1 - x0 + 1) <= (s[0] - x0) * len(loot) < (i + 1) * (x1 - x0 + 1)]
+            if part: x, z = g.rng.choice(part); g.crate(x, 1, z, kind)
     vines(g, {'overgrown': .5, 'burnt': .15}.get(cond, .25))
     if cond == 'overgrown': moss(g, .5)
     for i, r in enumerate(g.rooms):

@@ -33,6 +33,8 @@ All a designer needs. Do not read the kit's source. Start a file with `from ruin
 
 **`rooms`** is a list of `(x0, y, z0, x1, z1)`, y = first air layer.
 
+An outdoor lot (garden, playground, car park) may pass an empty list; `finish` then only adds loot, plants and litter.
+
 **`finish`** adds the damage for `cond` (`looted overgrown burnt collapsed`), one supply crate per loot kind (`weapons medical food utility`), vines, plants, litter and skeletons. Do not write any of that yourself. Sleeping zombies are added later by the repo's generator, so never add them.
 
 **What makes it look good:** at least two wall materials, piers or cornices one block proud of the wall, a clear roof shape, a sign that says what it is. Not a plain box.
