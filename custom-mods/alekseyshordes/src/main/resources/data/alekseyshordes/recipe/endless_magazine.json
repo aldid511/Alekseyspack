@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AHA",
+    "USU",
+    "AHA"
+  ],
+  "key": {
+    "A": {
+      "item": "mekanism:alloy_atomic"
+    },
+    "H": {
+      "item": "alekseyshordes:gravewarden_heart"
+    },
+    "U": {
+      "item": "mekanism:ultimate_control_circuit"
+    },
+    "S": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:endless_magazine",
+    "count": 1
+  }
+}

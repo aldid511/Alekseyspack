@@ -31,6 +31,7 @@ public class SpacingPlacement extends PlacementModifier {
 
     @Override
     public Stream<BlockPos> getPositions(PlacementContext ctx, RandomSource rand, BlockPos pos) {
+        if (ctx.getLevel().getLevel().dimension() != net.minecraft.world.level.Level.OVERWORLD) return Stream.empty();
         int s = spacing;
         int half = s / 4;
         int span = s - 2 * half;

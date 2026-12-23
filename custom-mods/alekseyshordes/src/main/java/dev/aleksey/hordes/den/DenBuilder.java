@@ -29,20 +29,13 @@ public final class DenBuilder {
     public static final int[][] RINGS = {{4, 10, 3}, {10, 22, 4}, {22, 34, 6}};
 
     private static final String P = "PersistenceRequired:1b";
-    private static String armor(String m) {
-        return "ArmorItems:[{id:\"minecraft:" + m + "_boots\",count:1},{id:\"minecraft:" + m + "_leggings\",count:1},"
-                + "{id:\"minecraft:" + m + "_chestplate\",count:1},{id:\"minecraft:" + m + "_helmet\",count:1}]";
-    }
-    /** H3 den mix, cycled in order: {entity id, nbt}. Same shape as the horde table. */
+    /** H3 den mix, cycled in order: {entity id, nbt}. */
     private static final String[][] MIX = new String[20][];
     static {
         int n = 0;
-        for (int i = 0; i < 10; i++) MIX[n++] = new String[] {"minecraft:zombie", "{" + P + "}"};
-        for (int i = 0; i < 4; i++) MIX[n++] = new String[] {"minecraft:husk", "{" + P + "}"};
-        for (int i = 0; i < 3; i++) MIX[n++] = new String[] {"minecraft:zombie_villager", "{" + P + "}"};
-        for (int i = 0; i < 1; i++) MIX[n++] = new String[] {"minecraft:zombie", "{" + P + "," + armor("iron") + "}"};
-        MIX[n++] = new String[] {"minecraft:zombie", "{" + P + "," + armor("diamond") + "}"};
-        MIX[n++] = new String[] {"minecraft:zombie_horse", "{" + P + ",Passengers:[{id:\"minecraft:zombie\"," + armor("iron") + "}]}"};
+        String[] kinds = {"walker", "walker", "armored", "walker", "runner", "walker", "brute", "walker", "spitter", "walker",
+                "armored", "walker", "runner", "walker", "miner", "walker", "brute", "armored", "screamer", "steed"};
+        for (String k : kinds) MIX[n++] = new String[] {"alekseyshordes:blighted_" + k, "{" + P + "}"};
     }
 
     private static boolean free(ServerLevel l, BlockPos p) {

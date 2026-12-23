@@ -155,6 +155,7 @@ public final class HordeDirector {
             p.sendSystemMessage(Component.literal("Dawn breaks. Week " + survived + " survived, well done!")
                     .withStyle(ChatFormatting.GREEN));
             report(p, st);
+            if (st.spawned) Milestones.grant(p, "night_" + survived);
         }
         if (!any) broadcast(server, Component.literal("Dawn breaks. Nobody is left standing.").withStyle(ChatFormatting.GRAY));
         st.resetNight();
@@ -280,7 +281,7 @@ public final class HordeDirector {
     private static boolean hordePending(ServerLevel level, HordeState st) {
         if (level.getGameTime() - st.loadedAt < LOAD_GRACE) return true; // the horde's chunks may still be loading
         for (int q : st.queue.values()) if (q > 0) return true;
-        return !level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde).isEmpty();
+        return !level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), z -> isHorde(z) && !z.getTags().contains(dev.aleksey.hordes.den.DenRaids.TAG)).isEmpty();
     }
 
     /** During the night horde mobs must not catch fire from the sun at dusk. */
@@ -319,6 +320,23 @@ public final class HordeDirector {
         return out;
     }
 
+    /** Teams that placed a Home Block or refractory, with the block they defend. */
+    public static Map<UUID, BlockPos> homes(ServerLevel level) {
+        Map<UUID, BlockPos> out = teams(level);
+        DefenseRegistry reg = DefenseRegistry.get(level.getServer());
+        out.keySet().removeIf(id -> reg.ownedBy(id).isEmpty());
+        return out;
+    }
+
+    /** One den raiding party (see DenRaids), from the given side of the base. Returns the number of mobs spawned. */
+    public static int spawnRaid(ServerLevel level, HordeState st, UUID team, BlockPos home, double angle, int size) {
+        List<BlockPos> safe = new ArrayList<>();
+        for (DefenseRegistry.Entry en : DefenseRegistry.get(level.getServer()).entries()) {
+            if (en.dimension().equals(level.dimension())) safe.add(en.pos());
+        }
+        return spawnSquad(level, st, team, home, safe, size, level.getRandom(), angle);
+    }
+
     private static boolean isHorde(BlightedZombie z) { return z.isAlive() && z.getTags().contains(TAG); }
 
     private static void spawnPass(ServerLevel level, HordeState st) {
@@ -341,7 +359,7 @@ public final class HordeDirector {
                     if (en.dimension().equals(level.dimension())) owned.add(en.pos());
                 }
                 BlockPos anchor = owned.isEmpty() ? e.getValue() : owned.get(rnd.nextInt(owned.size()));
-                int spawned = spawnSquad(level, st, e.getKey(), anchor, safe, size, rnd);
+                int spawned = spawnSquad(level, st, e.getKey(), anchor, safe, size, rnd, Double.NaN);
                 if (spawned == 0) break;
                 queued -= spawned;
                 room -= spawned;
@@ -350,12 +368,16 @@ public final class HordeDirector {
         }
     }
 
-    /** One squad: a centre 64+ blocks from every defense block, members within 3 blocks of it. */
+    /**
+     * One squad: a centre 64+ blocks from every defense block, members within 3 blocks of it. Horde squads come from
+     * any side (side = NaN); a raid comes from its den's side (radians from +x) and does not count for the horde night.
+     */
     private static int spawnSquad(ServerLevel level, HordeState st, UUID team, BlockPos anchor, List<BlockPos> safe,
-                                  int size, RandomSource rnd) {
+                                  int size, RandomSource rnd, double side) {
+        boolean raid = !Double.isNaN(side);
         BlockPos center = null;
         for (int attempt = 0; attempt < 12 && center == null; attempt++) {
-            double ang = rnd.nextDouble() * Math.PI * 2;
+            double ang = raid ? side + (rnd.nextDouble() - 0.5) * 0.8 : rnd.nextDouble() * Math.PI * 2;
             double dist = DirectorConfig.safeRadius() + 2 + rnd.nextDouble() * (SPAWN_RING_MAX - DirectorConfig.safeRadius());
             BlockPos c = ground(level, anchor.getX() + (int) Math.round(Math.cos(ang) * dist),
                     anchor.getZ() + (int) Math.round(Math.sin(ang) * dist));
@@ -372,7 +394,7 @@ public final class HordeDirector {
         for (int i = 0; i < size; i++) {
             BlockPos p = ground(level, center.getX() + rnd.nextInt(7) - 3, center.getZ() + rnd.nextInt(7) - 3);
             if (p == null) p = center;
-            if (spawnMob(level, st, team, p, rnd, squad)) spawned++;
+            if (spawnMob(level, st, team, p, rnd, squad, raid)) spawned++;
         }
         return spawned;
     }
@@ -391,7 +413,7 @@ public final class HordeDirector {
         return pos;
     }
 
-    private static boolean spawnMob(ServerLevel level, HordeState st, UUID team, BlockPos pos, RandomSource rnd, String squad) {
+    private static boolean spawnMob(ServerLevel level, HordeState st, UUID team, BlockPos pos, RandomSource rnd, String squad, boolean raid) {
         NightPlan.HordeClass cls = NightPlan.pick(st.week, NightPlan.theme(st.week, level.getSeed()), rnd.nextInt(100));
         HordeUnits.Unit unit = HordeUnits.pick(cls, st.week, rnd);
         if (!(unit.type().create(level) instanceof BlightedZombie mob)) return false;
@@ -405,6 +427,7 @@ public final class HordeDirector {
                     AlekseysHordes.id("horde_follow"), 110 - follow.getValue(),
                     net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
         }
+        if (raid) mob.addTag(dev.aleksey.hordes.den.DenRaids.TAG);
         if (DirectorConfig.glow()) mob.setGlowingTag(true);
         mob.addTag(TEAM_PREFIX + team);
         if (squad != null) mob.addTag(squad);
@@ -413,7 +436,7 @@ public final class HordeDirector {
         HordeUnits.applyRank(mob, unit);
         if (unit.mount() == HordeUnits.Mount.NONE) level.addFreshEntity(mob);
         else HordeUnits.addMounted(level, mob, unit.mount());
-        st.spawned = true;
+        if (!raid) st.spawned = true;
         return true;
     }
 
@@ -512,6 +535,19 @@ public final class HordeDirector {
             state = "Idle";
         }
         return state + " (" + role + ", " + sm.ah$role().name().toLowerCase(java.util.Locale.ROOT) + ")|" + target;
+    }
+
+    /** Test: n mobs of the given week at a spot, picked like on that week's horde night. They belong to no team. */
+    public static int testSquad(ServerLevel level, int week, BlockPos pos, int n) {
+        HordeState st = new HordeState(); // a throwaway state, so the real night is not touched
+        st.week = week;
+        RandomSource rnd = level.getRandom();
+        int spawned = 0;
+        for (int i = 0; i < n; i++) {
+            BlockPos p = ground(level, pos.getX() + rnd.nextInt(9) - 4, pos.getZ() + rnd.nextInt(9) - 4);
+            if (spawnMob(level, st, new UUID(0, 0), p == null ? pos : p, rnd, null, true)) spawned++;
+        }
+        return spawned;
     }
 
     /** Test: remove every horde mob. */

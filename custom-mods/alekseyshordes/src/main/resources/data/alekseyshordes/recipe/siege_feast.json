@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alekseyshordes:miners_stew"
+    },
+    {
+      "item": "alekseyshordes:sentry_rations"
+    },
+    {
+      "item": "alekseyshordes:field_kit_meal"
+    },
+    {
+      "item": "minecraft:golden_apple"
+    },
+    {
+      "item": "minecraft:cake"
+    }
+  ],
+  "result": {
+    "id": "alekseyshordes:siege_feast",
+    "count": 1
+  }
+}

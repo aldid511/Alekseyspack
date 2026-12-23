@@ -12,6 +12,7 @@ public final class DirectorConfig {
     private static final ModConfigSpec.DoubleValue BLOCK_DAMAGE;
     private static final ModConfigSpec.BooleanValue HOLD_NIGHT;
     private static final ModConfigSpec.DoubleValue DEFENSE_DAMAGE;
+    private static final ModConfigSpec.BooleanValue DEN_RAIDS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -22,6 +23,7 @@ public final class DirectorConfig {
         DEFENSE_DAMAGE = b.comment("Multiplier on all damage to Home Blocks and refractories. 1 = normal, 0 = invulnerable (for tests)").defineInRange("defenseDamage", 1.0, 0.0, 10.0);
         HOLD_NIGHT = b.comment("Night does not turn to day until every horde mob is dead").define("holdNight", true);
         BLOCK_DAMAGE = b.comment("Multiplier on the damage horde mobs do to walls (on top of their attack damage)").defineInRange("blockDamageMultiplier", 3.0, 0.1, 50.0);
+        DEN_RAIDS = b.comment("Uncleared dens near a base send raiding parties between horde nights").define("denRaids", true);
         SPEC = b.build();
     }
 
@@ -33,5 +35,6 @@ public final class DirectorConfig {
     public static double defenseDamage() { return SPEC.isLoaded() ? DEFENSE_DAMAGE.get() : 1.0; }
     public static boolean holdNight() { return !SPEC.isLoaded() || HOLD_NIGHT.get(); }
     public static double blockDamageMult() { return SPEC.isLoaded() ? BLOCK_DAMAGE.get() : 3.0; }
+    public static boolean denRaids() { return !SPEC.isLoaded() || DEN_RAIDS.get(); }
     public static boolean glow() { return !SPEC.isLoaded() || GLOW.get(); }
 }

@@ -66,6 +66,9 @@ public class RepairKitItem extends Item {
         ItemStack kit = ctx.getItemInHand();
         Direction face = ctx.getClickedFace();
         BlockPos center = ctx.getClickedPos();
+        if (level.getBlockState(center).getBlock() instanceof dev.aleksey.hordes.defense.TurretWreck) {
+            return dev.aleksey.hordes.defense.TurretWreck.repair(level, center, player, tier) ? InteractionResult.CONSUME : InteractionResult.PASS;
+        }
 
         NonNullList<ItemStack> items = NonNullList.withSize(tier.slots(), ItemStack.EMPTY);
         kit.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);

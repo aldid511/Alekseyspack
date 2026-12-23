@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Starts the server in the current folder, checks our content over RCON, prints the results, exits 1 on a failure."""
+import glob, re, socket, struct, subprocess, sys, time, zipfile
+
+FAILED = []
+
+
+def check(name, ok, detail=''):
+    print(('PASS ' if ok else 'FAIL ') + name + (': ' + detail.strip()[:300] if detail else ''), flush=True)
+    if not ok:
+        FAILED.append(name)
+
+
+class Rcon:
+    def __init__(self):
+        self.s = socket.create_connection(('127.0.0.1', 25575), 30)
+        self.s.settimeout(90)
+        self.send(3, 'smoke')
+
+    def _read(self, n):
+        b = b''
+        while len(b) < n:
+            c = self.s.recv(n - len(b))
+            if not c:
+                raise ConnectionError('server closed')
+            b += c
+        return b
+
+    def send(self, kind, text):
+        body = struct.pack('<ii', 1, kind) + text.encode() + b'\0\0'
+        self.s.sendall(struct.pack('<i', len(body)) + body)
+        n = struct.unpack('<i', self._read(4))[0]
+        return self._read(n)[8:-2].decode('utf8', 'replace')
+
+    def __call__(self, cmd):
+        try:
+            out = self.send(2, cmd)
+        except (TimeoutError, ConnectionError) as e:
+            print(f'> {cmd}\n  no answer: {e!r}. The server thread, twice, 5 s apart:')
+            for _ in range(2):
+                pid = subprocess.run(['pgrep', '-f', 'nogui'], capture_output=True, text=True).stdout.split()
+                for p in pid:
+                    dump = subprocess.run(['jstack', p], capture_output=True, text=True).stdout
+                    for block in dump.split('\n\n'):
+                        if re.match(r'"(Server thread|Worker-Main|C2ME)', block) and ('Server thread' in block or 'alekseyshordes' in block or 'dev.aleksey' in block):
+                            print(block[:5000], flush=True)
+                time.sleep(5)
+            print(open('console.log', errors='replace').read()[-5000:])
+            raise
+        print(f'> {cmd}\n  {out[:400]}', flush=True)
+        return out
+
+
+def number(text):
+    m = re.search(r'(-?\d+)', text)
+    return int(m[1]) if m else 0
+
+
+def count(rc, selector, where=''):
+    out = rc(' '.join(f'execute {where} if entity {selector}'.split()))
+    m = re.search(r'ount: (\d+)', out)
+    return int(m[1]) if m else 0
+
+
+def main():
+    print('== block and item ids with "turret" in the mod jars')
+    for jar in sorted(glob.glob('mods/*.jar')):
+        with zipfile.ZipFile(jar) as z:
+            ids = sorted({f'{m[1]}:{m[2]}' for n in z.namelist() if (m := re.fullmatch(r'assets/([^/]+)/blockstates/(.*turret.*)\.json', n))})
+        if ids:
+            print(jar, ids)
+    print('== item models of the mods the quest book names')
+    for jar in sorted(glob.glob('mods/*.jar')):
+        if re.search(r'ballistix|tacz-?turrets|turrets-?fences|iron-?jetpacks|triage', jar.lower()):
+            with zipfile.ZipFile(jar) as z:
+                print(jar, sorted({m[1] for n in z.namelist() if (m := re.fullmatch(r'assets/[^/]+/models/item/(.*)\.json', n))})[:250])
+    log = open('console.log', 'w')
+    srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
+    start = time.time()
+    while 'RCON running' not in open('console.log', errors='replace').read():
+        if srv.poll() is not None or time.time() - start > 600:
+            print(open('console.log', errors='replace').read()[-6000:])
+            sys.exit('the server did not start')
+        time.sleep(3)
+    print(f'server up after {time.time() - start:.0f} s')
+    rc = Rcon()
+    try:
+        run(rc)
+    finally:
+        try:
+            rc('stop')
+        except Exception:
+            pass
+        try:
+            srv.wait(90)
+        except subprocess.TimeoutExpired:
+            srv.kill()
+    text = open('console.log', errors='replace').read()
+    bad = [l for l in text.splitlines() if 'alekseyshordes' in l.lower() and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
+    print('\n'.join(bad[:40]))
+    check('no errors that name our mod in the log', not bad, f'{len(bad)} lines')
+    sys.exit(1 if FAILED else 0)
+
+
+def run(rc):
+    # parts that generate land come last: a hang there stops the test
+    for part in (quests, mobs, turrets, mining, village, den):
+        try:
+            part(rc)
+        except (TimeoutError, ConnectionError):
+            check(f'{part.__name__} answers in time', False)
+            return
+
+
+def quests(rc):
+    # quest book: every item id must exist, and FTB Quests must load all of it
+    files = glob.glob('config/ftbquests/quests/chapters/*.snbt')
+    text = ''.join(open(f).read() for f in files)
+    for i in sorted(set(re.findall(r'\bid: "([a-z0-9_]+:[a-z0-9_/]+)"', text))):
+        out = rc(f'clear @a {i}')
+        check(f'quest item {i}', 'Unknown' not in out and 'Expected' not in out, out)
+    m = re.search(r'Loaded \d+ chapter groups, (\d+) chapters, (\d+) quests', open('console.log', errors='replace').read())
+    quests = text.count('\t\t\tx: ')
+    check('quest book loads', bool(m) and int(m[1]) == len(files) and int(m[2]) == quests, f'{m and m[0]}, expected {len(files)} and {quests}')
+
+
+def mobs(rc):
+    # mobs of every stage
+    rc('forceload add -16 -16 15 15')
+    time.sleep(5)
+    for week in (1, 4, 5, 7, 10, 14, 20):
+        out = rc(f'execute positioned 0 300 0 run horde squad {week}')
+        check(f'week {week} squad', 'Spawned 10' in out, out)
+    check('riders sit on horses', count(rc, '@e[type=minecraft:zombie_horse,tag=ah_mount]') > 0)
+    rc('horde clear')
+
+
+def turrets(rc):
+    # every turret block: break it, repair it, compare
+    names = set()
+    for jar in glob.glob('mods/*.jar'):
+        with zipfile.ZipFile(jar) as zf:
+            names |= {f'{m[1]}:{m[2]}' for n in zf.namelist() if (m := re.fullmatch(r'assets/([^/]+)/blockstates/(.*turret.*)\.json', n))}
+    for b in sorted(names - {'alekseyshordes:turret_wreck'}):
+        out = rc(f'setblock 8 250 8 {b}')
+        if 'Changed' not in out:
+            continue
+        time.sleep(.3)
+        before = rc('data get block 8 250 8')
+        if 'not a block entity' in before:
+            print('  no block entity, breaks like any block')
+            rc('setblock 8 250 8 air')
+            continue
+        broke = rc('horde hitblock 8 250 8 100000')
+        wreck = 'passed' in rc('execute if block 8 250 8 alekseyshordes:turret_wreck')
+        rc('horde fixturret 8 250 8')
+        after = 'passed' in rc(f'execute if block 8 250 8 {b}')
+        check(f'{b} breaks to a wreck and comes back', wreck and after, broke)
+        rc('setblock 8 250 8 air')
+
+
+def mining(rc):
+    # mining dimension
+    rc('execute in alekseyshordes:mining run forceload add 0 0 31 31')
+    time.sleep(8)
+    ores = {}
+    for ore in ('minecraft:iron_ore', 'minecraft:coal_ore', 'create:zinc_ore', 'mekanism:osmium_ore'):
+        ores[ore] = 0 if 'No blocks' in (o := rc(f'execute in alekseyshordes:mining run fill 0 1 0 31 30 31 minecraft:stone replace {ore}')) else number(o)
+    check('vanilla ore in the mining dimension', ores['minecraft:iron_ore'] > 0, str(ores))
+    check('modded ore in the mining dimension', ores['create:zinc_ore'] + ores['mekanism:osmium_ore'] > 0, str(ores))
+
+
+def village(rc):
+    # abandoned village: its zombies are placed during world generation
+    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc('locate structure #minecraft:village'))
+    if m:
+        x, z = int(m[1]), int(m[2])
+        rc(f'forceload add {x - 48} {z - 48} {x + 48} {z + 48}')
+        check('land around a village generates', True, f'{x} {z}')
+        rc('forceload remove all')
+
+
+def den(rc):
+    # den tower
+    out = rc('locate structure alekseyshordes:den_skyscraper')
+    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', out)
+    check('a den tower exists in the world', bool(m), out)
+    if m:
+        x, z = int(m[1]), int(m[2])
+        check('it is at least 1,500 blocks from 0, 0', (x * x + z * z) ** .5 >= 1480, f'{x} {z}')
+        for cx in range(x - 80, x + 81, 48):  # in slices, so a slow one shows
+            for cz in range(z - 80, z + 81, 48):
+                t = time.time()
+                rc(f'forceload add {cx} {cz} {cx + 32} {cz + 32}')
+                print(f'  {time.time() - t:.1f} s')
+        for _ in range(30):
+            time.sleep(4)
+            if count(rc, '@e[type=marker,tag=ah_den_corner]') >= 2:
+                break
+        check('boss marker', count(rc, '@e[type=marker,tag=ah_den_core]') == 1)
+        check('arena corner markers', count(rc, '@e[type=marker,tag=ah_den_corner]') == 2)
+        n = count(rc, '@e[tag=den_sleeper]')
+        check('den mobs', n > 300, str(n))
+        rc('data get entity @e[type=marker,tag=ah_den_core,limit=1] Pos')
+        rc(f'forceload remove {x - 80} {z - 80} {x + 80} {z + 80}')
+
+
+main()

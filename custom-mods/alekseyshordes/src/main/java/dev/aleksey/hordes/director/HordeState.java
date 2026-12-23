@@ -35,6 +35,8 @@ public class HordeState extends SavedData {
     /** For the dawn report: horde mobs killed per team, and damage taken per team and defense block kind. */
     public final Map<UUID, Integer> kills = new LinkedHashMap<>();
     public final Map<UUID, Map<String, Integer>> damage = new LinkedHashMap<>();
+    /** Day of the last den raid roll. */
+    public long lastRaidDay = -1;
     /** Game time of the first director pass after loading; not saved. Horde mobs in chunks still loading are not counted yet. */
     public transient long loadedAt = -1;
 
@@ -60,6 +62,7 @@ public class HordeState extends SavedData {
         tag.putBoolean("Night", night);
         tag.putLong("WarnedFor", warnedFor);
         tag.putBoolean("Enabled", enabled);
+        tag.putLong("LastRaidDay", lastRaidDay);
         tag.putBoolean("Spawned", spawned);
         tag.putLong("NightStart", nightStart);
         tag.put("Queue", counts(queue));
@@ -81,6 +84,7 @@ public class HordeState extends SavedData {
         s.night = tag.getBoolean("Night");
         s.warnedFor = tag.contains("WarnedFor") ? tag.getLong("WarnedFor") : -1;
         s.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
+        s.lastRaidDay = tag.contains("LastRaidDay") ? tag.getLong("LastRaidDay") : -1;
         s.spawned = tag.getBoolean("Spawned");
         s.nightStart = tag.getLong("NightStart");
         read(tag.getCompound("Queue"), s.queue);

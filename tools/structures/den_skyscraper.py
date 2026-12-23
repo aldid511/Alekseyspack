@@ -630,18 +630,15 @@ def exterior_scaffold(g, rng):
 
 
 # ---------------------------------------------------------------- mobs
-# The T5 horde roster (mod data horde_data/tables/horde.json, day 112+), split by height:
-# the easy part of the horde low in the tower, armoured and mounted units near the boss.
+# The den roster, split by height: the easy part low in the tower, armoured units near the boss.
 ROSTER = {
-    # Blighted den zombies (alekseyshordes:blighted_*): walker H0, runner H1, brute H3; plus the rest of the
-    # T5 horde (spiders, creepers, skeletons, riders) in small numbers. Harder units sit near the boss.
-    'low': [('alekseyshordes:blighted_walker', 60), ('spider', 6)],
-    'mid': [('alekseyshordes:blighted_walker', 25), ('alekseyshordes:blighted_runner', 25), ('spider', 6), ('creeper', 4),
-            ('skeleton', 6), ('zombie_horse+zombie', 2)],
-    'high': [('alekseyshordes:blighted_brute', 18), ('alekseyshordes:blighted_runner', 15), ('alekseyshordes:blighted_walker', 6),
-             ('skeleton', 6), ('creeper', 4), ('cave_spider', 4), ('skeleton_horse+skeleton', 3)],
-    'yard': [('alekseyshordes:blighted_walker', 25), ('alekseyshordes:blighted_runner', 8), ('zombie_horse+zombie', 3),
-             ('skeleton_horse+skeleton', 2)],
+    # Only Blighted mobs (alekseyshordes:blighted_*). Harder units sit near the boss.
+    'low': [('alekseyshordes:blighted_walker', 60), ('alekseyshordes:blighted_armored', 6)],
+    'mid': [('alekseyshordes:blighted_walker', 25), ('alekseyshordes:blighted_runner', 25), ('alekseyshordes:blighted_armored', 12),
+            ('alekseyshordes:blighted_spitter', 6)],
+    'high': [('alekseyshordes:blighted_brute', 18), ('alekseyshordes:blighted_runner', 15), ('alekseyshordes:blighted_armored', 12),
+             ('alekseyshordes:blighted_spitter', 6), ('alekseyshordes:blighted_screamer', 3), ('alekseyshordes:blighted_captain', 1)],
+    'yard': [('alekseyshordes:blighted_walker', 25), ('alekseyshordes:blighted_runner', 8), ('alekseyshordes:blighted_steed', 2)],
 }
 FLOOR_BAND = {'lobby': 'low', 'shell': 'low', 'slab': 'mid', 'skel': 'high', 'chase': 'high', 'above': 'high'}
 NO_HELMET = {'spider', 'cave_spider', 'creeper', 'zombie_horse', 'skeleton_horse'}
@@ -790,6 +787,11 @@ def boss_spot(g):
     return best[1], y, best[2]
 
 
+def marker(g, x, y, z, tag):
+    g.entities.append({'pos': DoubleList([x + 0.5, float(y), z + 0.5]), 'blockPos': IntList([x, y, z]),
+                       'nbt': {'id': 'minecraft:marker', 'Tags': [tag]}})
+
+
 def write_nbt(g, path):
     palette, index = [], {}
     blocks = []
@@ -817,10 +819,18 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     repo = os.path.dirname(os.path.dirname(here))
     ap.add_argument('--out', default=os.path.join(repo, 'saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt'))
+    ap.add_argument('--mod-out', default=os.path.join(repo, 'custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes/structure/den_skyscraper.nbt'))
     ap.add_argument('--preview', default=None, help='directory for preview PNGs')
     a = ap.parse_args()
     g, mobs = build(a.seed)
     pal, nb = write_nbt(g, a.out)
+    # The mod's copy generates in the world. Markers tell the mod where to spawn the boss and how big the arena is
+    # (the test world summons its own boss, so its template has none).
+    bx, by, bz = boss_spot(g)
+    marker(g, bx, by, bz, 'ah_den_core')
+    marker(g, T0, FY[BOSS], T0, 'ah_den_corner')
+    marker(g, T1, FY[BOSS], T1, 'ah_den_corner')
+    write_nbt(g, a.mod_out)
     print(f'size {SX}x{SY}x{SZ}, {nb} blocks, {pal} palette entries, {mobs} mobs, boss floor y={FY[BOSS]} (h {FLOORS[BOSS][1]}), roof y={ROOF_Y}')
     bx, by, bz = boss_spot(g)
     print(f'boss spot (local): {bx} {by} {bz}')

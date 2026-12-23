@@ -1,0 +1,247 @@
+{
+	id: "52AF13D5F24DE321"
+	group: ""
+	order_index: 5
+	filename: "heavy"
+	icon: {
+		id: "mekanism:alloy_infused"
+	}
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "7F80A9C37C6CE8DD"
+			x: 0.0d
+			y: 0.0d
+			tasks: [
+				{
+					id: "79C2E733CD4DA04C"
+					type: "item"
+					item: {
+						count: 1
+						id: "mekanism:metallurgic_infuser"
+					}
+					count: 1L
+				}
+			]
+			rewards: [
+				{
+					id: "5D5DACC52FAD1A70"
+					type: "xp"
+					xp: 150
+				}
+			]
+		}
+		{
+			id: "6282A70C87A639D4"
+			x: 2.0d
+			y: -0.75d
+			dependencies: [
+				"7F80A9C37C6CE8DD"
+			]
+			tasks: [
+				{
+					id: "7633DCF1322D7023"
+					type: "item"
+					item: {
+						count: 1
+						id: "mekanism:alloy_infused"
+					}
+					count: 16L
+				}
+			]
+			rewards: [
+				{
+					id: "1E8FDA82DF9C554F"
+					type: "xp"
+					xp: 150
+				}
+			]
+		}
+		{
+			id: "6CE03A3704E4BF65"
+			x: 2.0d
+			y: 0.75d
+			dependencies: [
+				"7F80A9C37C6CE8DD"
+			]
+			tasks: [
+				{
+					id: "1598EF8AD53DEBAF"
+					type: "item"
+					item: {
+						count: 1
+						id: "mekanism:advanced_control_circuit"
+					}
+					count: 4L
+				}
+			]
+			rewards: [
+				{
+					id: "23E719DA837F2876"
+					type: "xp"
+					xp: 150
+				}
+			]
+		}
+		{
+			id: "58246DC7899EAC64"
+			x: 4.0d
+			y: 1.5d
+			dependencies: [
+				"6CE03A3704E4BF65"
+			]
+			tasks: [
+				{
+					id: "462A72DFB43997EE"
+					type: "item"
+					item: {
+						count: 1
+						id: "mekanism:basic_energy_cube"
+					}
+					count: 1L
+				}
+			]
+			rewards: [
+				{
+					id: "2FE7C9E798887880"
+					type: "xp"
+					xp: 100
+				}
+			]
+		}
+		{
+			id: "19C1BCF1A7864CE8"
+			x: 4.0d
+			y: -1.5d
+			dependencies: [
+				"6282A70C87A639D4"
+			]
+			tasks: [
+				{
+					id: "08CE43B4374C8B59"
+					type: "item"
+					item: {
+						count: 1
+						id: "createbigcannons:cannon_mount"
+					}
+					count: 1L
+				}
+			]
+			rewards: [
+				{
+					id: "382A700C0FF78A98"
+					type: "xp"
+					xp: 150
+				}
+			]
+		}
+		{
+			id: "749ECF02468F592C"
+			x: 4.0d
+			y: 0.0d
+			dependencies: [
+				"6282A70C87A639D4"
+				"6CE03A3704E4BF65"
+			]
+			tasks: [
+				{
+					id: "5F1B2856CFAD9223"
+					type: "advancement"
+					advancement: "alekseyshordes:milestone/gun_h4"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "4871940BF2A0B997"
+					type: "xp"
+					xp: 200
+				}
+				{
+					id: "0A0C6B0AEEF32D3F"
+					type: "item"
+					item: {
+						count: 1
+						id: "alekseyshordes:supply_crate"
+					}
+					count: 2
+				}
+			]
+		}
+		{
+			id: "3FD6DDC56798755A"
+			x: 6.0d
+			y: 0.0d
+			dependencies: [
+				"749ECF02468F592C"
+			]
+			tasks: [
+				{
+					id: "4AE06FED81635E15"
+					type: "item"
+					item: {
+						count: 1
+						id: "alekseyshordes:refractory_r4"
+					}
+					count: 1L
+				}
+			]
+			rewards: [
+				{
+					id: "4E8B92D6DFB2E909"
+					type: "item"
+					item: {
+						count: 1
+						id: "alekseyshordes:heavy_repair_kit"
+					}
+					count: 3
+				}
+			]
+		}
+		{
+			id: "26E52AA98F901E7D"
+			x: 8.0d
+			y: 0.0d
+			icon: {
+				id: "minecraft:zombie_head"
+			}
+			size: 1.5d
+			dependencies: [
+				"3FD6DDC56798755A"
+			]
+			tasks: [
+				{
+					id: "1FE811ED42E09145"
+					type: "advancement"
+					advancement: "alekseyshordes:milestone/night_6"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "6F43E0A7839C102F"
+					type: "xp"
+					xp: 1000
+				}
+				{
+					id: "38361A11644E6667"
+					type: "item"
+					item: {
+						count: 1
+						id: "alekseyshordes:supply_crate"
+					}
+					count: 4
+				}
+				{
+					id: "7843E5F2476D6C5E"
+					type: "command"
+					command: "/ftbchunks admin extra_force_load_chunks {p} add 6"
+					elevate_perms: true
+					silent: true
+				}
+			]
+		}
+	]
+	quest_links: []
+}

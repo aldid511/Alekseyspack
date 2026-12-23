@@ -1,6 +1,50 @@
 hash-format = "sha256"
 
 [[files]]
+file = "config/ftbquests/quests/chapter_groups.snbt"
+hash = "3899c2186cf6071e680d8d413ef2b07ff6f7973cb3522cd09260450b26fb07b1"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/andesite.snbt"
+hash = "3081f9c6de903dfe017650e0478f7b0394d0fc548be80a23c8d8bce9e5e3e646"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/brass.snbt"
+hash = "922d60a8351c1dcf58b4c5847140d1d0b053714739f6fc15381e34b4d10306c8"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/endless.snbt"
+hash = "b4d348a814b919d8d04ac6fc3c49ac8f016665f9e9d5f8e44a84e0c2209f3673"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/heavy.snbt"
+hash = "acaf8287617d35fe8f22d02f7ee40569d0b2bbb3c1a9f40de0c1f96984b12593"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/steel.snbt"
+hash = "b2138bbab63fda0428ae0ce091a709ea4acc10e2dbcb0815021a2107b4cf5bf8"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/strategic.snbt"
+hash = "b446e331a954e2023ccdd3390f5858c8dbdca9211001fcb859bf326db9be5cf5"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/survival.snbt"
+hash = "0dd16abc3cc9672f5d8133ef44c7660328bb846841853c99666ce630eb6819ca"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/towers.snbt"
+hash = "187b3e3df70928641e5e76458e4869a4461d93caaebc40e6ed37bbca8fd7addb"
+
+[[files]]
+file = "config/ftbquests/quests/data.snbt"
+hash = "34750d641cbd052e52e7c9998d709cf17a77f884f3274629b64615ec156debe4"
+
+[[files]]
+file = "config/ftbquests/quests/lang/en_us.snbt"
+hash = "b02bb94f293dd959dc3a3cc9468dfa2aaa9d312440e78a4e1ffe1490c5faad52"
+
+[[files]]
 file = "config/lostcities/profiles/gwcity.json"
 hash = "37f14697435d9d8592c4995bc10265cce8e5d6cace5c78b6a5c3d7a26a05cb66"
 
@@ -148,7 +192,7 @@ metafile = true
 
 [[files]]
 file = "mods/aleksey-s-hordes.pw.toml"
-hash = "b15ce6dde4c1686d57d7e5952b7a744c7613620d72750edcd1ea017ba558b04c"
+hash = "cb3ac0a92258f195ce83549bb713880216d00145c3b79293fd48fba6f47fec1b"
 metafile = true
 
 [[files]]
@@ -619,7 +663,7 @@ hash = "242c5e21685601922aa9e021cce11b36ee91af1ba40139613f086382d210628e"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt"
-hash = "c516856c0d78beb5f659d0a08d467feebbd333d71ac71117ece051878383dc96"
+hash = "558529fb6176767d62931ecf3f4bd1cacf33de1a0cd6fa7f81d4d1d786409dfa"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/pack.mcmeta"
