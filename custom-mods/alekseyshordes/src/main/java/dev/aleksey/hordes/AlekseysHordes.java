@@ -20,6 +20,8 @@ public class AlekseysHordes {
         dev.aleksey.hordes.den.DenSites.register(modBus);
         dev.aleksey.hordes.landmark.GroundedPoolElement.register(modBus);
         dev.aleksey.hordes.landmark.LandmarkStructure.register(modBus);
+        dev.aleksey.hordes.landmark.CityStructure.register(modBus);
+        dev.aleksey.hordes.landmark.CityPlacement.register(modBus);
     }
 
     public static ResourceLocation id(String path) {
