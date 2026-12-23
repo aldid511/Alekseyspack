@@ -105,7 +105,7 @@ def main():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, mobs, turrets, compat, lag, mining, horde, village, den):
+    for part in (quests, mobs, turrets, compat, lag, mining, horde, village, landmarks, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -309,6 +309,32 @@ def village(rc):
         x, z = int(m[1]), int(m[2])
         rc(f'forceload add {x - 48} {z - 48} {x + 48} {z + 48}')
         check('land around a village generates', True, f'{x} {z}')
+        rc('forceload remove all')
+
+
+def landmarks(rc):
+    # every landmark by command, then the nearest natural one of each set
+    names = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.environ['REPO_DATA'] + '/worldgen/structure/landmark_*.json'))
+    for i, n in enumerate(names):
+        x, z = 6000 + 160 * (i % 6), 6000 + 160 * (i // 6)
+        rc(f'forceload add {x - 64} {z - 64} {x + 64} {z + 64}')
+        time.sleep(6)
+        out = rc(f'place structure alekseyshordes:{n} {x} 0 {z}')
+        check(f'{n} can be placed', 'Generated' in out, out)
+        time.sleep(2)
+        mobs = count(rc, f'@e[tag=ah_landmark,x={x - 80},z={z - 80},y=-64,dx=160,dz=160,dy=400]')
+        check(f'{n} has its sleepers', mobs > 0, str(mobs))
+        rc('kill @e[tag=ah_landmark]')
+        rc('forceload remove all')
+    for tag in names[:1] + names[-1:]:
+        rc(f'locate structure alekseyshordes:{tag}')
+    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc('locate structure #alekseyshordes:landmarks'))
+    check('a landmark generates in the world', bool(m))
+    if m:
+        x, z = int(m[1]), int(m[2])
+        rc(f'forceload add {x - 64} {z - 64} {x + 64} {z + 64}')
+        time.sleep(15)
+        check('its sleepers are there', count(rc, '@e[tag=ah_landmark]') > 0)
         rc('forceload remove all')
 
 

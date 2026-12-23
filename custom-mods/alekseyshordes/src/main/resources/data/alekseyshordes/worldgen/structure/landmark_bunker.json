@@ -1,0 +1,10 @@
+{
+  "type": "alekseyshordes:landmark",
+  "biomes": "#alekseyshordes:has_landmark_any",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "alekseyshordes:landmark/bunker",
+  "radius": 21,
+  "max_slope": 9
+}
