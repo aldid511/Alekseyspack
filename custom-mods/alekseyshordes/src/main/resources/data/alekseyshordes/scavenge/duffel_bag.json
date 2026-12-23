@@ -1,0 +1,15 @@
+{
+ "rolls": "3-4",
+ "entries": [
+  {"id": "#food", "w": 24},
+  {"id": "@ammo", "w": 22},
+  {"id": "#meds_basic", "w": 22},
+  {"id": "#tools", "w": 14},
+  {"id": "#materials", "w": 8}
+ ],
+ "chances": [
+  {"id": "@pistol", "p": 0.1},
+  {"id": "@gun", "p": 0.05},
+  {"id": "alekseyshordes:bandoleer", "r": 2, "p": 0.02}
+ ]
+}

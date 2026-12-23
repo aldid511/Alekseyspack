@@ -1,0 +1,16 @@
+{
+  "name": "alekseyshordes:landmark/water_tower",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "alekseyshordes:grounded",
+        "location": "alekseyshordes:landmark/water_tower",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "ground": 1
+      }
+    }
+  ]
+}

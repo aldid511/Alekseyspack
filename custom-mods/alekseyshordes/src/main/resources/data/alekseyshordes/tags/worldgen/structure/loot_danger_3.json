@@ -1,0 +1,32 @@
+{
+  "values": [
+    {
+      "id": "alekseyshordes:den_skyscraper",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_bunker",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_prison",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_checkpoint",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_military_base",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_hospital",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_power_plant",
+      "required": false
+    }
+  ]
+}

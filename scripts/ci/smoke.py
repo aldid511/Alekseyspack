@@ -2,6 +2,8 @@
 """Starts the server in the current folder, checks our content over RCON, prints the results, exits 1 on a failure."""
 import glob, gzip, math, os, re, socket, struct, subprocess, sys, time, zipfile
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 FAILED = []
 
 
@@ -63,6 +65,8 @@ def count(rc, selector, where=''):
 
 
 def main():
+    if sys.argv[1:] == ['showcase']:
+        sys.exit(showcase_world())
     print('== block and item ids with "turret" in the mod jars')
     for jar in sorted(glob.glob('mods/*.jar')):
         with zipfile.ZipFile(jar) as z:
@@ -103,9 +107,63 @@ def main():
     sys.exit(1 if FAILED else 0)
 
 
+def showcase_world():
+    """Second boot, in the shipped showcase world: build it, read a building's loot, build it again."""
+    subprocess.run(['sed', '-i', '/^level-/d', 'server.properties'], check=True)
+    open('server.properties', 'a').write('level-name=showcase\n')
+    log = open('showcase.log', 'w')
+    srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
+    read = lambda: open('showcase.log', errors='replace').read()
+    start = time.time()
+    while 'RCON running' not in read():
+        if srv.poll() is not None or time.time() - start > 600:
+            print(read()[-6000:])
+            sys.exit('the showcase server did not start')
+        time.sleep(3)
+    rc = Rcon()
+    try:
+        for n in (1, 2):
+            rc('hordeshowcase build')
+            for _ in range(300):
+                if read().count('Showcase ready') >= n:
+                    break
+                time.sleep(2)
+            ready = re.findall(r'Showcase ready: (\d+) buildings', read())
+            check(f'showcase build {n}', len(ready) >= n and int(ready[-1]) > 0, str(ready))
+        out = rc('hordeshowcase')
+        check('showcase shows its menu', 'Browse:' in out, out)
+        for part, name, title in (('landmarks', 'landmark/police_station', 'Police station'), ('town', None, None)):
+            if not glob.glob(f'{ROOT}/custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes/structure/{part.rstrip("s")}/*.nbt'):
+                continue
+            out = rc(f'hordeshowcase list {part}')
+            check(f'showcase lists {part}', '[' in out, out)
+            if name:
+                out = rc(f'hordeshowcase loot {name}')
+                check('showcase finds loot in a landmark', title in out and ' x ' in out, out)
+        out = rc('hordeshowcase loot den_skyscraper')
+        check('showcase reads a building\'s loot', 'Den skyscraper' in out, out)
+        rc('hordeshowcase highlight on')
+        rc('hordeshowcase reroll den_skyscraper')
+        time.sleep(10)
+        rc('tick query')
+    finally:
+        try:
+            rc('stop')
+        except Exception:
+            pass
+        try:
+            srv.wait(90)
+        except subprocess.TimeoutExpired:
+            srv.kill()
+    bad = [l for l in read().splitlines() if 'alekseyshordes' in l.lower() and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
+    print('\n'.join(bad[:40]))
+    check('no errors that name our mod in the showcase log', not bad, f'{len(bad)} lines')
+    return 1 if FAILED else 0
+
+
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, den):
+    for part in (quests, loot, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, landmarks, towns, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -123,6 +181,46 @@ def quests(rc):
     m = re.search(r'Loaded \d+ chapter groups, (\d+) chapters, (\d+) quests', open('console.log', errors='replace').read())
     quests = text.count('\t\t\tx: ')
     check('quest book loads', bool(m) and int(m[1]) == len(files) and int(m[2]) == quests, f'{m and m[0]}, expected {len(files)} and {quests}')
+
+
+def loot(rc):
+    # loot containers: every pool entry exists, every container fills, restock empties it, caches and airdrops land
+    out = rc('horde loot check')
+    check('every loot pool entry exists', ' 0 problems' in out and number(out) >= 25, out)
+    rc('forceload add -16 -16 47 15')
+    time.sleep(5)
+    rc('fill -8 250 -8 47 250 15 grass_block')
+    rc('execute positioned 0 251 0 rotated 180 0 run horde loot row')
+    out = rc('execute positioned 20 251 -3 run horde loot open 30 3')
+    n = number(out)
+    check('one of each container', n == 22, out)
+    spots = [(x, rc(f'data get block {x} 251 -3 Items')) for x in range(0, 48)]
+    full = [x for x, t in spots if 'has the following block data' in t and 'id:' in t]
+    check('nearly every container holds something', len(full) >= 19, f'{len(full)} of {n}')
+    looks = sum('passed' in rc(f'execute if block {x} 251 -3 #alekseyshordes:loot_containers[looted=true]') for x in full)
+    check('searched containers look searched', looks == len(full), f'{looks} of {len(full)}')
+    held = ' '.join(t for _, t in spots)
+    check('guns and ammo turn up', 'GunId' in held and 'AmmoId' in held)
+    rc('execute positioned 20 251 -3 run horde loot refill 30')
+    left = [x for x in full if 'id:' in rc(f'data get block {x} 251 -3 Items')]
+    check('refill empties them again', not left, str(left))
+    rc('fill -1 251 -8 47 252 15 air')
+    out = rc('horde loot list military_crate 3 3')
+    check('loot list answers', 'military_crate, H3' in out, out)
+    for x in range(0, 40, 4):
+        rc(f'setblock {x} 251 0 alekseyshordes:supply_crate[kind=weapons]')
+    rc('execute positioned 20 251 0 run horde loot theme 30 3')
+    rest = sum('passed' in rc(f'execute if block {x} 251 0 alekseyshordes:supply_crate') for x in range(0, 40, 4))
+    check('plain crates become themed ones', rest <= 6, f'{rest} of 10 stayed')
+    rc('fill -1 251 -8 47 252 15 air')
+    placed = [rc(f'execute positioned {x} 251 4 run place feature alekseyshordes:cache') for x in range(2, 44, 6)]
+    found = number(rc('execute positioned 20 251 4 run horde loot refill 30'))
+    check('caches generate', sum('laced' in o for o in placed) >= 5 and found >= 5, f'{found} containers, {placed[0]}')
+    rc('fill -1 251 -8 47 252 15 air')
+    out = rc('execute positioned 20 251 4 run horde loot airdrop')
+    check('an airdrop lands', 'passed' in rc('execute positioned 20 251 4 if block ~ ~ ~6 alekseyshordes:airdrop_crate') or number(rc('execute positioned 20 251 4 run horde loot refill 10')) == 1, out)
+    rc('fill -8 250 -8 47 252 15 air')
+    rc('forceload remove all')
 
 
 def mobs(rc):
@@ -399,6 +497,63 @@ def village(rc):
         rc(f'forceload add {x - 48} {z - 48} {x + 48} {z + 48}')
         check('land around a village generates', True, f'{x} {z}')
         rc('forceload remove all')
+
+
+def landmarks(rc):
+    # every landmark by command, then the nearest natural one of each set
+    names = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.environ['REPO_DATA'] + '/worldgen/structure/landmark_*.json'))
+    for i, n in enumerate(names):
+        x, z = 6000 + 160 * (i % 6), 6000 + 160 * (i // 6)
+        # the template turns around its corner, so it can reach 95 blocks to any side
+        rc(f'forceload add {x - 96} {z - 96} {x + 96} {z + 96}')
+        for _ in range(4):
+            time.sleep(6)
+            out = rc(f'place structure alekseyshordes:{n} {x} 0 {z}')
+            if 'not loaded' not in out:
+                break
+        check(f'{n} can be placed', 'Generated' in out, out)
+        time.sleep(2)
+        mobs = count(rc, f'@e[tag=ah_landmark,x={x - 100},z={z - 100},y=-64,dx=200,dz=200,dy=400]')
+        check(f'{n} has its sleepers', mobs > 0, str(mobs))
+        rc('kill @e[tag=ah_landmark]')
+        rc('forceload remove all')
+    for tag in names[:1] + names[-1:]:
+        rc(f'locate structure alekseyshordes:{tag}')
+    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc('locate structure #alekseyshordes:landmarks'))
+    check('a landmark generates in the world', bool(m))
+    if m:
+        x, z = int(m[1]), int(m[2])
+        rc(f'forceload add {x - 64} {z - 64} {x + 64} {z + 64}')
+        time.sleep(15)
+        check('its sleepers are there', count(rc, '@e[tag=ah_landmark]') > 0)
+        rc('forceload remove all')
+
+
+def towns(rc):
+    # every kind of town by command, then the nearest natural one
+    for i, (n, r, pieces) in enumerate((('town_main', 112, 25), ('town_suburb', 96, 8), ('town_trailer_park', 80, 3), ('town_roadside', 48, 1))):
+        x, z = 9000 + 320 * i, 6000
+        for cx in range(x - r, x + r, 64):  # in slices, so a slow one shows
+            rc(f'forceload add {cx} {z - r} {min(cx + 63, x + r)} {z + r}')
+        time.sleep(12)
+        out = rc(f'place structure alekseyshordes:{n} {x} 0 {z}')
+        check(f'{n} can be placed', 'Generated' in out, out)
+        time.sleep(2)
+        mobs = count(rc, f'@e[tag=ah_town,x={x - r},z={z - r},y=-64,dx={2 * r},dz={2 * r},dy=400]')
+        check(f'{n} is built out to its yards', mobs >= pieces, f'{mobs} sleepers')
+        rc('kill @e[tag=ah_town]')
+        rc('forceload remove all')
+    for tag in ('town_main', 'town_roadside'):
+        m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc(f'locate structure alekseyshordes:{tag}'))
+        check(f'{tag} generates in the world', bool(m))
+        if m:
+            x, z = int(m[1]), int(m[2])
+            for cx in range(x - 64, x + 64, 64):
+                rc(f'forceload add {cx} {z - 64} {cx + 63} {z + 64}')
+            time.sleep(15)
+            check(f'the natural {tag} has sleepers', count(rc, '@e[tag=ah_town]') > 0)
+            rc('kill @e[tag=ah_town]')
+            rc('forceload remove all')
 
 
 def den(rc):

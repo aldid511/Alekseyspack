@@ -102,7 +102,8 @@ public final class ModRegistry {
             ITEMS.registerSimpleBlockItem("supply_crate", SUPPLY_CRATE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.aleksey.hordes.loot.SupplyCrateBlockEntity>> SUPPLY_CRATE_BE =
             BLOCK_ENTITIES.register("supply_crate", () -> BlockEntityType.Builder.of(
-                    dev.aleksey.hordes.loot.SupplyCrateBlockEntity::new, SUPPLY_CRATE.get()).build(null));
+                    dev.aleksey.hordes.loot.SupplyCrateBlockEntity::new,
+                    dev.aleksey.hordes.loot.LootRegistry.all()).build(null));
 
     /** Holds one full loadout; right-click swaps it with yours. */
     public static final DeferredBlock<dev.aleksey.hordes.locker.LockerBlock> LOCKER = BLOCKS.register("loadout_locker",
@@ -126,6 +127,7 @@ public final class ModRegistry {
                         DEFENSE_ITEMS.values().forEach(i -> out.accept(i.get()));
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
                         out.accept(SUPPLY_CRATE_ITEM.get());
+                        dev.aleksey.hordes.loot.LootRegistry.ITEMS.values().forEach(i -> out.accept(i.get()));
                         out.accept(LOCKER_ITEM.get());
                         out.accept(GUN_REPAIR_KIT.get());
                         out.accept(ModRegistry.MINE_LIFT_ITEM.get());
@@ -263,6 +265,7 @@ public final class ModRegistry {
         dev.aleksey.hordes.field.MedCrate.init();
         dev.aleksey.hordes.gear.MilitaryGear.init();
         dev.aleksey.hordes.gear.MilitaryMaterials.MATERIALS.register(modBus);
+        dev.aleksey.hordes.loot.LootRegistry.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);

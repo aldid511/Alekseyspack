@@ -1,0 +1,65 @@
+{
+  "structures": [
+    {
+      "structure": "alekseyshordes:landmark_checkpoint",
+      "weight": 12
+    },
+    {
+      "structure": "alekseyshordes:landmark_helicopter",
+      "weight": 11
+    },
+    {
+      "structure": "alekseyshordes:landmark_gas_station",
+      "weight": 14
+    },
+    {
+      "structure": "alekseyshordes:landmark_diner",
+      "weight": 11
+    },
+    {
+      "structure": "alekseyshordes:landmark_church",
+      "weight": 10
+    },
+    {
+      "structure": "alekseyshordes:landmark_radio_tower",
+      "weight": 8
+    },
+    {
+      "structure": "alekseyshordes:landmark_water_tower",
+      "weight": 9
+    },
+    {
+      "structure": "alekseyshordes:landmark_motel",
+      "weight": 9
+    },
+    {
+      "structure": "alekseyshordes:landmark_fire_station",
+      "weight": 9
+    }
+  ],
+  "placement": {
+    "type": "alekseyshordes:den_spread",
+    "spacing": 20,
+    "separation": 9,
+    "salt": 51820417,
+    "min_distance": 300,
+    "avoid": [
+      {
+        "other_set": "alekseyshordes:landmarks_large",
+        "chunk_count": 9
+      },
+      {
+        "other_set": "alekseyshordes:dens",
+        "chunk_count": 9
+      },
+      {
+        "other_set": "alekseyshordes:towns",
+        "chunk_count": 11
+      },
+      {
+        "other_set": "alekseyshordes:homesteads",
+        "chunk_count": 5
+      }
+    ]
+  }
+}

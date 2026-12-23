@@ -1,0 +1,59 @@
+{
+  "fallback": "alekseyshordes:town/ends",
+  "elements": [
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:town/homes_out_1",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:town/homes_out_2",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:town/end_barricade_1",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:town/end_barricade_2",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:town/end_crumble_1",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:town/end_crumble_2",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    }
+  ]
+}

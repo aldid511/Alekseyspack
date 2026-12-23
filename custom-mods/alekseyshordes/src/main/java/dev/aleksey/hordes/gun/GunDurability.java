@@ -13,10 +13,10 @@ public final class GunDurability {
 
     public static final int MAX = 600;
 
-    /** Gives the gun a durability bar and spawns it 20-70% worn. */
-    public static void wear(ItemStack gun, RandomSource rnd) {
+    /** Gives the gun a durability bar and spawns it worn by min to max percent. */
+    public static void wear(ItemStack gun, RandomSource rnd, int min, int max) {
         gun.set(DataComponents.MAX_DAMAGE, MAX);
-        gun.set(DataComponents.DAMAGE, MAX * (20 + rnd.nextInt(51)) / 100);
+        gun.set(DataComponents.DAMAGE, MAX * (min + rnd.nextInt(max - min + 1)) / 100);
     }
 
     /** @return true when a worn gun was repaired by up to {@code amount}. Guns without a bar are left alone. */

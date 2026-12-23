@@ -21,3 +21,11 @@ python3 tools/structures/den_skyscraper.py --preview /tmp/den   # writes the .nb
 - 400+ zombies in clusters next to walls, door jambs and pillars, all tagged `den_sleeper`, `den_skyscraper`, `den_asleep` (NoAI until woken).
 
 Change the layout by editing the constants at the top (FLOORS, COLS, cores) or the per-floor builders, then rerun and `packwiz refresh` at the repo root.
+
+## Ruined towns (`town/`)
+`python3 tools/structures/town/gen_town.py` writes every building and street template, the pools, structures and structure sets (`town_*`, sets `towns` and `homesteads`). It needs only the Python standard library.
+- `townkit.py`: the grid, roofs, windows, furniture, cars, decay, sleepers, and `check()` (every crate and room can be reached).
+- `houses.py`, `shops.py`, `civic.py`, `more.py`: one function per building, `fn(cond, seed, colours...)`; `streets.py`: roads, crossings, wrecks, lamps, small lots.
+- `gen_town.py`: which building goes in which pool, how often, and how rare towns are. `assemble.py`: puts a town together like the game does, for `gen_town.py --preview out.png`.
+- `look.py` and `mcrender.py`: pictures with the real game textures (needs node, Playwright and the npm package minecraft-assets).
+- In game: `/hordevillage [town | suburb | trailers | roadside]`.

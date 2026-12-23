@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * /horde status | week <n> | cap [n] | warn | night start | night end | clear | raid | squad <week> | walkers [herd <size> | noise] | hitblock | fixturret | testplayer | enable | disable. Op level 2, for tests.
+ * /horde status | week <n> | cap [n] | warn | night start | night end | clear | raid | squad <week> | walkers [herd <size> | noise] | loot ... (LootCommand) | hitblock | fixturret | testplayer | enable | disable. Op level 2, for tests.
  * /horde cap n sets how many horde mobs may be alive at once (per base) and saves it to the config.
  * /horde week n sets the week of the NEXT night (next evening). /horde night start begins the night right now.
  */
@@ -24,6 +24,7 @@ public final class HordeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("horde").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("status").executes(c -> status(c.getSource())))
+                .then(dev.aleksey.hordes.loot.LootCommand.tree())
                 .then(Commands.literal("week").then(Commands.argument("n", IntegerArgumentType.integer(1, 1000)).executes(c -> {
                     CommandSourceStack s = c.getSource();
                     HordeState st = HordeState.get(s.getServer());

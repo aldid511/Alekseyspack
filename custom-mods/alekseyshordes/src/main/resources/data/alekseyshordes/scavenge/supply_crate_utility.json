@@ -1,0 +1,7 @@
+{
+ "rolls": "3-5",
+ "entries": [
+  {"id": "#materials", "w": 20},
+  {"id": "#tools", "w": 14}
+ ]
+}
