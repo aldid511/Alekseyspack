@@ -1,0 +1,2 @@
+{"structures": [{"structure": "__NAMESPACE__:__NAME__", "weight": 1}],
+ "placement": {"type": "minecraft:random_spread", "spacing": __SPACING__, "separation": __SEPARATION__, "salt": __SALT__}}

@@ -163,7 +163,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, loot, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, landmarks, towns, den):
+    for part in (quests, loot, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, landmarks, towns, cities, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -554,6 +554,47 @@ def towns(rc):
             check(f'the natural {tag} has sleepers', count(rc, '@e[tag=ah_town]') > 0)
             rc('kill @e[tag=ah_town]')
             rc('forceload remove all')
+
+
+def cities(rc):
+    # the middle of a city by command, then a natural one with the den tower in it
+    def load(x, z, r):
+        for cx in range(x - r, x + r, 48):  # in slices, so a slow one shows
+            t = time.time()
+            rc(f'forceload add {cx} {z - r} {min(cx + 47, x + r)} {z + r}')
+            print(f'  {time.time() - t:.1f} s')
+    x, z = 12000, 6000
+    load(x, z, 128)
+    time.sleep(25)
+    t = time.time()
+    out = rc(f'place structure alekseyshordes:city {x} 0 {z}')
+    check('a city can be placed', 'Generated' in out, f'{out} in {time.time() - t:.1f} s')
+    time.sleep(3)
+    mobs = count(rc, f'@e[tag=ah_town,x={x - 128},z={z - 128},y=-64,dx=256,dz=256,dy=400]')
+    check('its buildings have sleepers', mobs >= 60, str(mobs))
+    crates = 0
+    for cx in range(x - 112, x + 112, 32):
+        for cz in range(z - 112, z + 112, 32):
+            for y in (56, 88, 120):
+                m = re.search(r'filled (\d+)', rc(f'fill {cx} {y} {cz} {cx + 31} {y + 31} {cz + 31} air replace alekseyshordes:supply_crate'))
+                crates += int(m[1]) if m else 0
+    check('its buildings have loot', crates >= 30, f'{crates} crates')
+    rc('kill @e[tag=ah_town]')
+    rc('forceload remove all')
+    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc('locate structure alekseyshordes:city'))
+    check('a city generates in the world', bool(m))
+    if m:
+        x, z = int(m[1]), int(m[2])
+        load(x, z, 112)
+        for _ in range(20):
+            time.sleep(4)
+            if count(rc, '@e[tag=ah_town]') >= 40 and count(rc, '@e[tag=den_skyscraper]') > 200:
+                break
+        mobs, tower = count(rc, '@e[tag=ah_town]'), count(rc, '@e[tag=den_skyscraper]')
+        check('the natural city has sleepers', mobs >= 40, str(mobs))
+        check('the den tower stands in its middle', tower > 200, f'{tower} den mobs, city at {x} {z}')
+        rc('kill @e[tag=ah_town]')
+        rc('forceload remove all')
 
 
 def den(rc):

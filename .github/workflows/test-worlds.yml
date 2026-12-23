@@ -38,7 +38,9 @@ jobs:
           pip install nbtlib
       - name: Generate
         if: ${{ (inputs.only == '' && matrix.world == 'horde') || inputs.only == matrix.world }}
-        run: bash scripts/test-worlds/gen.sh ${{ matrix.world }} out
+        run: |
+          (cd custom-mods/alekseyshordes && ./gradlew build)
+          bash scripts/test-worlds/gen.sh ${{ matrix.world }} out "$(ls custom-mods/alekseyshordes/build/libs/*.jar | grep -v sources | head -1)"
       - uses: actions/upload-artifact@v4
         if: ${{ (inputs.only == '' && matrix.world == 'horde') || inputs.only == matrix.world }}
         with:

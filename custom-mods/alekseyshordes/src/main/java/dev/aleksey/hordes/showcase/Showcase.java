@@ -141,19 +141,20 @@ public final class Showcase {
                 .toList();
     }
 
-    public static final List<String> CATEGORIES = List.of("landmarks", "town", "streets", "other");
+    public static final List<String> CATEGORIES = List.of("landmarks", "city", "town", "streets", "other");
     private static final Pattern STREET = Pattern.compile("town/(prop|crossing|end|side|main|homes|roadside|trailers)(_.*)?");
 
     /** Which part of the grid a template (by path) stands in. */
     public static String category(String path) {
         if (path.startsWith("landmark/")) return "landmarks";
+        if (path.startsWith("city/")) return "city";
         if (path.startsWith("town/")) return STREET.matcher(path).matches() ? "streets" : "town";
         return "other";
     }
 
     /** The path without its variant ending: town/ranch_burnt_2 and town/ranch_looted_1 are both town/ranch. */
     public static String family(String path) {
-        return path.replaceFirst("_(boarded|burnt|looted|overgrown)(_\\d+)?$", "").replaceFirst("_\\d+$", "");
+        return path.replaceFirst("_(boarded|burnt|looted|overgrown|collapsed)(_\\d+)?$", "").replaceFirst("_\\d+$", "");
     }
 
     /** How many layers of each template sit above its ground layer, read from the template pools ("ground", default 1). */

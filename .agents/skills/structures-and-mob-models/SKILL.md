@@ -18,7 +18,7 @@ Buildings and custom boss models in **Alekseyspack: Horde** are generated from c
    python3 tools/structures/den_skyscraper.py --preview /tmp/den-preview
    ```
 3. In-game test commands inside `GravewardenCity`:
-   - `/function test_world:den` — places the skyscraper at `x -16..31, z 16..63`, moves the Gravewarden to the floor 20 arena (`5.5 176 39.5`), and sets assault spawn to the loading dock (`36 72 40`).
+   - The den tower and its city generate by themselves; `/locate structure alekseyshordes:city` finds them.
    - `/function test_world:den_sleep` — resets sleeper clusters for another run without regenerating the world.
    - `/function test_world:assault` — fresh T5 combat kit restart.
 
