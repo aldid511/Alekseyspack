@@ -19,6 +19,7 @@ All a designer needs. Do not read the kit's source. Start a file with `from ruin
 | Furnish a room | `room(g, kind, x0, y, z0, x1, z1)`: living lounge kitchen kitchenette bedroom kids bath study storage garage hall dining |
 | Single pieces | `g.furn(x, y, z, b)`, `g.seat(x, y, z, f)`, `g.table(x, y, z)`, `g.books(x, y, z, f, w, h)`, `g.counter(x, y, z, f, 'cdsof')`, `g.rug(x0, y, z0, x1, z1, colour)` |
 | Text | big: `FONT['A']` (5 rows, 3 wide, `'1'` = filled); small: `g.sign(x, y, z, f, [lines], mat, colour)` |
+| Farm bed | `g.garden_bed(x0, y, z0, x1, z1, frame='spruce_planks')` soil at y, plants at y+1; y=1 raised on the ground, `y=0, frame=None` in the ground. Use it for every garden and greenhouse bed; never place wheat, carrots, potatoes or beetroots for a garden. The game picks each bed's crop |
 | Outside | `car(g, x, 1, z, f, kind, paint, state)`, `dumpster(g, x, z, f)`, `g.tree(x, z)`, `g.bush(x, z)`, `g.fence_line(x0, z0, x1, z1, b)` |
 | Must stay whole | `protect(g, x0, y0, z0, x1, y1, z1)` for stairs and vaults |
 | Finish, always last | `return finish(g, rooms, cond, (x0, z0, x1, z1), top, loot=(...))` |
@@ -35,8 +36,26 @@ All a designer needs. Do not read the kit's source. Start a file with `from ruin
 
 An outdoor lot (garden, playground, car park) may pass an empty list; `finish` then only adds loot, plants and litter.
 
+An outdoor lot (garden, playground, car park) may pass an empty list; `finish` then only adds loot, plants and litter.
+
 **`finish`** adds the damage for `cond` (`looted overgrown burnt collapsed`), one supply crate per loot kind (`weapons medical food utility`), vines, plants, litter and skeletons. Do not write any of that yourself. Sleeping zombies are added later by the repo's generator, so never add them.
 
 **What makes it look good:** at least two wall materials, piers or cornices one block proud of the wall, a clear roof shape, a sign that says what it is. Not a plain box.
 
 **Usual mistakes:** furniture blocking a doorway, stairs without `protect`, a room missing from `rooms`, signs or lamps left hanging in the air, a `facing` on a block that has none (slabs and full blocks such as `smooth_stone`; `sill=` and `head=` take any block name and are shaped for you), a long answer cut off in the middle of a line.
+
+## Quality rules
+
+A building that only passes the check is not good enough. Every design meets all of these:
+
+1. **Size:** footprint at least 16 x 12. Two storeys or more, or one storey with `h=5` or more.
+2. **Shape:** never a plain box. Add a wing, a tower, a bay, a porch or an L or T plan.
+3. **Roof:** never taller than the walls. Use `pitch=1`, `kind='hip'`, a flat roof with a parapet, or two smaller roofs. Put something on a flat roof.
+4. **Depth on all four sides:** piers every 4 or 5 blocks, a base course, a band or cornice at each floor, all one block proud of the wall. Windows get `sill=` or `head=`. The entrance is framed: porch, awning, columns or steps.
+5. **Materials:** at least three on the walls (base, `mix()` main wall, contrasting trim), plus the roof. Each building in a set gets a different palette.
+6. **Identity:** one feature that says what it is even without reading (a steeple, engine bay doors, a pump canopy, a water tank) and a sign on the front, built big with `FONT`.
+7. **Rooms:** at least two per storey, each furnished with `room(...)` and at least three pieces of its own that suit this building.
+8. **Yard:** ground of three or more blocks, a path to the door, and props that belong there: cars, fences, trees, bins, benches, planters.
+9. **Outdoor places** (gardens, parks, pools) still need a main structure of at least 12 x 8 with `h=5`, and props all over the lot, not an empty lawn.
+
+`check.py` prints a WARNING for the weaknesses it can measure. Fix them.

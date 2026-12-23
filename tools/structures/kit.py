@@ -102,7 +102,7 @@ NOT_FULL = ('slab', 'stairs', 'fence', 'wall', 'pane', 'bars', 'door', 'carpet',
             'ladder', 'vine', 'grass', 'fern', 'bush', 'sapling', 'leaves', 'cobweb', 'scaffolding', 'lantern', 'rod', 'pot', 'head', 'skull', 'anvil', 'hopper',
             'cauldron', 'bed', 'campfire', 'candle', 'plate', 'air', 'water', 'lava', 'grindstone', 'stonecutter', 'lectern', 'brewing_stand', 'bell', 'roots', 'lichen',
             'poppy', 'dandelion', 'cornflower', 'daisy', 'bluet', 'allium', 'tulip', 'wire', 'tripwire', 'repeater', 'comparator', 'daylight', 'conduit',
-            'farmland', 'path', 'snow', 'bamboo', 'cake', 'egg', 'wheat', 'carrots', 'potatoes', 'beetroots', 'stem', 'kelp', 'dripstone', 'azalea', 'lily', 'composter', 'spawner', 'enchanting')
+            'farmland', 'path', 'crop', 'snow', 'bamboo', 'cake', 'egg', 'wheat', 'carrots', 'potatoes', 'beetroots', 'stem', 'kelp', 'dripstone', 'azalea', 'lily', 'composter', 'spawner', 'enchanting')
 FULL_ANYWAY = ('grass_block', 'snow_block', 'waxed_copper_block', 'bedrock', 'melon', 'pumpkin', 'red_nether_bricks', 'muddy_mangrove_roots', 'dripstone_block', 'nether_wart_block',
                'warped_wart_block')
 
@@ -193,6 +193,17 @@ class Kit:
     def door(self, x, y, z, facing, kind='iron_door', open=False, hinge='left'):
         for h, half in ((0, 'lower'), (1, 'upper')):
             self.set(x, y + h, z, B(kind, facing=facing, half=half, hinge=hinge, open=open, powered='false'))
+
+    def garden_bed(self, x0, y, z0, x1, z1, frame=None, fill=.85):
+        """A farm bed with the mod's crops: soil at y, plants at y + 1. frame = a block around it (a raised bed; y is then
+        above the ground), None for a patch in the ground. The game picks one crop per bed by H tier when it loads."""
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if frame and (x in (x0, x1) or z in (z0, z1)):
+                    self.set(x, y, z, frame)
+                    continue
+                self.set(x, y, z, B('farmland', moisture=7))
+                self.set(x, y + 1, z, B('alekseyshordes:garden_crop') if self.rng.random() < fill else AIR)
 
     def bed(self, x, y, z, facing, color='white'):
         dx, dz = DIRS[facing]

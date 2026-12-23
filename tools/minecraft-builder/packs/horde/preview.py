@@ -11,7 +11,7 @@ DYES = {'white': (222, 226, 227), 'light_gray': (150, 150, 142), 'gray': (72, 76
         'red': (158, 45, 38), 'orange': (222, 108, 20), 'yellow': (238, 188, 38), 'lime': (108, 180, 30), 'green': (84, 104, 40),
         'cyan': (30, 124, 140), 'light_blue': (58, 170, 214), 'blue': (50, 60, 150), 'purple': (112, 40, 160), 'magenta': (176, 60, 166), 'pink': (232, 140, 170)}
 # first substring that matches wins, so longer names come first
-MATERIALS = [('leaves', (62, 104, 40)), ('vine', (56, 96, 34)), ('dark_oak', (70, 45, 22)), ('spruce', (112, 82, 48)), ('birch', (196, 176, 118)), ('jungle', (160, 115, 80)), ('acacia', (170, 92, 50)),
+MATERIALS = [('farmland', (112, 76, 48)), ('composter', (130, 100, 60)), ('cauldron', (80, 80, 86)), ('wheat', (214, 180, 70)), ('carrots', (222, 130, 40)), ('potatoes', (130, 170, 70)), ('beetroots', (150, 60, 60)), ('_crop', (90, 190, 70)), ('leaves', (62, 104, 40)), ('vine', (56, 96, 34)), ('dark_oak', (70, 45, 22)), ('spruce', (112, 82, 48)), ('birch', (196, 176, 118)), ('jungle', (160, 115, 80)), ('acacia', (170, 92, 50)),
              ('mangrove', (118, 54, 48)), ('cherry', (226, 178, 172)), ('bamboo', (196, 172, 80)), ('crimson', (100, 48, 70)), ('warped', (44, 104, 100)),
              ('oak', (162, 130, 78)), ('deepslate', (66, 66, 72)), ('blackstone', (44, 38, 46)), ('mud_brick', (138, 104, 80)), ('nether_brick', (52, 26, 30)),
              ('brick', (150, 82, 64)), ('sandstone', (214, 200, 150)), ('quartz', (232, 228, 220)), ('smooth_stone', (164, 164, 164)),
@@ -52,6 +52,8 @@ def boxes(block):
         step = {'north': (0, 0, 1, .5), 'south': (0, .5, 1, 1), 'west': (0, 0, .5, 1), 'east': (.5, 0, 1, 1)}[f]
         lo, hi = ((0, .5), (.5, 1)) if not top else ((.5, 1), (0, .5))
         return [(0, lo[0], 0, 1, lo[1], 1), (step[0], hi[0], step[1], step[2], hi[1], step[3])]
+    if n in ('wheat', 'carrots', 'potatoes', 'beetroots') or n.endswith('_crop'):      # two crossed rows of stalks
+        return [(.1, 0, .42, .9, .6, .58), (.42, 0, .1, .58, .6, .9)]
     thin = n.endswith(('_pane', '_fence', '_wall')) or n == 'iron_bars'
     if thin:
         w = .06 if n.endswith('_pane') or n == 'iron_bars' else .14 if n.endswith('_fence') else .25

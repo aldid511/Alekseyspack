@@ -225,7 +225,7 @@ def laststand(cond='boarded', seed=54):
     g.set(4, 6, 5, B('barrel', facing='up', open=False), 'trim')
     # garden, graves, fire
     for x in range(24, 28):
-        for z in range(5, 11): g.set(x, 0, z, B('farmland', moisture=0) if x % 2 == 0 else B('coarse_dirt'), 'path'); g.set(x, 1, z, B(g.pick('potatoes', 'carrots', 'wheat'), age=g.rng.randint(2, 7)) if x % 2 == 0 and g.rng.random() < .6 else AIR, 'plant')
+        for z in range(5, 11): g.set(x, 0, z, B('farmland', moisture=0) if x % 2 == 0 else B('coarse_dirt'), 'path'); g.set(x, 1, z, B('alekseyshordes:garden_crop') if x % 2 == 0 and g.rng.random() < .6 else AIR, 'plant')
     for x in (24, 26, 28) if cond != 'boarded' else (24, 26):
         g.set(x, 1, 15, B('coarse_dirt'), 'trim'); g.set(x, 1, 16, B('coarse_dirt'), 'trim'); g.set(x, 1, 14, B('spruce_fence'), 'trim')
     g.set(6, 1, 13, B('campfire', lit=False, facing='north', signal_fire=False, waterlogged=False), 'trim')
