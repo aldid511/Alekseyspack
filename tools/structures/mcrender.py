@@ -26,7 +26,7 @@ DIRS = {'down': (0, -1, 0), 'up': (0, 1, 0), 'north': (0, 0, -1), 'south': (0, 0
 NAME = {v: k for k, v in DIRS.items()}
 GRASS, FOLIAGE = (0x8a, 0xa8, 0x55), (0x6d, 0x96, 0x38)
 TINT = {'spruce_leaves': (0x61, 0x99, 0x61), 'birch_leaves': (0x80, 0xa7, 0x55), 'water': (0x3f, 0x76, 0xe4),
-        'lily_pad': (0x20, 0x80, 0x30), 'redstone_wire': (0x90, 0, 0)}
+        'cherry_leaves': (255, 255, 255), 'azalea_leaves': (255, 255, 255), 'flowering_azalea_leaves': (255, 255, 255), 'lily_pad': (0x20, 0x80, 0x30), 'redstone_wire': (0x90, 0, 0)}
 DYES = 'white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black'.split()
 
 
@@ -242,7 +242,7 @@ class Scene:
     def build(self, atlas):
         c = self.cells
         solid = {k for k, v in c.items() if opaque(v)}
-        pos, uvs, col = [], [], []
+        pos, uvs, col, nor = [], [], [], []
         for (x, y, z), key in c.items():
             glass = 'glass' in key[0]
             for ps, uv, tex, tint, cull, nd in quads(key):
@@ -269,9 +269,11 @@ class Scene:
                     u, v = min(max(u, .02), 15.98), min(max(v, .02), 15.98)
                     vs.append(((x + px / 16, y + py / 16, z + pz / 16), (u0 + u * tw / 16, v0 + v * tw / 16), (tr * ao, tg * ao, tb * ao)))
                 order = (0, 1, 2, 0, 2, 3) if vs[0][2][1] + vs[2][2][1] >= vs[1][2][1] + vs[3][2][1] else (1, 2, 3, 1, 3, 0)
+                (ax, ay, az), (bx, by, bz), (cx, cy, cz) = vs[0][0], vs[1][0], vs[2][0]
+                nn = (0, 1, 0) if cross else ((by - ay) * (cz - az) - (bz - az) * (cy - ay), (bz - az) * (cx - ax) - (bx - ax) * (cz - az), (bx - ax) * (cy - ay) - (by - ay) * (cx - ax))
                 for i in order:
-                    pos += vs[i][0]; uvs += vs[i][1]; col += vs[i][2]
-        return pos, uvs, col
+                    pos += vs[i][0]; uvs += vs[i][1]; col += vs[i][2]; nor += nn
+        return pos, uvs, col, nor
 
 
 class Atlas:
@@ -327,9 +329,9 @@ window.shot=async(o)=>{
   g.setAttribute('position',new T.BufferAttribute(new Float32Array(b,4,n*3),3));
   g.setAttribute('uv',new T.BufferAttribute(new Float32Array(b,4+n*12,n*2),2));
   g.setAttribute('color',new T.BufferAttribute(new Float32Array(b,4+n*20,n*3),3));
-  g.computeVertexNormals();g.computeBoundingBox();geos[o.geo]=g;}
+  g.setAttribute('normal',new T.BufferAttribute(new Float32Array(b,4+n*32,n*3),3));g.normalizeNormals();g.computeBoundingBox();geos[o.geo]=g;}
  const g=geos[o.geo],s=new T.Scene();s.background=new T.Color(o.sky);
- const m=new T.MeshLambertMaterial({map:atlas,vertexColors:true,alphaTest:.3,side:T.DoubleSide});
+ const m=new T.MeshLambertMaterial({map:atlas,vertexColors:true,alphaTest:.3,side:T.FrontSide,shadowSide:T.DoubleSide});
  const me=new T.Mesh(g,m);me.castShadow=me.receiveShadow=true;s.add(me);
  const bb=g.boundingBox,c=o.at?new T.Vector3(...o.at):bb.getCenter(new T.Vector3()),R=bb.getSize(new T.Vector3()).length()/2;
  s.add(new T.HemisphereLight(0xdfe9ff,0x8a7f70,o.amb));
@@ -366,12 +368,12 @@ def shoot(jobs):
     for scene, out, opt in jobs:
         if id(scene) not in ids:
             ids[id(scene)] = f'geo{len(ids)}'
-            pos, uv, col = scene.build(atlas)
+            pos, uv, col, nor = scene.build(atlas)
             W, H = atlas.img.size
             uv = [v / (W if i % 2 == 0 else H) for i, v in enumerate(uv)]
             with open(f'{tmp}/{ids[id(scene)]}', 'wb') as f:
                 f.write(struct.pack('<I', len(pos) // 3))
-                for a in (pos, uv, [max(c, 0) ** 2.2 for c in col]): array.array('f', a).tofile(f)
+                for a in (pos, uv, [max(c, 0) ** 2.2 for c in col], nor): array.array('f', a).tofile(f)
         o = dict(az=35, el=30, w=900, h=700, sky='#b9c4cc', sun=3.0, amb=2.5, sunaz=60, sunel=48)
         o.update(opt)
         ss = o.pop('ss', 2)
