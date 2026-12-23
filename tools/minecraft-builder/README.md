@@ -59,14 +59,15 @@ Build facing south (+z); y = 0 is the ground layer.
 
 Name the pack and the file, for example "in packs\horde, add a fire station builder". That keeps the request small.
 
-### Which model designs new structures
+### Designing new structures
 
-Aleksey's choice after comparing nine versions of one building (2026-12-23):
+1. Try a variation of an existing design first (seed, condition, size, style). It costs almost nothing.
+2. Fill in `designs\BRIEF.md` with several buildings at once and give it to one agent with `designs\KIT.md` and `designs\example.py`, nothing else.
+3. Opus at medium effort for landmarks and showpieces, Sonnet at high effort for ordinary buildings (Aleksey's choice, 2026-12-23).
+4. `designs\check.py` tests the whole batch and draws one sheet. `finish()` in `ruin.py` adds damage, loot and plants.
+5. Keep the look of the current downtown, and write the measured tokens here.
 
-- **Opus, medium effort:** landmarks and showpieces.
-- **Sonnet, high effort:** ordinary buildings.
-
-Try a variation of an existing design first (seed, condition, size). It costs far fewer tokens than a new design.
-
-For several new designs, give one agent all the briefs at once, so it reads the kit only once. Note the measured tokens per design.
-For city buildings, keep the look of the current downtown.
+| Date | Batch | Model | Tokens per design |
+|---|---|---|---|
+| 2026-12-23 | 1 bank, reading the whole kit | Sonnet high | 126,000 |
+| 2026-12-23 | 1 bank, reading the whole kit | Opus medium | 124,000 |

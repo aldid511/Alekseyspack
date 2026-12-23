@@ -24,7 +24,7 @@ java -jar installer.jar --installServer > installer.log 2>&1 || { tail -50 insta
 echo "== Pack files (server side)"
 rm -rf "$SRV-pack"; cp -r "$ROOT" "$SRV-pack"
 (cd "$SRV-pack" && rm -rf saves && packwiz refresh) # feature branches leave index.toml to the release step
-(cd "$SRV-pack" && packwiz serve --port 8123 > "$SRV/serve.log" 2>&1 &)
+(cd "$SRV-pack" && exec packwiz serve --port 8123 > "$SRV/serve.log" 2>&1) &
 SERVE_PID=$!
 trap 'kill $SERVE_PID 2>/dev/null || true' EXIT
 for i in $(seq 1 30); do curl -fs http://localhost:8123/pack.toml >/dev/null && break; sleep 1; done
