@@ -323,10 +323,10 @@ class Kit:
                 if crack and abs(self.noise(x + 90, 0, z, 7) - 0.5) < crack: deep = max(deep, self.rng.uniform(0, 2.5))
                 self.set(x, y, z, worn[min(int(deep), len(worn) - 1)] if deep > 0 and n > cut or crack and deep > 0.3 else self.pick(mat))
 
-    def text(self, x, y, z, s, b, axis='x', gap=1):
+    def text(self, x, y, z, s, b, axis='x', gap=1, glyphs={}):
         """Pixel letters, 3 wide and 5 tall, read from the south (axis x) or the east (axis z, x fixed, going to -z)."""
         for ch in s:
-            rows = FONT.get(ch, ['000'] * 5)
+            rows = glyphs[ch].split() if ch in glyphs else FONT.get(ch, ['000'] * 5)
             for r, row in enumerate(rows):
                 for c, bit in enumerate(row):
                     if bit == '1': self.set(*((x + c, y + 4 - r, z) if axis == 'x' else (x, y + 4 - r, z - c)), self.pick(b))
