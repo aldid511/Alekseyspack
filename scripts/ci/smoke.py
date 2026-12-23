@@ -499,6 +499,15 @@ def village(rc):
         rc('forceload remove all')
 
 
+def check_tier(rc, name, x, z, tier):
+    rc('horde week 5')
+    rc(f'execute positioned {x} 70 {z} run hordesleep wake 120')
+    time.sleep(6)
+    tiers = [int(t) for t in re.findall(r'(\d+)b', rc('execute as @e[tag=ah_landmark,tag=!den_asleep,limit=20] run data get entity @s WorldTier'))]
+    check(f'{name}: woken sleepers have the tier of the week', bool(tiers) and set(tiers) == {tier}, str(tiers))
+    rc('horde week 1')
+
+
 def landmarks(rc):
     # every landmark by command, then the nearest natural one of each set
     names = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.environ['REPO_DATA'] + '/worldgen/structure/landmark_*.json'))
@@ -515,6 +524,8 @@ def landmarks(rc):
         time.sleep(2)
         mobs = count(rc, f'@e[tag=ah_landmark,x={x - 100},z={z - 100},y=-64,dx=200,dz=200,dy=400]')
         check(f'{n} has its sleepers', mobs > 0, str(mobs))
+        if n == 'landmark_church':
+            check_tier(rc, n, x, z, 3)
         rc('kill @e[tag=ah_landmark]')
         rc('forceload remove all')
     for tag in names[:1] + names[-1:]:
@@ -526,7 +537,20 @@ def landmarks(rc):
         rc(f'forceload add {x - 64} {z - 64} {x + 64} {z + 64}')
         time.sleep(15)
         check('its sleepers are there', count(rc, '@e[tag=ah_landmark]') > 0)
+        rc('kill @e[tag=ah_landmark]')
         rc('forceload remove all')
+    # military places are one tier ahead. Only natural ones: /place leaves no record of the structure in the world
+    for n in ('checkpoint', 'military_base', 'prison', 'bunker', 'hospital', 'power_plant'):
+        m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc(f'locate structure alekseyshordes:landmark_{n}'))
+        if m:
+            x, z = int(m[1]), int(m[2])
+            rc(f'forceload add {x - 48} {z - 48} {x + 48} {z + 48}')
+            time.sleep(15)
+            check_tier(rc, f'natural {n}', x, z, 4)
+            rc('kill @e[tag=ah_landmark]')
+            rc('forceload remove all')
+            break
+    check('a military place generates in the world', bool(m))
 
 
 def towns(rc):
@@ -552,6 +576,16 @@ def towns(rc):
                 rc(f'forceload add {cx} {z - 64} {cx + 63} {z + 64}')
             time.sleep(15)
             check(f'the natural {tag} has sleepers', count(rc, '@e[tag=ah_town]') > 0)
+            out = rc(f'execute positioned {x} 100 {z} run horde walkers')
+            want = 'Here (town)' if tag == 'town_main' else 'Here (roadside)'
+            check(f'{tag} is more crowded than open country', want in out and number(out.split('up to')[-1]) > number(out.split('Up to')[-1]), out)
+            if tag == 'town_main':
+                n = 0
+                for dx, dz in ((0, 0), (0, 20), (20, 0), (0, -20), (-20, 0)):
+                    n += number(rc(f'execute positioned {x + 5 + dx} 100 {z + 5 + dz} run horde walkers herd 6').split('herd of')[-1])
+                rc('tag @e[tag=day_walker] add street_test')
+                check('roamers find room in its streets', n >= 8, str(n))
+                rc('kill @e[tag=street_test]')
             rc('kill @e[tag=ah_town]')
             rc('forceload remove all')
 
@@ -593,6 +627,11 @@ def cities(rc):
         mobs, tower = count(rc, '@e[tag=ah_town]'), count(rc, '@e[tag=den_skyscraper]')
         check('the natural city has sleepers', mobs >= 40, str(mobs))
         check('the den tower stands in its middle', tower > 200, f'{tower} den mobs, city at {x} {z}')
+        spots = [(rc(f'execute positioned {x + dx} 100 {z + dz} run horde walkers')) for dx in (-32, 0, 32) for dz in (-32, 0, 32)]
+        check('its middle is downtown', any('Here (downtown)' in o for o in spots), spots[4])
+        n = sum(number(rc(f'execute positioned {x + dx} 100 {z + dz} run horde walkers herd 6').split('herd of')[-1]) for dx in range(-96, 97, 32) for dz in range(-96, 97, 32))
+        check('roamers find room in the city', n >= 30, str(n))
+        rc('kill @e[tag=day_walker]')
         rc('kill @e[tag=ah_town]')
         rc('forceload remove all')
 

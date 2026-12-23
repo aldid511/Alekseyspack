@@ -26,7 +26,7 @@ def collapsed(g, rng, noise):
 
 @weather
 def sleepers(g, rng, noise):
-    """About one sleeping zombie per 40 indoor floor cells."""
+    """About one sleeping zombie per 40 indoor floor cells. finish() then puts them on guard at the loot (guards.py)."""
     free = [(x, y, z) for x, y, z, _ in loot.spots(g) if is_air(g.get(x, y + 1, z))]
     rng.shuffle(free)
     for x, y, z in free[:max(1, len(free) // 40)]:

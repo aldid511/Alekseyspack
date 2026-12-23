@@ -26,7 +26,7 @@ public final class DenCombat {
     public static final float ARMOR_KEPT = 0.5f, ENCHANT_KEPT = 0.5f;
 
     /** Sleepers of roadside ruins: ordinary zombies that a new player can fight. */
-    private static final String RUIN = "den_tier_ruin";
+    static final String RUIN = "den_tier_ruin";
 
     private DenCombat() {}
 
