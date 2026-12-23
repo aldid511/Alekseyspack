@@ -42,7 +42,7 @@ hash = "34750d641cbd052e52e7c9998d709cf17a77f884f3274629b64615ec156debe4"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "b02bb94f293dd959dc3a3cc9468dfa2aaa9d312440e78a4e1ffe1490c5faad52"
+hash = "42944ae9bd80cedf3b23b745e91ee5aac6b64a3165c38211ee0924cdfbe9c8f6"
 
 [[files]]
 file = "config/lostcities/profiles/gwcity.json"
@@ -179,6 +179,10 @@ hash = "1e54a463ca41b2007b41272258e05ae1414e524fa5e1c673b8c1d72753a551e5"
 [[files]]
 file = "kubejs/data/tacz/index/ammo/rpg_rocket.json"
 hash = "7221db7c8cd0e0e614c39265b6bbcc6b34ab933babd9375efc0921067b1aad96"
+
+[[files]]
+file = "kubejs/server_scripts/ammo_types.js"
+hash = "8fe8b1d3300ac4abf6fa0a2541584414fecb82bba66f7a5f3cda248c599319cb"
 
 [[files]]
 file = "kubejs/server_scripts/ballistix_warheads.js"
