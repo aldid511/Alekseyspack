@@ -72,6 +72,7 @@ hand("antiseptic_from_garlic", ["garlic", "garlic", "minecraft:glass_bottle"], "
 hand("painkillers_from_herbs", ["yarrow", "medicinal_poppy", "minecraft:paper"], "triage:painkillers", 2)
 hand("herbal_salve", ["yarrow", "aloe", "minecraft:bowl"], "herbal_salve", 2)
 hand("herbal_antibiotics", ["garlic", "garlic", "minecraft:honey_bottle"], "herbal_antibiotics")
+hand("herbal_antibiotics_brew", ["garlic", "garlic", "garlic", "yarrow", "minecraft:glass_bottle"], "herbal_antibiotics")  # without a bee nest
 hand("poppy_tea", ["medicinal_poppy", "medicinal_poppy", "minecraft:sugar", "minecraft:glass_bottle"], "poppy_tea")
 hand("cigarette", ["minecraft:paper", "tobacco"], "cigarette", 2)
 
