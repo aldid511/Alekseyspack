@@ -169,7 +169,10 @@ public final class HordeDirector {
         st.touch();
     }
 
-    /** Sets Enhanced Celestials' moon. Its own random blood moons are off (kubejs/data/enhancedcelestials), so red means horde. */
+    /**
+     * Sets Enhanced Celestials' moon. Its own random blood moons are
+     * practically off (kubejs/data/enhancedcelestials), so red means horde. The blood moon keeps a tiny non-zero chance:
+     * at 0 Enhanced Celestials drops it from the overworld's events and this command throws. */
     private static void moon(MinecraftServer server, String event) {
         if (!net.neoforged.fml.ModList.get().isLoaded("enhancedcelestials")) return;
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
