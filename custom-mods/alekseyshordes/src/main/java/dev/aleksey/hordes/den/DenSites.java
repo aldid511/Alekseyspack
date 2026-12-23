@@ -186,6 +186,7 @@ public final class DenSites extends SavedData {
         DenSites sites = get(level.getServer());
         sites.cleared.add(boss.getPersistentData().getLong(SITE));
         sites.setDirty();
+        dev.aleksey.hordes.director.Milestones.towerCleared(level.getServer(), sites.cleared.size());
         level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(
                 "The infested tower has fallen silent. It will send no more raiding parties.").withStyle(ChatFormatting.GREEN), false);
     }

@@ -155,6 +155,7 @@ public final class HordeDirector {
             p.sendSystemMessage(Component.literal("Dawn breaks. Week " + survived + " survived, well done!")
                     .withStyle(ChatFormatting.GREEN));
             report(p, st);
+            if (st.spawned) Milestones.grant(p, "night_" + survived);
         }
         if (!any) broadcast(server, Component.literal("Dawn breaks. Nobody is left standing.").withStyle(ChatFormatting.GRAY));
         st.resetNight();

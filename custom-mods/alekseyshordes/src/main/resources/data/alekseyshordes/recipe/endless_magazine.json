@@ -2,16 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "NHN",
-    "HSH",
-    "NHN"
+    "AHA",
+    "USU",
+    "AHA"
   ],
   "key": {
-    "N": {
-      "item": "minecraft:netherite_block"
+    "A": {
+      "item": "mekanism:alloy_atomic"
     },
     "H": {
       "item": "alekseyshordes:gravewarden_heart"
+    },
+    "U": {
+      "item": "mekanism:ultimate_control_circuit"
     },
     "S": {
       "item": "minecraft:nether_star"

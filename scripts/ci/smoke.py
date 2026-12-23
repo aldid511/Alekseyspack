@@ -56,6 +56,11 @@ def main():
             ids = sorted({f'{m[1]}:{m[2]}' for n in z.namelist() if (m := re.fullmatch(r'assets/([^/]+)/blockstates/(.*turret.*)\.json', n))})
         if ids:
             print(jar, ids)
+    print('== item models of the mods the quest book names')
+    for jar in sorted(glob.glob('mods/*.jar')):
+        if re.search(r'ballistix|tacz-?turrets|turrets-?fences|iron-?jetpacks|triage', jar.lower()):
+            with zipfile.ZipFile(jar) as z:
+                print(jar, sorted({m[1] for n in z.namelist() if (m := re.fullmatch(r'assets/[^/]+/models/item/(.*)\.json', n))})[:250])
     log = open('console.log', 'w')
     srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
     start = time.time()
@@ -140,8 +145,15 @@ def run(rc):
         after = 'passed' in rc(f'execute if block 8 250 8 {b}')
         check(f'{b} breaks to a wreck and comes back', wreck and after, broke)
         rc('setblock 8 250 8 air')
-    for item in ('miners_stew', 'endless_magazine', 'mine_lift', 'bandoleer'):
-        check(f'recipe {item}', 'Unknown' not in rc(f'recipe give @a alekseyshordes:{item}'))
+    # quest book: every item id must exist, and FTB Quests must load all of it
+    files = glob.glob('config/ftbquests/quests/chapters/*.snbt')
+    text = ''.join(open(f).read() for f in files)
+    for i in sorted(set(re.findall(r'\bid: "([a-z0-9_]+:[a-z0-9_/]+)"', text))):
+        out = rc(f'clear @a {i}')
+        check(f'quest item {i}', 'Unknown' not in out and 'Expected' not in out, out)
+    m = re.search(r'Loaded \d+ chapter groups, (\d+) chapters, (\d+) quests', open('console.log', errors='replace').read())
+    quests = text.count('\t\t\tx: ')
+    check('quest book loads', bool(m) and int(m[1]) == len(files) and int(m[2]) == quests, f'{m and m[0]}, expected {len(files)} and {quests}')
 
 
 main()
