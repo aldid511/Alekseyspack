@@ -42,7 +42,7 @@ hash = "34750d641cbd052e52e7c9998d709cf17a77f884f3274629b64615ec156debe4"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "42944ae9bd80cedf3b23b745e91ee5aac6b64a3165c38211ee0924cdfbe9c8f6"
+hash = "df66f187f59589e451ab83ab45e22825ca26a99be1ef8ac00b138dfc77e3fe97"
 
 [[files]]
 file = "config/lostcities/profiles/gwcity.json"
@@ -183,6 +183,10 @@ hash = "7221db7c8cd0e0e614c39265b6bbcc6b34ab933babd9375efc0921067b1aad96"
 [[files]]
 file = "kubejs/server_scripts/ammo_types.js"
 hash = "8fe8b1d3300ac4abf6fa0a2541584414fecb82bba66f7a5f3cda248c599319cb"
+
+[[files]]
+file = "kubejs/server_scripts/balance.js"
+hash = "4dcd015bba8361b61ffebcc2e7e3cd68f2e267feb3d336e2c02e824fb1b8e4b6"
 
 [[files]]
 file = "kubejs/server_scripts/ballistix_warheads.js"
