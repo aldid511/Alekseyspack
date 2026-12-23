@@ -131,7 +131,7 @@ def loot(rc):
     check('every loot pool entry exists', ' 0 problems' in out and number(out) >= 25, out)
     rc('forceload add -16 -16 47 15')
     time.sleep(5)
-    rc('fill -8 250 -8 46 250 8 grass_block')
+    rc('fill -8 250 -8 47 250 15 grass_block')
     rc('execute positioned 0 251 0 rotated 180 0 run horde loot row')
     out = rc('execute positioned 20 251 -3 run horde loot open 30 3')
     n = number(out)
@@ -146,16 +146,22 @@ def loot(rc):
     rc('execute positioned 20 251 -3 run horde loot refill 30')
     left = [x for x in full if 'id:' in rc(f'data get block {x} 251 -3 Items')]
     check('refill empties them again', not left, str(left))
-    rc('fill -1 251 -8 46 252 8 air')
+    rc('fill -1 251 -8 47 252 15 air')
     out = rc('horde loot list military_crate 3 3')
     check('loot list answers', 'military_crate, H3' in out, out)
+    for x in range(0, 40, 4):
+        rc(f'setblock {x} 251 0 alekseyshordes:supply_crate[kind=weapons]')
+    rc('execute positioned 20 251 0 run horde loot theme 30 3')
+    rest = sum('passed' in rc(f'execute if block {x} 251 0 alekseyshordes:supply_crate') for x in range(0, 40, 4))
+    check('plain crates become themed ones', rest <= 6, f'{rest} of 10 stayed')
+    rc('fill -1 251 -8 47 252 15 air')
     placed = [rc(f'execute positioned {x} 251 4 run place feature alekseyshordes:cache') for x in range(2, 44, 6)]
     found = number(rc('execute positioned 20 251 4 run horde loot refill 30'))
     check('caches generate', sum('laced' in o for o in placed) >= 5 and found >= 5, f'{found} containers, {placed[0]}')
-    rc('fill -1 251 -8 46 252 8 air')
+    rc('fill -1 251 -8 47 252 15 air')
     out = rc('execute positioned 20 251 4 run horde loot airdrop')
     check('an airdrop lands', 'passed' in rc('execute positioned 20 251 4 if block ~ ~ ~6 alekseyshordes:airdrop_crate') or number(rc('execute positioned 20 251 4 run horde loot refill 10')) == 1, out)
-    rc('fill -8 250 -8 46 252 12 air')
+    rc('fill -8 250 -8 47 252 15 air')
     rc('forceload remove all')
 
 

@@ -1,8 +1,5 @@
 {
-  "feature": {
-    "type": "alekseyshordes:cache",
-    "config": {}
-  },
+  "feature": "alekseyshordes:cache",
   "placement": [
     {
       "type": "minecraft:rarity_filter",

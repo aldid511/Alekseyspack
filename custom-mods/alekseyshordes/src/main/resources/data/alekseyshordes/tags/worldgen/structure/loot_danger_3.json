@@ -13,11 +13,19 @@
       "required": false
     },
     {
+      "id": "alekseyshordes:landmark_checkpoint",
+      "required": false
+    },
+    {
       "id": "alekseyshordes:landmark_military_base",
       "required": false
     },
     {
-      "id": "alekseyshordes:landmark_checkpoint",
+      "id": "alekseyshordes:landmark_hospital",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_power_plant",
       "required": false
     }
   ]

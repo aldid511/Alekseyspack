@@ -9,10 +9,6 @@
       "required": false
     },
     {
-      "id": "alekseyshordes:landmark_hospital",
-      "required": false
-    },
-    {
       "id": "alekseyshordes:landmark_helicopter",
       "required": false
     },
@@ -21,7 +17,19 @@
       "required": false
     },
     {
-      "id": "alekseyshordes:landmark_power_plant",
+      "id": "alekseyshordes:landmark_fire_station",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_supermarket",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_carnival",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:landmark_airliner",
       "required": false
     }
   ]

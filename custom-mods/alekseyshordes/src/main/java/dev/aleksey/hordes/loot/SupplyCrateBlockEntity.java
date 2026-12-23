@@ -82,6 +82,9 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         return table.startsWith("supply_crate_") ? Component.translatable("container.alekseyshordes." + table) : block().getName();
     }
 
+    /** Generated and never opened, and nothing put inside. */
+    boolean isUntouched() { return !rolled && !placed && items.stream().allMatch(ItemStack::isEmpty); }
+
     /** Placed by a survival player: rolls once like any other, as an ordinary place, and never restocks. */
     void setPlaced() {
         placed = true;

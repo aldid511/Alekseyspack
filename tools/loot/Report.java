@@ -63,14 +63,36 @@ public class Report {
         if (a.length > 1) for (String t : new TreeSet<>(r.tableNames())) print(t, all(r, Map.of(t, 1), Integer.parseInt(a[1])));
         print("one house (kitchen, fridge, bathroom, bedroom, garage, trash)", all(r, Map.of("kitchen_cabinet", 1, "fridge", 1, "medicine_cabinet", 1, "dresser", 1, "tool_chest", 1, "trash_pile", 1), 0));
         print("town trip, 40 containers, danger 0", all(r, Map.of("kitchen_cabinet", 9, "fridge", 5, "medicine_cabinet", 5, "dresser", 7, "filing_cabinet", 3, "tool_chest", 4, "trash_pile", 5, "gun_safe", 1, "duffel_bag", 1), 0));
+        // LootVariety.options, danger 0 and 3: what 100 crates become; the towns hold 28 food, 24 medical, 29 utility and 19 weapon crates
+        Map<String, Integer> town = new HashMap<>(), bunker = new HashMap<>();
+        add(town, 28, "kitchen_cabinet 38 fridge 22 cooler 18 ration_crate 4 supply_crate_food 18");
+        add(town, 24, "medicine_cabinet 45 dresser 20 trash_pile 20 medical_chest 7 supply_crate_medical 8");
+        add(town, 29, "dresser 35 filing_cabinet 20 trash_pile 20 tool_chest 12 duffel_bag 7 parts_crate 2 supply_crate_utility 4");
+        add(town, 19, "dresser 27 duffel_bag 25 trash_pile 18 filing_cabinet 14 ammo_box 5 gun_safe 5 rifle_case 2 supply_crate_weapons 4");
+        add(bunker, 20, "ration_crate 50 cooler 20 supply_crate_food 30"); add(bunker, 20, "medical_chest 60 medicine_cabinet 15 supply_crate_medical 25");
+        add(bunker, 20, "parts_crate 40 tool_chest 25 filing_cabinet 15 duffel_bag 10 supply_crate_utility 10"); add(bunker, 40, "military_crate 45 ammo_box 27 ordnance_crate 10 rifle_case 8 supply_crate_weapons 10");
+        print("town of 55 supply crates, themed, danger 0", part(all(r, town, 0), 55));
+        print("bunker of 12 supply crates, themed, danger 3", part(all(r, bunker, 3), 12));
         print("police station or hospital, 12 containers, danger 2", all(r, Map.of("filing_cabinet", 3, "ammo_box", 2, "gun_safe", 1, "medical_chest", 2, "supply_crate_weapons", 1, "duffel_bag", 1, "ration_crate", 1, "medicine_cabinet", 1), 2));
         print("bunker or checkpoint, 14 containers, danger 3", all(r, Map.of("military_crate", 4, "ammo_box", 3, "rifle_case", 1, "ordnance_crate", 1, "medical_chest", 2, "ration_crate", 2, "duffel_bag", 1), 3));
         print("airdrop", all(r, Map.of("airdrop_crate", 1), 2));
     }
 
+    /** Adds n crates split by the percentages, times 100. */
+    static void add(Map<String, Integer> to, int n, String percents) {
+        String[] p = percents.split(" ");
+        for (int i = 0; i < p.length; i += 2) to.merge(p[i], n * Integer.parseInt(p[i + 1]) / 10, Integer::sum);
+    }
+
+    /** From a mix of 1,000 containers to n of them. */
+    static Sum[] part(Sum[] s, int n) {
+        double k = n / 1000.0;
+        return Arrays.stream(s).map(x -> new Sum(x.stacks * k, x.guns * k, x.rounds * k, x.meds * k, x.food * k, x.iron * k, x.ahead * k)).toArray(Sum[]::new);
+    }
+
     static Sum[] all(LootRoller r, Map<String, Integer> places, int danger) {
         Sum[] s = new Sum[TIER.length];
-        for (int t = 0; t < s.length; t++) s[t] = run(r, places, t, danger, 4000);
+        for (int t = 0; t < s.length; t++) s[t] = run(r, places, t, danger, Math.max(40, 40000 / places.values().stream().mapToInt(i -> i).sum()));
         return s;
     }
 }
