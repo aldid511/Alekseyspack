@@ -9,8 +9,16 @@
       "weight": 8
     },
     {
+      "structure": "alekseyshordes:landmark_military_base",
+      "weight": 6
+    },
+    {
       "structure": "alekseyshordes:landmark_highway",
       "weight": 12
+    },
+    {
+      "structure": "alekseyshordes:landmark_overpass",
+      "weight": 9
     },
     {
       "structure": "alekseyshordes:landmark_police_station",
@@ -39,6 +47,26 @@
     {
       "structure": "alekseyshordes:landmark_farmstead",
       "weight": 11
+    },
+    {
+      "structure": "alekseyshordes:landmark_airliner",
+      "weight": 7
+    },
+    {
+      "structure": "alekseyshordes:landmark_carnival",
+      "weight": 6
+    },
+    {
+      "structure": "alekseyshordes:landmark_supermarket",
+      "weight": 9
+    },
+    {
+      "structure": "alekseyshordes:landmark_hospital",
+      "weight": 6
+    },
+    {
+      "structure": "alekseyshordes:landmark_power_plant",
+      "weight": 5
     }
   ],
   "placement": {
@@ -51,6 +79,14 @@
       {
         "other_set": "alekseyshordes:dens",
         "chunk_count": 11
+      },
+      {
+        "other_set": "alekseyshordes:towns",
+        "chunk_count": 11
+      },
+      {
+        "other_set": "alekseyshordes:homesteads",
+        "chunk_count": 5
       }
     ]
   }

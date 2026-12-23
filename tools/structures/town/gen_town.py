@@ -10,7 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 from townkit import *
-import civic, houses, shops, streets
+import civic, houses, more, shops, streets
 from streets import NS, crossing, end, road
 
 DATA = f'{HERE}/../../../custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes'
@@ -23,19 +23,21 @@ LOOKS = {
     'suburban': [{}, dict(wall='light_blue_terracotta', other='light_gray_terracotta', low='bricks', roof='cobbled_deepslate', shutter='spruce', kind='medical', paint='blue')],
     'victorian': [{}, dict(wall='white_terracotta', other='pink_terracotta', kind='weapons')],
     'capecod': [{}, dict(wall='yellow_terracotta', other='smooth_sandstone', roof='deepslate_tile', alt='cobbled_deepslate', shutter='warped', kind='medical', paint='green')],
+    'modern': [{}, dict(wall='gray_concrete', wood='stripped_oak_wood', kind='utility', paint='white')], 'cabin': [{}, dict(roof='spruce', kind='utility')], 'laststand': [{}], 'brownstones': [{}],
     'trailer': [{}, dict(wall='smooth_sandstone', stripe='orange_terracotta', kind='food', paint='white')],
 }
 # pool: buildings in it. The pools along the main street share nothing, so no town has the same shop twice.
 LOTS = {
     'lots_hall': ['townhall', 'firehouse', 'square'], 'lots_shops_a': ['row_a', 'row_b'],
-    'lots_care': ['clinic', 'cinema'], 'lots_shops_b': ['row_c', 'row_d'],
-    'lots_east_a': ['diner', 'supermarket'], 'lots_east_b': ['motel', 'vacant'],
-    'lots_west_a': ['gas', 'autoshop'], 'lots_west_b': ['apartments', 'playground'],
-    'lots_houses': ['colonial', 'ranch', 'bungalow', 'suburban', 'victorian', 'capecod', 'colonial', 'ranch', 'bungalow', 'suburban', 'capecod', 'playground'],
-    'lots_trailers': ['trailer', 'trailer', 'trailer', 'vacant'],
-    'lots_lone': ['ranch', 'bungalow', 'capecod', 'trailer', 'trailer', 'diner', 'gas'],
+    'lots_care': ['clinic', 'cinema', 'library'], 'lots_shops_b': ['row_c', 'row_d'],
+    'lots_east_a': ['diner', 'supermarket', 'stripmall'], 'lots_east_b': ['motel', 'motel', 'bowling', 'bowling', 'vacant', 'laststand'],
+    'lots_west_a': ['gas', 'autoshop', 'storage'], 'lots_west_b': ['apartments', 'brownstones', 'playground'],
+    'lots_houses': ['colonial', 'ranch', 'bungalow', 'suburban', 'victorian', 'capecod', 'colonial', 'ranch', 'bungalow', 'suburban', 'capecod', 'modern', 'modern', 'playground'],
+    'lots_trailers': ['trailer', 'trailer', 'trailer', 'vacant', 'pocket'],
+    'lots_lone': ['ranch', 'bungalow', 'capecod', 'trailer', 'cabin', 'cabin', 'laststand', 'diner', 'gas', 'storage'],
 }
-GUESTS = {'supermarket': 8, 'apartments': 8, 'motel': 6, 'townhall': 6, 'cinema': 6, 'clinic': 5, 'firehouse': 4, 'square': 0, 'trailer': 1, 'gas': 2, 'diner': 3, 'autoshop': 2}
+GUESTS = {'supermarket': 8, 'apartments': 8, 'motel': 6, 'townhall': 6, 'cinema': 6, 'clinic': 5, 'firehouse': 4, 'square': 0, 'trailer': 1, 'gas': 2, 'diner': 3, 'autoshop': 2,
+          'library': 6, 'stripmall': 6, 'bowling': 6, 'brownstones': 7, 'laststand': 5, 'cabin': 1}
 
 
 def lot(g):
@@ -63,10 +65,10 @@ def sound(fn, seed, guests, outside, **kw):
 def buildings():
     """name: [(template, weight, grid)]"""
     jobs = []
-    for fn in houses.HOUSES:
+    for fn in houses.HOUSES + more.MORE_HOUSES:
         for i, look in enumerate(LOOKS[fn.__name__]):
             for j, (c, w) in enumerate(CONDS.items()): jobs.append((f'{fn.__name__}_{c}_{i + 1}', w, fn, 11 * j + 97 * i + 1, 2, 1, dict(cond=c, **look)))
-    for fn in [shops.row_a, shops.row_b, shops.row_c, shops.row_d] + civic.CIVIC:
+    for fn in [shops.row_a, shops.row_b, shops.row_c, shops.row_d] + civic.CIVIC + more.MORE_CIVIC:
         for j, (c, w) in enumerate(CONDS.items()): jobs.append((f'{fn.__name__}_{c}', w, fn, 11 * j + 1, 4, 2, dict(cond=c)))
     for fn in (streets.pocket, streets.vacant, streets.playground): jobs.append((fn.__name__, 4, fn, 61, 0, 2, {}))
     with ProcessPoolExecutor() as ex: runs = [ex.submit(sound, fn, seed, GUESTS.get(fn.__name__, n), yard, **kw) for _, _, fn, seed, n, yard, kw in jobs]
@@ -108,8 +110,8 @@ def pools():
 
 EMPTY = {'props': 14, 'props_big': 5, 'props_crossing': 2}  # weight of "nothing here"
 # structure: start pool, depth, reach, footprint radius for the ground check, allowed height difference
-STRUCTURES = {'town_main': ('start_town', 7, 116, 60, 14), 'town_suburb': ('start_suburb', 5, 100, 48, 12), 'town_trailer_park': ('start_trailers', 5, 90, 36, 11), 'town_roadside': ('start_roadside', 3, 60, 20, 8)}
-SETS = {'towns': dict(structures=[('town_main', 3), ('town_suburb', 2), ('town_trailer_park', 1)], spacing=40, separation=20, salt=64210983, min_distance=250),
+STRUCTURES = {'town_main': ('start_town', 7, 116, 60, 20), 'town_suburb': ('start_suburb', 5, 100, 48, 17), 'town_trailer_park': ('start_trailers', 5, 90, 36, 14), 'town_roadside': ('start_roadside', 3, 60, 20, 8)}
+SETS = {'towns': dict(structures=[('town_main', 3), ('town_suburb', 2), ('town_trailer_park', 1)], spacing=28, separation=15, salt=64210983, min_distance=250),
         'homesteads': dict(structures=[('town_roadside', 1)], spacing=16, separation=8, salt=20417755, min_distance=100, avoid=[('towns', 11), ('dens', 9)])}
 BIOMES = ['plains', 'sunflower_plains', 'snowy_plains', 'savanna', 'savanna_plateau', 'forest', 'flower_forest', 'birch_forest', 'old_growth_birch_forest', 'dark_forest', 'taiga', 'snowy_taiga',
           'meadow', 'cherry_grove', 'desert']

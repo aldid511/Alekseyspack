@@ -81,6 +81,15 @@
         "projection": "rigid",
         "processors": "minecraft:empty"
       }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:town/pocket",
+        "projection": "rigid",
+        "processors": "minecraft:empty"
+      }
     }
   ]
 }

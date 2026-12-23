@@ -37,11 +37,10 @@ def kerb(g, z0, z1, density=.12):
     for x, f in ((1, 'east'), (9, 'west')):
         for z in range(z0, z1 + 1):
             if g.role.get((x, 0, z)) != 'path' or not g.empty(x, 1, z) or g.rng.random() > density: continue
-            k = g.rng.choice(['hydrant', 'bin', 'bin', 'meter', 'meter', 'post', 'paper', 'planter', 'bench'])
+            k = g.rng.choice(['hydrant', 'bin', 'bin', 'meter', 'meter', 'paper', 'paper', 'planter', 'bench'])
             if k == 'hydrant': g.set(x, 1, z, 'red_nether_brick_wall', 'trim')
             elif k == 'bin': g.set(x, 1, z, g.pick(B('composter', level=g.rng.randint(0, 6)), B('cauldron')), 'trim')
             elif k == 'meter': g.set(x, 1, z, 'andesite_wall', 'trim')
-            elif k == 'post': g.set(x, 1, z, B('blue_concrete'), 'trim')
             elif k == 'paper': g.set(x, 1, z, B('barrel', facing=f, open=True), 'trim')
             elif k == 'planter': g.set(x, 1, z, B('rooted_dirt'), 'trim'); g.set(x, 2, z, B('oak_leaves', persistent=True, distance=7, waterlogged=False), 'trim')
             else: g.seat(x, 1, z, f, 'spruce')

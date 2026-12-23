@@ -1,0 +1,16 @@
+{
+  "name": "alekseyshordes:landmark/airliner",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "alekseyshordes:grounded",
+        "location": "alekseyshordes:landmark/airliner",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "ground": 2
+      }
+    }
+  ]
+}
