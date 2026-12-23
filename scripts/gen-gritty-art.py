@@ -98,70 +98,134 @@ CROPS = {
     "tobacco":         dict(leaf=["#4a6428", "#526e2e", "#425a22"], dry="#8a6a2e", tone="#8a6a34"),
 }
 
-def leafline(g, x0, y0, x1, y1, pal):
-    g.line(x0, y0, x1, y1, pal); g.set((x0 + x1) / 2, (y0 + y1) / 2 + 1, pal[0] if isinstance(pal, list) else pal)
+def stamp(g, x, y, rows, pal, k=1.0):
+    """Draw a small ascii sprite with its top-left at x, y. '.' is empty."""
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch != ".": g.set(x + i, y + j, shade(pal[ch], k))
 
-def stalk(g, x, top, col, sway=0):
-    for y in range(15, top - 1, -1): g.set(x + sway * (15 - y) / max(1, 15 - top), y, col)
+def stem(g, x0, x1, top, col, k=1.0):
+    """A one pixel stem from the soil at x0 up to x1, top."""
+    g.line(x0, 15, x1, top, shade(col, k))
+
+# cotton: woody bush, lobed leaves, fat white bolls in brown husks
+BOLL = [".aa.", "aaab", "abbc", "h.ch"]
+BOLL_PAL = {"a": "#f6f4ec", "b": "#dedbd0", "c": "#b4b0a4", "h": "#6a4a2a"}
+LEAF_L = ["aa..", "abbd", ".cd."]
+LEAF_R = ["..aa", "dbba", ".dc."]
+
+def cotton(g, stage, L):
+    pal = {"a": L[1], "b": L[0], "c": L[2], "d": shade(L[2], .8)}
+    wood = "#5a4a2a" if stage == 3 else "#4a5a30"
+    if stage == 0:
+        for x in (3, 8, 12): stem(g, x, x, 13, wood); g.set(x - 1, 12, L[1]); g.set(x + 1, 13, L[0])
+        return
+    for x, h, k in ((3, (0, 5, 8, 10)[stage], .8), (12, (0, 6, 9, 11)[stage], .8), (8, (0, 7, 11, 13)[stage], 1.0)):
+        top = 15 - h; stem(g, x, x, top, wood, k)
+        for n, y in enumerate(range(12, top - 1, -3)):
+            stamp(g, x - 4 if n % 2 == 0 else x + 1, y, LEAF_L if n % 2 == 0 else LEAF_R, pal, k)
+        stamp(g, x + 1 if h % 2 else x - 4, top, LEAF_R if h % 2 else LEAF_L, pal, k)
+    if stage == 2:
+        for x, y in ((2, 7), (10, 6), (6, 4)): stamp(g, x, y, ["fg", "gg"], {"f": "#b8cc80", "g": "#88a458"})
+    if stage == 3:
+        for x, y, k in ((1, 4, .9), (11, 3, .9), (6, 1, 1.0), (3, 9, 1.0), (10, 8, 1.0)): stamp(g, x, y, BOLL, BOLL_PAL, k)
+
+# yarrow: thin stems, feathery leaves, flat clusters of tiny cream flowers
+UMBEL = [".a.a.", "abaca", "cacbc", ".s.s."]
+UMBEL_PAL = {"a": "#f4f0d0", "b": "#d8b850", "c": "#d8d2a8", "s": "#5a6a3a"}
+
+def yarrow(g, stage, L):
+    hs = ((3, 2, 3), (6, 5, 7), (9, 8, 11), (10, 9, 13))[stage]
+    for x, h, k in ((3, hs[0], .8), (12, hs[1], .8), (8, hs[2], 1.0)):
+        top = 15 - h; stem(g, x, x, top, "#62743c", k)
+        for n, y in enumerate(range(14, top, -2)):
+            s = -1 if n % 2 else 1
+            g.set(x + s, y, shade(L[0], k)); g.set(x + 2 * s, y - 1, shade(L[1], k)); g.set(x - s, y - 1, shade(L[2], k))
+            if stage: g.set(x + 3 * s, y - 1, shade(L[2], k))
+        if stage == 2: stamp(g, x - 1, top - 1, ["aba", ".s."], {"a": "#8ea45c", "b": "#a4b870", "s": "#62743c"}, k)
+        if stage == 3: stamp(g, x - 2, top - 2, UMBEL, UMBEL_PAL, k)
+        if stage < 2: g.set(x, top, shade("#8aa050", k))
+
+# aloe: rosette of thick toothed blades, orange flower spike when ripe
+def blade(g, x0, x1, y1, width, L, k):
+    for w in range(width):
+        dx = (w + 1) // 2 * (-1 if w % 2 else 1)
+        g.line(x0 + dx, 15, x1, y1, shade(L[1] if dx < 0 else L[2] if dx > 0 else L[0], k))
+    g.set(x1, y1, shade("#a8cc8c", k))
+
+def aloe(g, stage, L):
+    s = (.35, .6, .85, 1.0)[stage]
+    for tx, ty, w, k in ((1, 8, 2, .75), (14, 7, 2, .75), (5, 4, 3, .9), (11, 5, 3, .9), (2, 12, 3, 1.0), (13, 11, 3, 1.0), (8, 7, 3, 1.1)):
+        if stage == 0 and w == 2: continue
+        x1, y1 = 8 + (tx - 8) * s, 15 - (15 - ty) * s
+        blade(g, 8, x1, y1, w if stage > 1 else 2, L, k)
+        if stage > 1:
+            mx, my = (8 + x1) / 2, (15 + y1) / 2
+            g.set(mx + (-2 if tx < 8 else 2), my - 1, "#c4d4a0")
+    if stage == 3:
+        stem(g, 8, 8, 3, "#7a6a3a")
+        stamp(g, 6, 0, ["..a..", ".aba.", "abbcb", "b.c.c"], {"a": "#f0a040", "b": "#d86a24", "c": "#a8441a"})
+
+# garlic: tall strappy blades that yellow when ripe, pale bulbs shouldering out of the soil
+def garlic(g, stage, L):
+    h = (4, 8, 11, 12)[stage]
+    for x, k in ((3, .82), (12, .82), (8, 1.0)):
+        col = [L[1], L[0], L[2]] if stage < 3 else ["#a49c48", "#7c8038", "#8c8c40"]
+        tall = h if x == 8 else h - 2
+        for n, (dx, dh) in enumerate(((-3, 3), (0, 0), (3, 2))):
+            top = 15 - tall + dh
+            g.line(x, 15, x + dx * .4, top + 1, shade(col[n], k))
+            g.line(x + dx * .4, top + 1, x + dx * (.8 if stage else .4), top + (2 if dx and stage > 1 else 0), shade(col[n], k * 1.15))
+        if stage == 2: stamp(g, x - 1, 14, ["ab.", "abc"], {"a": "#d8d0bc", "b": "#c4bca8", "c": "#a89c88"}, k)
+        if stage == 3: stamp(g, x - 2, 12, ["..s..", ".aab.", "apbpc", "abbpc"], {"s": "#b8a878", "a": "#f2ecde", "b": "#dcd4c2", "c": "#b4a894", "p": "#a0809c"}, k)
+
+# medicinal poppy: blue-green leaves, nodding buds, red cup flowers and seed pods
+POPPY = [".a.a.", "aabaa", "bkkkb", ".bcb."]
+POPPY_PAL = {"a": "#d8424a", "b": "#b0262e", "c": "#7e161e", "k": "#2a1418"}
+
+def poppy(g, stage, L):
+    pal = {"a": L[1], "b": L[0], "c": L[2]}
+    for x, k in ((3, .85), (12, .85), (8, 1.0)):
+        w = (2, 3, 3, 3)[stage]
+        g.line(x, 15, x - w, 13 - (stage > 0), shade(pal["a"], k)); g.line(x, 15, x + w, 13 - (stage > 1), shade(pal["b"], k)); g.line(x, 15, x, 13 - stage % 2, shade(pal["c"], k))
+    if stage == 1:
+        for x in (3, 8, 12): stem(g, x, x, 10 if x == 8 else 11, "#4a6a48"); g.set(x + 1, 11, L[1])
+    if stage == 2:
+        for x, top in ((3, 7), (12, 6), (8, 3)):
+            stem(g, x, x, top, "#547050"); g.set(x - 1, top + 4, L[1])
+            stamp(g, x - 1, top, [".aa", "aba", ".r."], {"a": "#74904e", "b": "#587040", "r": "#b0262e"})
+    if stage == 3:
+        for x, top, k in ((3, 6, .85), (12, 5, .85)): stem(g, x, x, top + 3, "#547050", k); stamp(g, x - 2, top, POPPY, POPPY_PAL, k)
+        stem(g, 8, 8, 3, "#547050"); stamp(g, 6, 1, POPPY, POPPY_PAL)
+        stem(g, 7, 6, 9, "#547050"); stamp(g, 5, 8, ["ddd", "abb", ".b."], {"d": "#66784a", "a": "#9cb080", "b": "#7a8a5a"})
+
+# tobacco: a thick stalk of broad ribbed leaves, pink trumpet flowers on top
+BIG_L = [".aaa...", "aabbba.", "abmmmmm", ".cbbbc.", "..cc..."]
+BIG_R = [row[::-1] for row in BIG_L]
+SMALL_L = ["aa..", "ammm", ".cc."]
+SMALL_R = [row[::-1] for row in SMALL_L]
+
+def tobacco(g, stage, L):
+    pal = {"a": shade(L[1], 1.25), "b": L[1], "c": L[2], "m": shade(L[1], 1.55)}
+    old = {"a": "#c4a448", "b": "#a48834", "c": "#7c6428", "m": "#d8bc60"}
+    if stage == 0:
+        stamp(g, 4, 12, SMALL_L, pal); stamp(g, 8, 12, SMALL_R, pal); stem(g, 8, 8, 12, "#5a6a30")
+    elif stage == 1:
+        stem(g, 8, 8, 9, "#5a6a30")
+        for x, y, leaf in ((2, 11, BIG_L), (7, 10, BIG_R), (5, 8, SMALL_L), (8, 7, SMALL_R)): stamp(g, x, y, leaf, pal)
+    else:
+        top = 3 if stage == 3 else 4; stem(g, 8, 8, top, "#66742e"); stem(g, 7, 7, top + 2, "#4e5c24")
+        stamp(g, 1, 11, BIG_L, old if stage == 3 else pal, .95); stamp(g, 8, 10, BIG_R, old if stage == 3 else pal, .9)
+        stamp(g, 1, 6, BIG_L, pal, .85 if stage == 2 else .95); stamp(g, 8, 5, BIG_R, pal)
+        stamp(g, 4, 3, SMALL_L, pal, 1.05); stamp(g, 8, 2, SMALL_R, pal, 1.1)
+        if stage == 3:
+            for x, y in ((5, 0), (9, 0), (7, 1)): stamp(g, x, y, ["ab", ".c"], {"a": "#ee96b0", "b": "#d06888", "c": "#9c4664"})
+
+PLANTS = {"cotton": cotton, "yarrow": yarrow, "aloe": aloe, "garlic": garlic, "medicinal_poppy": poppy, "tobacco": tobacco}
 
 def crop(name, stage, seed):
-    C, g = CROPS[name], Img(seed * 7 + stage); L, d = C["leaf"], C["dry"]
-    if name == "cotton":
-        h = (3, 7, 10, 12)[stage]; stalk(g, 8, 15 - h, d if stage == 3 else "#4a5a30")
-        for i in range(2 + stage * 2):
-            y = 14 - i * (h - 1) / (1 + stage * 2); s = 1 if i % 2 else -1
-            leafline(g, 8, y, 8 + s * (2 + stage), y - 1 - (stage > 1), [shade(c, .8) for c in L] if stage == 3 else L)
-        if stage == 2:
-            for x, y in ((5, 6), (11, 6), (6, 9), (10, 9)): g.rect(x, y, 2, 2, ["#8aa060", "#94aa68"])
-        if stage == 3:
-            for x, y in ((4, 4), (10, 3), (5, 8), (10, 8), (7, 5)): g.ellipse(x + 1, y + 1, 1.6, 1.4, ["#f0eee6", "#e4e2d8", "#d8d6cc"]); g.set(x + 1, y + 2, "#a8a69c")
-    elif name == "yarrow":
-        h = (3, 7, 11, 12)[stage]; stalk(g, 8, 15 - h, "#5a6a3a")
-        for i in range(1 + stage * 2):
-            y = 14 - i * 1.6; s = 1 if i % 2 else -1; g.line(8, y, 8 + s * 2, y - 1, L); g.set(8 + s * 3, y - 1, L[0]); g.set(8 + s * 2, y - 2, L[1])
-        if stage == 2:
-            for x in (6, 8, 10): g.rect(x, 3 + (x % 3), 2, 2, ["#7a9a50", "#86a65a"])
-        if stage == 3:
-            for x in range(5, 12):
-                for y in (2, 3, 4): g.set(x + (y % 2) * .4, y, g.pick(["#ece6c0", "#e0dab4", "#f2ecc8"]))
-            g.set(7, 3, "#c8b060"); g.set(9, 3, "#c8b060")
-    elif name == "aloe":
-        n = (2, 4, 6, 7)[stage]; ln = (3, 5, 7, 8)[stage]
-        for i in range(n):
-            a = -0.9 + 1.8 * i / max(1, n - 1); x1, y1 = 8 + ln * a * 1.1, 14 - ln * (1 - abs(a) * 0.45)
-            g.line(8, 15, x1, y1, L); g.line(8 + (1 if a > 0 else -1) * (stage > 1), 15, x1, y1 + 1, shade(L[0], .8))
-            if stage > 0: g.set(x1 + (1 if a > 0 else -1), y1 + 1, "#c8c8a0")            # spike
-        if stage == 3:
-            g.line(8, 14, 8, 2, "#6a6a3a"); g.rect(7, 1, 3, 3, ["#c8541e", "#d86a28", "#b84a18"]); g.set(8, 0, "#e88a3a")
-    elif name == "garlic":
-        n = (3, 5, 6, 6)[stage]; ln = (4, 8, 11, 12)[stage]
-        for i in range(n):
-            a = -1 + 2 * i / (n - 1); col = ([L[0], L[1]] if stage < 3 else [L[0], "#8a8a3a", "#a09a42"])
-            g.line(8 + a * 1.5, 15, 8 + a * (2 + stage * .8), 15 - ln + abs(a) * 1.5, col)
-        if stage == 3:
-            g.ellipse(8, 14, 2.6, 1.6, ["#e8e0d0", "#ddd5c4", "#d2cab8"]); g.set(6, 14, "#8a6a8a"); g.set(10, 14, "#7a5a7a"); g.set(8, 12, "#c8bea8")
-    elif name == "medicinal_poppy":
-        h = (3, 5, 10, 12)[stage]
-        if stage == 0: g.line(8, 15, 8, 12, "#4a5a30"); g.line(8, 13, 6, 12, L); g.line(8, 13, 10, 12, L)
-        if stage == 1:
-            for s in (-1, 1): g.line(8, 15, 8 + s * 4, 12, L); g.line(8, 14, 8 + s * 3, 13, L)
-            g.line(8, 15, 8, 11, L)
-        if stage >= 2:
-            stalk(g, 8, 15 - h, "#4a6a3a"); g.line(8, 14, 5, 12, L); g.line(8, 12, 11, 10, L)
-            if stage == 2:
-                for x, y in ((7, 3), (10, 5)): g.ellipse(x + 1, y + 1, 1, 1.5, ["#6a7a4a", "#5a6a3e"]); g.set(x + 1, y + 2, "#b0262e")
-            else:
-                for x, y in ((5, 3), (10, 4)):
-                    g.ellipse(x + 1, y + 1, 2, 1.8, ["#b0262e", "#c03038", "#9a1e26"]); g.set(x + 1, y + 1, "#241616")
-                g.ellipse(8, 3, 1.4, 1.5, ["#7a8a5a", "#6a7a4e"]); g.set(8, 1, "#5a6a3e")   # seed pod
-    elif name == "tobacco":
-        h = (3, 6, 12, 14)[stage]; stalk(g, 8, 15 - h, "#5a6a30")
-        for i in range(1 + stage * 2 if stage else 2):
-            y = 14 - i * (h - 2) / max(1, (1 + stage * 2 if stage else 2)); s = 1 if i % 2 else -1; w = 2 + (stage > 0) * 2
-            g.ellipse(8 + s * w, y, w, 1.2 + (stage > 0) * .4, [shade(c, 1.1 if stage == 3 else 1) for c in [rgb(x)[:3] for x in L]] if stage == 3 else L)
-            g.line(8, y + 1, 8 + s * w * 1.6, y, shade(L[0], .75))
-        if stage == 3:
-            for x, y in ((7, 1), (9, 2), (8, 0), (6, 3)): g.set(x, y, g.pick(["#c05a78", "#b04a68"]))
+    g = Img(seed * 7 + stage)
+    PLANTS[name](g, stage, CROPS[name]["leaf"])
     return g
 
 def produce(name, seed):

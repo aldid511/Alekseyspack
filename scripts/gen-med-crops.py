@@ -39,7 +39,7 @@ for cid, leaf, prod in CROPS:
             if stage == 3:
                 d.rectangle([x - 1, 14 - height, x + 2, 16 - height], fill=prod + (255,))
         keep(im, mk(A, "textures", "block", f"{cid}_s{stage}.png"))
-        dump({"parent": "minecraft:block/crop", "textures": {"crop": f"alekseyshordes:block/{cid}_s{stage}"}}, A, "models", "block", f"{cid}_s{stage}.json")
+        dump({"parent": "minecraft:block/crop", "render_type": "minecraft:cutout", "textures": {"crop": f"alekseyshordes:block/{cid}_s{stage}"}}, A, "models", "block", f"{cid}_s{stage}.json")
     dump({"variants": {f"age={a}": {"model": f"alekseyshordes:block/{cid}_s{MAP[a]}"} for a in range(8)}}, A, "blockstates", f"{cid}_crop.json")
     # seed item and produce item
     seed = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); sd = ImageDraw.Draw(seed)
