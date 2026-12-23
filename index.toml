@@ -524,7 +524,7 @@ metafile = true
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity-server.log"
-hash = "c215ba4aaa27466f0d1683824a2e4d39b8176663a624bddae03cc91024f04238"
+hash = "57d1a81fe819e474925a97c60dafa9517e85ec0c35de3b70720e5f169a3b0722"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/DIM-1/data/neoforge_data_attachments.dat"
@@ -532,7 +532,7 @@ hash = "82b31da4c90d33be3f02e4b0612a29eef3073bf9c8aedff44090cc22eca7250d"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/DIM-1/data/raids.dat"
-hash = "53dc33bb972f0feb17bdd031a37a0e81cbcb1e7f192856083d012f2d699acd4a"
+hash = "dbfee4397ccf5c48d6739a1f3a02d30f74ef21fe2e6f9db3c9c62e63bbb8d59a"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/DIM-1/data/ritchiesprojectilelib_chunk_manager.dat"
@@ -544,7 +544,7 @@ hash = "82b31da4c90d33be3f02e4b0612a29eef3073bf9c8aedff44090cc22eca7250d"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/DIM1/data/raids_end.dat"
-hash = "53dc33bb972f0feb17bdd031a37a0e81cbcb1e7f192856083d012f2d699acd4a"
+hash = "dbfee4397ccf5c48d6739a1f3a02d30f74ef21fe2e6f9db3c9c62e63bbb8d59a"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/DIM1/data/ritchiesprojectilelib_chunk_manager.dat"
@@ -552,15 +552,15 @@ hash = "1b95f82e63b1391461058ff9dd3e44998e61be0bfb40e169a9fd4790070217e1"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/data/command_storage_test_world.dat"
-hash = "ecc452ba62aaf8d4644a5985210504e1d92f2f78b4b92bed0df91e4b66e89ce5"
+hash = "861f56a864da495d1d405ec1aae30eaf30227c6ffa197372fc781d84d0119fe8"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/data/neoforge_data_attachments.dat"
-hash = "0eff331f2490a9fd22faeff87321aa4ffe8bec1ce0e26a3113112051b6bfc208"
+hash = "b3946b54adff813d50a14c3fb46e5bdd730a18122686c5fdc256c7a57a332203"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/data/raids.dat"
-hash = "53dc33bb972f0feb17bdd031a37a0e81cbcb1e7f192856083d012f2d699acd4a"
+hash = "dbfee4397ccf5c48d6739a1f3a02d30f74ef21fe2e6f9db3c9c62e63bbb8d59a"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/data/ritchiesprojectilelib_chunk_manager.dat"
@@ -572,7 +572,7 @@ hash = "82b31da4c90d33be3f02e4b0612a29eef3073bf9c8aedff44090cc22eca7250d"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/dimensions/ae2/spatial_storage/data/raids.dat"
-hash = "53dc33bb972f0feb17bdd031a37a0e81cbcb1e7f192856083d012f2d699acd4a"
+hash = "dbfee4397ccf5c48d6739a1f3a02d30f74ef21fe2e6f9db3c9c62e63bbb8d59a"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/dimensions/ae2/spatial_storage/data/ritchiesprojectilelib_chunk_manager.dat"
@@ -584,7 +584,7 @@ hash = "82b31da4c90d33be3f02e4b0612a29eef3073bf9c8aedff44090cc22eca7250d"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/dimensions/alekseyshordes/mining/data/raids.dat"
-hash = "53dc33bb972f0feb17bdd031a37a0e81cbcb1e7f192856083d012f2d699acd4a"
+hash = "dbfee4397ccf5c48d6739a1f3a02d30f74ef21fe2e6f9db3c9c62e63bbb8d59a"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/dimensions/alekseyshordes/mining/data/ritchiesprojectilelib_chunk_manager.dat"
@@ -592,27 +592,31 @@ hash = "1b95f82e63b1391461058ff9dd3e44998e61be0bfb40e169a9fd4790070217e1"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/level.dat"
-hash = "1eb2dbcd429a02882fca750bc2322523e3724413358c6dc16e19380a9d79daf3"
+hash = "0cf60ee00d3d18a06ef75be3fbef13598a130d6bbfe6b215e1946b5861e8d954"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/region/r.-1.-1.mca"
-hash = "4763ac67dc32c18921adc0fb0167a2be157e31eb585c52da3e2cd35d6128f866"
+hash = "42c9bb1ccf5d78d0bffa21382c2ed9eedbddcb3f1bf002324c425f76fe731ee8"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/region/r.-1.0.mca"
-hash = "50b9004a4cb147c925fba22b1d4f9c9d2e8cd48a90e25effa11f3be0ce0f13c9"
+hash = "506ee1f78faa1e7c8dfb9eab4411fa46f202a142dea81b7cbd25a0625c359d88"
 
 [[files]]
-file = "out/testworld-gwcity/GravewardenCity/region/r.-4.-3.mca"
-hash = "30ebad548cf5dfc9a8693ef8d5eb1048d547a0657f8bda3549abce3aeb8d134f"
+file = "out/testworld-gwcity/GravewardenCity/region/r.-5.-4.mca"
+hash = "30872b02a32dae039b623708ebc43fda791d152affd6e5d00f59986f29350982"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/region/r.0.-1.mca"
-hash = "29ce0121128c6a41e6e72e8b6629144e84658667ec3d59fc734efda6c32acfa6"
+hash = "6e4029ffa1d5fea3cfe4dc3660c4876a2f8507c9f7df841ed2d5cae81467e634"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/region/r.0.0.mca"
-hash = "a5d0c73def0df243da7188fe381241460774d3e54e4941c0713360f4968f6176"
+hash = "8d4fda9f93f8c8f32195f688262d96ed4533410d6d5534f8024a25d0e01fc9da"
+
+[[files]]
+file = "out/testworld-gwcity/GravewardenCity/region/r.0.1.mca"
+hash = "7be716df6eb0e3f7471c593eb22fec6a5f243edef3a58fbf43dab63361a3d2c1"
 
 [[files]]
 file = "out/testworld-gwcity/GravewardenCity/serverconfig/readme.txt"
@@ -625,7 +629,7 @@ preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/DIM-1/data/raids.dat"
-hash = "53dc33bb972f0feb17bdd031a37a0e81cbcb1e7f192856083d012f2d699acd4a"
+hash = "dbfee4397ccf5c48d6739a1f3a02d30f74ef21fe2e6f9db3c9c62e63bbb8d59a"
 preserve = true
 
 [[files]]
@@ -640,7 +644,7 @@ preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/DIM1/data/raids_end.dat"
-hash = "53dc33bb972f0feb17bdd031a37a0e81cbcb1e7f192856083d012f2d699acd4a"
+hash = "dbfee4397ccf5c48d6739a1f3a02d30f74ef21fe2e6f9db3c9c62e63bbb8d59a"
 preserve = true
 
 [[files]]
@@ -650,17 +654,17 @@ preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/data/command_storage_test_world.dat"
-hash = "ecc452ba62aaf8d4644a5985210504e1d92f2f78b4b92bed0df91e4b66e89ce5"
+hash = "861f56a864da495d1d405ec1aae30eaf30227c6ffa197372fc781d84d0119fe8"
 preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/data/neoforge_data_attachments.dat"
-hash = "0eff331f2490a9fd22faeff87321aa4ffe8bec1ce0e26a3113112051b6bfc208"
+hash = "b3946b54adff813d50a14c3fb46e5bdd730a18122686c5fdc256c7a57a332203"
 preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/data/raids.dat"
-hash = "53dc33bb972f0feb17bdd031a37a0e81cbcb1e7f192856083d012f2d699acd4a"
+hash = "dbfee4397ccf5c48d6739a1f3a02d30f74ef21fe2e6f9db3c9c62e63bbb8d59a"
 preserve = true
 
 [[files]]
@@ -735,7 +739,7 @@ preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/dimensions/ae2/spatial_storage/data/raids.dat"
-hash = "53dc33bb972f0feb17bdd031a37a0e81cbcb1e7f192856083d012f2d699acd4a"
+hash = "dbfee4397ccf5c48d6739a1f3a02d30f74ef21fe2e6f9db3c9c62e63bbb8d59a"
 preserve = true
 
 [[files]]
@@ -750,7 +754,7 @@ preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/dimensions/alekseyshordes/mining/data/raids.dat"
-hash = "53dc33bb972f0feb17bdd031a37a0e81cbcb1e7f192856083d012f2d699acd4a"
+hash = "dbfee4397ccf5c48d6739a1f3a02d30f74ef21fe2e6f9db3c9c62e63bbb8d59a"
 preserve = true
 
 [[files]]
@@ -760,32 +764,37 @@ preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/level.dat"
-hash = "1eb2dbcd429a02882fca750bc2322523e3724413358c6dc16e19380a9d79daf3"
+hash = "0cf60ee00d3d18a06ef75be3fbef13598a130d6bbfe6b215e1946b5861e8d954"
 preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/region/r.-1.-1.mca"
-hash = "4763ac67dc32c18921adc0fb0167a2be157e31eb585c52da3e2cd35d6128f866"
+hash = "42c9bb1ccf5d78d0bffa21382c2ed9eedbddcb3f1bf002324c425f76fe731ee8"
 preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/region/r.-1.0.mca"
-hash = "50b9004a4cb147c925fba22b1d4f9c9d2e8cd48a90e25effa11f3be0ce0f13c9"
+hash = "506ee1f78faa1e7c8dfb9eab4411fa46f202a142dea81b7cbd25a0625c359d88"
 preserve = true
 
 [[files]]
-file = "saves/GravewardenCity/region/r.-4.-3.mca"
-hash = "30ebad548cf5dfc9a8693ef8d5eb1048d547a0657f8bda3549abce3aeb8d134f"
+file = "saves/GravewardenCity/region/r.-5.-4.mca"
+hash = "30872b02a32dae039b623708ebc43fda791d152affd6e5d00f59986f29350982"
 preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/region/r.0.-1.mca"
-hash = "29ce0121128c6a41e6e72e8b6629144e84658667ec3d59fc734efda6c32acfa6"
+hash = "6e4029ffa1d5fea3cfe4dc3660c4876a2f8507c9f7df841ed2d5cae81467e634"
 preserve = true
 
 [[files]]
 file = "saves/GravewardenCity/region/r.0.0.mca"
-hash = "a5d0c73def0df243da7188fe381241460774d3e54e4941c0713360f4968f6176"
+hash = "8d4fda9f93f8c8f32195f688262d96ed4533410d6d5534f8024a25d0e01fc9da"
+preserve = true
+
+[[files]]
+file = "saves/GravewardenCity/region/r.0.1.mca"
+hash = "7be716df6eb0e3f7471c593eb22fec6a5f243edef3a58fbf43dab63361a3d2c1"
 preserve = true
 
 [[files]]
