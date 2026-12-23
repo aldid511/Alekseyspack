@@ -1,5 +1,4 @@
-# Step 1 of 2: load the city chunks (forceload is asynchronous). Then wait about a minute and run test_world:build.
+# Rules only. The city around the den tower is part of the world generation and appears when you get near it.
 # Generator: scripts/test-worlds/gen.sh gwcity.
 function test_world:rules
-execute in lostcities:lostcity run forceload add -64 -64 64 64
-say gw-setup-loading
+say gw-setup-done

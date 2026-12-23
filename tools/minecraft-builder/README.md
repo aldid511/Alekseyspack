@@ -48,6 +48,7 @@ Build facing south (+z); y = 0 is the ground layer.
     .venv\Scripts\python packs\horde\builds\town.py colonial --cond burnt --seed 3
 
 - `landmarks.py` (26 sites) and `town.py` (30 buildings) run the designs in `designs\`, copied from the repo on 2026-12-23. Run without a name to list them.
+- `designs\city\` holds the city buildings (`towers.py` makes most of them from a few adjustable styles). The repo's `tools/structures/gen_city.py` turns them into the mod's templates and city layout.
 - Extra passes: `collapsed`, `sleepers` (how many; `guards.py` decides where), `stock_house`, `stock_shop`, `stock_clinic`, `stock_police`, `stock_military`, `stock_camp`, `stock_garage`.
 - `guards.py`: every loot container gets a sleeping zombie beside it (two for weapons). It runs in `finish()` for every build, moves the design's own sleepers over first and adds more only where none is left. How close they stand per kind of loot is `RINGS`.
 - `loot.py`: the new loot containers are written as plain supply crates until `RELEASED = True`. Set it once the mod version with them is in the pack.
@@ -58,3 +59,27 @@ Build facing south (+z); y = 0 is the ground layer.
 ## Asking Claude for changes
 
 Name the pack and the file, for example "in packs\horde, add a fire station builder". That keeps the request small.
+
+### Designing with a free AI chat (Gemini or any other)
+
+    .venv\Scripts\python packs\horde\builds\new_design.py
+    .venv\Scripts\python packs\horde\builds\new_design.py packs\horde\my-designs\my_shop.py
+
+1. The first command writes `packs\horde\output\new\prompt.txt`. Paste all of it into a new chat. It answers "Ready. What should I build?", then you describe your buildings one after another.
+2. Save the code it answers with as `my_shop.py` in `packs\horde\my-designs` (each pack has its own folder; updates never touch it) and run the second command. It ends with PASSED and leaves a preview and `.nbt` files in the same folder.
+3. If it fails, paste the last lines back into the chat. If it cannot fix them in two tries, ask Claude.
+
+Designs may only use the kit: the check refuses files that import anything else or touch files. Zombies are added later, when the building goes into the mod.
+
+### Designing new structures
+
+1. Try a variation of an existing design first (seed, condition, size, style). It costs almost nothing.
+2. Fill in `designs\BRIEF.md` with several buildings at once and give it to one agent with `designs\KIT.md` and `designs\example.py`, nothing else.
+3. Opus at medium effort for landmarks and showpieces, Sonnet at high effort for ordinary buildings (Aleksey's choice, 2026-12-23).
+4. `designs\check.py` tests the whole batch and draws one sheet. `finish()` in `ruin.py` adds damage, loot and plants.
+5. Keep the look of the current downtown, and write the measured tokens here.
+
+| Date | Batch | Model | Tokens per design |
+|---|---|---|---|
+| 2026-12-23 | 1 bank, reading the whole kit | Sonnet high | 126,000 |
+| 2026-12-23 | 1 bank, reading the whole kit | Opus medium | 124,000 |

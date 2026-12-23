@@ -47,8 +47,7 @@ cf ftb-ultimine-forge
 mr farmers-delight
 cf agricraft-rereloaded
 cf triage-health-system
-# World: towns and den cities
-cf the-lost-cities
+# World: towns and cities are our own (alekseyshordes)
 # Test-world tools
 mr worldedit
 mr chunky

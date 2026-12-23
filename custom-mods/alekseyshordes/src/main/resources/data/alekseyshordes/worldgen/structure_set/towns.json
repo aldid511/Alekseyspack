@@ -22,7 +22,7 @@
     "avoid": [
       {
         "other_set": "alekseyshordes:dens",
-        "chunk_count": 13
+        "chunk_count": 29
       }
     ]
   }

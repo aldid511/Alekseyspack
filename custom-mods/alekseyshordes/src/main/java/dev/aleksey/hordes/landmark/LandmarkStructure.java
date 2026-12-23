@@ -68,7 +68,7 @@ public class LandmarkStructure extends Structure {
     }
 
     /** /place accepts every biome, even the void: then the player chose the spot and the ground does not matter. */
-    private static boolean forced(GenerationContext ctx) {
+    static boolean forced(GenerationContext ctx) {
         return ctx.validBiome().test(ctx.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.THE_VOID));
     }
 
@@ -87,7 +87,7 @@ public class LandmarkStructure extends Structure {
         return true;
     }
 
-    private static int height(GenerationContext ctx, int x, int z, Heightmap.Types type) {
+    static int height(GenerationContext ctx, int x, int z, Heightmap.Types type) {
         return ctx.chunkGenerator().getFirstFreeHeight(x, z, type, ctx.heightAccessor(), ctx.randomState());
     }
 

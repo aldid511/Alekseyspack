@@ -6,12 +6,13 @@ import net.minecraft.commands.Commands;
 
 /**
  * /hordevillage [town | suburb | trailers | roadside]: builds ruins around you, on the ground, whatever the land is
- * like. Op level 2. The buildings come from tools/structures/town.
+ * like. /hordecity: the middle of a city, 3 x 3 blocks, without the den tower. Op level 2. The buildings come from tools/structures/town.
  */
 public final class VillageCommand {
     private VillageCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        d.register(Commands.literal("hordecity").requires(s -> s.hasPermission(2)).executes(c -> place(c.getSource(), "city")));
         d.register(Commands.literal("hordevillage").requires(s -> s.hasPermission(2))
                 .executes(c -> place(c.getSource(), "town_main"))
                 .then(Commands.literal("town").executes(c -> place(c.getSource(), "town_main")))

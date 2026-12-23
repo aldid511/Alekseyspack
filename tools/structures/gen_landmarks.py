@@ -13,8 +13,8 @@ OPEN = ['plains', 'sunflower_plains', 'snowy_plains', 'savanna', 'savanna_platea
         'taiga', 'snowy_taiga', 'meadow', 'cherry_grove']
 ANY = OPEN + ['jungle', 'sparse_jungle', 'bamboo_jungle', 'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'windswept_forest', 'grove']
 # spacing and separation in chunks; none closer to 0, 0 than min_distance blocks
-SETS = {'small': dict(name='landmarks', spacing=20, separation=9, salt=51820417, min_distance=300, avoid=[('landmarks_large', 9), ('dens', 9), ('towns', 11), ('homesteads', 5)]),
-        'large': dict(name='landmarks_large', spacing=44, separation=22, salt=90311762, min_distance=700, avoid=[('dens', 11), ('towns', 11), ('homesteads', 5)])}
+SETS = {'small': dict(name='landmarks', spacing=20, separation=9, salt=51820417, min_distance=300, avoid=[('landmarks_large', 9), ('dens', 24), ('towns', 11), ('homesteads', 5)]),
+        'large': dict(name='landmarks_large', spacing=44, separation=22, salt=90311762, min_distance=700, avoid=[('dens', 24), ('towns', 11), ('homesteads', 5)])}
 
 
 def dump(path, obj):

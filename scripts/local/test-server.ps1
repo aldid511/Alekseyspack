@@ -112,12 +112,6 @@ if ($World) {
   if (Test-Path $wdir) { Remove-Item $wdir -Recurse -Force }
   New-Item -ItemType Directory -Force $wdir | Out-Null
   if (Test-Path $dp) { Copy-Item $dp (Join-Path $wdir 'datapacks') -Recurse }
-  if ($NewWorld -eq 'GravewardenCity') {
-    $lc = Join-Path $Srv 'config\lostcities\common.toml'
-    if (Test-Path $lc) {
-      (Get-Content $lc -Raw) -replace 'lostcities:lostcity=[A-Za-z0-9_]*', 'lostcities:lostcity=gwcity' | Set-Content $lc -Encoding ascii
-    }
-  }
 }
 
 Write-Host "ready: $Srv ($($wanted.Count) server mods, NeoForge $neo)"
