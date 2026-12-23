@@ -137,5 +137,9 @@
   "item.alekseyshordes.military_h5_boots": "H5 Riot Boots",
   "block.alekseyshordes.field_hospital": "Field Hospital",
   "item.alekseyshordes.crate_shell": "Crate Shell",
-  "item.alekseyshordes.medicine_crate": "Medicine Crate"
+  "item.alekseyshordes.medicine_crate": "Medicine Crate",
+  "block.alekseyshordes.turret_wreck": "Wrecked Turret",
+  "message.alekseyshordes.wreck_cost": "Repairing this turret takes %s iron ingots",
+  "message.alekseyshordes.wreck_blocked": "Clear the space above the wreck first",
+  "structure.alekseyshordes.den_skyscraper": "Infested Tower"
 }

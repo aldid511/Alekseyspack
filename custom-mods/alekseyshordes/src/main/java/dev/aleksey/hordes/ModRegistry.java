@@ -87,6 +87,14 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("defense", () -> BlockEntityType.Builder.of(DefenseBlockEntity::new,
                     DEFENSE_BLOCKS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
 
+    /** What a turret becomes when the horde breaks it (no item: it only turns back into its turret). */
+    public static final DeferredBlock<dev.aleksey.hordes.defense.TurretWreck> TURRET_WRECK = BLOCKS.register("turret_wreck",
+            () -> new dev.aleksey.hordes.defense.TurretWreck(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(-1.0F, 3_600_000.0F).sound(SoundType.METAL).noCollission().noOcclusion().noLootTable()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.aleksey.hordes.defense.TurretWreck.Wreck>> TURRET_WRECK_BE =
+            BLOCK_ENTITIES.register("turret_wreck", () -> BlockEntityType.Builder.of(
+                    dev.aleksey.hordes.defense.TurretWreck.Wreck::new, TURRET_WRECK.get()).build(null));
+
     public static final DeferredBlock<dev.aleksey.hordes.loot.SupplyCrateBlock> SUPPLY_CRATE =
             BLOCKS.register("supply_crate", () -> new dev.aleksey.hordes.loot.SupplyCrateBlock(
                     dev.aleksey.hordes.loot.SupplyCrateBlock.props()));

@@ -64,7 +64,8 @@ public final class BlockDamage extends SavedData {
             data.damage.remove(key);
             data.setDirty();
             level.destroyBlockProgress(breakerId(pos), pos, -1);
-            level.destroyBlock(pos, false);
+            // Turrets are switched off and can be repaired; everything else is gone.
+            if (!dev.aleksey.hordes.defense.TurretWreck.disable(level, pos, state)) level.destroyBlock(pos, false);
             return true;
         }
         data.damage.put(key, new Entry(state.getBlock(), done));

@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * /horde status | week &lt;n&gt; | warn | night start | night end | clear | enable | disable. Op level 2, for tests.
+ * /horde status | week &lt;n&gt; | warn | night start | night end | clear | raid | enable | disable. Op level 2, for tests.
  * /horde week n sets the week of the NEXT night (next evening). /horde night start begins the night right now.
  */
 public final class HordeCommand {
@@ -72,6 +72,17 @@ public final class HordeCommand {
                     c.getSource().sendSuccess(() -> Component.literal("Revived " + p.getName().getString() + "."), true);
                     return 1;
                 })))
+                .then(Commands.literal("raid").executes(c -> {
+                    net.minecraft.server.level.ServerPlayer p = c.getSource().getPlayerOrException();
+                    ServerLevel l = c.getSource().getServer().overworld();
+                    var home = HordeDirector.homes(l).get(p.getUUID());
+                    if (home == null) { c.getSource().sendFailure(Component.literal("Place your Home Block first.")); return 0; }
+                    var den = dev.aleksey.hordes.den.DenSites.nearestUncleared(l, home);
+                    if (den == null) { c.getSource().sendFailure(Component.literal("No uncleared den near your base.")); return 0; }
+                    int n = dev.aleksey.hordes.den.DenRaids.send(l, HordeState.get(l.getServer()), p.getUUID(), home, den, 0.5, p);
+                    if (n == 0) c.getSource().sendFailure(Component.literal("No room for a raid on that side of your base."));
+                    return n;
+                }))
                 .then(Commands.literal("enable").executes(c -> setEnabled(c.getSource(), true)))
                 .then(Commands.literal("disable").executes(c -> setEnabled(c.getSource(), false))));
     }
