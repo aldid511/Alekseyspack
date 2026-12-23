@@ -457,10 +457,6 @@ public final class HordeDirector {
         mob.addTag(TEAM_PREFIX + team);
         if (squad != null) mob.addTag(squad);
         mob.getPersistentData().putInt(WEEK_KEY, st.week);
-        if (mob.kind() != dev.aleksey.hordes.mob.BlightedKind.BRUTE && mob.kind() != dev.aleksey.hordes.mob.BlightedKind.JUGGERNAUT) {
-            add(mob.getAttribute(Attributes.MAX_HEALTH), "horde_hp", NightPlan.HORDE_HEALTH - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-            mob.setHealth(mob.getMaxHealth());
-        }
         applyDrift(mob, st.week);
         HordeUnits.applyRank(mob, unit);
         if (unit.mount() == HordeUnits.Mount.NONE) level.addFreshEntity(mob);

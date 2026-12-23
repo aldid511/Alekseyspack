@@ -248,7 +248,6 @@ def horde(rc):
     live, queued = state()
     check('raising the cap works during a night', 230 <= live <= 250, f'{live} alive, {queued} queued')
     rc('tick query')
-    check('horde walkers have 36 health', '36' in rc('attribute @e[type=alekseyshordes:blighted_walker,tag=horde_night,limit=1] minecraft:generic.max_health get'))
     rc('horde night end')
     rc('horde clear')
     # FORTS="h2:3" (tier:week) measures how much of a night the turrets of that fort kill alone in two minutes.
