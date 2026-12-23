@@ -119,7 +119,7 @@ MekaSuit pieces (item tag `alekseyshordes:power_armor`) count as `military_h5`.
 
 **Settings (live, `config/tacz_turrets-server.toml`):** every turret shoots 40 blocks (60 with a sniper gun) and does 24% of its gun's damage. Fire rate is relative to the gun; 0.1 is the lowest the mod allows. Before, range was 48 to 96 blocks and damage 100%, and turrets alone killed the H2, H3, H5 and endless hordes within 40 seconds.
 
-One horde night per tier on the section 10 forts, flat open world, **no player**, with the old hordes of 15 to 140 mobs (H0 to H3 on 0.7.54; H4, H5 and E with the sheetmetal walls):
+One horde night per tier on the section 11 forts, flat open world, **no player**, with the old hordes of 15 to 140 mobs (H0 to H3 on 0.7.54; H4, H5 and E with the sheetmetal walls):
 
 | | H0 | H1 | H2 | H3 | H4 | H5 | E (week 8) |
 |---|---|---|---|---|---|---|---|
@@ -127,7 +127,15 @@ One horde night per tier on the section 10 forts, flat open world, **no player**
 | Horde killed after 5 minutes | 73% | 60% | 83% | 83% | 90% | 96% | 91% |
 | Home Block after 5 minutes (of 2,000) | 952 | 183 | 1,686 | 2,000 | 2,000 | 2,000 | 2,000 |
 
-- Those runs used the turret settings before the big hordes: 12% damage, and x0.3, x0.24, x0.14 and x0.13 fire rate for H3, H4, H5 and E.
+Turrets alone against the big hordes (current settings, live cap 100, first 2 minutes, GitHub test server, single runs):
+
+| | H0 | H1 | H2 (week 3) | H3 | H4 | H5 |
+|---|---|---|---|---|---|---|
+| Killed | 23 of 40 | 25 of 80 | 82 of 150 | 110 of 400 | 92 of 650 | 121 of 1,000 |
+| Old settings and horde, same 2 minutes | 8 of 15 | 10 of 35 | 26 of 55 | 44 of 80 | 58 of 110 | 84 of 140 |
+| Whole horde at that rate, turrets alone | 3 min | 6 min | 4 min | 7 min | 14 min | 17 min |
+
+- The first table used the turret settings before the big hordes: 12% damage, and x0.3, x0.24, x0.14 and x0.13 fire rate for H3, H4, H5 and E.
 - These are single runs, so expect them to vary. Nights with a player in the fort are not measured yet.
 - Modern, Industrial, Basic and Tactical were not tested. They copy the tested turret of their tier.
 - **Player against turrets (calculated, not measured):** a player who fires half the time and hits half the time out-damaged a fort's turrets about 6 times at H0 and H1, 4 times at H2 and 2 times at H3. With 24% turret damage it is about 3, 2 and 1.5 times, and about even at H4 and H5. Turrets gain most at H0 to H2 because the gap is there.
@@ -184,9 +192,40 @@ Recipes come from `scripts/gen-med-recipes.py`.
 4. **The iron prices are estimates.** Check the weekly budget in section 3 after a real playthrough.
 5. **Mekanism laser turrets** are decoration (section 6).
 6. **The big hordes (40 to 1,000) are not balanced yet.** Turrets, walls, armor and prices were tuned for 15 to 140. Ammo for one night from H3 on, player and turrets together, now costs an estimated 550 to 1,000 iron even on a Create line, against a guns and ammo budget of 300 (H3), 600 (H4) and 1,250 (H5). Decide after playing: cheaper ammo, a bigger budget, or fewer mobs.
-7. **The live cap (100 per base) is provisional** until it is tested in game.
+7. **Horde mobs still drop iron and `military_h1` armor.** Each slot has a 25% chance of either, so a big night pays out a lot of armor. World zombies no longer do this.
+8. **The live cap (100 per base) is provisional** until it is tested in game.
 
-## 10. See a tier in the game
+## 10. Life between horde nights
+
+The world follows the same tiers as the horde, one step behind the player's gear: each day should be survivable with what the row says, and going out should cost something. All numbers are **live** in `mob/WorldPlan.java`; the pace is **assumed** until it is played.
+
+| Week | Tier | What a player has (assumed) | Walkers around you, day / night | Herd | Walker HP, damage | Not plain walkers |
+|---|---|---|---|---|---|---|
+| 1, days 1 to 3 | H0 | wood, then stone or iron melee, leather, torches, bread | 3 / 8, rising to 4 / 11 | none | 20, 3 | none |
+| 1, days 4 to 7 | H0 | first pistol or `db_short`, about 50 rounds, bandages, first cure | up to 5 / 14 | 4 every 15 min | 20, 3 | none |
+| 2 | H1 | `m9a4` or `m870`, `military_h1`, splints, salve | 5 / 14 to 7 / 20 | 6 every 10 min | 25, 3.5 | 8%: runner, armored |
+| 3 | H2 | `ump45` or `uzi`, `military_h2`, gauze | 7 / 20 to 9 / 25 | 7 every 8 min | 30, 3.9 | 12%: also spitter |
+| 4 | H2 | same, plus stock | 9 / 25 to 11 / 30 | 8 every 7 min | 30, 3.9 | 12% |
+| 5 | H3 | rifle, `military_h3`, medkit | 11 / 30 to 13 / 35 | 10 every 6 min | 35, 4.4 | 16%: also screamer, brute |
+| 6 | H4 | machine gun, `military_h4` | 13 / 35 to 15 / 40 | 12 every 5 min | 40, 4.8 | 20%: also steed |
+| 7 | H5 | `military_h5` | 15 / 40 to 16 / 40 | 14 every 5 min | 45, 5.3 | 25%: also captain |
+| 8+ | H5 | | 16 / 40 | 14 every 5 min | +10% and +4% per week | 25% |
+
+- HP and damage are for the common walker; the cold-biome one has 20% more HP, the swamp one 10%.
+- **Where:** natural ground (block tag `walker_ground`) with block light under 5, 32 to 72 blocks from every player. Never on a roof or a floor somebody built.
+- **Quiet after a fight:** each day and each night brings a player at most three times the cap in single walkers, so clearing an area pays off and turrets don't drain on an endless trickle.
+- **The mix of the week:** right after a horde night 1% are the new tier, on the third day half, from the fifth day 99%, and on the last two days all of them.
+- **Noise:** zombies within 64 blocks walk to a gunshot (96 for an explosion). About 90 shots in a row draw a herd, at most once in 6 minutes. This is the price of using guns outside.
+- **Horde night:** nothing spawns here while one runs.
+- **Infection:** 2% per hit, from day 4 on, 10 minutes to live. Herbal antibiotics (3 garlic, yarrow and a glass bottle, or 2 garlic and honey) work in the first five.
+- **What they carry:** 12% of walkers a player kills drop one thing: 2 to 6 rounds of 9mm (40%), string, iron nuggets, a bandage, food, a cigarette or garlic seeds. That is about 0.2 rounds a kill, a find and not an ammo supply.
+- **Armor on them:** none in week 1, then 3% per slot and tier for iron and, from H2, military armor of the tier before. It drops at the vanilla rate, so it can't replace crafting.
+- **Armor and guns against them** use the walker's own tier, like on a horde night.
+- Horde walkers have 24 HP at every tier and come in hundreds; world walkers get tougher because there are few of them.
+
+Try it with `/horde week <n>` and `/horde walkers` (today's numbers), `/horde walkers herd <size>` and `/horde walkers noise`. Everything scales with `countMultiplier` in `config/alekseyshordes-world-walkers.toml`.
+
+## 11. See a tier in the game
 
 `/function test_world:fort2_here_h0` to `_h5`, and `fort2_here_endless`, build a fort stocked to this table.
 The keep's ground floor has two loadout lockers, one gun pair each, holding what one player carries for that tier's night: sections 2, 4 and 8. Main ammo stops at 14 stacks; the armory has the rest. `LOADOUTS`, `NIGHT_ROUNDS` and `CARRY` in the script must match those sections.

@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * /horde status | week <n> | cap [n] | warn | night start | night end | clear | raid | squad <week> | hitblock | fixturret | testplayer | enable | disable. Op level 2, for tests.
+ * /horde status | week <n> | cap [n] | warn | night start | night end | clear | raid | squad <week> | walkers [herd <size> | noise] | hitblock | fixturret | testplayer | enable | disable. Op level 2, for tests.
  * /horde cap n sets how many horde mobs may be alive at once (per base) and saves it to the config.
  * /horde week n sets the week of the NEXT night (next evening). /horde night start begins the night right now.
  */
@@ -93,6 +93,25 @@ public final class HordeCommand {
                     c.getSource().sendSuccess(() -> Component.literal("Spawned " + n + " mobs of that week."), true);
                     return n;
                 })))
+                .then(Commands.literal("walkers").executes(c -> {
+                            var t = dev.aleksey.hordes.mob.WorldSpawner.today(c.getSource().getServer().overworld());
+                            c.getSource().sendSuccess(() -> Component.literal("Zombies above ground: week " + t.week() + ", "
+                                    + Math.round(100 * t.progress()) + "% of the way to the horde night, " + (t.night() ? "night" : "day") + ". Up to " + t.cap()
+                                    + " around each player; " + (t.herdMinutes() == 0 ? "no herds yet." : "a herd of " + t.herdSize() + " about every " + t.herdMinutes() + " minutes.")), false);
+                            return t.cap();
+                        })
+                        .then(Commands.literal("herd").then(Commands.argument("size", IntegerArgumentType.integer(1, 60)).executes(c -> {
+                            int n = dev.aleksey.hordes.mob.WorldSpawner.herd(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()),
+                                    IntegerArgumentType.getInteger(c, "size"), null);
+                            c.getSource().sendSuccess(() -> Component.literal("Spawned a herd of " + n + "."), true);
+                            return n;
+                        })))
+                        .then(Commands.literal("noise").executes(c -> {
+                            int n = dev.aleksey.hordes.mob.Lure.noise(c.getSource().getLevel(), c.getSource().getPosition(),
+                                    dev.aleksey.hordes.WorldConfig.GUN_NOISE.get());
+                            c.getSource().sendSuccess(() -> Component.literal(n + " zombies heard that."), true);
+                            return n;
+                        })))
                 .then(Commands.literal("testplayer")
                         .then(Commands.literal("off").executes(c -> {
                             dev.aleksey.hordes.swarm.Swarm.testPlayer = null;

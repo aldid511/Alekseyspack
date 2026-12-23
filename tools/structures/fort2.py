@@ -276,13 +276,14 @@ class Fort:
 
 
 def doors(f, t, z, facing, inside):
-    """Double door in the wall at z, with a lever on the inside for each leaf."""
+    """Double door in the wall at z, with buttons on both sides for each leaf."""
     for x, hinge in ((-1, 'left' if facing == 'north' else 'right'), (0, 'right' if facing == 'north' else 'left')):
         for y, half in ((0, 'lower'), (1, 'upper')):
             f.put(x, y, z, '%s[facing=%s,half=%s,hinge=%s]' % (t['door'], facing, half, hinge))
     if t['door'] == 'iron_door':
         for x in (-2, 1):
-            f.put(x, 1, z + inside, 'lever[face=wall,facing=%s]' % ('north' if inside < 0 else 'south'))
+            for side in (inside, -inside):
+                f.put(x, 1, z + side, 'stone_button[face=wall,facing=%s]' % ('north' if side < 0 else 'south'))
 
 
 def walls(f, t):
@@ -335,10 +336,10 @@ def walls(f, t):
             f.fill(sx * M, 0, sz * M, sx * M, INNER_H, sz * M, tr)
     f.fill(-1, 0, -M, 0, 1, -M + 1, 'air')
     doors(f, t, -M, 'south', 1)
-    if t.get('thick'):                                      # the levers need air in the second layer
+    if t.get('thick'):                                      # the buttons need air in the second layer
         f.fill(-2, 0, -M + 1, 1, 1, -M + 1, 'air')
         for x in (-2, 1):
-            f.put(x, 1, -M + 1, 'lever[face=wall,facing=south]')
+            f.put(x, 1, -M + 1, 'stone_button[face=wall,facing=south]')
     for x in (-3, 2):
         f.light(t, x, INNER_H + 1 if x % 2 else INNER_H, -M)
     # obstacles outside the wall, open in front of the gate
@@ -507,7 +508,7 @@ def keep(f, t):
                 f.put(a, 5, b, 'iron_bars[%s]' % ('east=true,west=true' if abs(b) == K else 'north=true,south=true'))
     f.put(0, 0, K, '%s[facing=north,half=lower]' % t['door']); f.put(0, 1, K, '%s[facing=north,half=upper]' % t['door'])
     if t['door'] == 'iron_door':
-        f.put(1, 1, K - 1, 'lever[face=wall,facing=north]'); f.put(1, 1, K + 1, 'stone_button[face=wall,facing=south]')
+        f.put(1, 1, K - 1, 'stone_button[face=wall,facing=north]'); f.put(1, 1, K + 1, 'stone_button[face=wall,facing=south]')
     f.fill(-4, 0, -4, -4, 8, -4, 'ladder[facing=east]')     # ladder to the roof
     f.fill(-4, 9, -4, -4, 9, -4, 'spruce_trapdoor[facing=east,half=bottom]')
     for x, z in ((3, -3), (-3, 3), (3, 3)):                 # lamps, both floors

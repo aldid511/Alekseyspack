@@ -73,6 +73,7 @@ public final class Infection {
     public static void onHit(LivingDamageEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.isCreative() || p.isSpectator()) return;
         if (!(event.getSource().getEntity() instanceof BlightedZombie z)) return;
+        if (p.serverLevel().getServer().overworld().getDayTime() / 24000L + 1 < WorldConfig.INFECTION_FROM_DAY.get()) return;
         if (infected(p) || immune(p) || p.getRandom().nextDouble() * 100.0 >= WorldConfig.INFECTION_CHANCE.get()) return;
         p.addEffect(new MobEffectInstance(ModEntities.INFECTION, duration(), 0));
         warn(p, "You feel the infection spreading. Take herbal antibiotics soon, or antibiotics or a golden apple later.");

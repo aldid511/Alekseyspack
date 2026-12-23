@@ -236,8 +236,10 @@ setblock ~-1 ~ ~24 iron_door[facing=north,half=lower,hinge=left]
 setblock ~-1 ~1 ~24 iron_door[facing=north,half=upper,hinge=left]
 setblock ~ ~ ~24 iron_door[facing=north,half=lower,hinge=right]
 setblock ~ ~1 ~24 iron_door[facing=north,half=upper,hinge=right]
-setblock ~-2 ~1 ~23 lever[face=wall,facing=north]
-setblock ~1 ~1 ~23 lever[face=wall,facing=north]
+setblock ~-2 ~1 ~23 stone_button[face=wall,facing=north]
+setblock ~-2 ~1 ~25 stone_button[face=wall,facing=south]
+setblock ~1 ~1 ~23 stone_button[face=wall,facing=north]
+setblock ~1 ~1 ~25 stone_button[face=wall,facing=south]
 setblock ~-3 ~6 ~25 lantern
 setblock ~3 ~6 ~25 lantern
 fill ~-13 ~ ~-13 ~13 ~5 ~-13 stone_bricks
@@ -309,8 +311,10 @@ setblock ~-1 ~ ~-13 iron_door[facing=south,half=lower,hinge=right]
 setblock ~-1 ~1 ~-13 iron_door[facing=south,half=upper,hinge=right]
 setblock ~ ~ ~-13 iron_door[facing=south,half=lower,hinge=left]
 setblock ~ ~1 ~-13 iron_door[facing=south,half=upper,hinge=left]
-setblock ~-2 ~1 ~-12 lever[face=wall,facing=south]
-setblock ~1 ~1 ~-12 lever[face=wall,facing=south]
+setblock ~-2 ~1 ~-12 stone_button[face=wall,facing=south]
+setblock ~-2 ~1 ~-14 stone_button[face=wall,facing=north]
+setblock ~1 ~1 ~-12 stone_button[face=wall,facing=south]
+setblock ~1 ~1 ~-14 stone_button[face=wall,facing=north]
 setblock ~-3 ~7 ~-13 lantern
 setblock ~2 ~6 ~-13 lantern
 setblock ~-27 ~ ~27 oak_fence
@@ -633,7 +637,7 @@ setblock ~-5 ~9 ~3 stone_bricks
 setblock ~-5 ~5 ~3 iron_bars[north=true,south=true]
 setblock ~ ~ ~5 iron_door[facing=north,half=lower]
 setblock ~ ~1 ~5 iron_door[facing=north,half=upper]
-setblock ~1 ~1 ~4 lever[face=wall,facing=north]
+setblock ~1 ~1 ~4 stone_button[face=wall,facing=north]
 setblock ~1 ~1 ~6 stone_button[face=wall,facing=south]
 fill ~-4 ~ ~-4 ~-4 ~8 ~-4 ladder[facing=east]
 fill ~-4 ~9 ~-4 ~-4 ~9 ~-4 spruce_trapdoor[facing=east,half=bottom]
