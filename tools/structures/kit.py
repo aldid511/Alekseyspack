@@ -6,7 +6,7 @@ Templates are placed without neighbour updates, so finish() works out pane, fenc
 import json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'minecraft-builder', 'packs', 'horde'))
-import nbtw, guards
+import nbtw, guards, perches
 from nbtw import Byte, Int, IntList, DoubleList
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -202,6 +202,11 @@ class Kit:
     def crate(self, x, y, z, kind):
         self.set(x, y, z, B('alekseyshordes:supply_crate', kind=kind), {'id': 'alekseyshordes:supply_crate'})
 
+    def place(self, p, name, facing):
+        """A container from the loot system (perches.py)."""
+        for q, i, props in perches.halves(p, name, facing):
+            self.set(*q, B(i, **props), {'id': 'alekseyshordes:supply_crate'} if props.get('part') != 'right' else None)
+
     def sign(self, x, y, z, facing, lines, wood='spruce', color='black', glow=False):
         msg = [json.dumps({'text': t}) for t in (list(lines) + [''] * 4)[:4]]
         side = {'messages': msg, 'color': color, 'has_glowing_text': Byte(glow)}
@@ -238,6 +243,7 @@ class Kit:
     def supported(self, x, y, z):
         return is_full(self.get(x, y - 1, z))
 
+    @perches.damage
     def blast(self, x, y, z, r, keep=lambda x, y, z: False, rough=0.55):
         """Tears a ragged round hole. Returns what was removed."""
         out = []
@@ -247,6 +253,7 @@ class Kit:
                 out.append(v); self.set(a, b, c, AIR)
         return out
 
+    @perches.damage
     def drop_floating(self):
         """Removes leftovers that no longer touch the ground through any neighbour."""
         solid = {p for p, b in self.cells.items() if not is_air(b)}
@@ -448,6 +455,7 @@ class Kit:
             peak = max(y for y in range(-40, top + 1) if not is_air(self.get(x, y, z)))
             for y in range(1, min(top, max(peak + 3, headroom)) + 1):
                 self.cells.setdefault((x, y, z), AIR)
+        perches.apply(self, self.place, lambda p: self.set(*p, AIR), self.name)
         self.guard()
         return self
 
@@ -478,7 +486,7 @@ class Kit:
             for p in nxt:
                 if p not in seen and all(lo[i] <= p[i] <= hi[i] for i in range(3)) and fits(*p): seen.add(p); todo.append(p)
         near = [(a, b, c) for a in range(-2, 3) for b in range(-2, 2) for c in range(-2, 3) if abs(a) + abs(c) <= 2]
-        return [p for p, b in self.cells.items() if bid(b) == 'supply_crate' and not any((p[0] + a, p[1] + b_, p[2] + c) in seen for a, b_, c in near)]
+        return [p for p, b in self.cells.items() if b[0].startswith('alekseyshordes:') and bid(b) in guards.CONTAINERS and dict(b[1]).get('part') != 'right' and not any((p[0] + a, p[1] + b_, p[2] + c) in seen for a, b_, c in near)]
 
     def bounds(self):
         return tuple(min(p[i] for p in self.cells) for i in range(3)), tuple(max(p[i] for p in self.cells) for i in range(3))

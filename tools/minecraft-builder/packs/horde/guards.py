@@ -55,8 +55,9 @@ def post(cells, stand, sleepers, seed=1):
     rng = random.Random(f'guards {seed} {len(cells)}')
     at, busy, moved, added = list(sleepers), set(), {}, []
     boxes = loot(cells)
+    on_box = lambda c: cells.get((c[0], c[1] - 1, c[2]), ('',))[0].split(':')[-1] in CONTAINERS      # nobody sleeps on top of one
     for p in sorted(boxes, key=lambda p: (-boxes[p], p)):
-        room = around(p, stand)
+        room = {c: d for c, d in around(p, stand).items() if not on_box(c)}
         here = sorted((room[c], i) for i, c in enumerate(at) if c in room)
         for near, far in RINGS[boxes[p]]:
             own = next((i for d, i in here if d <= far), None)      # one guard may watch several containers

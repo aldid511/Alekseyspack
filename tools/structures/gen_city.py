@@ -93,7 +93,7 @@ def main():
     P['road'] = [(f'road_{s}', 1, streets.road(53, seed=s, main=s % 2 == 0, props=0, crack=.72)) for s in (1, 2, 3, 4)]
     P['crossing'] = [(f'crossing_{s}', 1, streets.crossing(('',) * 4, s, False)) for s in (5, 6)]
     all_ = {n: g for es in P.values() for n, _, g in es}
-    count = lambda n: sum(nm(b) == 'supply_crate' for b in all_[n].cells.values())
+    count = lambda n: len(guards.loot(all_[n].cells))
     for p, es in P.items(): print(p, len(es), 'templates;', 'crates', [count(n) for n, _, _ in es], 'sleepers', [len(g.ents) for _, _, g in es])
     bad = bad_blocks(all_)
     if bad: sys.exit(f'unknown blocks or states: {bad}')

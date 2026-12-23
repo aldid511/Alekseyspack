@@ -4,7 +4,7 @@ from grid import FONT, Grid, AIR, B, DIRS, bid, is_full, passable, prop   # noqa
 from weathering import Ruin
 from nbtw import Byte, Float
 import math
-import guards
+import guards, perches
 
 
 def asleep(kind, yaw, tier='ruin'):
@@ -35,6 +35,10 @@ class Kit(Grid, Ruin):
                 self.sleeper(*p, self.rng.choice(pool))
                 n -= 1
 
+    def place(self, p, name, facing):
+        for q, i, props in perches.halves(p, name, facing):
+            self.set(*q, B(i, **props), {'id': 'alekseyshordes:supply_crate'} if props.get('part') != 'right' else None)
+
     def guard(self):
         """Every container gets a sleeper beside it (guards.py). Runs in finish()."""
         cell = lambda e: (math.floor(e[0]), math.floor(e[1]), math.floor(e[2]))
@@ -53,5 +57,6 @@ class Kit(Grid, Ruin):
 
     def finish(self, headroom=6):
         super().finish(headroom)
+        perches.apply(self, self.place, lambda p: self.set(*p, AIR), self.name)
         self.guard()
         return self

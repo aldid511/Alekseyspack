@@ -37,6 +37,8 @@ An outdoor lot (garden, playground, car park) may pass an empty list; `finish` t
 
 **`finish`** adds the damage for `cond` (`looted overgrown burnt collapsed`), one supply crate per loot kind (`weapons medical food utility`), vines, plants, litter and skeletons. Do not write any of that yourself. Sleeping zombies are added later by the repo's generator, so never add them.
 
+**Loot rules (done by the script):** a high spot only a ladder reaches usually gets a gun or ammo container (not in houses or collapsed buildings), and a container in a room whose roof and walls were blown away is downgraded.
+
 **What makes it look good:** at least two wall materials, piers or cornices one block proud of the wall, a clear roof shape, a sign that says what it is. Not a plain box.
 
 **Usual mistakes:** furniture blocking a doorway, stairs without `protect`, a room missing from `rooms`, signs or lamps left hanging in the air, a `facing` on a block that has none (slabs and full blocks such as `smooth_stone`; `sill=` and `head=` take any block name and are shaped for you), a long answer cut off in the middle of a line.

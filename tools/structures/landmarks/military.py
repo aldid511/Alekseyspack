@@ -66,7 +66,7 @@ def checkpoint():
         g.paste(car(c, w, 20 + i, k), x, 0, z, m)
     # army side (west): trucks, tents, tower
     g.paste(humvee(3), -8, 0, 3, 3); g.paste(army_truck(4, wreck=.3), -19, 0, -2, 1)
-    guard_tower(g, -6, -11, 8, 'west'); guard_tower(g, 14, 12, 6, 'north', roof=False)
+    guard_tower(g, -6, -11, 8, 'west'); g.place((-5, 9, -11), 'rifle_case', 'south'); guard_tower(g, 14, 12, 6, 'north', roof=False)
     g.paste(army_tent(9, 5, floor=[B('spruce_planks'), B('packed_mud')]), -21, 0, 7, 2); g.paste(army_tent(8, 6, torn=.3), -13, 0, 7, 2)
     for x, z in ((-23, 9), (-23, 11), (-19, 10)): g.bed(x, 1, z, 'south', 'green')
     g.crate(-19, 1, 13, 'medical'); g.crate(-11, 1, 12, 'food'); g.barrel(-15, 1, 11); g.barrel(-15, 1, 12); g.barrel(-15, 2, 11); g.set(-12, 1, 9, B('crafting_table'))
