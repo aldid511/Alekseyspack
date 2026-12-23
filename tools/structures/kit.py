@@ -5,7 +5,8 @@ Templates are placed without neighbour updates, so finish() works out pane, fenc
 """
 import json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import nbtw
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'minecraft-builder', 'packs', 'horde'))
+import nbtw, guards
 from nbtw import Byte, Int, IntList, DoubleList
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -120,6 +121,11 @@ def is_air(b):
 def passable(b):
     n = bid(b)
     return n in ('air', 'cobweb', 'short_grass', 'fern', 'tall_grass', 'vine', 'dead_bush', 'glow_lichen', 'redstone_wire', 'poppy', 'dandelion', 'large_fern') or 'carpet' in n or 'button' in n or 'plate' in n
+
+
+def asleep(kind, yaw, tier='ruin'):
+    return {'id': 'alekseyshordes:blighted_' + kind, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
+            'Rotation': [nbtw.Float(yaw), nbtw.Float(0)], 'Tags': ['den_sleeper', 'den_asleep', 'den_tier_' + tier, 'ah_landmark']}
 
 
 class Kit:
@@ -338,9 +344,7 @@ class Kit:
     # ---- mobs
     def sleeper(self, x, y, z, kind='walker', tier='ruin'):
         """A zombie that stands asleep until it hears, sees or is hit by someone (sleep/Sleepers)."""
-        yaw = self.rng.uniform(-180, 180)
-        self.ents.append((x + 0.5, y, z + 0.5, {'id': 'alekseyshordes:blighted_' + kind, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
-                          'Rotation': [nbtw.Float(yaw), nbtw.Float(0)], 'Tags': ['den_sleeper', 'den_asleep', 'den_tier_' + tier, 'ah_landmark']}))
+        self.ents.append((x + 0.5, y, z + 0.5, asleep(kind, self.rng.uniform(-180, 180), tier)))
 
     def sleepers(self, box, n, kinds=(('walker', 8), ('runner', 1)), indoor=False):
         """n sleepers on free floor inside a box."""
@@ -353,6 +357,19 @@ class Kit:
             if n <= 0: break
             if p in used: continue
             used.add(p); self.sleeper(*p, self.rng.choice(pool)); n -= 1
+
+    def guard(self):
+        """Every container gets a sleeper beside it (guards.py). Runs in finish()."""
+        cell = lambda e: (math.floor(e[0]), math.floor(e[1]), math.floor(e[2]))
+        idx = [i for i, e in enumerate(self.ents) if 'den_sleeper' in e[3].get('Tags', ())]
+        moved, added = guards.post(self.cells, self.standable, [cell(self.ents[i]) for i in idx], self.name)
+        for i, ((x, y, z), yaw) in moved.items():
+            self.ents[idx[i]] = (x + 0.5, y, z + 0.5, {**self.ents[idx[i]][3], 'Rotation': [nbtw.Float(yaw), nbtw.Float(0)]})
+        mix = [self.ents[i][3] for i in idx]
+        for k, ((x, y, z), yaw) in enumerate(added):
+            if mix: nbt = mix[k * 7 % len(mix)]
+            else: nbt = asleep('walker', 0)
+            self.ents.append((x + 0.5, y, z + 0.5, {**nbt, 'Rotation': [nbtw.Float(yaw), nbtw.Float(0)]}))
 
     def standable(self, x, y, z):
         return (x, y - 1, z) in self.cells and is_full(self.get(x, y - 1, z)) and passable(self.get(x, y, z)) and passable(self.get(x, y + 1, z)) and bid(self.get(x, y, z)) != 'cobweb'
@@ -431,6 +448,7 @@ class Kit:
             peak = max(y for y in range(-40, top + 1) if not is_air(self.get(x, y, z)))
             for y in range(1, min(top, max(peak + 3, headroom)) + 1):
                 self.cells.setdefault((x, y, z), AIR)
+        self.guard()
         return self
 
     def unreachable(self):

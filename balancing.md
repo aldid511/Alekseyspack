@@ -212,7 +212,10 @@ The world follows the same tiers as the horde, one step behind the player's gear
 | 8+ | H5 | | 16 / 40 | 14 every 5 min | +10% and +4% per week | 25% |
 
 - HP and damage are for the common walker; the cold-biome one has 20% more HP, the swamp one 10%.
-- **Where:** natural ground (block tag `walker_ground`) with block light under 5, 32 to 72 blocks from every player. Never on a roof or a floor somebody built.
+- **Where:** natural ground (block tag `walker_ground`) with block light under 5, 32 to 72 blocks from every player. Never on a roof; in open country never on a floor somebody built.
+- **Villages, towns and cities** (`mob/Districts.java`, **live**) are more crowded than open country, by day and night, and there zombies also walk the paved streets, out of your sight when they appear. Percent of the table's cap: roadside 130, trailer park 160, suburb 190, town and city outskirts 240, midtown 320, downtown 400, at most 70 around one player. Week 1 downtown is 12 by day and 32 by night. `townCrowdMultiplier` scales the extra.
+- **Sleepers at the loot** (`tools/minecraft-builder/packs/horde/guards.py`): nearly every container has a sleeping zombie in its room, weapons usually two, one of them right beside it. They wake at 7 blocks, 3.5 if you sneak, 10 if you sprint, and from gunfire within 48. Food and tools are guarded from 4 to 6 steps away, so sneaking can work; weapons and medicine cost a fight.
+- **Sleepers follow the week too:** they take the week's tier when they wake (one tier ahead at danger 3 places, section 12), with +25% HP and +15% damage per tier. Den towers keep their fixed tiers. They don't come back once killed.
 - **Quiet after a fight:** each day and each night brings a player at most three times the cap in single walkers, so clearing an area pays off and turrets don't drain on an endless trickle.
 - **The mix of the week:** right after a horde night 1% are the new tier, on the third day half, from the fifth day 99%, and on the last two days all of them.
 - **Noise:** zombies within 64 blocks walk to a gunshot (96 for an explosion). About 90 shots in a row draw a herd, at most once in 6 minutes. This is the price of using guns outside.

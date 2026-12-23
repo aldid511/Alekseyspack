@@ -8,6 +8,7 @@ import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.director.HordeState;
 import dev.aleksey.hordes.loot.LootDanger;
 import dev.aleksey.hordes.loot.LootVariety;
+import dev.aleksey.hordes.loot.Scavenge;
 import dev.aleksey.hordes.loot.SupplyCrateBlockEntity;
 import java.io.Reader;
 import java.util.ArrayDeque;
@@ -52,10 +53,12 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -141,19 +144,20 @@ public final class Showcase {
                 .toList();
     }
 
-    public static final List<String> CATEGORIES = List.of("landmarks", "town", "streets", "other");
+    public static final List<String> CATEGORIES = List.of("landmarks", "city", "town", "streets", "other");
     private static final Pattern STREET = Pattern.compile("town/(prop|crossing|end|side|main|homes|roadside|trailers)(_.*)?");
 
     /** Which part of the grid a template (by path) stands in. */
     public static String category(String path) {
         if (path.startsWith("landmark/")) return "landmarks";
+        if (path.startsWith("city/")) return "city";
         if (path.startsWith("town/")) return STREET.matcher(path).matches() ? "streets" : "town";
         return "other";
     }
 
     /** The path without its variant ending: town/ranch_burnt_2 and town/ranch_looted_1 are both town/ranch. */
     public static String family(String path) {
-        return path.replaceFirst("_(boarded|burnt|looted|overgrown)(_\\d+)?$", "").replaceFirst("_\\d+$", "");
+        return path.replaceFirst("_(boarded|burnt|looted|overgrown|collapsed)(_\\d+)?$", "").replaceFirst("_\\d+$", "");
     }
 
     /** How many layers of each template sit above its ground layer, read from the template pools ("ground", default 1). */
@@ -233,15 +237,45 @@ public final class Showcase {
         });
     }
 
-    /** Places one building again, with fresh unopened containers. */
-    public static void rebuild(ServerLevel level, ShowcaseState.Plot plot) {
-        int ground = ShowcaseState.get(level.getServer()).corner.getY();
-        force(level, plot.box());
-        wait = SETTLE_TICKS;
-        JOBS.add(() -> clear(level, plot, ground));
+    /** Fresh unopened-looking loot in the given buildings, nearest first. No block of a building is touched. */
+    public static void refill(ServerLevel level, List<ShowcaseState.Plot> plots, Vec3 near) {
+        plots.stream().sorted(Comparator.comparingDouble((ShowcaseState.Plot p) -> p.box().getCenter().distToCenterSqr(near)))
+                .forEach(p -> JOBS.add(() -> {
+                    ResourceLocation id = ResourceLocation.parse(p.id());
+                    for (BlockEntity be : containers(level, p)) {
+                        if (be instanceof SupplyCrateBlockEntity crate) {
+                            crate.clearContent();
+                            crate.restock(level, false);
+                            crate.fillNow(level, id);
+                        }
+                    }
+                }));
+        JOBS.add(() -> say(level.getServer(), Component.literal("Loot refilled (tier H" + Scavenge.tier(level) + ").")
+                .withStyle(ChatFormatting.GREEN)));
+    }
+
+    /** Puts the sleeping zombies of every building in, or takes them out. The buildings stay as they are. */
+    public static void sleepers(ServerLevel level, boolean on) {
+        ShowcaseState st = ShowcaseState.get(level.getServer());
+        st.sleepers = on;
+        st.setDirty();
+        for (ShowcaseState.Plot p : st.plots) force(level, p.box());
+        wait = SETTLE_TICKS; // the mobs already there load a little after their chunks
+        // every block of the template is ignored, which leaves only its entities
+        BlockIgnoreProcessor noBlocks = new BlockIgnoreProcessor(BuiltInRegistries.BLOCK.stream().toList());
+        for (ShowcaseState.Plot p : st.plots) {
+            JOBS.add(() -> {
+                for (Entity e : level.getEntities((Entity) null, around(p.box()), e -> e instanceof Mob)) e.discard();
+                StructureTemplate t = level.getServer().getStructureManager().get(ResourceLocation.parse(p.id())).orElse(null);
+                if (on && t != null) {
+                    t.placeInWorld(level, p.origin(), p.origin(), new StructurePlaceSettings().addProcessor(noBlocks)
+                            .setKnownShape(true), level.getRandom(), 2 | 16);
+                }
+            });
+        }
         JOBS.add(() -> {
-            place(level, plot);
             unforce(level);
+            say(level.getServer(), Component.literal("Sleepers are " + (on ? "on." : "off.")).withStyle(ChatFormatting.GREEN));
         });
     }
 
@@ -468,7 +502,8 @@ public final class Showcase {
                 .append(button("hide", "/hordeshowcase highlight off", ChatFormatting.GRAY)).append("  Sleepers: ")
                 .append(button("on", "/hordeshowcase sleepers on", ChatFormatting.RED)).append(" ")
                 .append(button("off", "/hordeshowcase sleepers off", ChatFormatting.GRAY)).append("  ")
-                .append(button("rebuild all", "/hordeshowcase build", ChatFormatting.YELLOW)));
+                .append(button("new loot everywhere", "/hordeshowcase reroll all", ChatFormatting.YELLOW)).append("  ")
+                .append(button("reset buildings", "/hordeshowcase build", ChatFormatting.RED)));
     }
 
     /** Teleport buttons for one part of the grid, one per building; its variants stand side by side. */

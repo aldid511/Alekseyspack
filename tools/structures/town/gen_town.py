@@ -112,7 +112,7 @@ EMPTY = {'props': 14, 'props_big': 5, 'props_crossing': 2}  # weight of "nothing
 # structure: start pool, depth, reach, footprint radius for the ground check, allowed height difference
 STRUCTURES = {'town_main': ('start_town', 7, 116, 60, 20), 'town_suburb': ('start_suburb', 5, 100, 48, 17), 'town_trailer_park': ('start_trailers', 5, 90, 36, 14), 'town_roadside': ('start_roadside', 3, 60, 20, 8)}
 SETS = {'towns': dict(structures=[('town_main', 3), ('town_suburb', 2), ('town_trailer_park', 1)], spacing=28, separation=15, salt=64210983, min_distance=250),
-        'homesteads': dict(structures=[('town_roadside', 1)], spacing=16, separation=8, salt=20417755, min_distance=100, avoid=[('towns', 11), ('dens', 9)])}
+        'homesteads': dict(structures=[('town_roadside', 1)], spacing=16, separation=8, salt=20417755, min_distance=100, avoid=[('towns', 11), ('dens', 24)])}
 BIOMES = ['plains', 'sunflower_plains', 'snowy_plains', 'savanna', 'savanna_plateau', 'forest', 'flower_forest', 'birch_forest', 'old_growth_birch_forest', 'dark_forest', 'taiga', 'snowy_taiga',
           'meadow', 'cherry_grove', 'desert']
 BLOCKS = '/tmp/mc/d/package/minecraft-data/data/pc/1.21.1/blocks.json'  # npm pack minecraft-data; optional
@@ -157,7 +157,7 @@ def write(P):
     for n, s in SETS.items():
         dump(f'worldgen/structure_set/{n}', {'structures': [{'structure': f'alekseyshordes:{a}', 'weight': w} for a, w in s['structures']],
             'placement': {'type': 'alekseyshordes:den_spread', 'spacing': s['spacing'], 'separation': s['separation'], 'salt': s['salt'], 'min_distance': s['min_distance'],
-                          'avoid': [{'other_set': f'alekseyshordes:{o}', 'chunk_count': c} for o, c in s.get('avoid', [('dens', 13)])]}})
+                          'avoid': [{'other_set': f'alekseyshordes:{o}', 'chunk_count': c} for o, c in s.get('avoid', [('dens', 29)])]}})
     dump('tags/worldgen/structure/towns', {'values': [f'alekseyshordes:{s}' for s in STRUCTURES]})
     dump('tags/worldgen/biome/has_town', {'values': [f'minecraft:{b}' for b in BIOMES]})
     size = sum(os.path.getsize(f) for f in glob.glob(f'{DATA}/structure/town/*.nbt'))

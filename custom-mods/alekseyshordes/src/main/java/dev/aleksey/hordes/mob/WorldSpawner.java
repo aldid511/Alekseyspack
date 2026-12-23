@@ -17,15 +17,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -34,7 +38,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 /**
  * Zombies above ground in the overworld, by day and by night: single walkers up to a cap that grows over the weeks,
  * and herds that pass by. Numbers are in {@link WorldPlan}. They appear out of sight on natural ground (tag
- * walker_ground, so never on a roof or floor somebody built) and never where block light is 5 or more. A player who
+ * walker_ground, so never on a roof or floor somebody built) and never where block light is 5 or more. In villages,
+ * towns and cities there are more of them the closer to downtown ({@link Districts}), and they also walk the streets. A player who
  * clears an area gets peace: each day and each night brings only a limited number of new walkers. Horde nights have
  * their own mobs, so nothing spawns here then.
  */
@@ -43,6 +48,8 @@ public final class WorldSpawner {
     /** Old name kept, so walkers saved by earlier versions are still cleaned up. */
     public static final String TAG = "day_walker";
     public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, AlekseysHordes.id("walker_ground"));
+    /** Paving of our own streets: counts only on a street piece of a town or city, with solid ground under it. */
+    private static final TagKey<Block> STREET = TagKey.create(Registries.BLOCK, AlekseysHordes.id("street_ground"));
     private static final int PERIOD = 200, NEAR = 96, GONE = 112, MAX_AGE = 12000;
 
     /** Kinds besides plain walkers, by the tier they come with. Diggers, bloaters and juggernauts stay with the horde. */
@@ -71,6 +78,11 @@ public final class WorldSpawner {
         return new Today(st.week, progress, night, cap, WorldPlan.herdMinutes(st.week, progress), WorldPlan.herdSize(st.week));
     }
 
+    /** How many walkers may be around somebody there. */
+    public static int capAt(ServerLevel level, Today now, Districts.Kind kind) {
+        return WorldPlan.crowd(now.cap(), (int) Math.round(100 + (kind.percent - 100) * WorldConfig.TOWN_CROWD.get()));
+    }
+
     static long daysToNight(ServerLevel level, HordeState st) {
         return Math.max(0, st.nightDay - level.getDayTime() / 24000L);
     }
@@ -87,16 +99,20 @@ public final class WorldSpawner {
         long phase = level.getDayTime() / 12000L;
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator() || CaveScaling.blocksBelowSurface(level, p.blockPosition()) >= CaveScaling.MIN_BELOW) continue; // caves have their own spawner
+            Districts.Kind kind = Districts.around(level, p.blockPosition());
+            boolean town = kind != Districts.Kind.WILD;
+            int cap = capAt(level, now, kind);
             int near = level.getEntitiesOfClass(BlightedZombie.class, new AABB(p.blockPosition()).inflate(NEAR), z -> z.getTags().contains(TAG)).size();
             Used used = USED.get(p.getUUID());
             int had = used != null && used.phase() == phase ? used.count() : 0;
-            int want = Math.min(Math.min(1 + now.cap() / 12, now.cap() - near), WorldPlan.budget(now.cap()) - had);
+            int want = Math.min(Math.min(1 + cap / (town ? 6 : 12), cap - near), WorldPlan.budget(cap) - had);
             for (int i = 0; i < want; i++) {
-                BlockPos at = ground(level, p, now.night() ? 32 : 44, 72);
+                BlockPos at = town ? street(level, p) : null;
+                if (at == null) at = ground(level, p, now.night() ? 32 : 44, 72);
                 if (at != null && spawn(level, at, rnd) != null) had++;
             }
             USED.put(p.getUUID(), new Used(phase, had));
-            if (now.herdMinutes() > 0 && near <= now.cap() && rnd.nextInt(Math.max(1, now.herdMinutes() * 1200 / PERIOD)) == 0) passingHerd(level, p, now.herdSize());
+            if (now.herdMinutes() > 0 && near <= cap && rnd.nextInt(Math.max(1, now.herdMinutes() * 1200 / PERIOD)) == 0) passingHerd(level, p, now.herdSize());
         }
     }
 
@@ -159,6 +175,27 @@ public final class WorldSpawner {
         return null;
     }
 
+    /** A dark spot in the streets and yards of the district, out of everybody's sight (around a corner, behind a house). */
+    @Nullable
+    private static BlockPos street(ServerLevel level, ServerPlayer p) {
+        RandomSource rnd = level.getRandom();
+        for (int i = 0; i < 16; i++) {
+            double ang = rnd.nextDouble() * Math.PI * 2, d = 28 + rnd.nextInt(45);
+            int x = Mth.floor(p.getX() + Math.cos(ang) * d), z = Mth.floor(p.getZ() + Math.sin(ang) * d);
+            BlockPos at = surface(level, x, z, Integer.MIN_VALUE);
+            if (!fits(level, at) || Districts.at(level, x, z).kind() == Districts.Kind.WILD) continue;
+            if (level.players().stream().anyMatch(o -> !o.isSpectator() && (o.blockPosition().distSqr(at) < 28 * 28 || sees(level, o, at)))) continue;
+            return at;
+        }
+        return null;
+    }
+
+    private static boolean sees(ServerLevel level, ServerPlayer p, BlockPos at) {
+        if (p.blockPosition().distSqr(at) > 96 * 96) return false;
+        Vec3 head = new Vec3(at.getX() + 0.5, at.getY() + 1.7, at.getZ() + 0.5);
+        return level.clip(new ClipContext(p.getEyePosition(), head, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
+    }
+
     /** Top of the ground there, or the fallback height where the chunk is not loaded. */
     private static BlockPos surface(ServerLevel level, int x, int z, int fallback) {
         boolean loaded = level.getChunkSource().getChunkNow(x >> 4, z >> 4) != null;
@@ -167,8 +204,15 @@ public final class WorldSpawner {
 
     private static boolean fits(ServerLevel level, BlockPos at) {
         return level.getChunkSource().getChunkNow(at.getX() >> 4, at.getZ() >> 4) != null
-                && level.getBlockState(at.below()).is(GROUND)
-                && level.getBrightness(LightLayer.BLOCK, at) < WorldWalkers.LIT_BLOCK_LIGHT;
+                && level.getBrightness(LightLayer.BLOCK, at) < WorldWalkers.LIT_BLOCK_LIGHT
+                && (level.getBlockState(at.below()).is(GROUND) || onStreet(level, at));
+    }
+
+    /** Street paving with solid ground below it, so not the roof of a base somebody built over the road. */
+    private static boolean onStreet(ServerLevel level, BlockPos at) {
+        if (!level.getBlockState(at.below()).is(STREET)) return false;
+        for (int i = 2; i <= 4; i++) if (!level.getBlockState(at.below(i)).isSolidRender(level, at.below(i))) return false;
+        return Districts.at(level, at.getX(), at.getZ()).street();
     }
 
     @Nullable

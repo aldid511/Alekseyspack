@@ -1,0 +1,37 @@
+{
+  "type": "alekseyshordes:city",
+  "biomes": "#alekseyshordes:has_city",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "zones": [
+    {
+      "until": 2.0,
+      "rows": "alekseyshordes:city/core",
+      "blocks": "alekseyshordes:city/core_blocks",
+      "block_chance": 0.3,
+      "yard": "alekseyshordes:city/yard_core"
+    },
+    {
+      "until": 3.3,
+      "rows": "alekseyshordes:city/mid",
+      "blocks": "alekseyshordes:city/mid_blocks",
+      "block_chance": 0.3,
+      "yard": "alekseyshordes:city/yard_mid"
+    },
+    {
+      "until": 4.9,
+      "rows": "alekseyshordes:city/outer",
+      "blocks": "alekseyshordes:city/mid_blocks",
+      "block_chance": 0.08
+    }
+  ],
+  "streets": {
+    "road": "alekseyshordes:city/road",
+    "crossing": "alekseyshordes:city/crossing",
+    "props": "alekseyshordes:town/props",
+    "big_props": "alekseyshordes:town/props_big",
+    "lamps": "alekseyshordes:city/lamps",
+    "signals": "alekseyshordes:town/signals"
+  }
+}

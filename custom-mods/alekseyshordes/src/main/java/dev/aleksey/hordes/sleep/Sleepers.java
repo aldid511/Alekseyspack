@@ -1,6 +1,10 @@
 package dev.aleksey.hordes.sleep;
 
 import dev.aleksey.hordes.AlekseysHordes;
+import dev.aleksey.hordes.director.MobInfo;
+import dev.aleksey.hordes.loot.LootDanger;
+import dev.aleksey.hordes.mob.BlightedZombie;
+import dev.aleksey.hordes.mob.WorldWalkers;
 import dev.aleksey.hordes.swarm.SwarmMob;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -249,6 +253,7 @@ public final class Sleepers {
         if (m instanceof AbstractHorse || m.isPassenger() || m.isVehicle()) return SleepPose.STANDING;
         if (m instanceof Spider) return r.nextInt(3) == 0 ? SleepPose.LYING_BACK : SleepPose.STANDING;
         if (m instanceof Creeper) return r.nextBoolean() ? SleepPose.HUNCHED : SleepPose.STANDING;
+        if (m instanceof BlightedZombie) return r.nextBoolean() ? SleepPose.HUNCHED : SleepPose.STANDING; // on their feet, head down
         BlockPos at = m.blockPosition();
         for (Direction d : Direction.Plane.HORIZONTAL) {
             BlockPos w = at.relative(d);
@@ -319,6 +324,7 @@ public final class Sleepers {
         LevelState s = state(level);
         if (s.asleep.remove(m.getId()) == null && stateOf(m) != SleepPayload.WAKING) return;
         SleepPose pose = poseOf(m);
+        toughen(level, m);
         write(m, SleepPayload.WAKING, pose);
         m.setSilent(false);
         float yaw = (float) (Mth.atan2(source.z - m.getZ(), source.x - m.getX()) * Mth.RAD_TO_DEG) - 90f;
@@ -333,6 +339,17 @@ public final class Sleepers {
         for (Mob o : s.asleep.values()) {
             if (o.distanceToSqr(m) <= CLUSTER * CLUSTER) schedule(s, o, now + 10 + o.getRandom().nextInt(20), source, who, true);
         }
+    }
+
+    /**
+     * Sleepers of towns, cities and landmarks get this week's tier when they wake, not when the land is made, so an old
+     * ruin is as hard as a new one. At military places (loot danger 3) it is one tier ahead, like the loot. Den towers
+     * have fixed tiers by floor.
+     */
+    private static void toughen(ServerLevel level, Mob m) {
+        if (!(m instanceof BlightedZombie z) || z.worldTier() > 0 || !m.getTags().contains(DenCombat.RUIN)) return;
+        int tier = Math.min(5, WorldWalkers.pickTier(level, m.getRandom()) + (LootDanger.at(level, m.blockPosition()) >= LootDanger.MAX ? 1 : 0));
+        if (tier > 0) z.setWorldTier(tier, Math.max(0, tier - MobInfo.of(z.kind()).tier()));
     }
 
     /** Up and about, but has not seen anyone: wanders its area, lurks at corners (DenRoamGoal). */
@@ -488,6 +505,7 @@ public final class Sleepers {
             for (Mob m : external) {
                 s.asleep.remove(m.getId());
                 if (m.isAlive()) {
+                    toughen(level, m);
                     write(m, SleepPayload.AWAKE, poseOf(m));
                     m.setSilent(false);
                     m.removeTag(TAG_ASLEEP);

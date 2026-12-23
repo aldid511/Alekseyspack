@@ -43,7 +43,7 @@ public final class WorldWalkers {
     }
 
     /** H tier of a natural spawn: over the week the mix slides from last night's tier to tonight's (WorldPlan.newTierShare). */
-    static int pickTier(net.minecraft.server.level.ServerLevel level, net.minecraft.util.RandomSource random) {
+    public static int pickTier(net.minecraft.server.level.ServerLevel level, net.minecraft.util.RandomSource random) {
         var st = dev.aleksey.hordes.director.HordeState.get(level.getServer());
         int now = dev.aleksey.hordes.director.NightPlan.tier(st.week);
         int prev = dev.aleksey.hordes.director.NightPlan.tier(Math.max(1, st.week - 1));

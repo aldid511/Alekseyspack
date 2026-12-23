@@ -43,7 +43,7 @@ The pack ships two ready-made test worlds under `saves/`:
 | World folder | World name | What's in it |
 |---|---|---|
 | `HordeTest` | `Horde Test` | Superflat plains. 2-high cobblestone ring with a gold block in the middle (Home Block spot) and a red pad 20 blocks south for spawning mobs. `/function test_world:setup` rebuilds the arena. |
-| `GravewardenCity` | `Gravewarden City Assault` | Lost Cities dimension (`lostcities:lostcity`), creative, T5 kit, 24-floor construction skyscraper den (`/function test_world:den`, `/function test_world:assault`, `/function test_world:den_sleep`). |
+| `GravewardenCity` | `Gravewarden City Assault` | A ruined city around the 24-floor den tower, creative, T5 kit (`/function test_world:assault`, `/function test_world:den_sleep`). |
 
 * **Auto-join on Play:** *Edit instance → Settings → Game / Minecraft* → tick **Enable Auto-join** → **Singleplayer world** → `HordeTest` or `GravewardenCity`.
 * **Reset to a fresh copy:** delete the world in Singleplayer; the next pack update puts a fresh copy back (`preserve = true` prevents overwriting a world you've played in).
