@@ -29,6 +29,13 @@ public final class ShowcaseCommand {
                     Showcase.menu(c.getSource().getServer(), m -> c.getSource().sendSuccess(() -> m, false));
                     return 1;
                 })
+                .then(Commands.literal("list").then(Commands.argument("part", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Showcase.CATEGORIES, b))
+                        .executes(c -> {
+                            Showcase.list(c.getSource().getServer(), StringArgumentType.getString(c, "part"),
+                                    m -> c.getSource().sendSuccess(() -> m, false));
+                            return 1;
+                        })))
                 .then(Commands.literal("build").executes(c -> build(c.getSource())))
                 .then(named("tp", (c, p) -> {
                     var player = c.getSource().getPlayer();
@@ -39,7 +46,12 @@ public final class ShowcaseCommand {
                     player.teleportTo(c.getSource().getServer().overworld(), (b.minX() + b.maxX()) / 2 + 0.5, ground + 1, b.maxZ() + 2.5, 180f, 0f);
                 }))
                 .then(named("loot", (c, p) -> {
-                    for (Component line : Showcase.loot(c.getSource().getServer().overworld(), p)) c.getSource().sendSuccess(() -> line, false);
+                    var player = c.getSource().getPlayer();
+                    for (Component line : Showcase.loot(c.getSource().getServer().overworld(), p)) {
+                        // a clicked sign runs the command with its output thrown away, so tell the player directly
+                        if (player != null) player.sendSystemMessage(line);
+                        else c.getSource().sendSuccess(() -> line, false);
+                    }
                 }))
                 .then(named("reroll", (c, p) -> {
                     Showcase.rebuild(c.getSource().getServer().overworld(), p);
@@ -75,10 +87,23 @@ public final class ShowcaseCommand {
             String literal, BiConsumer<CommandContext<CommandSourceStack>, ShowcaseState.Plot> run) {
         return Commands.literal(literal).then(Commands.argument("name", StringArgumentType.greedyString())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(
-                        ShowcaseState.get(c.getSource().getServer()).plots.stream().map(p -> Showcase.key(p.id())), b))
+                        java.util.stream.Stream.concat(java.util.stream.Stream.of("here"),
+                                ShowcaseState.get(c.getSource().getServer()).plots.stream().map(p -> Showcase.key(p.id()))), b))
                 .executes(c -> {
                     String name = StringArgumentType.getString(c, "name");
-                    for (ShowcaseState.Plot p : ShowcaseState.get(c.getSource().getServer()).plots) {
+                    var plots = ShowcaseState.get(c.getSource().getServer()).plots;
+                    if (name.equals("here")) { // the building whose middle is nearest
+                        var at = c.getSource().getPosition();
+                        var near = plots.stream().min(java.util.Comparator.comparingDouble(p -> {
+                            var m = p.box().getCenter();
+                            return (m.getX() - at.x) * (m.getX() - at.x) + (m.getZ() - at.z) * (m.getZ() - at.z);
+                        }));
+                        if (near.isPresent()) {
+                            run.accept(c, near.get());
+                            return 1;
+                        }
+                    }
+                    for (ShowcaseState.Plot p : plots) {
                         if (Showcase.key(p.id()).equals(name)) {
                             run.accept(c, p);
                             return 1;

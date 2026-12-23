@@ -2,6 +2,8 @@
 """Starts the server in the current folder, checks our content over RCON, prints the results, exits 1 on a failure."""
 import glob, gzip, math, os, re, socket, struct, subprocess, sys, time, zipfile
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 FAILED = []
 
 
@@ -122,14 +124,22 @@ def showcase_world():
     try:
         for n in (1, 2):
             rc('hordeshowcase build')
-            for _ in range(120):
+            for _ in range(300):
                 if read().count('Showcase ready') >= n:
                     break
                 time.sleep(2)
             ready = re.findall(r'Showcase ready: (\d+) buildings', read())
             check(f'showcase build {n}', len(ready) >= n and int(ready[-1]) > 0, str(ready))
         out = rc('hordeshowcase')
-        check('showcase lists buildings', '[loot]' in out, out)
+        check('showcase shows its menu', 'Browse:' in out, out)
+        for part, name, title in (('landmarks', 'landmark/police_station', 'Police station'), ('town', None, None)):
+            if not glob.glob(f'{ROOT}/custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes/structure/{part.rstrip("s")}/*.nbt'):
+                continue
+            out = rc(f'hordeshowcase list {part}')
+            check(f'showcase lists {part}', '[' in out, out)
+            if name:
+                out = rc(f'hordeshowcase loot {name}')
+                check('showcase finds loot in a landmark', title in out and ' x ' in out, out)
         out = rc('hordeshowcase loot den_skyscraper')
         check('showcase reads a building\'s loot', 'Den skyscraper' in out, out)
         rc('hordeshowcase highlight on')

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -68,7 +69,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class Showcase {
     private static final ResourceLocation MARKER = AlekseysHordes.id("showcase/marker.json");
     private static final String TAG_LABEL = "horde_showcase", TAG_MARK = "horde_showcase_mark";
-    private static final int ROW_WIDTH = 220, GAP = 10, SETTLE_TICKS = 40;
+    private static final int ROW_WIDTH = 320, GAP = 10, SETTLE_TICKS = 40;
 
     /** Work still to do, one building per tick. */
     private static final ArrayDeque<Runnable> JOBS = new ArrayDeque<>();
@@ -131,13 +132,24 @@ public final class Showcase {
         return server.getStructureManager().listTemplates()
                 .filter(id -> id.getNamespace().equals(AlekseysHordes.MODID))
                 .distinct()
-                .sorted(Comparator.comparing((ResourceLocation id) -> group(id.getPath())).thenComparing(ResourceLocation::getPath))
+                .sorted(Comparator.comparing((ResourceLocation id) -> category(id.getPath()))
+                        .thenComparing(id -> family(id.getPath())).thenComparing(ResourceLocation::getPath))
                 .toList();
     }
 
-    private static String group(String path) {
-        int slash = path.indexOf('/');
-        return slash < 0 ? "" : path.substring(0, slash);
+    public static final List<String> CATEGORIES = List.of("landmarks", "town", "streets", "other");
+    private static final Pattern STREET = Pattern.compile("town/(prop|crossing|end|side|main|homes|roadside|trailers)(_.*)?");
+
+    /** Which part of the grid a template (by path) stands in. */
+    public static String category(String path) {
+        if (path.startsWith("landmark/")) return "landmarks";
+        if (path.startsWith("town/")) return STREET.matcher(path).matches() ? "streets" : "town";
+        return "other";
+    }
+
+    /** The path without its variant ending: town/ranch_burnt_2 and town/ranch_looted_1 are both town/ranch. */
+    public static String family(String path) {
+        return path.replaceFirst("_(boarded|burnt|looted|overgrown)(_\\d+)?$", "").replaceFirst("_\\d+$", "");
     }
 
     /** How many layers of each template sit above its ground layer, read from the template pools ("ground", default 1). */
@@ -181,7 +193,7 @@ public final class Showcase {
             StructureTemplate t = server.getStructureManager().get(id).orElse(null);
             if (t == null) continue;
             Vec3i size = t.getSize();
-            String g = group(id.getPath());
+            String g = category(id.getPath());
             if (group != null && (!g.equals(group) || x + size.getX() > st.corner.getX() + ROW_WIDTH)) {
                 x = st.corner.getX();
                 z += depth + GAP;
@@ -310,9 +322,11 @@ public final class Showcase {
         if (level.getBlockEntity(sign) instanceof SignBlockEntity s) {
             int total = boxes.values().stream().mapToInt(Integer::intValue).sum();
             SignText text = s.getFrontText()
-                    .setMessage(0, Component.literal(name))
+                    .setMessage(0, Component.literal(name).withStyle(s2 -> s2.withClickEvent(
+                            new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/hordeshowcase loot " + key(plot.id())))))
                     .setMessage(1, Component.literal(size.getX() + "x" + size.getY() + "x" + size.getZ()))
-                    .setMessage(2, Component.literal(total + " loot box" + (total == 1 ? "" : "es")));
+                    .setMessage(2, Component.literal(total + " loot box" + (total == 1 ? "" : "es")))
+                    .setMessage(3, Component.literal("click: what's in it"));
             s.setText(text, true);
             s.setWaxed(true);
         }
@@ -416,16 +430,19 @@ public final class Showcase {
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command)));
     }
 
-    /** The clickable list of everything in the showcase. */
+    /** The top menu: the parts of the grid and the switches. The full list would flood the chat. */
     public static void menu(MinecraftServer server, java.util.function.Consumer<Component> out) {
-        out.accept(Component.literal("== Showcase (click; /hordeshowcase brings this back) ==").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-        for (ShowcaseState.Plot p : ShowcaseState.get(server).plots) {
-            String key = key(p.id());
-            out.accept(Component.literal(title(p.id()) + " ")
-                    .append(button("go", "/hordeshowcase tp " + key, ChatFormatting.GREEN)).append(" ")
-                    .append(button("loot", "/hordeshowcase loot " + key, ChatFormatting.AQUA)).append(" ")
-                    .append(button("new loot", "/hordeshowcase reroll " + key, ChatFormatting.YELLOW)));
+        out.accept(Component.literal("== Showcase (/hordeshowcase brings this back) ==").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        MutableComponent parts = Component.literal("Browse: ");
+        for (String c : CATEGORIES) {
+            long n = ShowcaseState.get(server).plots.stream().filter(p -> category(key(p.id())).equals(c)).count();
+            if (n > 0) parts.append(button(c + " " + n, "/hordeshowcase list " + c, ChatFormatting.GREEN)).append(" ");
         }
+        out.accept(parts);
+        out.accept(Component.literal("Where you stand: ")
+                .append(button("what's in it", "/hordeshowcase loot here", ChatFormatting.AQUA)).append(" ")
+                .append(button("new loot", "/hordeshowcase reroll here", ChatFormatting.YELLOW))
+                .append("  (or right-click a building's sign)"));
         MutableComponent tiers = Component.literal("Loot tier: ");
         for (int t = 1; t <= 5; t++) tiers.append(button("H" + t, "/hordeshowcase tier " + t, ChatFormatting.LIGHT_PURPLE)).append(" ");
         out.accept(tiers);
@@ -434,6 +451,26 @@ public final class Showcase {
                 .append(button("on", "/hordeshowcase sleepers on", ChatFormatting.RED)).append(" ")
                 .append(button("off", "/hordeshowcase sleepers off", ChatFormatting.GRAY)).append("  ")
                 .append(button("rebuild all", "/hordeshowcase build", ChatFormatting.YELLOW)));
+    }
+
+    /** Teleport buttons for one part of the grid, one per building; its variants stand side by side. */
+    public static void list(MinecraftServer server, String category, java.util.function.Consumer<Component> out) {
+        Map<String, String> families = new LinkedHashMap<>();
+        for (ShowcaseState.Plot p : ShowcaseState.get(server).plots) {
+            String key = key(p.id());
+            if (category(key).equals(category)) families.putIfAbsent(family(key), key);
+        }
+        out.accept(Component.literal("== " + category + " (click to go there) ==").withStyle(ChatFormatting.GOLD));
+        MutableComponent line = Component.empty();
+        int n = 0;
+        for (Map.Entry<String, String> f : families.entrySet()) {
+            line.append(button(title(f.getKey()), "/hordeshowcase tp " + f.getValue(), ChatFormatting.GREEN)).append(" ");
+            if (++n % 4 == 0) {
+                out.accept(line);
+                line = Component.empty();
+            }
+        }
+        if (n % 4 != 0) out.accept(line);
     }
 
     private static void say(MinecraftServer server, Component c) {
