@@ -11,110 +11,110 @@ fill ~-14 ~-1 ~-14 ~14 ~-1 ~-14 polished_andesite
 fill ~-14 ~-1 ~14 ~14 ~-1 ~14 polished_andesite
 fill ~-14 ~-1 ~-14 ~-14 ~-1 ~14 polished_andesite
 fill ~14 ~-1 ~-14 ~14 ~-1 ~14 polished_andesite
-fill ~-24 ~ ~-24 ~24 ~4 ~-24 iron_block
-fill ~-24 ~ ~24 ~24 ~4 ~24 iron_block
-fill ~-24 ~ ~-24 ~-24 ~4 ~24 iron_block
-fill ~24 ~ ~-24 ~24 ~4 ~24 iron_block
-setblock ~-24 ~5 ~24 iron_block
-setblock ~-24 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-24 iron_block
-setblock ~-24 ~5 ~-24 iron_block
-setblock ~-22 ~5 ~24 iron_block
-setblock ~-22 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-22 iron_block
-setblock ~-24 ~5 ~-22 iron_block
-setblock ~-20 ~5 ~24 iron_block
-setblock ~-20 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-20 iron_block
-setblock ~-24 ~5 ~-20 iron_block
-setblock ~-18 ~5 ~24 iron_block
-setblock ~-18 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-18 iron_block
-setblock ~-24 ~5 ~-18 iron_block
-setblock ~-16 ~5 ~24 iron_block
-setblock ~-16 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-16 iron_block
-setblock ~-24 ~5 ~-16 iron_block
-setblock ~-14 ~5 ~24 iron_block
-setblock ~-14 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-14 iron_block
-setblock ~-24 ~5 ~-14 iron_block
-setblock ~-12 ~5 ~24 iron_block
-setblock ~-12 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-12 iron_block
-setblock ~-24 ~5 ~-12 iron_block
-setblock ~-10 ~5 ~24 iron_block
-setblock ~-10 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-10 iron_block
-setblock ~-24 ~5 ~-10 iron_block
-setblock ~-8 ~5 ~24 iron_block
-setblock ~-8 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-8 iron_block
-setblock ~-24 ~5 ~-8 iron_block
-setblock ~-6 ~5 ~24 iron_block
-setblock ~-6 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-6 iron_block
-setblock ~-24 ~5 ~-6 iron_block
-setblock ~-4 ~5 ~24 iron_block
-setblock ~-4 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-4 iron_block
-setblock ~-24 ~5 ~-4 iron_block
-setblock ~-2 ~5 ~24 iron_block
-setblock ~-2 ~5 ~-24 iron_block
-setblock ~24 ~5 ~-2 iron_block
-setblock ~-24 ~5 ~-2 iron_block
-setblock ~ ~5 ~24 iron_block
-setblock ~ ~5 ~-24 iron_block
-setblock ~24 ~5 ~ iron_block
-setblock ~-24 ~5 ~ iron_block
-setblock ~2 ~5 ~24 iron_block
-setblock ~2 ~5 ~-24 iron_block
-setblock ~24 ~5 ~2 iron_block
-setblock ~-24 ~5 ~2 iron_block
-setblock ~4 ~5 ~24 iron_block
-setblock ~4 ~5 ~-24 iron_block
-setblock ~24 ~5 ~4 iron_block
-setblock ~-24 ~5 ~4 iron_block
-setblock ~6 ~5 ~24 iron_block
-setblock ~6 ~5 ~-24 iron_block
-setblock ~24 ~5 ~6 iron_block
-setblock ~-24 ~5 ~6 iron_block
-setblock ~8 ~5 ~24 iron_block
-setblock ~8 ~5 ~-24 iron_block
-setblock ~24 ~5 ~8 iron_block
-setblock ~-24 ~5 ~8 iron_block
-setblock ~10 ~5 ~24 iron_block
-setblock ~10 ~5 ~-24 iron_block
-setblock ~24 ~5 ~10 iron_block
-setblock ~-24 ~5 ~10 iron_block
-setblock ~12 ~5 ~24 iron_block
-setblock ~12 ~5 ~-24 iron_block
-setblock ~24 ~5 ~12 iron_block
-setblock ~-24 ~5 ~12 iron_block
-setblock ~14 ~5 ~24 iron_block
-setblock ~14 ~5 ~-24 iron_block
-setblock ~24 ~5 ~14 iron_block
-setblock ~-24 ~5 ~14 iron_block
-setblock ~16 ~5 ~24 iron_block
-setblock ~16 ~5 ~-24 iron_block
-setblock ~24 ~5 ~16 iron_block
-setblock ~-24 ~5 ~16 iron_block
-setblock ~18 ~5 ~24 iron_block
-setblock ~18 ~5 ~-24 iron_block
-setblock ~24 ~5 ~18 iron_block
-setblock ~-24 ~5 ~18 iron_block
-setblock ~20 ~5 ~24 iron_block
-setblock ~20 ~5 ~-24 iron_block
-setblock ~24 ~5 ~20 iron_block
-setblock ~-24 ~5 ~20 iron_block
-setblock ~22 ~5 ~24 iron_block
-setblock ~22 ~5 ~-24 iron_block
-setblock ~24 ~5 ~22 iron_block
-setblock ~-24 ~5 ~22 iron_block
-setblock ~24 ~5 ~24 iron_block
-setblock ~24 ~5 ~-24 iron_block
-setblock ~24 ~5 ~24 iron_block
-setblock ~-24 ~5 ~24 iron_block
+fill ~-24 ~ ~-24 ~24 ~4 ~-24 immersiveengineering:sheetmetal_iron
+fill ~-24 ~ ~24 ~24 ~4 ~24 immersiveengineering:sheetmetal_iron
+fill ~-24 ~ ~-24 ~-24 ~4 ~24 immersiveengineering:sheetmetal_iron
+fill ~24 ~ ~-24 ~24 ~4 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~-22 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-22 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-22 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-22 immersiveengineering:sheetmetal_iron
+setblock ~-20 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-20 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-20 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-20 immersiveengineering:sheetmetal_iron
+setblock ~-18 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-18 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-18 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-18 immersiveengineering:sheetmetal_iron
+setblock ~-16 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-16 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-16 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-16 immersiveengineering:sheetmetal_iron
+setblock ~-14 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-14 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-14 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-14 immersiveengineering:sheetmetal_iron
+setblock ~-12 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-12 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-12 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-12 immersiveengineering:sheetmetal_iron
+setblock ~-10 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-10 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-10 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-10 immersiveengineering:sheetmetal_iron
+setblock ~-8 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-8 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-8 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-8 immersiveengineering:sheetmetal_iron
+setblock ~-6 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-6 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-6 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-6 immersiveengineering:sheetmetal_iron
+setblock ~-4 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-4 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-4 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-4 immersiveengineering:sheetmetal_iron
+setblock ~-2 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-2 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-2 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~-2 immersiveengineering:sheetmetal_iron
+setblock ~ ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~ ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~ immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~ immersiveengineering:sheetmetal_iron
+setblock ~2 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~2 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~2 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~2 immersiveengineering:sheetmetal_iron
+setblock ~4 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~4 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~4 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~4 immersiveengineering:sheetmetal_iron
+setblock ~6 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~6 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~6 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~6 immersiveengineering:sheetmetal_iron
+setblock ~8 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~8 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~8 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~8 immersiveengineering:sheetmetal_iron
+setblock ~10 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~10 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~10 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~10 immersiveengineering:sheetmetal_iron
+setblock ~12 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~12 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~12 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~12 immersiveengineering:sheetmetal_iron
+setblock ~14 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~14 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~14 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~14 immersiveengineering:sheetmetal_iron
+setblock ~16 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~16 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~16 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~16 immersiveengineering:sheetmetal_iron
+setblock ~18 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~18 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~18 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~18 immersiveengineering:sheetmetal_iron
+setblock ~20 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~20 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~20 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~20 immersiveengineering:sheetmetal_iron
+setblock ~22 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~22 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~22 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~22 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~-24 immersiveengineering:sheetmetal_iron
+setblock ~24 ~5 ~24 immersiveengineering:sheetmetal_iron
+setblock ~-24 ~5 ~24 immersiveengineering:sheetmetal_iron
 fill ~-23 ~3 ~-23 ~23 ~3 ~-23 spruce_slab[type=top]
 fill ~-23 ~3 ~23 ~23 ~3 ~23 spruce_slab[type=top]
 fill ~-23 ~3 ~-23 ~-23 ~3 ~23 spruce_slab[type=top]
@@ -183,7 +183,7 @@ fill ~-23 ~ ~9 ~-23 ~3 ~9 ladder[facing=east]
 fill ~9 ~ ~-23 ~9 ~3 ~-23 ladder[facing=south]
 fill ~23 ~ ~9 ~23 ~3 ~9 ladder[facing=west]
 fill ~9 ~ ~23 ~9 ~3 ~23 ladder[facing=north]
-fill ~-24 ~ ~-24 ~-20 ~6 ~-20 iron_block
+fill ~-24 ~ ~-24 ~-20 ~6 ~-20 immersiveengineering:sheetmetal_iron
 fill ~-23 ~ ~-23 ~-21 ~5 ~-21 air
 fill ~-20 ~ ~-20 ~-20 ~7 ~-20 polished_blackstone
 fill ~-20 ~ ~-24 ~-20 ~7 ~-24 polished_blackstone
@@ -194,7 +194,7 @@ fill ~-22 ~4 ~-20 ~-22 ~5 ~-20 air
 fill ~-21 ~ ~-21 ~-21 ~6 ~-21 ladder[facing=west]
 setblock ~-22 ~5 ~-22 lantern[hanging=true]
 setblock ~-20 ~8 ~-20 sea_lantern
-fill ~-24 ~ ~20 ~-20 ~6 ~24 iron_block
+fill ~-24 ~ ~20 ~-20 ~6 ~24 immersiveengineering:sheetmetal_iron
 fill ~-23 ~ ~21 ~-21 ~5 ~23 air
 fill ~-20 ~ ~20 ~-20 ~7 ~20 polished_blackstone
 fill ~-20 ~ ~24 ~-20 ~7 ~24 polished_blackstone
@@ -205,7 +205,7 @@ fill ~-22 ~4 ~20 ~-22 ~5 ~20 air
 fill ~-21 ~ ~21 ~-21 ~6 ~21 ladder[facing=west]
 setblock ~-22 ~5 ~22 lantern[hanging=true]
 setblock ~-20 ~8 ~20 sea_lantern
-fill ~20 ~ ~-24 ~24 ~6 ~-20 iron_block
+fill ~20 ~ ~-24 ~24 ~6 ~-20 immersiveengineering:sheetmetal_iron
 fill ~21 ~ ~-23 ~23 ~5 ~-21 air
 fill ~20 ~ ~-20 ~20 ~7 ~-20 polished_blackstone
 fill ~20 ~ ~-24 ~20 ~7 ~-24 polished_blackstone
@@ -216,7 +216,7 @@ fill ~22 ~4 ~-20 ~22 ~5 ~-20 air
 fill ~21 ~ ~-21 ~21 ~6 ~-21 ladder[facing=east]
 setblock ~22 ~5 ~-22 lantern[hanging=true]
 setblock ~20 ~8 ~-20 sea_lantern
-fill ~20 ~ ~20 ~24 ~6 ~24 iron_block
+fill ~20 ~ ~20 ~24 ~6 ~24 immersiveengineering:sheetmetal_iron
 fill ~21 ~ ~21 ~23 ~5 ~23 air
 fill ~20 ~ ~20 ~20 ~7 ~20 polished_blackstone
 fill ~20 ~ ~24 ~20 ~7 ~24 polished_blackstone
@@ -240,66 +240,66 @@ setblock ~-2 ~1 ~23 lever[face=wall,facing=north]
 setblock ~1 ~1 ~23 lever[face=wall,facing=north]
 setblock ~-3 ~6 ~25 sea_lantern
 setblock ~3 ~6 ~25 sea_lantern
-fill ~-13 ~ ~-13 ~13 ~5 ~-13 obsidian
-fill ~-13 ~ ~13 ~13 ~5 ~13 obsidian
-fill ~-13 ~ ~-13 ~-13 ~5 ~13 obsidian
-fill ~13 ~ ~-13 ~13 ~5 ~13 obsidian
-setblock ~-13 ~6 ~13 obsidian
-setblock ~-13 ~6 ~-13 obsidian
-setblock ~13 ~6 ~-13 obsidian
-setblock ~-13 ~6 ~-13 obsidian
-setblock ~-11 ~6 ~13 obsidian
-setblock ~-11 ~6 ~-13 obsidian
-setblock ~13 ~6 ~-11 obsidian
-setblock ~-13 ~6 ~-11 obsidian
-setblock ~-9 ~6 ~13 obsidian
-setblock ~-9 ~6 ~-13 obsidian
-setblock ~13 ~6 ~-9 obsidian
-setblock ~-13 ~6 ~-9 obsidian
-setblock ~-7 ~6 ~13 obsidian
-setblock ~-7 ~6 ~-13 obsidian
-setblock ~13 ~6 ~-7 obsidian
-setblock ~-13 ~6 ~-7 obsidian
-setblock ~-5 ~6 ~13 obsidian
-setblock ~-5 ~6 ~-13 obsidian
-setblock ~13 ~6 ~-5 obsidian
-setblock ~-13 ~6 ~-5 obsidian
-setblock ~-3 ~6 ~13 obsidian
-setblock ~-3 ~6 ~-13 obsidian
-setblock ~13 ~6 ~-3 obsidian
-setblock ~-13 ~6 ~-3 obsidian
-setblock ~-1 ~6 ~13 obsidian
-setblock ~-1 ~6 ~-13 obsidian
-setblock ~13 ~6 ~-1 obsidian
-setblock ~-13 ~6 ~-1 obsidian
-setblock ~1 ~6 ~13 obsidian
-setblock ~1 ~6 ~-13 obsidian
-setblock ~13 ~6 ~1 obsidian
-setblock ~-13 ~6 ~1 obsidian
-setblock ~3 ~6 ~13 obsidian
-setblock ~3 ~6 ~-13 obsidian
-setblock ~13 ~6 ~3 obsidian
-setblock ~-13 ~6 ~3 obsidian
-setblock ~5 ~6 ~13 obsidian
-setblock ~5 ~6 ~-13 obsidian
-setblock ~13 ~6 ~5 obsidian
-setblock ~-13 ~6 ~5 obsidian
-setblock ~7 ~6 ~13 obsidian
-setblock ~7 ~6 ~-13 obsidian
-setblock ~13 ~6 ~7 obsidian
-setblock ~-13 ~6 ~7 obsidian
-setblock ~9 ~6 ~13 obsidian
-setblock ~9 ~6 ~-13 obsidian
-setblock ~13 ~6 ~9 obsidian
-setblock ~-13 ~6 ~9 obsidian
-setblock ~11 ~6 ~13 obsidian
-setblock ~11 ~6 ~-13 obsidian
-setblock ~13 ~6 ~11 obsidian
-setblock ~-13 ~6 ~11 obsidian
-setblock ~13 ~6 ~13 obsidian
-setblock ~13 ~6 ~-13 obsidian
-setblock ~13 ~6 ~13 obsidian
-setblock ~-13 ~6 ~13 obsidian
+fill ~-13 ~ ~-13 ~13 ~5 ~-13 immersiveengineering:sheetmetal_steel
+fill ~-13 ~ ~13 ~13 ~5 ~13 immersiveengineering:sheetmetal_steel
+fill ~-13 ~ ~-13 ~-13 ~5 ~13 immersiveengineering:sheetmetal_steel
+fill ~13 ~ ~-13 ~13 ~5 ~13 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~-11 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~-11 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~-11 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~-11 immersiveengineering:sheetmetal_steel
+setblock ~-9 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~-9 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~-9 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~-9 immersiveengineering:sheetmetal_steel
+setblock ~-7 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~-7 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~-7 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~-7 immersiveengineering:sheetmetal_steel
+setblock ~-5 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~-5 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~-5 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~-5 immersiveengineering:sheetmetal_steel
+setblock ~-3 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~-3 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~-3 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~-3 immersiveengineering:sheetmetal_steel
+setblock ~-1 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~-1 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~-1 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~-1 immersiveengineering:sheetmetal_steel
+setblock ~1 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~1 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~1 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~1 immersiveengineering:sheetmetal_steel
+setblock ~3 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~3 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~3 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~3 immersiveengineering:sheetmetal_steel
+setblock ~5 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~5 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~5 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~5 immersiveengineering:sheetmetal_steel
+setblock ~7 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~7 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~7 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~7 immersiveengineering:sheetmetal_steel
+setblock ~9 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~9 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~9 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~9 immersiveengineering:sheetmetal_steel
+setblock ~11 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~11 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~11 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~11 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~-13 immersiveengineering:sheetmetal_steel
+setblock ~13 ~6 ~13 immersiveengineering:sheetmetal_steel
+setblock ~-13 ~6 ~13 immersiveengineering:sheetmetal_steel
 fill ~-13 ~ ~-13 ~-13 ~6 ~-13 polished_blackstone
 fill ~-13 ~ ~13 ~-13 ~6 ~13 polished_blackstone
 fill ~13 ~ ~-13 ~13 ~6 ~-13 polished_blackstone
@@ -639,12 +639,12 @@ fill ~5 ~-1 ~16 ~11 ~-1 ~19 spruce_planks
 fill ~4 ~ ~17 ~4 ~1 ~17 air
 setblock ~8 ~2 ~16 lantern[hanging=true]
 setblock ~8 ~2 ~19 lantern[hanging=true]
-setblock ~6 ~ ~19 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:iron_block",count:64},{Slot:1b,id:"minecraft:iron_block",count:64},{Slot:2b,id:"minecraft:iron_block",count:64},{Slot:3b,id:"minecraft:iron_block",count:64},{Slot:4b,id:"minecraft:iron_block",count:64},{Slot:5b,id:"minecraft:iron_block",count:64},{Slot:6b,id:"minecraft:iron_block",count:64},{Slot:7b,id:"minecraft:iron_block",count:64},{Slot:8b,id:"minecraft:iron_block",count:64},{Slot:9b,id:"minecraft:obsidian",count:64},{Slot:10b,id:"minecraft:obsidian",count:64},{Slot:11b,id:"minecraft:obsidian",count:64},{Slot:12b,id:"minecraft:obsidian",count:64},{Slot:13b,id:"minecraft:obsidian",count:64},{Slot:14b,id:"minecraft:obsidian",count:64},{Slot:15b,id:"minecraft:obsidian",count:64},{Slot:16b,id:"minecraft:obsidian",count:64},{Slot:17b,id:"minecraft:obsidian",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
-setblock ~6 ~ ~16 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:iron_block",count:64},{Slot:1b,id:"minecraft:iron_block",count:64},{Slot:2b,id:"minecraft:iron_block",count:64},{Slot:3b,id:"minecraft:iron_block",count:64},{Slot:4b,id:"minecraft:iron_block",count:64},{Slot:5b,id:"minecraft:iron_block",count:64},{Slot:6b,id:"minecraft:iron_block",count:64},{Slot:7b,id:"minecraft:iron_block",count:64},{Slot:8b,id:"minecraft:iron_block",count:64},{Slot:9b,id:"minecraft:obsidian",count:64},{Slot:10b,id:"minecraft:obsidian",count:64},{Slot:11b,id:"minecraft:obsidian",count:64},{Slot:12b,id:"minecraft:obsidian",count:64},{Slot:13b,id:"minecraft:obsidian",count:64},{Slot:14b,id:"minecraft:obsidian",count:64},{Slot:15b,id:"minecraft:obsidian",count:64},{Slot:16b,id:"minecraft:obsidian",count:64},{Slot:17b,id:"minecraft:obsidian",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
-setblock ~8 ~ ~19 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:iron_block",count:64},{Slot:1b,id:"minecraft:iron_block",count:64},{Slot:2b,id:"minecraft:iron_block",count:64},{Slot:3b,id:"minecraft:iron_block",count:64},{Slot:4b,id:"minecraft:iron_block",count:64},{Slot:5b,id:"minecraft:iron_block",count:64},{Slot:6b,id:"minecraft:iron_block",count:64},{Slot:7b,id:"minecraft:iron_block",count:64},{Slot:8b,id:"minecraft:iron_block",count:64},{Slot:9b,id:"minecraft:obsidian",count:64},{Slot:10b,id:"minecraft:obsidian",count:64},{Slot:11b,id:"minecraft:obsidian",count:64},{Slot:12b,id:"minecraft:obsidian",count:64},{Slot:13b,id:"minecraft:obsidian",count:64},{Slot:14b,id:"minecraft:obsidian",count:64},{Slot:15b,id:"minecraft:obsidian",count:64},{Slot:16b,id:"minecraft:obsidian",count:64},{Slot:17b,id:"minecraft:obsidian",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
-setblock ~8 ~ ~16 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:iron_block",count:64},{Slot:1b,id:"minecraft:iron_block",count:64},{Slot:2b,id:"minecraft:iron_block",count:64},{Slot:3b,id:"minecraft:iron_block",count:64},{Slot:4b,id:"minecraft:iron_block",count:64},{Slot:5b,id:"minecraft:iron_block",count:64},{Slot:6b,id:"minecraft:iron_block",count:64},{Slot:7b,id:"minecraft:iron_block",count:64},{Slot:8b,id:"minecraft:iron_block",count:64},{Slot:9b,id:"minecraft:obsidian",count:64},{Slot:10b,id:"minecraft:obsidian",count:64},{Slot:11b,id:"minecraft:obsidian",count:64},{Slot:12b,id:"minecraft:obsidian",count:64},{Slot:13b,id:"minecraft:obsidian",count:64},{Slot:14b,id:"minecraft:obsidian",count:64},{Slot:15b,id:"minecraft:obsidian",count:64},{Slot:16b,id:"minecraft:obsidian",count:64},{Slot:17b,id:"minecraft:obsidian",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
-setblock ~10 ~ ~19 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:iron_block",count:64},{Slot:1b,id:"minecraft:iron_block",count:64},{Slot:2b,id:"minecraft:iron_block",count:64},{Slot:3b,id:"minecraft:iron_block",count:64},{Slot:4b,id:"minecraft:iron_block",count:64},{Slot:5b,id:"minecraft:iron_block",count:64},{Slot:6b,id:"minecraft:iron_block",count:64},{Slot:7b,id:"minecraft:iron_block",count:64},{Slot:8b,id:"minecraft:iron_block",count:64},{Slot:9b,id:"minecraft:obsidian",count:64},{Slot:10b,id:"minecraft:obsidian",count:64},{Slot:11b,id:"minecraft:obsidian",count:64},{Slot:12b,id:"minecraft:obsidian",count:64},{Slot:13b,id:"minecraft:obsidian",count:64},{Slot:14b,id:"minecraft:obsidian",count:64},{Slot:15b,id:"minecraft:obsidian",count:64},{Slot:16b,id:"minecraft:obsidian",count:64},{Slot:17b,id:"minecraft:obsidian",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
-setblock ~10 ~ ~16 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:iron_block",count:64},{Slot:1b,id:"minecraft:iron_block",count:64},{Slot:2b,id:"minecraft:iron_block",count:64},{Slot:3b,id:"minecraft:iron_block",count:64},{Slot:4b,id:"minecraft:iron_block",count:64},{Slot:5b,id:"minecraft:iron_block",count:64},{Slot:6b,id:"minecraft:iron_block",count:64},{Slot:7b,id:"minecraft:iron_block",count:64},{Slot:8b,id:"minecraft:iron_block",count:64},{Slot:9b,id:"minecraft:obsidian",count:64},{Slot:10b,id:"minecraft:obsidian",count:64},{Slot:11b,id:"minecraft:obsidian",count:64},{Slot:12b,id:"minecraft:obsidian",count:64},{Slot:13b,id:"minecraft:obsidian",count:64},{Slot:14b,id:"minecraft:obsidian",count:64},{Slot:15b,id:"minecraft:obsidian",count:64},{Slot:16b,id:"minecraft:obsidian",count:64},{Slot:17b,id:"minecraft:obsidian",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
+setblock ~6 ~ ~19 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:1b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:2b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:3b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:4b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:5b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:6b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:7b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:8b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:9b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:10b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:11b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:12b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:13b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:14b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:15b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:16b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:17b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
+setblock ~6 ~ ~16 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:1b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:2b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:3b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:4b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:5b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:6b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:7b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:8b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:9b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:10b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:11b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:12b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:13b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:14b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:15b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:16b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:17b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
+setblock ~8 ~ ~19 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:1b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:2b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:3b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:4b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:5b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:6b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:7b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:8b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:9b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:10b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:11b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:12b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:13b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:14b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:15b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:16b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:17b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
+setblock ~8 ~ ~16 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:1b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:2b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:3b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:4b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:5b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:6b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:7b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:8b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:9b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:10b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:11b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:12b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:13b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:14b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:15b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:16b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:17b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
+setblock ~10 ~ ~19 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:1b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:2b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:3b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:4b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:5b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:6b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:7b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:8b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:9b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:10b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:11b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:12b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:13b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:14b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:15b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:16b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:17b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
+setblock ~10 ~ ~16 barrel[facing=up]{Items:[{Slot:0b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:1b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:2b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:3b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:4b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:5b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:6b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:7b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:8b,id:"minecraft:immersiveengineering:sheetmetal_iron",count:64},{Slot:9b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:10b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:11b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:12b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:13b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:14b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:15b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:16b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:17b,id:"minecraft:immersiveengineering:sheetmetal_steel",count:64},{Slot:18b,id:"minecraft:spruce_planks",count:64},{Slot:19b,id:"minecraft:spruce_planks",count:64},{Slot:20b,id:"minecraft:spruce_planks",count:64},{Slot:21b,id:"minecraft:ladder",count:64},{Slot:22b,id:"minecraft:iron_door",count:16},{Slot:23b,id:"minecraft:torch",count:64},{Slot:24b,id:"minecraft:iron_ingot",count:64},{Slot:25b,id:"minecraft:iron_bars",count:64},{Slot:26b,id:"minecraft:iron_bars",count:64}]}
 fill ~-12 ~ ~-4 ~-7 ~2 ~4 white_concrete
 fill ~-11 ~ ~-3 ~-8 ~2 ~3 air
 fill ~-12 ~ ~-4 ~-12 ~2 ~-4 polished_blackstone
@@ -721,7 +721,7 @@ setblock ~6 ~ ~-11 spruce_fence
 setblock ~6 ~1 ~-11 sea_lantern
 setblock ~6 ~ ~11 spruce_fence
 setblock ~6 ~1 ~11 sea_lantern
-fill ~-5 ~ ~-5 ~5 ~7 ~5 obsidian
+fill ~-5 ~ ~-5 ~5 ~7 ~5 immersiveengineering:sheetmetal_steel
 fill ~-4 ~ ~-4 ~4 ~7 ~4 air
 fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 polished_deepslate
 setblock ~ ~-1 ~ gold_block
@@ -731,29 +731,29 @@ fill ~-5 ~ ~-5 ~-5 ~8 ~-5 polished_blackstone
 fill ~-5 ~ ~5 ~-5 ~8 ~5 polished_blackstone
 fill ~5 ~ ~-5 ~5 ~8 ~-5 polished_blackstone
 fill ~5 ~ ~5 ~5 ~8 ~5 polished_blackstone
-setblock ~-3 ~9 ~5 obsidian
+setblock ~-3 ~9 ~5 immersiveengineering:sheetmetal_steel
 setblock ~-3 ~5 ~5 iron_bars[east=true,west=true]
-setblock ~-3 ~9 ~-5 obsidian
+setblock ~-3 ~9 ~-5 immersiveengineering:sheetmetal_steel
 setblock ~-3 ~5 ~-5 iron_bars[east=true,west=true]
-setblock ~5 ~9 ~-3 obsidian
+setblock ~5 ~9 ~-3 immersiveengineering:sheetmetal_steel
 setblock ~5 ~5 ~-3 iron_bars[north=true,south=true]
-setblock ~-5 ~9 ~-3 obsidian
+setblock ~-5 ~9 ~-3 immersiveengineering:sheetmetal_steel
 setblock ~-5 ~5 ~-3 iron_bars[north=true,south=true]
-setblock ~-1 ~9 ~5 obsidian
-setblock ~-1 ~9 ~-5 obsidian
-setblock ~5 ~9 ~-1 obsidian
-setblock ~-5 ~9 ~-1 obsidian
-setblock ~1 ~9 ~5 obsidian
-setblock ~1 ~9 ~-5 obsidian
-setblock ~5 ~9 ~1 obsidian
-setblock ~-5 ~9 ~1 obsidian
-setblock ~3 ~9 ~5 obsidian
+setblock ~-1 ~9 ~5 immersiveengineering:sheetmetal_steel
+setblock ~-1 ~9 ~-5 immersiveengineering:sheetmetal_steel
+setblock ~5 ~9 ~-1 immersiveengineering:sheetmetal_steel
+setblock ~-5 ~9 ~-1 immersiveengineering:sheetmetal_steel
+setblock ~1 ~9 ~5 immersiveengineering:sheetmetal_steel
+setblock ~1 ~9 ~-5 immersiveengineering:sheetmetal_steel
+setblock ~5 ~9 ~1 immersiveengineering:sheetmetal_steel
+setblock ~-5 ~9 ~1 immersiveengineering:sheetmetal_steel
+setblock ~3 ~9 ~5 immersiveengineering:sheetmetal_steel
 setblock ~3 ~5 ~5 iron_bars[east=true,west=true]
-setblock ~3 ~9 ~-5 obsidian
+setblock ~3 ~9 ~-5 immersiveengineering:sheetmetal_steel
 setblock ~3 ~5 ~-5 iron_bars[east=true,west=true]
-setblock ~5 ~9 ~3 obsidian
+setblock ~5 ~9 ~3 immersiveengineering:sheetmetal_steel
 setblock ~5 ~5 ~3 iron_bars[north=true,south=true]
-setblock ~-5 ~9 ~3 obsidian
+setblock ~-5 ~9 ~3 immersiveengineering:sheetmetal_steel
 setblock ~-5 ~5 ~3 iron_bars[north=true,south=true]
 setblock ~ ~ ~5 iron_door[facing=north,half=lower]
 setblock ~ ~1 ~5 iron_door[facing=north,half=upper]
@@ -810,22 +810,22 @@ setblock ~24 ~7 ~-24 mekanism:creative_energy_cube[facing=north]{energy_containe
 summon tacz_turrets:turret ~24.5 ~8 ~-23.5 {Tags:["fort2"],Type:"ELITE",attributes:[{id:"minecraft:generic.max_health",base:300}],Health:300f,HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:pkm",GunFireMode:"AUTO",GunCurrentAmmoCount:75,HasBulletInBarrel:1b}}},{}],Inventory:{Size:10,Items:[{Slot:0,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:1,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:2,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:3,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:4,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:5,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:6,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:7,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:8,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:9,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}}]}}
 setblock ~1 ~6 ~24 air
 setblock ~ ~6 ~24 air
-setblock ~1 ~5 ~24 iron_block
+setblock ~1 ~5 ~24 immersiveengineering:sheetmetal_iron
 setblock ~ ~5 ~24 mekanism:creative_energy_cube[facing=north]{energy_containers:[{container:0b,stored:9223372036854775807L}],component_config:{config0:[I;4,4,4,4,4,4],eject0:1b}}
 summon tacz_turrets:turret ~0.5 ~6 ~24.5 {Tags:["fort2"],Type:"ELITE",attributes:[{id:"minecraft:generic.max_health",base:300}],Health:300f,HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:pkm",GunFireMode:"AUTO",GunCurrentAmmoCount:75,HasBulletInBarrel:1b}}},{}],Inventory:{Size:10,Items:[{Slot:0,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:1,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:2,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:3,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:4,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:5,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:6,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:7,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:8,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:9,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}}]}}
 setblock ~1 ~6 ~-24 air
 setblock ~ ~6 ~-24 air
-setblock ~1 ~5 ~-24 iron_block
+setblock ~1 ~5 ~-24 immersiveengineering:sheetmetal_iron
 setblock ~ ~5 ~-24 mekanism:creative_energy_cube[facing=north]{energy_containers:[{container:0b,stored:9223372036854775807L}],component_config:{config0:[I;4,4,4,4,4,4],eject0:1b}}
 summon tacz_turrets:turret ~0.5 ~6 ~-23.5 {Tags:["fort2"],Type:"ELITE",attributes:[{id:"minecraft:generic.max_health",base:300}],Health:300f,HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:pkm",GunFireMode:"AUTO",GunCurrentAmmoCount:75,HasBulletInBarrel:1b}}},{}],Inventory:{Size:10,Items:[{Slot:0,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:1,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:2,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:3,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:4,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:5,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:6,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:7,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:8,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:9,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}}]}}
 setblock ~24 ~6 ~1 air
 setblock ~24 ~6 ~ air
-setblock ~24 ~5 ~1 iron_block
+setblock ~24 ~5 ~1 immersiveengineering:sheetmetal_iron
 setblock ~24 ~5 ~ mekanism:creative_energy_cube[facing=north]{energy_containers:[{container:0b,stored:9223372036854775807L}],component_config:{config0:[I;4,4,4,4,4,4],eject0:1b}}
 summon tacz_turrets:turret ~24.5 ~6 ~0.5 {Tags:["fort2"],Type:"ELITE",attributes:[{id:"minecraft:generic.max_health",base:300}],Health:300f,HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:pkm",GunFireMode:"AUTO",GunCurrentAmmoCount:75,HasBulletInBarrel:1b}}},{}],Inventory:{Size:10,Items:[{Slot:0,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:1,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:2,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:3,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:4,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:5,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:6,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:7,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:8,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:9,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}}]}}
 setblock ~-24 ~6 ~1 air
 setblock ~-24 ~6 ~ air
-setblock ~-24 ~5 ~1 iron_block
+setblock ~-24 ~5 ~1 immersiveengineering:sheetmetal_iron
 setblock ~-24 ~5 ~ mekanism:creative_energy_cube[facing=north]{energy_containers:[{container:0b,stored:9223372036854775807L}],component_config:{config0:[I;4,4,4,4,4,4],eject0:1b}}
 summon tacz_turrets:turret ~-23.5 ~6 ~0.5 {Tags:["fort2"],Type:"ELITE",attributes:[{id:"minecraft:generic.max_health",base:300}],Health:300f,HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:pkm",GunFireMode:"AUTO",GunCurrentAmmoCount:75,HasBulletInBarrel:1b}}},{}],Inventory:{Size:10,Items:[{Slot:0,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:1,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:2,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:3,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:4,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:5,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:6,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:7,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:8,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}},{Slot:9,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:762x54"}}}]}}
 setblock ~12 ~7 ~13 air

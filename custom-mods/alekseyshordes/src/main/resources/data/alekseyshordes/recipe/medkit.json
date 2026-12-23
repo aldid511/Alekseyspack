@@ -16,6 +16,9 @@
     },
     {
       "item": "minecraft:leather"
+    },
+    {
+      "tag": "c:plates/steel"
     }
   ],
   "result": {

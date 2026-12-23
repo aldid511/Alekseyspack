@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "M M",
+    "MGM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "tag": "c:plates/steel"
+    },
+    "G": {
+      "item": "immersiveengineering:component_steel"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:military_h3_chestplate",
+    "count": 1
+  }
+}

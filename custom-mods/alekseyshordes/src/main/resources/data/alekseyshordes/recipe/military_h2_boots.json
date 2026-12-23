@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "M M",
+    "MGM"
+  ],
+  "key": {
+    "M": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:military_h2_boots",
+    "count": 1
+  }
+}

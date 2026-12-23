@@ -60,8 +60,8 @@ public final class Kits {
             l.add(new Object[] {tier >= 5 ? gun("ak47", "AUTO", 40, "SCOPE=scope_acog_ta31", "MUZZLE=muzzle_brake_cyclone_d2",
                     "STOCK=stock_m4ss", "EXTENDED_MAG=extended_mag_3")
                     : tier >= 3 ? gun("ak47", "AUTO", 30, "SCOPE=scope_acog_ta31", "MUZZLE=muzzle_brake_cyclone_d2")
-                    : gun("ak47", "AUTO", 30), 1});
-            l.add(new Object[] {ammo("762x39"), spare(tier) * (tier >= 5 ? 40 : 30)});
+                    : gun("ump45", "AUTO", 25), 1});
+            l.add(new Object[] {ammo(tier >= 3 ? "762x39" : "45acp"), spare(tier) * (tier >= 5 ? 40 : tier >= 3 ? 30 : 25)});
         }
         if (tier >= 3) {
             l.add(new Object[] {tier >= 4 ? gun("p90", "AUTO", 50, "SCOPE=sight_t2", "MUZZLE=muzzle_silencer_phantom_s1",
@@ -70,8 +70,8 @@ public final class Kits {
         }
         if (tier >= 4) {
             l.add(new Object[] {tier >= 5 ? gun("m107", "SEMI", 20, "SCOPE=scope_mk5hd", "MUZZLE=muzzle_silencer_vulture",
-                    "EXTENDED_MAG=sniper_extended_mag_3") : gun("m107", "SEMI", 10, "SCOPE=scope_standard_8x"), 1});
-            l.add(new Object[] {ammo("50bmg"), spare(tier) * (tier >= 5 ? 20 : 10)});
+                    "EXTENDED_MAG=sniper_extended_mag_3") : gun("mk14", "SEMI", 10, "SCOPE=scope_standard_8x"), 1});
+            l.add(new Object[] {ammo(tier >= 5 ? "50bmg" : "308"), spare(tier) * (tier >= 5 ? 20 : 10)});
         }
         // Medical: what a player should be able to make at this tier (med.HordeMed)
         l.add(new Object[] {"triage:bandage", 4 * tier});

@@ -1,19 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "equipment",
+  "category": "misc",
   "pattern": [
-    "ONO",
-    "NCN",
-    "ONO"
+    "CEC",
+    "EME",
+    "CEC"
   ],
   "key": {
-    "O": {
-      "item": "minecraft:obsidian"
-    },
-    "N": {
-      "item": "minecraft:netherite_ingot"
-    },
     "C": {
+      "item": "mekanism:alloy_atomic"
+    },
+    "E": {
+      "item": "mekanism:ultimate_control_circuit"
+    },
+    "M": {
       "item": "minecraft:chest"
     }
   },

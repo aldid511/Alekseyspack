@@ -1,10 +1,10 @@
 # balancing.md: what a player should have at each tier
 
 Read this before changing any recipe, loot table, mob stat, block HP, armor, gun, turret or medicine number.
-It is the target. Recipes have **not** been moved to it yet; "Gaps" at the end lists where the pack disagrees today.
+It is the target, and the recipes follow it: `scripts/gen-balance-recipes.py` writes guns, ammo, magazines, turrets, armor, repair kits, refractories and the biggest warheads, and stops if one misses its price or gate. "Gaps" at the end lists what still disagrees.
 Change a target here first, then change the pack to match, in the same pull request.
 
-Status tags: **live** = already in the code on 0.7.50. **target** = decided here, not in the recipes yet. **assumed** = my estimate, tune after a playtest.
+Status tags: **live** = in the code. **target** = decided here, not enforced by the pack. **assumed** = my estimate, tune after a playtest.
 
 ## 1. Rules that every number follows
 
@@ -31,8 +31,8 @@ Status tags: **live** = already in the code on 0.7.50. **target** = decided here
 | Turret | Scrap | Scrap | Brass | Steel | Advanced | Elite | Ultimate |
 | Turret count | 3 | 4 | 6 | 8 | 10 | 12 | 16 |
 | Turret guns | `glock_17` | `m9a4`, `m870` | `ump45`, `m1014` | `ak47`, `fn_fal` | `rpk`, `mk14` | `pkm`, `m107` | `fn_evolys`, `m107` |
-| Outer wall (HP) | oak log (300) | cobblestone (400) | stone brick (800) | deepslate brick (1,000) | concrete (1,600) | iron block (3,200) | obsidian (6,400) |
-| Inner wall (HP) | cobblestone (400) | stone brick (800) | deepslate brick (1,000) | concrete (1,600) | iron block (3,200) | obsidian (6,400) | obsidian, two thick (12,800) |
+| Outer wall (HP) | oak log (300) | cobblestone (400) | stone brick (800) | deepslate brick (1,000) | concrete (1,600) | IE iron sheetmetal (2,400) | IE steel sheetmetal (3,600) |
+| Inner wall (HP) | cobblestone (400) | stone brick (800) | deepslate brick (1,000) | concrete (1,600) | IE iron sheetmetal (2,400) | IE steel sheetmetal (3,600) | IE steel sheetmetal, two thick (7,200) |
 | Power | none | none | rotation, 64 rpm | IE, LV to MV | Mekanism, advanced cube | Mekanism, elite cube | Mekanism, ultimate cube |
 | Home defence | Home Block | + R1 | + R2 | + R3 | + R4 | + R5 | + R6, R7 |
 | Repair kit | Basic | Reinforced | Reinforced | Reinforced | Heavy | Heavy | Military |
@@ -66,14 +66,21 @@ All gun names are `tacz:` ids. Refractory blocks are `alekseyshordes:refractory_
 A week is 7 days of 20 minutes, so about 140 minutes of play. Split the week's budget roughly like this:
 walls 30%, turrets 25%, guns and ammo 25%, armor 10%, medicine and the rest 10%.
 
-**Cost targets, in iron-equivalent per item (target):**
+**Prices, in iron-equivalent per item (live):** the price of each material is the `ITEMS` table in the generator (assumed, machine time included).
 
 | Item | H0 | H1 | H2 | H3 | H4 | H5 | E |
 |---|---|---|---|---|---|---|---|
-| One turret, no gun | 20 | 20 | 25 | 40 | 60 | 100 | 250 |
-| One main gun | 16 | 30 | 60 | 110 | 200 | 400 | 800 |
-| Full armor set | 24 | 30 | 60 | 120 | 240 | 500 | none new |
-| One night of ammo, one player | 10 | 20 | 30 | 90 | 150 | 300 | automated |
+| One powered turret, no gun | 20 | 20 | 25 | 40 | 60 | 100 | 250 |
+| One turret that needs nothing | | | 37 | 60 | 90 | | |
+| One main gun | 12 to 18 | 22 to 39 | 45 to 78 | 82 to 143 | 150 to 238 | 300 to 520 | 600 to 1,040 |
+| Full armor set (one set wears out; the budget covers two) | iron | 30 | 40 | 75 | 105 | 240 | none new |
+| Refractory of the tier | | 22 | 38 | 122 | 164 | 284 | 426, 1,076 |
+| Repair kit (H0 Basic, H1 to H3 Reinforced, H4 and H5 Heavy, E Military) | 4 | 23 | 23 | 23 | 36 | 36 | 148 |
+| Magazine (level 1, 2, 3) | | | | 20 | 35 | 74 | |
+| 100 rounds of the main ammo, by hand | 3 | 3 | 6 | 11 to 19 | 15 to 19 | 15, or 95 for .50 cal | same |
+| 100 rounds on a Create line | | | 3 | 6 to 9 | 7 to 9 | 8, or 36 for .50 cal | same |
+
+A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate item.
 
 ## 4. Weapons and ammo
 
@@ -81,15 +88,16 @@ walls 30%, turrets 25%, guns and ammo 25%, armor 10%, medicine and the rest 10%.
 - **Rounds one player fires on a night**, at 50% hits, doing half of the killing: H0 60, H1 110, H2 130, H3 530, H4 460, H5 230 of .50 cal (or about 950 of `762x54`). Calculated from live mob HP, gun damage and bullet resistance.
 - **Rounds all turrets fire together in 5 minutes with no player** (measured from turret inventories, 0.7.54; H0 to H2 can be higher because those turrets also refill from their barrel): H0 850, H1 870, H2 1,340, H3 1,880, H4 2,340, H5 1,630, E 2,170.
 - **Stock before a night (target): three times those numbers.** A miss-heavy player should not run dry.
-- **Ammo chain (target):** H0 and H1 by hand; H2 pressed in Create; H3 onward sequenced assembly; endless fully automated.
-- **Attachments (target):** none at H0 and H1, a sight at H2, sight and muzzle at H3, extended magazine at H4, level 3 magazine at H5.
+- **Ammo chain (live):** every caliber can be made by hand at the gun smith table, at every tier, so nobody runs dry. A Create line makes it for about half the price: put one round of the caliber on the line as a pattern, deploy a copper sheet, gunpowder and an iron nugget (steel for rifle calibers), then press. The pattern round comes back with the batch. Every caliber has the same steps, so the pattern is what tells Create which ammo to make. 40mm and rockets have no line.
+- **Attachments (target):** none at H0 and H1, a sight at H2, sight and muzzle at H3, level 1 magazine at H3, level 2 at H4, level 3 at H5. Only the magazines have tiered recipes.
 - **Ammo types (live):** TaCZ's own ammo magazines, one craft each, in the extended magazine slot. Shotgun slug H1, hollow point H2 (+30% damage, half the armor piercing), FMJ H3 (armor piercing, one more zombie, -10% damage), incendiary H4, high explosive H5. Recipes: `kubejs/server_scripts/ammo_types.js`. Do not add TacZ: Caliber Ammo: it moves damage, armor piercing and range falloff from the gun to the round, which would cancel our per-gun values.
-- **Explosives (target):** `m320` from H4, `rpg7` from H5. They are the answer to brutes and juggernauts and must stay expensive.
+- **Explosives (live):** `m320` from H4, `rpg7` from H5. They are the answer to brutes and juggernauts and must stay expensive.
 
 ## 5. Armor (live numbers)
 
 A full matching military set stops 42% of a zombie hit. Each tier the set is behind costs a quarter of that: 31.5%, then 21%, then 10.5%, then nothing.
 Vanilla-style armor keeps only 5% of its protection against zombies, so iron, diamond and netherite armor are for mining, not for horde night.
+MekaSuit pieces (item tag `alekseyshordes:power_armor`) count as `military_h5`.
 
 ## 6. Turrets
 
@@ -108,20 +116,20 @@ Vanilla-style armor keeps only 5% of its protection against zombies, so iron, di
 
 **Settings (live, `config/tacz_turrets-server.toml`):** every turret shoots 40 blocks (60 with a sniper gun) and does 12% of its gun's damage. Fire rate is relative to the gun. Before, range was 48 to 96 blocks and damage 100%, and turrets alone killed the H2, H3, H5 and endless hordes within 40 seconds.
 
-One horde night per tier on the section 10 forts, 0.7.54, flat open world, **no player**:
+One horde night per tier on the section 10 forts, flat open world, **no player** (H0 to H3 on 0.7.54; H4, H5 and E with the sheetmetal walls):
 
 | | H0 | H1 | H2 | H3 | H4 | H5 | E (week 8) |
 |---|---|---|---|---|---|---|---|
-| Horde killed after 2 minutes | 53% | 29% | 48% | 55% | 51% | 53% | 46% |
-| Horde killed after 5 minutes | 73% | 60% | 83% | 83% | 88% | 94% | 90% |
-| Home Block after 5 minutes (of 2,000) | 952 | 183 | 1,686 | 2,000 | lost | 2,000 | 2,000 |
+| Horde killed after 2 minutes | 53% | 29% | 48% | 55% | 53% | 60% | 51% |
+| Horde killed after 5 minutes | 73% | 60% | 83% | 83% | 90% | 96% | 91% |
+| Home Block after 5 minutes (of 2,000) | 952 | 183 | 1,686 | 2,000 | 2,000 | 2,000 | 2,000 |
 
 - These are single runs, so expect them to vary. Nights with a player in the fort are not measured yet.
 - Modern, Industrial, Basic and Tactical were not tested. They copy the tested turret of their tier.
 - A player's guns are not affected by these settings.
 - A turret takes ammo and power **from the one block it stands on**. On a barrel it reloads itself; on an energy cube it is powered and lives on the 10 ammo stacks inside it.
 - It uses 10 FE per shot and stores 10,000 FE. Powering a fort is cheap, so the cost belongs in the turret, not the generator.
-- Turrets that need nothing must cost about 1.5 times the powered turret of their tier.
+- Turrets that need nothing cost about 1.5 times the powered turret of their tier.
 - Mekanism laser turrets (`mekanism_turrets:*_laser_turret`) do 1 to 4 damage every 1.5 to 2.5 seconds. They are decoration and are not part of any tier until retuned.
 
 ## 7. Walls and breach time
@@ -135,8 +143,14 @@ A mob hits a wall for 3 x its attack damage (live), a normal mob once a second, 
 | Stone brick | 800 | 67 s | 13 s | 36 s | |
 | Deepslate brick | 1,000 | 83 s | 17 s | 44 s | 13 s |
 | Concrete | 1,600 | 133 s | 27 s | 71 s | 21 s |
+| IE iron sheetmetal | 2,400 | 200 s | 40 s | 107 s | 32 s |
 | Iron block | 3,200 | 267 s | 53 s | 142 s | 43 s |
-| Obsidian | 6,400 | 533 s | 107 s | 284 s | 85 s |
+| IE steel sheetmetal | 3,600 | 300 s | 60 s | 160 s | 48 s |
+| Steel block | 4,800 | 400 s | 80 s | 213 s | 64 s |
+
+Obsidian is 1,600 like concrete, because lava and water make it nearly free. IE sheetmetal costs one ingot a block, an iron block nine.
+Refined obsidian is 8,000 and a netherite block 12,800: for the core of an endless base, not for a whole wall.
+SecurityCraft's reinforced blocks can't be mined by players, but the horde breaks them: 1.5 times the HP of the vanilla block they copy, 1,600 for the rest.
 
 (Per block. The juggernaut column assumes one hit a second.) Target: the outer wall holds its own tier's horde for 1 to 2 minutes with turrets firing, the inner wall for 3 or more.
 
@@ -158,18 +172,11 @@ Recipes come from `scripts/gen-med-recipes.py`.
 
 ## 9. Gaps: where the pack disagrees today
 
-Use this as the work list when the recipes are balanced.
-
-1. **At H5 and endless a fort still holds 5 minutes alone.** Few mobs get through the iron and obsidian walls in that time. Check this again once those walls have a real cost (gap 3).
-2. **SecurityCraft reinforced blocks cannot be broken by the horde at all.** A cheap reinforced wall beats every night. Give them block HP, or remove the recipe that makes them.
-3. **Obsidian is nearly free** (lava and water) but has 6,400 HP. It needs a cost, or lower HP, before H5 walls mean anything.
-4. **Modded wall blocks are too weak:** IE steel block and Mekanism steel block 500, IE concrete 200. Target: steel 4,000, IE concrete 1,600. IE reinforced concrete is 2,000 and is fine at H3.
-5. **Modern, Industrial and Tactical turrets use vanilla materials only.** Tactical beats Steel for 72 iron, 16 gold, 8 lapis and 4 diamonds. Move them to H2, H3 and H4 and add the gate item.
-6. **Military armor has no recipe.**
-7. **TaCZ guns are iron-only up to H3.** An `ak47` is 38 iron, 6 lapis and 10 logs, craftable on day 1. An `ump45` (H2) costs more iron than the `ak47` (H3).
-8. **Dev kits and crates disagree with the gun tiers:** kit 2 hands out an `ak47` (H3) and kit 3 a `p90` (H2); H2 crates drop a `p90` and H3 crates an `ak47`, which is right.
-9. **Vanilla and power armor (MekaSuit) are 95% pierced.** Decide whether endless power armor should count as `military_h5`.
-10. **Heavy repair kits need obsidian and diamond, Military ones netherite.** That fits H4 and endless; keep it when costs move.
+1. **An H5 or endless fort still holds 5 minutes alone** in the open-field test. The horde now gets through both walls at endless and the outer wall at H4 and H5, but the turrets finish the rest. Judge it with a player before changing it.
+2. **Ballistix's own turrets have no tier.** Their recipes are the mod's defaults.
+3. **Sights, scopes, muzzles, grips and stocks are not gated.** They cost what TaCZ asks.
+4. **The iron prices are estimates.** Check the weekly budget in section 3 after a real playthrough.
+5. **Mekanism laser turrets** are decoration (section 6).
 
 ## 10. See a tier in the game
 

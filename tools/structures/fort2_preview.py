@@ -17,7 +17,7 @@ PALETTE = dict(COLORS, **{
     'medicinal_poppy_crop': (200, 60, 60), 'tobacco_crop': (120, 150, 60), 'carrots': (226, 130, 40), 'potatoes': (110, 160, 60),
     'wheat': (210, 184, 86), 'red_bed': (170, 40, 40), 'white_bed': (230, 230, 230), 'blue_bed': (50, 60, 160),
     'solar_generator': (40, 60, 120), 'water_wheel': (120, 86, 50), 'brass_casing': (206, 160, 76), 'bell': (240, 200, 70),
-    'field_hospital': (225, 225, 225), 'target': (226, 170, 160), 'campfire': (240, 140, 50), 'coal_block': (24, 24, 24),
+    'sheetmetal_iron': (196, 198, 200), 'sheetmetal_steel': (104, 108, 114), 'field_hospital': (225, 225, 225), 'target': (226, 170, 160), 'campfire': (240, 140, 50), 'coal_block': (24, 24, 24),
     'capacitor_creative': (180, 90, 160), 'creative_energy_cube': (70, 190, 170), 'cogwheel': (150, 116, 70),
     'elite_energy_cube': (90, 150, 220), 'advanced_energy_cube': (220, 70, 70), 'ultimate_energy_cube': (180, 90, 220)})
 LOW = {'torch', 'lantern', 'lever', 'stone_button', 'razor_wire', 'spikes', 'campfire', 'spruce_trapdoor', 'spruce_slab'}

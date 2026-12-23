@@ -18,6 +18,8 @@ public final class GearTuning {
     public static final double TIER_GAP_PENALTY = 0.25;
     /** Mob tier used for non-horde zombies. */
     public static final int VANILLA_MOB_TIER = 1;
+    /** Power armor (item tag alekseyshordes:power_armor) counts as this tier of military armor. */
+    public static final int POWER_ARMOR_TIER = 5;
     /** Tier of gear on spawn until spawn gear is tied to the horde tier. */
     public static final int SPAWN_GEAR_TIER = 1;
     /** Boss damage taken through each armor tier's piece, 1.0 = full damage. Index = tier-1. */
@@ -37,15 +39,15 @@ public final class GearTuning {
             Map.entry("tacz:m1897", 1),
             Map.entry("tacz:m1911", 1),
             Map.entry("tacz:m870", 1),
-            Map.entry("tacz:m1014", 1),
+            Map.entry("tacz:m1014", 2),
             Map.entry("tacz:p320", 1),
             Map.entry("tacz:rhino357", 1),
-            Map.entry("tacz:spas_12", 1),
-            Map.entry("tacz:taurus500", 1),
+            Map.entry("tacz:spas_12", 2),
+            Map.entry("tacz:taurus500", 2),
             Map.entry("tacz:taurus943", 1),
             Map.entry("tacz:timeless50", 1),
             Map.entry("tacz:m9a4", 1),
-            Map.entry("tacz:aa12", 1),
+            Map.entry("tacz:aa12", 3),
             Map.entry("tacz:springfield1873", 1),
             Map.entry("tacz:b93r", 2),
             Map.entry("tacz:tec_9", 2),
@@ -56,7 +58,7 @@ public final class GearTuning {
             Map.entry("tacz:hk_mp7a1", 2),
             Map.entry("tacz:p90", 2),
             Map.entry("tacz:urgi", 3),
-            Map.entry("tacz:fn_evolys", 4),
+            Map.entry("tacz:fn_evolys", 5),
             Map.entry("tacz:ak12", 3),
             Map.entry("tacz:ak47", 3),
             Map.entry("tacz:ak74m", 3),
@@ -86,9 +88,9 @@ public final class GearTuning {
             Map.entry("tacz:kar98", 4),
             Map.entry("tacz:svd", 4),
             Map.entry("tacz:m249", 4),
-            Map.entry("tacz:pkm", 4),
+            Map.entry("tacz:pkm", 5),
             Map.entry("tacz:rpk", 4),
-            Map.entry("tacz:minigun", 4),
+            Map.entry("tacz:minigun", 5),
             Map.entry("tacz:m320", 4),
             Map.entry("tacz:ai_awp", 5),
             Map.entry("tacz:m107", 5),

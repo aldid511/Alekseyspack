@@ -86,7 +86,7 @@ line("morphine", "syringe", ["medicinal_poppy", "medicinal_poppy", "water:250", 
 # ---- H3: medical alcohol from the still, steel and plaster
 mix("vodka", ["minecraft:potato"] * 3 + ["minecraft:wheat", "minecraft:glass_bottle"], "vodka", 1, water=250)
 mix("medical_alcohol", ["vodka", "vodka", "minecraft:charcoal"], "medical_alcohol")
-hand("medkit", ["sterile_gauze", "sterile_gauze", "triage:antiseptic", "triage:painkillers", "minecraft:leather"], "triage:medkit")
+hand("medkit", ["sterile_gauze", "sterile_gauze", "triage:antiseptic", "triage:painkillers", "minecraft:leather", "#c:plates/steel"], "triage:medkit")
 line("medkit_line", "#c:plates/steel", ["sterile_gauze", "sterile_gauze", "wound_gel", "triage:painkillers", "press"], "triage:medkit", 2,
      mods=("immersiveengineering",))
 hand("surgical_kit", ["triage:medkit", "medical_alcohol", "sterile_gauze", "minecraft:shears", "#c:ingots/steel"], "triage:surgical_kit", 1,
@@ -105,7 +105,7 @@ line("antiviral_injector", "auto_injector", ["antiviral_compound", "medical_alco
 line("bone_knit_serum", "auto_injector", ["bone_compound", "regenerative_aloe", "medical_alcohol", "press"], "bone_knit_serum")
 
 # ---- H5: expensive on purpose
-line("combat_stim", "auto_injector", ["opiate_poppy", "regenerative_aloe", "medical_alcohol", "mekanism:alloy_reinforced", "press"], "combat_stim",
+line("combat_stim", "auto_injector", ["opiate_poppy", "regenerative_aloe", "medical_alcohol", "minecraft:netherite_scrap", "press"], "combat_stim",
      mods=("mekanism",))
 line("panacea_injector", "combat_stim", ["antiviral_injector", "bone_knit_serum", "hemostatic_dressing", "mekanism:alloy_atomic", "press"],
      "panacea_injector", mods=("mekanism",))
