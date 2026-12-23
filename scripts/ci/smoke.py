@@ -515,6 +515,13 @@ def landmarks(rc):
         time.sleep(2)
         mobs = count(rc, f'@e[tag=ah_landmark,x={x - 100},z={z - 100},y=-64,dx=200,dz=200,dy=400]')
         check(f'{n} has its sleepers', mobs > 0, str(mobs))
+        if n in ('landmark_bunker', 'landmark_church'):    # danger 3 and danger 1: this week's tier, one ahead at the first
+            rc('horde week 5')
+            rc(f'execute positioned {x} 70 {z} run hordesleep wake 120')
+            time.sleep(6)
+            tiers = [int(t) for t in re.findall(r'(\d+)b', rc('execute as @e[tag=ah_landmark,tag=!den_asleep,limit=20] run data get entity @s WorldTier'))]
+            check(f'{n}: woken sleepers have the tier of the week', tiers and max(tiers) == (4 if n.endswith('bunker') else 3), str(tiers))
+            rc('horde week 1')
         rc('kill @e[tag=ah_landmark]')
         rc('forceload remove all')
     for tag in names[:1] + names[-1:]:
@@ -552,6 +559,16 @@ def towns(rc):
                 rc(f'forceload add {cx} {z - 64} {cx + 63} {z + 64}')
             time.sleep(15)
             check(f'the natural {tag} has sleepers', count(rc, '@e[tag=ah_town]') > 0)
+            out = rc(f'execute positioned {x} 100 {z} run horde walkers')
+            want = 'Here (town)' if tag == 'town_main' else 'Here (roadside)'
+            check(f'{tag} is more crowded than open country', want in out and number(out.split('up to')[-1]) > number(out.split('Up to')[-1]), out)
+            if tag == 'town_main':
+                n = 0
+                for dx, dz in ((0, 0), (0, 20), (20, 0), (0, -20), (-20, 0)):
+                    n += number(rc(f'execute positioned {x + 5 + dx} 100 {z + 5 + dz} run horde walkers herd 6').split('herd of')[-1])
+                rc('tag @e[tag=day_walker] add street_test')
+                check('roamers find room in its streets', n >= 8, str(n))
+                rc('kill @e[tag=street_test]')
             rc('kill @e[tag=ah_town]')
             rc('forceload remove all')
 

@@ -96,9 +96,12 @@ public final class HordeCommand {
                 })))
                 .then(Commands.literal("walkers").executes(c -> {
                             var t = dev.aleksey.hordes.mob.WorldSpawner.today(c.getSource().getServer().overworld());
+                            var here = dev.aleksey.hordes.mob.Districts.around(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()));
+                            int crowd = dev.aleksey.hordes.mob.WorldSpawner.capAt(c.getSource().getLevel(), t, here);
                             c.getSource().sendSuccess(() -> Component.literal("Zombies above ground: week " + t.week() + ", "
                                     + Math.round(100 * t.progress()) + "% of the way to the horde night, " + (t.night() ? "night" : "day") + ". Up to " + t.cap()
-                                    + " around each player; " + (t.herdMinutes() == 0 ? "no herds yet." : "a herd of " + t.herdSize() + " about every " + t.herdMinutes() + " minutes.")), false);
+                                    + " around each player; " + (t.herdMinutes() == 0 ? "no herds yet." : "a herd of " + t.herdSize() + " about every " + t.herdMinutes() + " minutes.")
+                                    + " Here (" + here.label + "): up to " + crowd + "."), false);
                             return t.cap();
                         })
                         .then(Commands.literal("herd").then(Commands.argument("size", IntegerArgumentType.integer(1, 60)).executes(c -> {

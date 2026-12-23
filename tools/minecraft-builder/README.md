@@ -48,7 +48,8 @@ Build facing south (+z); y = 0 is the ground layer.
     .venv\Scripts\python packs\horde\builds\town.py colonial --cond burnt --seed 3
 
 - `landmarks.py` (26 sites) and `town.py` (30 buildings) run the designs in `designs\`, copied from the repo on 2026-12-23. Run without a name to list them.
-- Extra passes: `collapsed`, `sleepers`, `stock_house`, `stock_shop`, `stock_clinic`, `stock_police`, `stock_military`, `stock_camp`, `stock_garage`.
+- Extra passes: `collapsed`, `sleepers` (how many; `guards.py` decides where), `stock_house`, `stock_shop`, `stock_clinic`, `stock_police`, `stock_military`, `stock_camp`, `stock_garage`.
+- `guards.py`: every loot container gets a sleeping zombie beside it (two for weapons). It runs in `finish()` for every build, moves the design's own sleepers over first and adds more only where none is left. How close they stand per kind of loot is `RINGS`.
 - `loot.py`: the new loot containers are written as plain supply crates until `RELEASED = True`. Set it once the mod version with them is in the pack.
 - `scan_mods.py "<instance>\minecraft\mods"` adds every modded block on your PC to the registry. It only reads the jars.
 - `items.py` turns `items.json` into KubeJS item scripts, recipes and placeholder textures (not tested in game). Put real art in `art\`. Items with special behaviour need mod code. Check `balancing.md` before adding recipes.

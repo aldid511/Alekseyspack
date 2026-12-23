@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:gray_concrete",
+    "minecraft:light_gray_concrete",
+    "minecraft:yellow_concrete",
+    "minecraft:white_concrete",
+    "minecraft:smooth_stone",
+    "minecraft:andesite",
+    "minecraft:polished_andesite",
+    "minecraft:cobblestone",
+    "minecraft:cobbled_deepslate"
+  ]
+}
