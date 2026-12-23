@@ -1,0 +1,16 @@
+{
+  "name": "alekseyshordes:landmark/school",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "alekseyshordes:grounded",
+        "location": "alekseyshordes:landmark/school",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "ground": 1
+      }
+    }
+  ]
+}
