@@ -44,7 +44,9 @@ public final class CaveScaling {
         MobSpawnType type = event.getSpawnType();
         if (type == MobSpawnType.SPAWNER || type == MobSpawnType.TRIAL_SPAWNER || type == MobSpawnType.SPAWN_EGG
                 || type == MobSpawnType.COMMAND) return;
-        if (!(event.getLevel().getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+        // During world generation (structure mobs) the level is a WorldGenRegion. Asking the ServerLevel for a height there
+        // waits on the chunk that is still being generated and freezes the server.
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         int y = (int) Math.floor(event.getY());
         int below = blocksBelowSurface(level, mob.blockPosition());
         if (below < MIN_BELOW || level.canSeeSky(mob.blockPosition())) return;
