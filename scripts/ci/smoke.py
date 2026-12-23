@@ -105,7 +105,7 @@ def main():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, mobs, walkers, turrets, compat, lag, mining, horde, village, den):
+    for part in (quests, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -335,6 +335,60 @@ def horde(rc):
         rc('horde night end')
         rc('horde clear')
     rc('forceload remove -96 -96 95 95')
+
+
+def testlab(rc):
+    # the one-command test areas (tools/structures/testlab.py): each places, with all its signs and items
+    import json
+    areas = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testlab.json')))
+    out = rc('function test_world:tests')
+    check('test index loads', 'Unknown' not in out, out)
+    failed = re.findall(r'Failed to load function test_world:\S+', open('console.log', errors='replace').read())
+    check('every test function loads', not failed, ' '.join(failed))
+    rc('horde night end')
+    rc('horde clear')
+    for i, a in enumerate(areas):
+        name, x, y, z = a['name'], 400 + 200 * (i % 4), 200, 400 + 200 * (i // 4)
+        rc(f'forceload add {x - a["w"] - 2} {z - 2} {x + a["w"] + 2} {z + a["d"] + 2}')
+        time.sleep(6)
+        out = rc(f'execute positioned {x} {y} {z} run function test_world:test/{name}')
+        time.sleep(2)
+        check(f'area {name} loads', 'Unknown' not in out and count(rc, f'@e[type=marker,tag=lab_{name}]') == 1, out)
+        n = count(rc, f'@e[tag={a["tag"]}]')
+        check(f'area {name} entities', n >= a['entities'], f'{n} of {a["entities"]}')
+        bad = []
+        for sx, sy, sz, button in a['signs']:
+            out = rc(f'data get block {x + sx} {y + sy} {z + sz} front_text.messages[0]')
+            if 'following block data' not in out or (button and 'clickEvent' not in out):
+                bad.append(f'sign {sx} {sy} {sz}')
+        for bx, by, bz, n in a['boxes']:
+            last = (n or 5) - 1   # one entry at a time: a whole barrel is too long for one RCON answer
+            out = rc(f'data get block {x + bx} {y + by} {z + bz} Items[{last}].Slot')
+            if 'following block data' not in out:
+                bad.append(f'box {bx} {by} {bz}: fewer than {last + 1} stacks')
+        check(f'area {name} signs and containers', not bad, '; '.join(bad))
+        if name == 'walls':
+            first = 'alekseyshordes breach hp'   # the oak lane: five walkers must damage the wall
+            rc(f'execute at @e[type=marker,tag=lab_walls,limit=1] align xyz run function test_world:test/walls/w5_0')
+            time.sleep(45)
+            wall = [rc(f'{first} {x - 25 + dx} {y + dy} {z + 8}') for dx in (-2, -1, 0, 1, 2, 3) for dy in (0, 1)]
+            gone = sum('passed' not in rc(f'execute if block {x - 25 + dx} {y + dy} {z + 8} minecraft:oak_log')
+                       for dx in (-2, -1, 0, 1, 2, 3) for dy in (0, 1))
+            full = sum('300 / 300' in w or '300/300' in w for w in wall)
+            check('walkers attack the oak test wall', gone > 0 or full < len(wall), wall[0])
+        for fn in a['functions']:
+            out = rc(f'execute at @e[type=marker,tag=lab_{name},limit=1] align xyz run function test_world:test/{name}/{fn}')
+            if 'Unknown' in out:
+                check(f'button {name}/{fn}', False, out)
+        rc(f'execute at @e[type=marker,tag=lab_{name},limit=1] align xyz run function test_world:test/{name}/remove')
+        check(f'area {name} removes', count(rc, f'@e[type=marker,tag=lab_{name}]') == 0)
+        # undo what the buttons did: a night, the cap, loose zombies, and the arena's boss and markers
+        rc('horde night end')
+        rc('horde cap 100')
+        rc('horde clear')
+        for sel in (f'tag={a["tag"]}', 'type=minecraft:zombie', 'type=alekseyshordes:gravewarden', 'tag=ah_den_core', 'tag=ah_den_corner'):
+            rc(f'kill @e[{sel}]')
+        rc('forceload remove all')
 
 
 def village(rc):
