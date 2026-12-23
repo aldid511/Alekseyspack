@@ -308,5 +308,6 @@
   "direction.alekseyshordes.northeast": "northeast",
   "direction.alekseyshordes.northwest": "northwest",
   "direction.alekseyshordes.southeast": "southeast",
-  "direction.alekseyshordes.southwest": "southwest"
+  "direction.alekseyshordes.southwest": "southwest",
+  "gui.alekseyshordes.searching": "Searching"
 }

@@ -2,14 +2,21 @@ package dev.aleksey.hordes.client;
 
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.ModEntities;
+import dev.aleksey.hordes.loot.LootRegistry;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = AlekseysHordes.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientSetup {
     private ClientSetup() {}
+
+    @SubscribeEvent
+    public static void screens(RegisterMenuScreensEvent event) {
+        LootRegistry.MENUS.forEach(type -> event.register(type.get(), LootScreen::new));
+    }
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
