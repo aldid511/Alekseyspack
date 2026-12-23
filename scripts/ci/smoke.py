@@ -14,7 +14,7 @@ def check(name, ok, detail=''):
 class Rcon:
     def __init__(self):
         self.s = socket.create_connection(('127.0.0.1', 25575), 30)
-        self.s.settimeout(180)
+        self.s.settimeout(90)
         self.send(3, 'smoke')
 
     def _read(self, n):
@@ -33,7 +33,20 @@ class Rcon:
         return self._read(n)[8:-2].decode('utf8', 'replace')
 
     def __call__(self, cmd):
-        out = self.send(2, cmd)
+        try:
+            out = self.send(2, cmd)
+        except (TimeoutError, ConnectionError) as e:
+            print(f'> {cmd}\n  no answer: {e!r}. The server thread, twice, 5 s apart:')
+            for _ in range(2):
+                pid = subprocess.run(['pgrep', '-f', 'nogui'], capture_output=True, text=True).stdout.split()
+                for p in pid:
+                    dump = subprocess.run(['jstack', p], capture_output=True, text=True).stdout
+                    for block in dump.split('\n\n'):
+                        if re.match(r'"(Server thread|Worker-Main|C2ME)', block) and ('Server thread' in block or 'alekseyshordes' in block or 'dev.aleksey' in block):
+                            print(block[:5000], flush=True)
+                time.sleep(5)
+            print(open('console.log', errors='replace').read()[-5000:])
+            raise
         print(f'> {cmd}\n  {out[:400]}', flush=True)
         return out
 
@@ -97,7 +110,11 @@ def run(rc):
     if m:
         x, z = int(m[1]), int(m[2])
         check('it is at least 1,500 blocks from 0, 0', (x * x + z * z) ** .5 >= 1480, f'{x} {z}')
-        rc(f'forceload add {x - 80} {z - 80} {x + 80} {z + 80}')
+        for cx in range(x - 80, x + 81, 48):  # in slices, so a slow one shows
+            for cz in range(z - 80, z + 81, 48):
+                t = time.time()
+                rc(f'forceload add {cx} {cz} {cx + 32} {cz + 32}')
+                print(f'  {time.time() - t:.1f} s')
         for _ in range(30):
             time.sleep(4)
             if count(rc, '@e[type=marker,tag=ah_den_corner]') >= 2:
