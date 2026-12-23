@@ -104,6 +104,16 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("supply_crate", () -> BlockEntityType.Builder.of(
                     dev.aleksey.hordes.loot.SupplyCrateBlockEntity::new, SUPPLY_CRATE.get()).build(null));
 
+    /** Holds one full loadout; right-click swaps it with yours. */
+    public static final DeferredBlock<dev.aleksey.hordes.locker.LockerBlock> LOCKER = BLOCKS.register("loadout_locker",
+            () -> new dev.aleksey.hordes.locker.LockerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(5.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> LOCKER_ITEM = ITEMS.registerSimpleBlockItem("loadout_locker", LOCKER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.aleksey.hordes.locker.LockerBlockEntity>> LOCKER_BE =
+            BLOCK_ENTITIES.register("loadout_locker", () -> BlockEntityType.Builder.of(
+                    dev.aleksey.hordes.locker.LockerBlockEntity::new, LOCKER.get()).build(null));
+
     public static final DeferredItem<dev.aleksey.hordes.gun.GunRepairKitItem> GUN_REPAIR_KIT =
             ITEMS.register("gun_repair_kit", () -> new dev.aleksey.hordes.gun.GunRepairKitItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(16)));
@@ -116,6 +126,7 @@ public final class ModRegistry {
                         DEFENSE_ITEMS.values().forEach(i -> out.accept(i.get()));
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
                         out.accept(SUPPLY_CRATE_ITEM.get());
+                        out.accept(LOCKER_ITEM.get());
                         out.accept(GUN_REPAIR_KIT.get());
                         out.accept(ModRegistry.MINE_LIFT_ITEM.get());
                         ModRegistry.MEALS.forEach(i -> out.accept(i.get()));
