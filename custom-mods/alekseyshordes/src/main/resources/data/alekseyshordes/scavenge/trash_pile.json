@@ -8,8 +8,7 @@
   {"id": "minecraft:glass_bottle", "w": 9},
   {"id": "minecraft:iron_nugget", "w": 12, "n": "2-6"},
   {"id": "minecraft:copper_ingot", "w": 5, "n": "1-2"},
-  {"id": "minecraft:leather", "w": 5},
-  {"id": "alekseyshordes:garlic_seeds", "w": 4}
+  {"id": "minecraft:leather", "w": 5}
  ],
  "chances": [
   {"id": "@ammo", "p": 0.05},

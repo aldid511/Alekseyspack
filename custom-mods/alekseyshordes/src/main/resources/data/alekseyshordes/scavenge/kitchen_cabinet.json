@@ -5,8 +5,7 @@
   {"id": "minecraft:bowl", "w": 5, "n": "1-2"},
   {"id": "minecraft:glass_bottle", "w": 8, "n": "1-2"},
   {"id": "minecraft:sugar", "w": 6, "n": "1-4"},
-  {"id": "farmersdelight:iron_knife", "w": 2, "r": 1},
-  {"id": "alekseyshordes:garlic_seeds", "w": 4, "n": "1-2"}
+  {"id": "farmersdelight:iron_knife", "w": 2, "r": 1}
  ],
  "chances": [
   {"id": "#meds_basic", "p": 0.06},
