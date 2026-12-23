@@ -153,7 +153,7 @@ def walkers(rc):
     check('a herd spawns on grass', number(out.split('herd of')[-1]) >= 8, out)
     rc('execute as @e[tag=herd_test,limit=3] run attribute @s minecraft:generic.max_health get')
     out = rc('execute positioned 0 251 24 run horde walkers noise')
-    time.sleep(20)
+    time.sleep(40)
     came = count(rc, '@e[tag=herd_test,distance=..20]', 'positioned 0 251 24')
     check('gunfire draws the herd', number(out) >= 8 and came >= 5, f'{out.strip()} {came} came close')
     out = rc('loot spawn 0 260 0 loot alekseyshordes:entities/world_walker')

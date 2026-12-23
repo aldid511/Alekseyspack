@@ -203,6 +203,7 @@ The world follows the same tiers as the horde, one step behind the player's gear
 | 7 | H5 | `military_h5` | 15 / 40 to 16 / 40 | 14 every 5 min | 45, 5.3 | 25%: also captain |
 | 8+ | H5 | | 16 / 40 | 14 every 5 min | +10% and +4% per week | 25% |
 
+- HP and damage are for the common walker; the cold-biome one has 20% more HP, the swamp one 10%.
 - **Where:** natural ground (block tag `walker_ground`) with block light under 5, 32 to 72 blocks from every player. Never on a roof or a floor somebody built.
 - **Quiet after a fight:** each day and each night brings a player at most three times the cap in single walkers, so clearing an area pays off and turrets don't drain on an endless trickle.
 - **The mix of the week:** right after a horde night 1% are the new tier, on the third day half, from the fifth day 99%, and on the last two days all of them.
