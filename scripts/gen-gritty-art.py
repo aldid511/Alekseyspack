@@ -458,8 +458,7 @@ def main():
         s.save("textures", "block", f"supply_crate_{kind}_side.png"); t.save("textures", "block", f"supply_crate_{kind}_top.png"); b.save("textures", "block", f"supply_crate_{kind}_bottom.png")
         with open(os.path.join(A, "models", "block", f"supply_crate_{kind}.json"), "w") as f:
             json.dump({"parent": "minecraft:block/cube_bottom_top", "textures": {"top": f"alekseyshordes:block/supply_crate_{kind}_top", "side": f"alekseyshordes:block/supply_crate_{kind}_side", "bottom": f"alekseyshordes:block/supply_crate_{kind}_bottom"}}, f, indent=2)
-    with open(os.path.join(A, "blockstates", "supply_crate.json"), "w") as f:
-        json.dump({"variants": {f"kind={k}": {"model": f"alekseyshordes:block/supply_crate_{k}"} for k in ("medical", "weapons", "food", "utility")}}, f, indent=2)
+    # block states: scripts/gen-loot-containers.py (closed and searched look)
     with open(os.path.join(A, "models", "block", "supply_crate.json"), "w") as f:
         json.dump({"parent": "alekseyshordes:block/supply_crate_utility"}, f, indent=2)
     s, t, b = field_hospital()

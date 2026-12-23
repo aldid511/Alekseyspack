@@ -1,0 +1,23 @@
+{
+  "values": [
+    "alekseyshordes:supply_crate",
+    "alekseyshordes:military_crate",
+    "alekseyshordes:ordnance_crate",
+    "alekseyshordes:rifle_case",
+    "alekseyshordes:ammo_box",
+    "alekseyshordes:medical_chest",
+    "alekseyshordes:ration_crate",
+    "alekseyshordes:parts_crate",
+    "alekseyshordes:cooler",
+    "alekseyshordes:kitchen_cabinet",
+    "alekseyshordes:fridge",
+    "alekseyshordes:medicine_cabinet",
+    "alekseyshordes:tool_chest",
+    "alekseyshordes:dresser",
+    "alekseyshordes:filing_cabinet",
+    "alekseyshordes:gun_safe",
+    "alekseyshordes:duffel_bag",
+    "alekseyshordes:trash_pile",
+    "alekseyshordes:airdrop_crate"
+  ]
+}

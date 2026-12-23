@@ -1,0 +1,148 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "front": "alekseyshordes:block/loot/kitchen_cabinet_front",
+  "side": "alekseyshordes:block/loot/kitchen_cabinet_side",
+  "top": "alekseyshordes:block/loot/kitchen_cabinet_top",
+  "shared_dark": "alekseyshordes:block/loot/shared_dark",
+  "particle": "alekseyshordes:block/loot/kitchen_cabinet_front"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    1
+   ],
+   "to": [
+    16,
+    14,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      2,
+      16,
+      16
+     ],
+     "texture": "#front"
+    },
+    "south": {
+     "uv": [
+      0,
+      2,
+      16,
+      16
+     ],
+     "texture": "#side"
+    },
+    "west": {
+     "uv": [
+      1,
+      2,
+      16,
+      16
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      16,
+      2,
+      1,
+      16
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      16,
+      15,
+      0,
+      0
+     ],
+     "texture": "#top"
+    },
+    "down": {
+     "uv": [
+      0,
+      1,
+      16,
+      16
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    14,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ],
+     "texture": "#front"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ],
+     "texture": "#side"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      16,
+      0,
+      0,
+      2
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      16,
+      16,
+      0,
+      0
+     ],
+     "texture": "#top"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  }
+ ]
+}

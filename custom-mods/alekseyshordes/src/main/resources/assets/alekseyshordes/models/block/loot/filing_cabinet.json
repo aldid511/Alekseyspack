@@ -1,0 +1,80 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "front": "alekseyshordes:block/loot/filing_cabinet_front",
+  "side": "alekseyshordes:block/loot/filing_cabinet_side",
+  "top": "alekseyshordes:block/loot/filing_cabinet_top",
+  "shared_dark": "alekseyshordes:block/loot/shared_dark",
+  "particle": "alekseyshordes:block/loot/filing_cabinet_front"
+ },
+ "elements": [
+  {
+   "from": [
+    3.5,
+    0,
+    2
+   ],
+   "to": [
+    12.5,
+    16,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.5,
+      0,
+      12.5,
+      16
+     ],
+     "texture": "#front"
+    },
+    "south": {
+     "uv": [
+      3.5,
+      0,
+      12.5,
+      16
+     ],
+     "texture": "#front"
+    },
+    "west": {
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      14,
+      0,
+      2,
+      16
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      12.5,
+      14,
+      3.5,
+      2
+     ],
+     "texture": "#top"
+    },
+    "down": {
+     "uv": [
+      3.5,
+      2,
+      12.5,
+      14
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  }
+ ]
+}

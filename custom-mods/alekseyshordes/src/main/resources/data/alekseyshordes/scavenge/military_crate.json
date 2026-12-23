@@ -1,0 +1,18 @@
+{
+ "rolls": "3-5",
+ "entries": [
+  {"id": "@ammo", "w": 40},
+  {"id": "#meds", "w": 16},
+  {"id": "@armor", "w": 9, "r": 1},
+  {"id": "#tools", "w": 8},
+  {"id": "alekseyshordes:field_kit_meal", "w": 5, "tier": "2-6", "r": 1},
+  {"id": "minecraft:gunpowder", "w": 8, "n": "3-8"},
+  {"id": "@heavy", "w": 4, "tier": "4-6", "r": 2}
+ ],
+ "chances": [
+  {"id": "@gun", "p": 0.3},
+  {"id": "@sight", "tier": "2-6", "p": 0.15},
+  {"id": "@magazine", "tier": "1-6", "p": 0.08},
+  {"id": "@bayonet", "p": 0.08}
+ ]
+}

@@ -6,6 +6,9 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.director.HordeState;
+import dev.aleksey.hordes.loot.LootDanger;
+import dev.aleksey.hordes.loot.LootVariety;
+import dev.aleksey.hordes.loot.SupplyCrateBlockEntity;
 import java.io.Reader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -307,7 +310,20 @@ public final class Showcase {
         if (!st.sleepers) {
             for (Entity e : level.getEntities((Entity) null, around(plot.box()), e -> e instanceof Mob)) e.discard();
         }
+        stock(level, plot, id);
         label(level, plot, t.getSize(), st.corner.getY());
+    }
+
+    /**
+     * Templates hold plain supply crates. In generated land those become themed containers and roll for the danger of
+     * the place; a template placed by code has to ask for both.
+     */
+    private static void stock(ServerLevel level, ShowcaseState.Plot plot, ResourceLocation id) {
+        int danger = LootDanger.of(level, id);
+        for (BlockEntity be : containers(level, plot)) LootVariety.settle(level, be.getBlockPos(), danger);
+        for (BlockEntity be : containers(level, plot)) {
+            if (be instanceof SupplyCrateBlockEntity crate) crate.fillNow(level, id);
+        }
     }
 
     private static void label(ServerLevel level, ShowcaseState.Plot plot, Vec3i size, int ground) {

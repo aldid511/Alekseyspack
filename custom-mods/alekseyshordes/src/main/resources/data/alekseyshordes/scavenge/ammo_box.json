@@ -1,0 +1,10 @@
+{
+ "rolls": "2-3",
+ "entries": [
+  {"id": "@ammo", "w": 10}
+ ],
+ "chances": [
+  {"id": "@magazine", "tier": "1-6", "p": 0.05},
+  {"id": "alekseyshordes:bandoleer", "r": 2, "p": 0.03}
+ ]
+}

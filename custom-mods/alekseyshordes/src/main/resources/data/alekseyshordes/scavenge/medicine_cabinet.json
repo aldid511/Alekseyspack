@@ -1,0 +1,8 @@
+{
+ "rolls": "1-2",
+ "entries": [
+  {"id": "#meds_basic", "w": 30},
+  {"id": "minecraft:glass_bottle", "w": 5},
+  {"id": "minecraft:paper", "w": 4, "n": "1-2"}
+ ]
+}

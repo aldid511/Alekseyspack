@@ -1,0 +1,15 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "triage:bandage", "w": 26, "n": "1-3"},
+  {"id": "triage:painkillers", "w": 12, "n": "1-2"},
+  {"id": "triage:antiseptic", "w": 9},
+  {"id": "alekseyshordes:herbal_salve", "w": 9},
+  {"id": "triage:splint", "w": 6},
+  {"id": "alekseyshordes:cigarette", "w": 5, "n": "1-3"},
+  {"id": "alekseyshordes:herbal_antibiotics", "w": 4, "r": 1},
+  {"id": "triage:tourniquet", "w": 6, "r": 1},
+  {"id": "alekseyshordes:sterile_gauze", "w": 10, "n": "1-2", "tier": "2-6"},
+  {"id": "triage:antibiotics", "w": 4, "tier": "1-6", "r": 1}
+ ]
+}
