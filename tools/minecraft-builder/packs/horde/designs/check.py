@@ -1,6 +1,6 @@
 """Checks a batch of designs and draws one sheet. Usage: python check.py file.py [file.py ...] [--plot 26x26] [--crates 2-5] [--sheet out.png]
 Every function in a file that takes cond and seed is a design. Each must work in all four conditions with one of 6 seeds."""
-import argparse, contextlib, importlib.util, inspect, io, sys
+import argparse, ast, contextlib, importlib.util, inspect, io, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE.parent / 'builds'), str(HERE), str(HERE / 'city'), str(HERE / 'town')]
@@ -11,8 +11,13 @@ from towers import CONDS
 
 
 def designs(path):
+    for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):      # a design only draws; nothing else belongs in it
+        names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) else []
+        if set(names) - {'ruin', 'towers', 'math'}: sys.exit(f'{path.name} imports {", ".join(map(str, names))}: a design may only use the kit')
+        if isinstance(node, ast.Name) and node.id in ('open', 'exec', 'eval', 'compile', '__import__', 'os', 'sys', 'getattr', 'globals', '__builtins__') or isinstance(node, ast.Attribute) and node.attr.startswith('__'):
+            sys.exit(f'{path.name} line {node.lineno}: a design may not touch files or the system')
     spec = importlib.util.spec_from_file_location(path.stem, path); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    return [(n, f) for n, f in vars(m).items() if inspect.isfunction(f) and f.__module__ == path.stem and {'cond', 'seed'} <= set(inspect.signature(f).parameters)]
+    return [(n, f) for n, f in vars(m).items() if inspect.isfunction(f) and f.__module__ == path.stem and list(inspect.signature(f).parameters)[:2] == ['cond', 'seed']]
 
 
 def problems(g, reg, plot, crates, cond):
@@ -33,6 +38,7 @@ def main():
     ap.add_argument('--plot', type=lambda s: tuple(map(int, s.split('x'))))
     ap.add_argument('--crates', type=lambda s: tuple(map(int, s.split('-'))), default=(2, 5))
     ap.add_argument('--sheet', type=Path)
+    ap.add_argument('--out', type=Path, help='also write an .nbt per design and condition here')
     a = ap.parse_args()
     reg, failed, items = export_nbt.Registry(), 0, []
     for path in a.files:
@@ -45,6 +51,7 @@ def main():
                     if not bad: break
                 failed += bool(bad)
                 print(name, cond, f'FAILED: {first}' if bad else f'ok (seed {seed}, {len(g.rooms)} rooms)')
+                if a.out and not bad: export_nbt.export(to_grid(g.template(), f'{name}_{cond}'), a.out, reg)
                 if cond in ('looted', 'collapsed'): items.append((f'{name} {cond}', to_grid(g.template(), name)))
     if a.sheet: print('drew', preview.sheet(items, a.sheet))
     print('FAILED' if failed or not items else 'PASSED')

@@ -23,6 +23,12 @@ All a designer needs. Do not read the kit's source. Start a file with `from ruin
 | Must stay whole | `protect(g, x0, y0, z0, x1, y1, z1)` for stairs and vaults |
 | Finish, always last | `return finish(g, rooms, cond, (x0, z0, x1, z1), top, loot=(...))` |
 
+**Facings:** windows take the outward side. A door's facing is the way you walk going in. Furniture faces into the room. Stairs climb towards their facing. A car points towards its facing, (x, z) is its rear middle, it is 7 long and 3 wide.
+
+**Values:** car kinds `sedan suv pickup van police`; paints `red blue white gray silver green tan yellow black`; states `ok rust wreck burnt`; roof axis `'x'` or `'z'` (the ridge), pitch 2 steep or 1 flat, kind `gable hip`; `FONT` has capitals without J and Q, digits, `+`, `-` and `!`, most are 3 wide: use `len(FONT[ch][0])`.
+
+**Sizes:** plot 26 x 26, building 16 to 20 wide, 1 cell free at every edge, storeys 4 high (3 air, 1 floor). Vanilla Minecraft 1.21.1 blocks only.
+
 **Roles** decide what damage can break: `wall roof glass floor furn trim ceil board door`. `core` never breaks.
 
 **`rooms`** is a list of `(x0, y, z0, x1, z1)`, y = first air layer.

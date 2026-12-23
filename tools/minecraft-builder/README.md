@@ -59,6 +59,17 @@ Build facing south (+z); y = 0 is the ground layer.
 
 Name the pack and the file, for example "in packs\horde, add a fire station builder". That keeps the request small.
 
+### Designing with a free AI chat (Gemini or any other)
+
+    .venv\Scripts\python packs\horde\builds\new_design.py
+    .venv\Scripts\python packs\horde\builds\new_design.py my_shop.py
+
+1. The first command writes `packs\horde\output\new\prompt.txt`. Put your idea on the MY IDEA line and paste all of it into the chat.
+2. Save the code it answers with as `my_shop.py` and run the second command. It ends with PASSED and leaves a preview and `.nbt` files in the same folder.
+3. If it fails, paste the last lines back into the chat. If it cannot fix them in two tries, ask Claude.
+
+Designs may only use the kit: the check refuses files that import anything else or touch files. Zombies are added later, when the building goes into the mod.
+
 ### Designing new structures
 
 1. Try a variation of an existing design first (seed, condition, size, style). It costs almost nothing.
