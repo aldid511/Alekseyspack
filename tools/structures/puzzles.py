@@ -18,18 +18,110 @@ def clear(g, cells):
     g.ents[:] = [e for e in g.ents if (int(e[0] // 1), int(e[1] // 1), int(e[2] // 1)) not in cells]
 
 
-def parkour(g, x, z, way, mats, prize):
-    """Broken piers going towards `way`, starting beside (x, z). mats = blocks from the bottom up, repeated."""
+def parkour(g, x, z, way, style, prize):
+    """A broken way up going towards `way`, starting beside (x, z). style = what it is built from (STYLES).
+
+    Every style keeps the same footholds. Whatever else it adds stays below y 3, so it is no short cut."""
     dx, dz = DIRS[way]; sx, sz = DIRS[turn(way, 1)]
     at = lambda a, b, y: (x + dx * a + sx * b, y, z + dz * a + sz * b)
-    clear(g, [at(a, b, y) for a in range(-1, END) for b in (-1, 0, 1) for y in range(1, 9)])
-    for a, h in STEPS:
-        for q, w in ([(a + i, b) for i in range(END - a) for b in (-1, 0, 1)] if (a, h) == STEPS[-1] else [(a, 0)]):
-            for y in range(1, h):
-                if (q, w) in ((a, 0), (END - 1, -1), (END - 1, 1)) or y == h - 1: g.set(*at(q, w, y), mats[(y - 1) % len(mats)])
-    name, face = prize, turn(way, 2)
-    g.prize(at(END - 1, 0, STEPS[-1][1]), name, face)
+    clear(g, [at(a, b, y) for a in range(-1, END) for b in (-2, -1, 0, 1, 2) for y in range(1, 9)])
+    def put(a, b, y, blk):
+        g.set(*at(a, b, y), B(blk) if isinstance(blk, str) else blk)
+    STYLES[style](g, put, way)
+    g.prize(at(END - 1, 0, STEPS[-1][1]), prize, turn(way, 2))
     g.routes.append([at(a, 0, h) for a, h in STEPS])
+
+
+LEDGE = [(a, b) for a in (13, 14, 15) for b in (-1, 0, 1)]
+CORNERS = [(a, b) for a in (13, 15) for b in (-1, 1)]
+
+
+def pipes(g, put, way):
+    """Power plant: a transformer, cut off vent pipes and a catwalk."""
+    pipe, lagged = 'waxed_cut_copper', 'waxed_weathered_cut_copper'
+    for b in (-1, 0, 1): put(0, b, 1, 'iron_block')                                  # transformer
+    for b in (-1, 1): put(0, b, 2, B('lightning_rod', facing='up', powered='false'))
+    for a, h in STEPS[1:-1]:                                                          # vent pipes with a flange on top
+        for y in range(1, h): put(a, 0, y, pipe if y < h - 1 else lagged)
+        for b, f in ((-1, 'south'), (1, 'north')):
+            put(a, b, h - 1, B('waxed_copper_trapdoor', half='top', facing=_side(way, f), open='false', powered='false', waterlogged='false'))
+    for a in range(1, 13): put(a, -2, 1, lagged if a % 4 == 0 else pipe)              # the main along the ground
+    for a, b in CORNERS:
+        for y in (1, 2, 3): put(a, b, y, pipe)
+    for a, b in LEDGE: put(a, b, 4, 'polished_deepslate')
+    for b in (-1, 0, 1): put(15, b, 5, 'iron_bars')
+
+
+def tier(g, put, way):
+    """Prison: what is left of an upper tier of cells."""
+    for a, h in STEPS[:-1]:
+        for b in (-1, 0, 1): put(a, b, h - 1, 'smooth_stone' if b == 0 else 'stone_bricks')
+        for b in (-1, 1):
+            for y in range(1, h - 1): put(a, b, y, 'iron_bars')                       # cell fronts holding it up
+        if h > 2: put(a, -1, h, 'iron_bars')                                          # rail
+    for a in range(0, 13):                                                            # the cells' back wall, knocked down
+        put(a, -2, 1, 'cracked_stone_bricks' if a % 3 else 'stone_bricks')
+        if a % 3 == 0: put(a, -2, 2, 'iron_bars')
+    for a in (2, 8): put(a, 1, 1, B('polished_blackstone_slab', type='bottom'))      # bunks
+    for a, b in CORNERS:
+        for y in (1, 2, 3): put(a, b, y, 'stone_bricks')
+    for a in (13, 15): put(a, 0, 3, 'iron_bars')
+    for a, b in LEDGE: put(a, b, 4, 'smooth_stone')
+    for b in (-1, 0, 1): put(15, b, 5, 'iron_bars')
+
+
+def floors(g, put, way):
+    """Hospital: plates of a fallen floor, hung up on their columns, with a duct still on top."""
+    for a, h in STEPS[:-1]:
+        for b in (-1, 0, 1): put(a, b, h - 1, 'smooth_stone' if b == 0 else 'light_gray_concrete')
+        for y in range(1, h - 1): put(a, 0, y, 'quartz_pillar')
+        for b in (-1, 1):
+            if h > 2: put(a, b, h - 2, 'iron_bars')                                   # bent rebar
+    for a, b in ((1, 1), (2, -1), (4, 0), (5, 1), (8, -1), (9, 1), (11, 0), (12, -1)):
+        put(a, b, 1, B('smooth_stone_slab', type='bottom') if (a + b) % 2 else B('gravel'))
+    for a, b in CORNERS:
+        for y in (1, 2, 3): put(a, b, y, 'quartz_pillar')
+    for a, b in LEDGE: put(a, b, 4, 'white_concrete' if b == 0 else 'light_gray_concrete')
+    for a in (13, 14, 15):
+        put(a, -1, 5, B('smooth_stone_slab', type='bottom'))                          # ceiling duct
+
+
+def racks(g, put, way):
+    """Warehouse: pallet racking, shelf by shelf, up to a loft under the rafters."""
+    for a, h in STEPS[:-1]:
+        for b in (-1, 0, 1): put(a, b, h - 1, 'spruce_planks' if b == 0 else 'stripped_spruce_wood')
+        for b in (-1, 1):
+            for y in range(1, h - 1): put(a, b, y, 'iron_bars')                       # uprights
+        if h > 2: put(a, 0, 1, B('barrel', facing='up', open='false'))                # stock on the bottom shelf
+    for a in (1, 2, 4, 5, 8, 11, 12): put(a, -2, 1, B('barrel', facing='up', open='false') if a % 2 else B('hay_block', axis='x'))
+    for a, b in CORNERS:
+        for y in (1, 2, 3): put(a, b, y, B('stripped_spruce_log', axis='y'))
+    for a, b in LEDGE: put(a, b, 4, 'spruce_planks')
+    for b in (-1, 0, 1):
+        for y in (5, 6, 7): put(15, b, y, B('spruce_fence') if b else B('stripped_spruce_log', axis='y'))
+        put(15, b, 8, B('stripped_spruce_log', axis='x' if way in ('north', 'south') else 'z'))
+
+
+def containers(g, put, way):
+    """Train wreck: shipping containers stood in stacks, ends towards you."""
+    for n, (a, h) in enumerate(STEPS[:-1]):
+        for b in (-1, 0, 1):
+            for y in range(1, h):
+                colour = ('red', 'blue', 'green', 'orange')[(n + (y - 1) // 2) % 4]
+                put(a, b, y, colour + ('_terracotta' if b == 0 else '_concrete'))
+    for a, b in LEDGE:
+        put(a, b, 4, 'red_concrete')
+        put(a, b, 3, 'red_terracotta' if b else 'red_concrete')
+    for a, b in CORNERS:
+        for y in (1, 2): put(a, b, y, 'blue_concrete')
+
+
+def _side(way, f):
+    """A trapdoor beside the route, hinged against it."""
+    return turn(way, {'south': 3, 'north': 1}[f])
+
+
+STYLES = dict(pipes=pipes, tier=tier, floors=floors, racks=racks, containers=containers)
 
 
 def armory(g, x, z, prize='military_crate', wall='polished_deepslate'):

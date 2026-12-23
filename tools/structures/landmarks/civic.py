@@ -312,7 +312,7 @@ def prison():
     lamp_post(g, -33, 29, 'east', 9); lamp_post(g, 33, 0, 'west', 9); lamp_post(g, -33, 0, 'east', 9, broken=True)
     g.vines(.45, 6, .58, length=9); g.webs((x0 + 1, 1, z0 + 1, x1 - 1, H, z1 - 1), .15); g.grow(.25)
     g.sleepers((14, 1, 20, 34, 1, 41), 14); g.sleepers((-34, 1, -10, 34, 1, 32), 12, (('walker', 8), ('armored', 1), ('runner', 1))); g.sleepers((-28, 1, -25, 9, 1, -21), 8)
-    puzzles.parkour(g, 18, -4, 'west', [B('stone_bricks'), B('cracked_stone_bricks')], 'gun_safe')                    # what is left of a guard walkway
+    puzzles.parkour(g, 18, -4, 'west', 'tier', 'gun_safe')                    # the broken upper tier
     return g.finish()
 
 

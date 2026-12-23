@@ -135,7 +135,7 @@ def train_wreck():
     for x, z in ((-28, 9), (22, -16), (0, 17)): g.set(x, 0, z, B('dirt')); g.tree(x, 1, z, 6, dead=x == 22)
     g.vines(.4, 4, .6); g.grow(.3)
     g.sleepers((-44, 1, -8, 44, 1, 16), 18, (('walker', 7), ('runner', 1), ('bloater', 1))); g.sleepers((-43, 3, -1, 0, 3, 8), 4, indoor=True)
-    puzzles.parkour(g, 16, 0, 'west', [B('red_concrete'), B('red_concrete'), B('blue_concrete')], 'military_crate')   # stacked containers
+    puzzles.parkour(g, 16, 0, 'west', 'containers', 'military_crate')   # stacked containers
     return g.finish()
 
 
@@ -229,5 +229,5 @@ def warehouse():
     g.swap(['light_gray_concrete', 'smooth_stone', 'blue_concrete'], [B('brown_terracotta'), B('orange_terracotta')], .5, (x0, 4, z0, x1, H + 4, z1), 3, .77)
     g.vines(.5, 6, .57, skip=('white_concrete',), length=9); g.webs((x0 + 1, 2, z0 + 1, x1 - 1, 6, z1 - 1), .12); g.grow(.25); g.shrub(-28, 1, -10, 2)
     g.sleepers((x0 + 1, 2, z0 + 1, x1 - 1, 2, z1 - 1), 16, (('walker', 8), ('runner', 1), ('bloater', 1))); g.sleepers((13, 7, -19, 23, 7, -9), 3); g.sleepers((-28, 1, 9, 28, 1, 27), 8)
-    puzzles.parkour(g, 17, 16, 'west', [B('spruce_planks')], 'ammo_box')                                        # stacked crates
+    puzzles.parkour(g, 17, 16, 'west', 'racks', 'ammo_box')                                        # pallet racking
     return g.finish()
