@@ -17,7 +17,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 
 /**
- * Natural zombie spawns (night spawns, chunk generation) become the world walker that fits the biome:
+ * Natural zombie spawns outside the overworld and from chunk generation (WorldSpawner does the overworld) become the world walker that fits the biome:
  * parched (dry), frostbitten (cold), sodden (wet) or tattered (everything else). Spawns from commands, spawn eggs,
  * structures (dens), the horde director and reinforcements are left alone.
  */
@@ -42,21 +42,12 @@ public final class WorldWalkers {
         return ModEntities.TATTERED_WALKER.get();
     }
 
-    /**
-     * H tier of a natural spawn. Over the week the mix slides from mostly last night's tier to tonight's:
-     * the share of tonight's tier goes 1:100 on the day after a horde night up to 100:1, and on the day before the
-     * next horde night it is 100%.
-     */
+    /** H tier of a natural spawn: over the week the mix slides from last night's tier to tonight's (WorldPlan.newTierShare). */
     static int pickTier(net.minecraft.server.level.ServerLevel level, net.minecraft.util.RandomSource random) {
         var st = dev.aleksey.hordes.director.HordeState.get(level.getServer());
         int now = dev.aleksey.hordes.director.NightPlan.tier(st.week);
         int prev = dev.aleksey.hordes.director.NightPlan.tier(Math.max(1, st.week - 1));
-        if (now == prev) return now;
-        long d = level.getDayTime() / 24000L - (st.nightDay - dev.aleksey.hordes.director.HordeState.DAYS_PER_WEEK);
-        if (d >= dev.aleksey.hordes.director.HordeState.DAYS_PER_WEEK - 1) return now;
-        double p = Math.max(0, d) / (double) (dev.aleksey.hordes.director.HordeState.DAYS_PER_WEEK - 1);
-        double wNew = Math.pow(100, p), wOld = Math.pow(100, 1 - p);
-        return random.nextDouble() < wNew / (wNew + wOld) ? now : prev;
+        return now == prev || random.nextDouble() < WorldPlan.newTierShare(WorldSpawner.daysToNight(level, st)) ? now : prev;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -68,6 +59,12 @@ public final class WorldWalkers {
         MobSpawnType spawn = event.getSpawnType();
         if (spawn != MobSpawnType.NATURAL && spawn != MobSpawnType.CHUNK_GENERATION) return;
         ServerLevelAccessor level = event.getLevel();
+        // The overworld has its own spawners, above ground (WorldSpawner) and below (CaveSpawner). Vanilla would add up to
+        // its full monster cap of zombies to both, from the first night on.
+        if (spawn == MobSpawnType.NATURAL && level.getLevel().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+            event.setSpawnCancelled(true);
+            return;
+        }
         // Player-lit compounds are safe: no natural zombie ever spawns where placed lights shine.
         if (spawn == MobSpawnType.NATURAL
                 && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, mob.blockPosition()) >= LIT_BLOCK_LIGHT) {
