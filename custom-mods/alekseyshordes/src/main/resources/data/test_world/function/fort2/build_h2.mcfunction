@@ -552,7 +552,7 @@ setblock ~-10 ~ ~-3 white_bed[facing=east,part=head]
 setblock ~-11 ~ ~3 white_bed[facing=east,part=foot]
 setblock ~-10 ~ ~3 white_bed[facing=east,part=head]
 setblock ~-11 ~ ~-1 triage:medical_table
-setblock ~-11 ~ ~1 chest[facing=east]{Items:[{Slot:0b,id:"triage:bandage",count:16},{Slot:1b,id:"triage:painkillers",count:8},{Slot:2b,id:"triage:splint",count:6},{Slot:3b,id:"triage:antiseptic",count:8},{Slot:4b,id:"triage:tourniquet",count:6},{Slot:5b,id:"triage:antibiotics",count:4},{Slot:6b,id:"triage:morphine",count:2},{Slot:7b,id:"triage:saline",count:2}]}
+setblock ~-11 ~ ~1 chest[facing=east]{Items:[{Slot:0b,id:"alekseyshordes:sterile_gauze",count:12},{Slot:1b,id:"triage:bandage",count:8},{Slot:2b,id:"triage:painkillers",count:8},{Slot:3b,id:"triage:splint",count:6},{Slot:4b,id:"triage:tourniquet",count:6},{Slot:5b,id:"alekseyshordes:wound_gel",count:4},{Slot:6b,id:"triage:antibiotics",count:2},{Slot:7b,id:"triage:morphine",count:2},{Slot:8b,id:"triage:saline",count:2},{Slot:9b,id:"alekseyshordes:cigarette",count:4}]}
 setblock ~-8 ~ ~-2 brewing_stand
 fill ~7 ~ ~-4 ~12 ~2 ~4 spruce_planks
 fill ~8 ~ ~-3 ~11 ~2 ~3 air
@@ -651,7 +651,7 @@ setblock ~-3 ~7 ~3 sea_lantern
 setblock ~3 ~2 ~3 sea_lantern
 setblock ~3 ~7 ~3 sea_lantern
 setblock ~4 ~ ~ chest[facing=west]{Items:[{Slot:0b,id:"alekseyshordes:refractory_r1",count:1},{Slot:1b,id:"alekseyshordes:refractory_r2",count:1},{Slot:2b,id:"alekseyshordes:reinforced_repair_kit",count:1},{Slot:3b,id:"alekseyshordes:reinforced_repair_kit",count:1},{Slot:4b,id:"alekseyshordes:reinforced_repair_kit",count:1},{Slot:5b,id:"minecraft:iron_pickaxe",count:1},{Slot:6b,id:"minecraft:iron_axe",count:1},{Slot:7b,id:"minecraft:iron_shovel",count:1},{Slot:8b,id:"minecraft:shield",count:1},{Slot:9b,id:"minecraft:iron_bars",count:64},{Slot:10b,id:"minecraft:torch",count:64}]}
-setblock ~4 ~ ~2 chest[facing=west]{Items:[{Slot:0b,id:"minecraft:cooked_beef",count:64},{Slot:1b,id:"minecraft:cooked_porkchop",count:64},{Slot:2b,id:"triage:bandage",count:16},{Slot:3b,id:"triage:painkillers",count:8},{Slot:4b,id:"triage:splint",count:6},{Slot:5b,id:"triage:antiseptic",count:8}]}
+setblock ~4 ~ ~2 chest[facing=west]{Items:[{Slot:0b,id:"minecraft:cooked_beef",count:64},{Slot:1b,id:"minecraft:cooked_porkchop",count:64},{Slot:2b,id:"alekseyshordes:sterile_gauze",count:12},{Slot:3b,id:"triage:bandage",count:8},{Slot:4b,id:"triage:painkillers",count:8},{Slot:5b,id:"triage:splint",count:6}]}
 setblock ~-4 ~ ~ crafting_table
 setblock ~-4 ~ ~1 furnace[facing=east]
 setblock ~-4 ~ ~2 anvil[facing=north]

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alekseyshordes:sterile_gauze"
+    },
+    {
+      "item": "alekseyshordes:sterile_gauze"
+    },
+    {
+      "item": "triage:antiseptic"
+    },
+    {
+      "item": "triage:painkillers"
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "result": {
+    "id": "triage:medkit",
+    "count": 1
+  }
+}

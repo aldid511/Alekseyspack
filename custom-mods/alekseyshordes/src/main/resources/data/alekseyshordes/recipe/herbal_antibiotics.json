@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alekseyshordes:garlic"
+    },
+    {
+      "item": "alekseyshordes:garlic"
+    },
+    {
+      "item": "minecraft:honey_bottle"
+    }
+  ],
+  "result": {
+    "id": "alekseyshordes:herbal_antibiotics",
+    "count": 1
+  }
+}

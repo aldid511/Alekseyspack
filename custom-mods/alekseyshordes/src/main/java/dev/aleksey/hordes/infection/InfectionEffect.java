@@ -11,7 +11,7 @@ public class InfectionEffect extends MobEffect {
     }
 
     @Override
-    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) { return duration % 100 == 0; }
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) { return duration % 200 == 0; }
 
     @Override
     public boolean applyEffectTick(LivingEntity entity, int amplifier) {

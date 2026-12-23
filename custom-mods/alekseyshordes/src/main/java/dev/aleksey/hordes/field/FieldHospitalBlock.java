@@ -59,16 +59,15 @@ public class FieldHospitalBlock extends BaseEntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide || !(level.getBlockEntity(pos) instanceof FieldHospitalEntity be)) return ItemInteractionResult.SUCCESS;
-        if (stack.is(ModRegistry.MEDICINE_CRATE.get())) {
-            int doses = FieldHospitalEntity.dosesOf(stack);
-            if (doses > 0) {
-                be.addDoses(doses);
-                if (!player.isCreative()) stack.shrink(1);
-                player.displayClientMessage(Component.literal("Field hospital stocked: " + be.doses() + " doses."), true);
-                return ItemInteractionResult.CONSUME;
-            }
+        MedCrate crate = MedCrate.of(stack);
+        int mixed = stack.is(ModRegistry.MEDICINE_CRATE.get()) ? FieldHospitalEntity.dosesOf(stack) : 0;
+        if (crate != null || mixed > 0) {
+            if (crate != null) be.addDoses(crate, crate.doses);
+            else be.addMixed(mixed);
+            if (!player.isCreative()) stack.shrink(1);
         }
-        player.displayClientMessage(Component.literal("Field hospital: " + be.doses() + " doses left. Right-click with a medicine crate."), true);
+        player.displayClientMessage(Component.translatable("message.alekseyshordes.hospital", be.doses(MedCrate.BANDAGE),
+                be.doses(MedCrate.ANTIBIOTIC), be.doses(MedCrate.TRAUMA), be.doses(MedCrate.STIM), be.doses(MedCrate.FULL_CURE)), true);
         return ItemInteractionResult.CONSUME;
     }
 }

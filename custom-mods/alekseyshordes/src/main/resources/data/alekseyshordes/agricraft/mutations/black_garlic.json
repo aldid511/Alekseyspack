@@ -1,0 +1,6 @@
+{
+  "chance": 0.5,
+  "child": "alekseyshordes:black_garlic",
+  "parent1": "alekseyshordes:garlic",
+  "parent2": "minecraft:sweet_berries"
+}

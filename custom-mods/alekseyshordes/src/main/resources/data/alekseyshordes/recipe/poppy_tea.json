@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alekseyshordes:medicinal_poppy"
+    },
+    {
+      "item": "alekseyshordes:medicinal_poppy"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "id": "alekseyshordes:poppy_tea",
+    "count": 1
+  }
+}

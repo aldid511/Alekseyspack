@@ -130,13 +130,15 @@ A mob hits a wall for 3 x its attack damage (live), a normal mob once a second, 
 
 The list by tier is owned by the medicine work. The tier is when a player should be able to *make* it.
 
-| Tier | Medicine |
+| Tier | Medicine (`alekseyshordes:` unless marked) |
 |---|---|
-| H0, H1 (by hand, from crops) | bandage, splint, tourniquet, herbal salve, herbal antibiotics, poppy tea, antiseptic, painkillers, cigarettes |
-| H2 (Create) | sterile gauze, wound gel, antibiotics, morphine, saline |
-| H3 (Create, medical alcohol, IE steel) | medkit, surgical kit, plaster cast, vodka; field hospital with bandage, antibiotic and trauma crates |
-| H4 (Mekanism) | hemostatic dressing, antiviral injector, bone-knit serum; stim crate |
-| H5 | combat stim, full-cure injector (`alekseyshordes:panacea_injector`); full-cure crate |
+| H0, H1 (by hand, from crops) | `herbal_salve`, `herbal_antibiotics`, `poppy_tea`, `cigarette`, `triage:bandage`, `triage:splint`, `triage:tourniquet`, `triage:antiseptic`, `triage:painkillers` |
+| H2 (Create) | `sterile_gauze`, `wound_gel`, `triage:antibiotics`, `triage:morphine`, `triage:saline` |
+| H3 (Create, medical alcohol, IE steel) | `plaster_cast`, `vodka`, `packaged_cigarette`, `triage:medkit`, `triage:surgical_kit`; `field_hospital` with `bandage_crate`, `antibiotic_crate`, `trauma_crate` |
+| H4 (Mekanism) | `hemostatic_dressing`, `antiviral_injector`, `bone_knit_serum`; `stim_crate` shell |
+| H5 | `combat_stim`, `panacea_injector`; `full_cure_crate` |
+
+Recipes come from `scripts/gen-med-recipes.py`.
 
 **Carry per player for one night (target):** bandages 4, 6, 8, 10, 12, 16 for H0 to H5; painkillers 2, 2, 4, 4, 6, 8; one infection cure from H1, two from H3; one medkit from H3, two from H4; one full-cure injector at H5, three in endless.
 
@@ -148,12 +150,11 @@ Use this as the work list when the recipes are balanced.
 2. **Obsidian is nearly free** (lava and water) but has 6,400 HP. It needs a cost, or lower HP, before H5 walls mean anything.
 3. **Modded wall blocks are too weak:** IE steel block and Mekanism steel block 500, IE concrete 200. Target: steel 4,000, IE concrete 1,600. IE reinforced concrete is 2,000 and is fine at H3.
 4. **Modern, Industrial and Tactical turrets use vanilla materials only.** Tactical beats Steel for 72 iron, 16 gold, 8 lapis and 4 diamonds. Move them to H2, H3 and H4 and add the gate item.
-5. **Military armor has no recipe**, and neither does the bandoleer.
+5. **Military armor has no recipe.**
 6. **TaCZ guns are iron-only up to H3.** An `ak47` is 38 iron, 6 lapis and 10 logs, craftable on day 1. An `ump45` (H2) costs more iron than the `ak47` (H3).
 7. **Dev kits and crates disagree with the gun tiers:** kit 2 hands out an `ak47` (H3) and kit 3 a `p90` (H2); H2 crates drop a `p90` and H3 crates an `ak47`, which is right.
-8. **The gun repair kit recipe does not load** (wrong ingredient format), so guns can't be repaired in survival.
-9. **Vanilla and power armor (MekaSuit) are 95% pierced.** Decide whether endless power armor should count as `military_h5`.
-10. **Heavy repair kits need obsidian and diamond, Military ones netherite.** That fits H4 and endless; keep it when costs move.
+8. **Vanilla and power armor (MekaSuit) are 95% pierced.** Decide whether endless power armor should count as `military_h5`.
+9. **Heavy repair kits need obsidian and diamond, Military ones netherite.** That fits H4 and endless; keep it when costs move.
 
 ## 10. See a tier in the game
 

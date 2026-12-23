@@ -1,0 +1,105 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "alekseyshordes:combat_stim"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "alekseyshordes:panacea_injector",
+      "count": 1
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:antiviral_injector"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:bone_knit_serum"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:hemostatic_dressing"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        },
+        {
+          "item": "mekanism:alloy_atomic"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "alekseyshordes:unfinished_med"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyshordes:unfinished_med"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "alekseyshordes:unfinished_med"
+  }
+}

@@ -1,1 +1,1 @@
-// Horde pack server logic. Blood moons come from The Hordes; Home Block and refractories from the alekseyshordes mod.
+// Horde pack server logic. Horde nights, Home Block and refractories all come from the alekseyshordes mod.

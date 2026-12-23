@@ -543,7 +543,7 @@ setblock ~-10 ~ ~-3 white_bed[facing=east,part=head]
 setblock ~-11 ~ ~3 white_bed[facing=east,part=foot]
 setblock ~-10 ~ ~3 white_bed[facing=east,part=head]
 setblock ~-11 ~ ~-1 triage:medical_table
-setblock ~-11 ~ ~1 chest[facing=east]{Items:[{Slot:0b,id:"triage:bandage",count:12},{Slot:1b,id:"triage:painkillers",count:4},{Slot:2b,id:"triage:splint",count:6},{Slot:3b,id:"triage:antiseptic",count:6},{Slot:4b,id:"triage:tourniquet",count:4},{Slot:5b,id:"triage:antibiotics",count:2}]}
+setblock ~-11 ~ ~1 chest[facing=east]{Items:[{Slot:0b,id:"triage:bandage",count:12},{Slot:1b,id:"triage:painkillers",count:4},{Slot:2b,id:"triage:splint",count:6},{Slot:3b,id:"triage:antiseptic",count:6},{Slot:4b,id:"triage:tourniquet",count:4},{Slot:5b,id:"alekseyshordes:herbal_salve",count:4},{Slot:6b,id:"alekseyshordes:herbal_antibiotics",count:2},{Slot:7b,id:"alekseyshordes:poppy_tea",count:2},{Slot:8b,id:"alekseyshordes:cigarette",count:4}]}
 setblock ~-8 ~ ~-2 brewing_stand
 fill ~7 ~ ~-4 ~12 ~2 ~4 oak_planks
 fill ~8 ~ ~-3 ~11 ~2 ~3 air
