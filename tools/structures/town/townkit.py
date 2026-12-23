@@ -6,7 +6,8 @@ Every cell can carry a role ('wall', 'roof', 'glass', 'floor', 'furn', 'ground')
 import math, os, random, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-import nbtw
+sys.path += [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('../..', '../../minecraft-builder/packs/horde')]
+import nbtw, guards
 from nbtw import Int, IntList, DoubleList, Byte
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -884,7 +885,7 @@ def crates(g, kinds, rooms):
 
 
 def sleepers(g, n, kinds=(('walker', 8), ('runner', 1)), outside=0):
-    """n sleeping zombies on free floor in the rooms, and some between the wrecks in the yard."""
+    """n sleeping zombies on free floor in the rooms, and some between the wrecks in the yard. Then every crate gets its guard."""
     pool = [k for k, w in kinds for _ in range(w)]
     def spots(rooms): return [(x, r[1], z) for r in rooms for x, z in free_spots(g, r[0], r[1], r[2], r[3], r[4]) if nm(g.get(x, r[1] - 1, z)) != 'glass']
     used = set()
@@ -894,8 +895,16 @@ def sleepers(g, n, kinds=(('walker', 8), ('runner', 1)), outside=0):
             if many <= 0: break
             if any(abs(p[0] - q[0]) + abs(p[2] - q[2]) < 3 and p[1] == q[1] for q in used): continue
             used.add(p); many -= 1
-            g.ents.append((p, {'id': 'alekseyshordes:blighted_' + g.rng.choice(pool), 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
-                               'Rotation': [nbtw.Float(g.rng.randrange(8) * 45.0), nbtw.Float(0)], 'Tags': ['den_sleeper', 'den_asleep', 'den_tier_ruin', 'ah_town']}))
+            g.ents.append((p, asleep(g.rng.choice(pool), g.rng.randrange(8) * 45.0)))
+    stand = lambda x, y, z: (g.empty(x, y, z) or nm(g.get(x, y, z)).endswith('_carpet')) and g.empty(x, y + 1, z) and solid(g.get(x, y - 1, z)) and nm(g.get(x, y - 1, z)) != 'glass'
+    moved, added = guards.post(g.cells, stand, [p for p, _ in g.ents], g.seed)
+    for i, (p, yaw) in moved.items(): g.ents[i] = (p, {**g.ents[i][1], 'Rotation': [nbtw.Float(yaw), nbtw.Float(0)]})
+    g.ents += [(p, asleep(pool[(p[0] * 7 + p[2]) % len(pool)], yaw)) for p, yaw in added]
+
+
+def asleep(kind, yaw):
+    return {'id': 'alekseyshordes:blighted_' + kind, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
+            'Rotation': [nbtw.Float(yaw), nbtw.Float(0)], 'Tags': ['den_sleeper', 'den_asleep', 'den_tier_ruin', 'ah_town']}
 
 
 # -------------------------------------------------------------------------------------------------- checks

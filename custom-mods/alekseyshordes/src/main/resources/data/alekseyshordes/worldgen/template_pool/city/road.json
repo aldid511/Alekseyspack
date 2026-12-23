@@ -1,0 +1,41 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:city/road_1",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:city/road_2",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:city/road_3",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:city/road_4",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    }
+  ]
+}

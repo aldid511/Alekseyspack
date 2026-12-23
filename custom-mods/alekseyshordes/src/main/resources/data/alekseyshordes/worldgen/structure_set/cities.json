@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "alekseyshordes:city",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "alekseyshordes:around_dens",
+    "spacing": 160,
+    "separation": 80,
+    "salt": 77120481,
+    "min_distance": 1500
+  }
+}

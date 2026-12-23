@@ -1,0 +1,3 @@
+{"name": "__NAMESPACE__:__NAME__", "fallback": "minecraft:empty",
+ "elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": "__NAMESPACE__:__NAME__",
+   "projection": "rigid", "processors": "minecraft:empty"}}]}

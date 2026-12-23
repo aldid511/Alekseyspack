@@ -10,6 +10,8 @@ public final class WorldPlan {
     /** Walkers around one player at the start of week 1..7 and from week 8 on. In between it slides day by day. */
     private static final int[] DAY_CAP = {3, 5, 7, 9, 11, 13, 15, 16};
     private static final int[] NIGHT_CAP = {8, 14, 20, 25, 30, 35, 40, 40};
+    /** Never more walkers than this around one player, however crowded the district: they are all awake and cost server time. */
+    private static final int CROWD_LIMIT = 70;
     /** Average real minutes between two herds, and mobs per herd, in weeks 1..7. */
     private static final int[] HERD_MINUTES = {15, 10, 8, 7, 6, 5, 5};
     private static final int[] HERD_SIZE = {4, 6, 7, 8, 10, 12, 14};
@@ -38,6 +40,9 @@ public final class WorldPlan {
         int i = Math.min(Math.max(week, 1), t.length) - 1, next = Math.min(i + 1, t.length - 1);
         return (int) Math.round(t[i] + (t[next] - t[i]) * progress);
     }
+
+    /** The cap in a village, town or city: percent of the open country's (Districts.Kind). */
+    public static int crowd(int cap, int percent) { return percent <= 100 ? cap : Math.max(cap, Math.min(CROWD_LIMIT, Math.round(cap * percent / 100f))); }
 
     public static int budget(int cap) { return cap * BUDGET; }
 

@@ -3,6 +3,10 @@
     {
       "id": "#alekseyshordes:landmarks",
       "required": false
+    },
+    {
+      "id": "alekseyshordes:city",
+      "required": false
     }
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:city/yard_mid_3",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "alekseyshordes:city/yard_mid_4",
+        "projection": "terrain_matching",
+        "processors": "alekseyshordes:town/street"
+      }
+    }
+  ]
+}
