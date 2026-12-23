@@ -2,6 +2,7 @@ package dev.aleksey.hordes.gear;
 
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.director.NightPlan;
+import dev.aleksey.hordes.mob.BlightedZombie;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Zombie;
@@ -40,10 +41,12 @@ public final class GearDamage {
         });
     }
 
-    /** H tier of an attacking zombie: its horde week's tier, or the vanilla default for plain zombies. */
+    /** H tier of an attacking zombie: its horde week's tier, its own tier (world and cave zombies), or the vanilla default for plain zombies. */
     public static int mobTier(Zombie z) {
         int week = z.getPersistentData().getInt(WEEK_KEY);
-        return week > 0 ? NightPlan.tier(week) : GearTuning.VANILLA_MOB_TIER;
+        if (week > 0) return NightPlan.tier(week);
+        if (z instanceof BlightedZombie b && (b.kind().world() || b.worldTier() > 0)) return b.worldTier();
+        return GearTuning.VANILLA_MOB_TIER;
     }
 
     /** Armor effectiveness for one piece of the given tier against a mob of the given tier. */

@@ -105,7 +105,7 @@ def main():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, mobs, turrets, compat, lag, mining, horde, village, landmarks, den):
+    for part in (quests, mobs, walkers, turrets, compat, lag, mining, horde, village, landmarks, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -134,6 +134,35 @@ def mobs(rc):
         check(f'week {week} squad', 'Spawned 10' in out, out)
     check('riders sit on horses', count(rc, '@e[type=minecraft:zombie_horse,tag=ah_mount]') > 0)
     rc('horde clear')
+
+
+def walkers(rc):
+    # zombies above ground: numbers of the week, a herd on natural ground only, gunfire draws it, pocket loot
+    rc('horde week 3')
+    out = rc('horde walkers')
+    check('week 3 walkers have a cap and herds', 'week 3' in out and 'a herd of 7' in out, out)
+    rc('fill -30 250 -30 30 250 30 stone_bricks')
+    out = rc('execute positioned 0 251 -24 run horde walkers herd 10')
+    check('no herd on a floor somebody built', 'herd of 0' in out, out)
+    rc('fill -30 250 -30 30 250 30 grass_block')
+    rc('forceload add -32 -32 31 31')
+    time.sleep(2)
+    out = rc('execute positioned 0 251 -24 run horde walkers herd 10')
+    rc('tag @e[tag=day_walker] add herd_test')
+    rc('tag @e[tag=day_walker] remove day_walker')   # nobody is online, so the clean-up would take them
+    check('a herd spawns on grass', number(out.split('herd of')[-1]) >= 8, out)
+    rc('execute as @e[tag=herd_test,limit=3] run attribute @s minecraft:generic.max_health get')
+    out = rc('execute positioned 0 251 24 run horde walkers noise')
+    time.sleep(40)
+    came = count(rc, '@e[tag=herd_test,distance=..20]', 'positioned 0 251 24')
+    check('gunfire draws the herd', number(out) >= 8 and came >= 5, f'{out.strip()} {came} came close')
+    out = rc('loot spawn 0 260 0 loot alekseyshordes:entities/world_walker')
+    check('walker loot table loads', 'ropped' in out or out.strip() == '', out)
+    rc('kill @e[tag=herd_test]')
+    rc('fill -30 250 -30 30 250 30 air')
+    rc('forceload remove all')
+    rc('forceload add -16 -16 15 15')   # as mobs() left it
+    rc('horde week 1')
 
 
 def turrets(rc):
@@ -174,6 +203,12 @@ def compat(rc):
     want = len(re.findall(r'^    "[a-z_]+:', open('kubejs/server_scripts/balance.js').read(), re.M))
     check('every balanced recipe loaded', bool(m) and int(m[1]) == want and int(m[2]) == DEFAULTS_REPLACED, m[0] if m else 'no balance line')
     check('the excavator lock found Immersive Engineering', 'Excavator lock active' in log)
+    rc('setblock 20 200 20 alekseyshordes:loadout_locker[half=lower]{Items:[{Slot:0b,id:"alekseyshordes:military_h3_helmet",count:1},{Slot:44b,id:"minecraft:bread",count:5}]}')
+    rc('setblock 20 201 20 alekseyshordes:loadout_locker[half=upper]')
+    got = rc('data get block 20 200 20 Items')
+    check('a loadout locker keeps its gear', 'military_h3_helmet' in got and 'bread' in got, got)
+    rc('data modify block 20 200 20 Items set value []')
+    rc('fill 20 200 20 20 201 20 air')
     rc('fill 0 200 0 6 200 6 obsidian')
     rc('summon alekseyshordes:blighted_walker 3 201 3 {Tags:["den_sleeper","emp_test"],PersistenceRequired:1b,NoAI:1b}')
     time.sleep(1)

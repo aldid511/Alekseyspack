@@ -10,6 +10,7 @@
   "block.alekseyshordes.refractory_r7": "Refractory VII",
   "tooltip.alekseyshordes.health": "Health: %s / %s",
   "tooltip.alekseyshordes.tier": "Tier %s refractory",
+  "message.alekseyshordes.gunfire_herd": "The shooting has drawn a herd.",
   "message.alekseyshordes.status": "%s: %s / %s health",
   "message.alekseyshordes.already_placed": "You already have a %s",
   "message.alekseyshordes.destroyed": "Your %s was destroyed! %s defense blocks left.",
@@ -267,5 +268,11 @@
   "attachment.alekseyshordes.horde_bayonet_tempered.name": "§9Tempered Bayonet",
   "attachment.alekseyshordes.horde_bayonet_tempered.tooltip": "Rank 3 of 4. 14 melee damage (V). Found in supply crates only.",
   "attachment.alekseyshordes.horde_bayonet_warden.name": "§6Warden's Bayonet",
-  "attachment.alekseyshordes.horde_bayonet_warden.tooltip": "Rank 4 of 4. 22 melee damage (V). Found in supply crates only."
+  "attachment.alekseyshordes.horde_bayonet_warden.tooltip": "Rank 4 of 4. 22 melee damage (V). Found in supply crates only.",
+  "block.alekseyshordes.loadout_locker": "Loadout Locker",
+  "tooltip.alekseyshordes.loadout_locker.swap": "Right-click: swap all your gear with the locker's",
+  "tooltip.alekseyshordes.loadout_locker.open": "Sneak + right-click: open it. Top row: helmet, chest, legs, boots, offhand",
+  "message.alekseyshordes.locker_equipped": "Equipped: %s. Right-click again to swap back",
+  "message.alekseyshordes.locker_stored": "Your gear is in the locker. Right-click again to take it back",
+  "message.alekseyshordes.locker_empty": "The locker is empty, and so are you"
 }

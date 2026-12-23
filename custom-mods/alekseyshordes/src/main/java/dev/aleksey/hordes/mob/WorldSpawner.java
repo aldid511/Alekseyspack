@@ -1,0 +1,192 @@
+package dev.aleksey.hordes.mob;
+
+import dev.aleksey.hordes.AlekseysHordes;
+import dev.aleksey.hordes.ModEntities;
+import dev.aleksey.hordes.WorldConfig;
+import dev.aleksey.hordes.caves.CaveScaling;
+import dev.aleksey.hordes.director.HordeState;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+
+/**
+ * Zombies above ground in the overworld, by day and by night: single walkers up to a cap that grows over the weeks,
+ * and herds that pass by. Numbers are in {@link WorldPlan}. They appear out of sight on natural ground (tag
+ * walker_ground, so never on a roof or floor somebody built) and never where block light is 5 or more. A player who
+ * clears an area gets peace: each day and each night brings only a limited number of new walkers. Horde nights have
+ * their own mobs, so nothing spawns here then.
+ */
+@EventBusSubscriber(modid = AlekseysHordes.MODID)
+public final class WorldSpawner {
+    /** Old name kept, so walkers saved by earlier versions are still cleaned up. */
+    public static final String TAG = "day_walker";
+    public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, AlekseysHordes.id("walker_ground"));
+    private static final int PERIOD = 200, NEAR = 96, GONE = 112, MAX_AGE = 12000;
+
+    /** Kinds besides plain walkers, by the tier they come with. Diggers, bloaters and juggernauts stay with the horde. */
+    private static final List<List<Supplier<EntityType<BlightedZombie>>>> SPECIALS = List.of(
+            List.of(),
+            List.of(ModEntities.BLIGHTED_RUNNER, ModEntities.BLIGHTED_ARMORED),
+            List.of(ModEntities.BLIGHTED_RUNNER, ModEntities.BLIGHTED_ARMORED, ModEntities.BLIGHTED_SPITTER),
+            List.of(ModEntities.BLIGHTED_ARMORED, ModEntities.BLIGHTED_SPITTER, ModEntities.BLIGHTED_SCREAMER, ModEntities.BLIGHTED_BRUTE),
+            List.of(ModEntities.BLIGHTED_ARMORED, ModEntities.BLIGHTED_SCREAMER, ModEntities.BLIGHTED_BRUTE, ModEntities.BLIGHTED_STEED),
+            List.of(ModEntities.BLIGHTED_SCREAMER, ModEntities.BLIGHTED_BRUTE, ModEntities.BLIGHTED_STEED, ModEntities.BLIGHTED_CAPTAIN));
+
+    /** New walkers a player has had in the current day or night. */
+    private record Used(long phase, int count) {}
+    private static final Map<UUID, Used> USED = new HashMap<>();
+
+    private WorldSpawner() {}
+
+    /** Today's numbers, for the spawner and /horde walkers. */
+    public record Today(int week, double progress, boolean night, int cap, int herdMinutes, int herdSize) {}
+
+    public static Today today(ServerLevel level) {
+        HordeState st = HordeState.get(level.getServer());
+        double progress = WorldPlan.progress(daysToNight(level, st));
+        boolean night = !level.isDay();
+        int cap = (int) Math.round(WorldPlan.cap(st.week, progress, night) * WorldConfig.WALKER_COUNT.get());
+        return new Today(st.week, progress, night, cap, WorldPlan.herdMinutes(st.week, progress), WorldPlan.herdSize(st.week));
+    }
+
+    static long daysToNight(ServerLevel level, HordeState st) {
+        return Math.max(0, st.nightDay - level.getDayTime() / 24000L);
+    }
+
+    @SubscribeEvent
+    public static void onTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+        if (level.getGameTime() % PERIOD != 0) return;
+        cleanUp(level);
+        if (!WorldConfig.REPLACE_NATURAL.get() || HordeState.get(level.getServer()).night) return;
+        Today now = today(level);
+        if (now.cap() <= 0) return;
+        RandomSource rnd = level.getRandom();
+        long phase = level.getDayTime() / 12000L;
+        for (ServerPlayer p : level.players()) {
+            if (p.isSpectator() || CaveScaling.blocksBelowSurface(level, p.blockPosition()) >= CaveScaling.MIN_BELOW) continue; // caves have their own spawner
+            int near = level.getEntitiesOfClass(BlightedZombie.class, new AABB(p.blockPosition()).inflate(NEAR), z -> z.getTags().contains(TAG)).size();
+            Used used = USED.get(p.getUUID());
+            int had = used != null && used.phase() == phase ? used.count() : 0;
+            int want = Math.min(Math.min(1 + now.cap() / 12, now.cap() - near), WorldPlan.budget(now.cap()) - had);
+            for (int i = 0; i < want; i++) {
+                BlockPos at = ground(level, p, now.night() ? 32 : 44, 72);
+                if (at != null && spawn(level, at, rnd) != null) had++;
+            }
+            USED.put(p.getUUID(), new Used(phase, had));
+            if (now.herdMinutes() > 0 && near <= now.cap() && rnd.nextInt(Math.max(1, now.herdMinutes() * 1200 / PERIOD)) == 0) passingHerd(level, p, now.herdSize());
+        }
+    }
+
+    private static void cleanUp(ServerLevel level) {
+        for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), e -> e.getTags().contains(TAG))) {
+            if (z.getTarget() != null) continue;
+            boolean near = level.players().stream().anyMatch(p -> !p.isSpectator() && p.distanceToSqr(z) < GONE * GONE);
+            if (!near || z.tickCount > MAX_AGE) z.discard();
+            else z.setNoActionTime(0); // vanilla would remove idle mobs more than 32 blocks away after half a minute
+        }
+    }
+
+    /** A herd on its way past the player: it heads for a spot beyond them, 20 to 35 blocks to one side. */
+    private static void passingHerd(ServerLevel level, ServerPlayer p, int size) {
+        BlockPos from = ground(level, p, 60, 76);
+        if (from == null) return;
+        double dx = p.getX() - from.getX(), dz = p.getZ() - from.getZ(), len = Math.max(1, Math.sqrt(dx * dx + dz * dz));
+        double side = (20 + level.getRandom().nextInt(16)) * (level.getRandom().nextBoolean() ? 1 : -1);
+        int x = (int) (p.getX() + dx * 0.8 - dz / len * side), z = (int) (p.getZ() + dz * 0.8 + dx / len * side);
+        herd(level, from, size, surface(level, x, z, p.getBlockY()));
+    }
+
+    /** Long shooting brings a herd straight to the noise. False if there is none (underground, horde night, no room). */
+    static boolean gunfireHerd(ServerLevel level, ServerPlayer p) {
+        if (level.dimension() != Level.OVERWORLD || !WorldConfig.REPLACE_NATURAL.get() || HordeState.get(level.getServer()).night
+                || CaveScaling.blocksBelowSurface(level, p.blockPosition()) >= CaveScaling.MIN_BELOW) return false;
+        BlockPos from = ground(level, p, 56, 76);
+        if (from == null || herd(level, from, today(level).herdSize(), p.blockPosition()) == 0) return false;
+        p.displayClientMessage(Component.translatable("message.alekseyshordes.gunfire_herd"), true);
+        return true;
+    }
+
+    /** Spawns up to size mobs around a spot and sends them on their way. Returns how many found room. */
+    public static int herd(ServerLevel level, BlockPos from, int size, @Nullable BlockPos to) {
+        RandomSource rnd = level.getRandom();
+        int n = 0;
+        for (int i = 0; i < size * 3 && n < size; i++) {
+            int x = from.getX() + rnd.nextInt(11) - 5, z = from.getZ() + rnd.nextInt(11) - 5;
+            BlockPos at = surface(level, x, z, from.getY());
+            if (!fits(level, at)) continue;
+            BlightedZombie mob = spawn(level, at, rnd);
+            if (mob == null) continue;
+            if (to != null) Lure.send(level, mob, to.offset(rnd.nextInt(9) - 4, 0, rnd.nextInt(9) - 4), 3600);
+            n++;
+        }
+        return n;
+    }
+
+    /** A dark spot on natural ground at that distance from the player, and not close to any other player. */
+    @Nullable
+    private static BlockPos ground(ServerLevel level, ServerPlayer p, int min, int max) {
+        RandomSource rnd = level.getRandom();
+        for (int i = 0; i < 8; i++) {
+            double ang = rnd.nextDouble() * Math.PI * 2, d = min + rnd.nextInt(max - min + 1);
+            BlockPos at = surface(level, (int) (p.getX() + Math.cos(ang) * d), (int) (p.getZ() + Math.sin(ang) * d), Integer.MIN_VALUE);
+            if (!fits(level, at)) continue;
+            if (level.players().stream().anyMatch(o -> !o.isSpectator() && o.blockPosition().distSqr(at) < min * min)) continue;
+            return at;
+        }
+        return null;
+    }
+
+    /** Top of the ground there, or the fallback height where the chunk is not loaded. */
+    private static BlockPos surface(ServerLevel level, int x, int z, int fallback) {
+        boolean loaded = level.getChunkSource().getChunkNow(x >> 4, z >> 4) != null;
+        return new BlockPos(x, loaded ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : fallback, z);
+    }
+
+    private static boolean fits(ServerLevel level, BlockPos at) {
+        return level.getChunkSource().getChunkNow(at.getX() >> 4, at.getZ() >> 4) != null
+                && level.getBlockState(at.below()).is(GROUND)
+                && level.getBrightness(LightLayer.BLOCK, at) < WorldWalkers.LIT_BLOCK_LIGHT;
+    }
+
+    @Nullable
+    private static BlightedZombie spawn(ServerLevel level, BlockPos at, RandomSource rnd) {
+        int tier = WorldWalkers.pickTier(level, rnd);
+        var specials = SPECIALS.get(tier);
+        boolean special = !specials.isEmpty() && rnd.nextInt(100) < WorldPlan.specialPercent(tier);
+        BlightedZombie mob = (special ? specials.get(rnd.nextInt(specials.size())).get() : WorldWalkers.typeFor(level.getBiome(at))).create(level);
+        if (mob == null) return null;
+        mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
+        if (!level.noCollision(mob)) return null;
+        mob.addTag(TAG); // before it joins: ZombieGear reads it
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.NATURAL, null);
+        // Special kinds have the stats of their own tier already; only the tiers above it count.
+        mob.setWorldTier(tier, special ? Math.max(0, tier - dev.aleksey.hordes.director.MobInfo.of(mob.kind()).tier()) : tier);
+        return level.addFreshEntity(mob) ? mob : null;
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) { USED.clear(); }
+}

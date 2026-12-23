@@ -236,8 +236,10 @@ setblock ~-1 ~ ~24 iron_door[facing=north,half=lower,hinge=left]
 setblock ~-1 ~1 ~24 iron_door[facing=north,half=upper,hinge=left]
 setblock ~ ~ ~24 iron_door[facing=north,half=lower,hinge=right]
 setblock ~ ~1 ~24 iron_door[facing=north,half=upper,hinge=right]
-setblock ~-2 ~1 ~23 lever[face=wall,facing=north]
-setblock ~1 ~1 ~23 lever[face=wall,facing=north]
+setblock ~-2 ~1 ~23 stone_button[face=wall,facing=north]
+setblock ~-2 ~1 ~25 stone_button[face=wall,facing=south]
+setblock ~1 ~1 ~23 stone_button[face=wall,facing=north]
+setblock ~1 ~1 ~25 stone_button[face=wall,facing=south]
 setblock ~-3 ~6 ~25 lantern
 setblock ~3 ~6 ~25 lantern
 fill ~-13 ~ ~-13 ~13 ~5 ~-13 stone_bricks
@@ -309,8 +311,10 @@ setblock ~-1 ~ ~-13 iron_door[facing=south,half=lower,hinge=right]
 setblock ~-1 ~1 ~-13 iron_door[facing=south,half=upper,hinge=right]
 setblock ~ ~ ~-13 iron_door[facing=south,half=lower,hinge=left]
 setblock ~ ~1 ~-13 iron_door[facing=south,half=upper,hinge=left]
-setblock ~-2 ~1 ~-12 lever[face=wall,facing=south]
-setblock ~1 ~1 ~-12 lever[face=wall,facing=south]
+setblock ~-2 ~1 ~-12 stone_button[face=wall,facing=south]
+setblock ~-2 ~1 ~-14 stone_button[face=wall,facing=north]
+setblock ~1 ~1 ~-12 stone_button[face=wall,facing=south]
+setblock ~1 ~1 ~-14 stone_button[face=wall,facing=north]
 setblock ~-3 ~7 ~-13 lantern
 setblock ~2 ~6 ~-13 lantern
 setblock ~-27 ~ ~27 oak_fence
@@ -633,7 +637,7 @@ setblock ~-5 ~9 ~3 stone_bricks
 setblock ~-5 ~5 ~3 iron_bars[north=true,south=true]
 setblock ~ ~ ~5 iron_door[facing=north,half=lower]
 setblock ~ ~1 ~5 iron_door[facing=north,half=upper]
-setblock ~1 ~1 ~4 lever[face=wall,facing=north]
+setblock ~1 ~1 ~4 stone_button[face=wall,facing=north]
 setblock ~1 ~1 ~6 stone_button[face=wall,facing=south]
 fill ~-4 ~ ~-4 ~-4 ~8 ~-4 ladder[facing=east]
 fill ~-4 ~9 ~-4 ~-4 ~9 ~-4 spruce_trapdoor[facing=east,half=bottom]
@@ -645,6 +649,10 @@ setblock ~3 ~2 ~3 sea_lantern
 setblock ~3 ~7 ~3 sea_lantern
 setblock ~4 ~ ~ chest[facing=west]{Items:[{Slot:0b,id:"alekseyshordes:refractory_r1",count:1},{Slot:1b,id:"alekseyshordes:reinforced_repair_kit",count:1},{Slot:2b,id:"alekseyshordes:reinforced_repair_kit",count:1},{Slot:3b,id:"alekseyshordes:reinforced_repair_kit",count:1},{Slot:4b,id:"minecraft:iron_pickaxe",count:1},{Slot:5b,id:"minecraft:iron_axe",count:1},{Slot:6b,id:"minecraft:iron_shovel",count:1},{Slot:7b,id:"minecraft:shield",count:1},{Slot:8b,id:"minecraft:iron_bars",count:64},{Slot:9b,id:"minecraft:torch",count:64}]}
 setblock ~4 ~ ~2 chest[facing=west]{Items:[{Slot:0b,id:"minecraft:cooked_beef",count:64},{Slot:1b,id:"minecraft:bread",count:32},{Slot:2b,id:"triage:bandage",count:12},{Slot:3b,id:"triage:painkillers",count:4},{Slot:4b,id:"triage:splint",count:6},{Slot:5b,id:"triage:antiseptic",count:6}]}
+setblock ~-2 ~ ~-4 alekseyshordes:loadout_locker[facing=south,half=lower]{CustomName:'"H1 loadout: M9A4"',Items:[{Slot:0b,id:"alekseyshordes:military_h1_helmet",count:1},{Slot:1b,id:"alekseyshordes:military_h1_chestplate",count:1},{Slot:2b,id:"alekseyshordes:military_h1_leggings",count:1},{Slot:3b,id:"alekseyshordes:military_h1_boots",count:1},{Slot:4b,id:"minecraft:shield",count:1},{Slot:9b,id:"alekseyshordes:bandoleer",count:1,components:{"minecraft:container":[{slot:0,item:{id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:9mm"}}}},{slot:1,item:{id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:9mm"}}}}]}},{Slot:10b,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:9mm"}}},{Slot:11b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:12b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:13b,id:"triage:splint",count:2},{Slot:14b,id:"triage:tourniquet",count:2},{Slot:15b,id:"alekseyshordes:gun_repair_kit",count:4},{Slot:36b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:m9a4",GunFireMode:"SEMI",GunCurrentAmmoCount:17,HasBulletInBarrel:1b}}},{Slot:37b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:m870",GunFireMode:"SEMI",GunCurrentAmmoCount:5,HasBulletInBarrel:1b}}},{Slot:38b,id:"minecraft:iron_sword",count:1},{Slot:39b,id:"alekseyshordes:reinforced_repair_kit",count:1},{Slot:40b,id:"triage:bandage",count:6},{Slot:41b,id:"triage:painkillers",count:2},{Slot:42b,id:"alekseyshordes:herbal_antibiotics",count:1},{Slot:43b,id:"minecraft:cobblestone",count:64},{Slot:44b,id:"minecraft:cooked_beef",count:64}]}
+setblock ~-2 ~1 ~-4 alekseyshordes:loadout_locker[facing=south,half=upper]
+setblock ~2 ~ ~-4 alekseyshordes:loadout_locker[facing=south,half=lower]{CustomName:'"H1 loadout: M870"',Items:[{Slot:0b,id:"alekseyshordes:military_h1_helmet",count:1},{Slot:1b,id:"alekseyshordes:military_h1_chestplate",count:1},{Slot:2b,id:"alekseyshordes:military_h1_leggings",count:1},{Slot:3b,id:"alekseyshordes:military_h1_boots",count:1},{Slot:4b,id:"minecraft:shield",count:1},{Slot:9b,id:"alekseyshordes:bandoleer",count:1,components:{"minecraft:container":[{slot:0,item:{id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}}},{slot:1,item:{id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}}},{slot:2,item:{id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}}}]}},{Slot:10b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:11b,id:"tacz:ammo",count:96,components:{"minecraft:custom_data":{AmmoId:"tacz:50ae"}}},{Slot:12b,id:"tacz:ammo",count:96,components:{"minecraft:custom_data":{AmmoId:"tacz:50ae"}}},{Slot:13b,id:"triage:splint",count:2},{Slot:14b,id:"triage:tourniquet",count:2},{Slot:15b,id:"alekseyshordes:gun_repair_kit",count:4},{Slot:36b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:m870",GunFireMode:"SEMI",GunCurrentAmmoCount:5,HasBulletInBarrel:1b}}},{Slot:37b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:deagle",GunFireMode:"SEMI",GunCurrentAmmoCount:7,HasBulletInBarrel:1b}}},{Slot:38b,id:"minecraft:iron_sword",count:1},{Slot:39b,id:"alekseyshordes:reinforced_repair_kit",count:1},{Slot:40b,id:"triage:bandage",count:6},{Slot:41b,id:"triage:painkillers",count:2},{Slot:42b,id:"alekseyshordes:herbal_antibiotics",count:1},{Slot:43b,id:"minecraft:cobblestone",count:64},{Slot:44b,id:"minecraft:cooked_beef",count:64}]}
+setblock ~2 ~1 ~-4 alekseyshordes:loadout_locker[facing=south,half=upper]
 setblock ~-4 ~ ~ crafting_table
 setblock ~-4 ~ ~1 furnace[facing=east]
 setblock ~-4 ~ ~2 anvil[facing=north]

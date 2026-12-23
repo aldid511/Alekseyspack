@@ -103,14 +103,17 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     }
 
     /** Sets the H tier once at spawn and applies its stat ladder (permanent modifiers, saved with the mob). */
-    public void setWorldTier(int tier) {
+    public void setWorldTier(int tier) { setWorldTier(tier, tier); }
+
+    /** Same, with fewer steps of the stat ladder than the tier: for kinds whose base stats are already of a higher tier. */
+    public void setWorldTier(int tier, int steps) {
         entityData.set(TIER, (byte) tier);
-        if (tier <= 0) return;
-        multiply(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, dev.aleksey.hordes.AlekseysHordes.id("tier_health"), 1.0 + 0.25 * tier);
-        multiply(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, dev.aleksey.hordes.AlekseysHordes.id("tier_damage"), 1.0 + 0.15 * tier);
+        if (steps <= 0) return;
+        multiply(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, dev.aleksey.hordes.AlekseysHordes.id("tier_health"), 1.0 + 0.25 * steps);
+        multiply(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, dev.aleksey.hordes.AlekseysHordes.id("tier_damage"), 1.0 + 0.15 * steps);
         var armor = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
         if (armor != null) armor.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                dev.aleksey.hordes.AlekseysHordes.id("tier_armor"), tier, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+                dev.aleksey.hordes.AlekseysHordes.id("tier_armor"), steps, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
         setHealth(getMaxHealth());
     }
 
@@ -268,7 +271,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     private static final net.minecraft.resources.ResourceLocation WEEK_HEALTH = dev.aleksey.hordes.AlekseysHordes.id("week_health");
     private static final net.minecraft.resources.ResourceLocation WEEK_DAMAGE = dev.aleksey.hordes.AlekseysHordes.id("week_damage");
 
-    /** World walkers get slightly stronger each week of world time: health +10% per week, damage +4% per week (cap +60%). */
+    /** World walkers grow with the H tier during the campaign (setWorldTier), then like the horde: per endless week +10% health, +4% damage (cap +60%). */
     @Override
     public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
             DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType type,
@@ -276,7 +279,8 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         net.minecraft.world.entity.SpawnGroupData result = super.finalizeSpawn(level, difficulty, type, data);
         if (kind.world()) {
             applyConfig();
-            long week = level.getLevel().getDayTime() / 24000L / 7L;
+            int week = dev.aleksey.hordes.director.NightPlan.endlessWeek(
+                    dev.aleksey.hordes.director.HordeState.get(level.getLevel().getServer()).week);
             var hp = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
             var dmg = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
             if (hp != null && week > 0 && !hp.hasModifier(WEEK_HEALTH)) {
@@ -315,8 +319,12 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         else super.playStepSound(pos, state);
     }
 
+    private static final ResourceKey<LootTable> WORLD_LOOT = ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+            dev.aleksey.hordes.AlekseysHordes.id("entities/world_walker"));
+
     @Override
     protected ResourceKey<LootTable> getDefaultLootTable() {
+        if (kind.world()) return WORLD_LOOT;
         return EntityType.ZOMBIE.getDefaultLootTable();
     }
 
