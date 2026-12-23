@@ -336,7 +336,7 @@ def row(spec, cond='looted', seed=20, depth=22):
     dumpster(g, 2 + g.rng.randrange(W // 2), 1, 'south', g.pick('green_terracotta', 'blue_terracotta', 'dark_prismarine'))
     if W > 24: car(g, W - 6, 1, 2, 'west', g.pick('van', 'pickup', 'sedan'), g.pick('white', 'red', 'silver', 'tan'), 'wreck')
     g.fence_line(0, 0, W - 1, 0, 'iron_bars', .25)
-    vines(g, .55 if 'overgrown' in conds else .28)
+    vines(g, .42 if 'overgrown' in conds else .28)
     for x0, y, z0, x1, z1 in g.rooms: litter(g, x0, y, z0, x1, z1, .08); cobwebs(g, x0, y, z0, x1, y + 2, z1)
     g.plants(.6)
     g.connect()

@@ -29,7 +29,7 @@ def finish(g, cond, inside, hurt=None, alt='cobbled_deepslate'):
         hole(g, x, y + 1, z, r)
     elif cond == 'overgrown':
         hole(g, x, y + 1, z, r * .85, edge=B('mossy_cobblestone'))
-        vines(g, .55)
+        vines(g, .42)
         moss(g, .6)
     elif cond == 'looted':
         hole(g, x, y + 2, z, r * .6)

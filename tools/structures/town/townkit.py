@@ -789,7 +789,7 @@ def _xyz(p, y): return p[0], y, p[1]
 def _fireplace(g, x, y, z, f):
     for a in range(3):
         px, pz = g.at(x, z, f, a)
-        for h in range(3): g.furn(px, y + h, pz, B('campfire', lit=False, facing=f, signal_fire=False, waterlogged=False) if a == 1 and h == 0 else AIR if a == 1 and h == 1 and False else B('bricks') if not (a == 1 and h == 1) else B('iron_bars'))
+        for h in range(3): g.furn(px, y + h, pz, B('campfire', lit=False, facing=f, signal_fire=False, waterlogged=False) if a == 1 and h == 0 else B('bricks') if not (a == 1 and h == 1) else B('iron_bars'))
 
 
 ROOMS = {'living': (['sofa3', 'tv', 'books', 'lamp', 'chair', 'sofa2', 'pot', 'clock'], 'rug'), 'lounge': (['fireplace', 'sofa2', 'chair', 'books', 'lamp', 'clock', 'chair'], 'rug'),
