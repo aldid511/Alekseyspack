@@ -85,6 +85,40 @@ def home(rng):
     return side, top
 
 
+def locker(rng):
+    """Two-high olive steel locker: vents above, handle in the middle, a tier-neutral label plate."""
+    paint = (84, 96, 78)
+    def panel():
+        img = Image.new("RGBA", (16, 16))
+        noisy_fill(img, (0, 0, 16, 16), paint, 4, rng)
+        return img
+    side, top = panel(), panel()
+    for i in range(16):
+        side.putpixel((0, i), shade(paint, -28) + (255,)); side.putpixel((15, i), shade(paint, -28) + (255,))
+        for p in ((i, 0), (0, i), (i, 15), (15, i)):
+            top.putpixel(p, shade(paint, -28) + (255,))
+    fronts = {}
+    for half in ("upper", "lower"):
+        img = panel()
+        edge = 0 if half == "upper" else 15
+        for i in range(16):
+            for p in ((0, i), (15, i), (i, edge)):
+                img.putpixel(p, shade(paint, -40) + (255,))
+        for y in range(1 if half == "upper" else 0, 16 if half == "upper" else 15):
+            img.putpixel((1, y), shade(paint, 18) + (255,)); img.putpixel((14, y), shade(paint, -20) + (255,))
+        for y in ((3, 5, 7) if half == "upper" else (9, 11, 13)):    # vents
+            for x in range(4, 12):
+                img.putpixel((x, y), shade(paint, -52) + (255,)); img.putpixel((x, y + 1), shade(paint, 14) + (255,))
+        if half == "upper":
+            noisy_fill(img, (5, 10, 11, 13), (196, 186, 150), 6, rng)  # label
+            for x in (6, 7, 9):
+                img.putpixel((x, 11), (70, 60, 45, 255))
+        for y in range(13, 16) if half == "upper" else range(0, 4):  # handle across the seam
+            img.putpixel((12, y), (176, 178, 184, 255)); img.putpixel((13, y), (52, 54, 58, 255))
+        fronts[half] = img
+    return side, top, fronts
+
+
 def keep(img, path):
     """Placeholders only fill gaps: real art from scripts/gen-gritty-art.py is never overwritten."""
     if not path.exists():
@@ -101,6 +135,11 @@ def main():
         s, t = refractory(tier, rng)
         keep(s, OUT / f"refractory_r{tier}_side.png")
         keep(t, OUT / f"refractory_r{tier}_top.png")
+    s, t, fronts = locker(rng)
+    keep(s, OUT / "loadout_locker_side.png")
+    keep(t, OUT / "loadout_locker_top.png")
+    for half, img in fronts.items():
+        keep(img, OUT / f"loadout_locker_front_{half}.png")
     print("wrote", len(list(OUT.glob("*.png"))), "textures to", OUT)
 
 
