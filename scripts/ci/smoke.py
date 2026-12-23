@@ -103,6 +103,84 @@ def main():
 
 
 def run(rc):
+    # parts that generate land come last: a hang there stops the test
+    for part in (quests, mobs, turrets, mining, village, den):
+        try:
+            part(rc)
+        except (TimeoutError, ConnectionError):
+            check(f'{part.__name__} answers in time', False)
+            return
+
+
+def quests(rc):
+    # quest book: every item id must exist, and FTB Quests must load all of it
+    files = glob.glob('config/ftbquests/quests/chapters/*.snbt')
+    text = ''.join(open(f).read() for f in files)
+    for i in sorted(set(re.findall(r'\bid: "([a-z0-9_]+:[a-z0-9_/]+)"', text))):
+        out = rc(f'clear @a {i}')
+        check(f'quest item {i}', 'Unknown' not in out and 'Expected' not in out, out)
+    m = re.search(r'Loaded \d+ chapter groups, (\d+) chapters, (\d+) quests', open('console.log', errors='replace').read())
+    quests = text.count('\t\t\tx: ')
+    check('quest book loads', bool(m) and int(m[1]) == len(files) and int(m[2]) == quests, f'{m and m[0]}, expected {len(files)} and {quests}')
+
+
+def mobs(rc):
+    # mobs of every stage
+    rc('forceload add -16 -16 15 15')
+    time.sleep(5)
+    for week in (1, 4, 5, 7, 10, 14, 20):
+        out = rc(f'execute positioned 0 300 0 run horde squad {week}')
+        check(f'week {week} squad', 'Spawned 10' in out, out)
+    check('riders sit on horses', count(rc, '@e[type=minecraft:zombie_horse,tag=ah_mount]') > 0)
+    rc('horde clear')
+
+
+def turrets(rc):
+    # every turret block: break it, repair it, compare
+    names = set()
+    for jar in glob.glob('mods/*.jar'):
+        with zipfile.ZipFile(jar) as zf:
+            names |= {f'{m[1]}:{m[2]}' for n in zf.namelist() if (m := re.fullmatch(r'assets/([^/]+)/blockstates/(.*turret.*)\.json', n))}
+    for b in sorted(names - {'alekseyshordes:turret_wreck'}):
+        out = rc(f'setblock 8 250 8 {b}')
+        if 'Changed' not in out:
+            continue
+        time.sleep(.3)
+        before = rc('data get block 8 250 8')
+        if 'not a block entity' in before:
+            print('  no block entity, breaks like any block')
+            rc('setblock 8 250 8 air')
+            continue
+        broke = rc('horde hitblock 8 250 8 100000')
+        wreck = 'passed' in rc('execute if block 8 250 8 alekseyshordes:turret_wreck')
+        rc('horde fixturret 8 250 8')
+        after = 'passed' in rc(f'execute if block 8 250 8 {b}')
+        check(f'{b} breaks to a wreck and comes back', wreck and after, broke)
+        rc('setblock 8 250 8 air')
+
+
+def mining(rc):
+    # mining dimension
+    rc('execute in alekseyshordes:mining run forceload add 0 0 31 31')
+    time.sleep(8)
+    ores = {}
+    for ore in ('minecraft:iron_ore', 'minecraft:coal_ore', 'create:zinc_ore', 'mekanism:osmium_ore'):
+        ores[ore] = 0 if 'No blocks' in (o := rc(f'execute in alekseyshordes:mining run fill 0 1 0 31 30 31 minecraft:stone replace {ore}')) else number(o)
+    check('vanilla ore in the mining dimension', ores['minecraft:iron_ore'] > 0, str(ores))
+    check('modded ore in the mining dimension', ores['create:zinc_ore'] + ores['mekanism:osmium_ore'] > 0, str(ores))
+
+
+def village(rc):
+    # abandoned village: its zombies are placed during world generation
+    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc('locate structure #minecraft:village'))
+    if m:
+        x, z = int(m[1]), int(m[2])
+        rc(f'forceload add {x - 48} {z - 48} {x + 48} {z + 48}')
+        check('land around a village generates', True, f'{x} {z}')
+        rc('forceload remove all')
+
+
+def den(rc):
     # den tower
     out = rc('locate structure alekseyshordes:den_skyscraper')
     m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', out)
@@ -125,52 +203,6 @@ def run(rc):
         check('den mobs', n > 300, str(n))
         rc('data get entity @e[type=marker,tag=ah_den_core,limit=1] Pos')
         rc(f'forceload remove {x - 80} {z - 80} {x + 80} {z + 80}')
-    # mining dimension
-    rc('execute in alekseyshordes:mining run forceload add 0 0 31 31')
-    time.sleep(8)
-    ores = {}
-    for ore in ('minecraft:iron_ore', 'minecraft:coal_ore', 'create:zinc_ore', 'mekanism:osmium_ore'):
-        ores[ore] = 0 if 'No blocks' in (o := rc(f'execute in alekseyshordes:mining run fill 0 1 0 31 30 31 minecraft:stone replace {ore}')) else number(o)
-    check('vanilla ore in the mining dimension', ores['minecraft:iron_ore'] > 0, str(ores))
-    check('modded ore in the mining dimension', ores['create:zinc_ore'] + ores['mekanism:osmium_ore'] > 0, str(ores))
-    # mobs of every stage
-    rc('forceload add -16 -16 15 15')
-    time.sleep(5)
-    for week in (1, 4, 5, 7, 10, 14, 20):
-        out = rc(f'execute positioned 0 300 0 run horde squad {week}')
-        check(f'week {week} squad', 'Spawned 10' in out, out)
-    check('riders sit on horses', count(rc, '@e[type=minecraft:zombie_horse,tag=ah_mount]') > 0)
-    rc('horde clear')
-    # every turret block: break it, repair it, compare
-    names = set()
-    for jar in glob.glob('mods/*.jar'):
-        with zipfile.ZipFile(jar) as zf:
-            names |= {f'{m[1]}:{m[2]}' for n in zf.namelist() if (m := re.fullmatch(r'assets/([^/]+)/blockstates/(.*turret.*)\.json', n))}
-    for b in sorted(names - {'alekseyshordes:turret_wreck'}):
-        out = rc(f'setblock 8 250 8 {b}')
-        if 'Changed' not in out:
-            continue
-        time.sleep(.3)
-        before = rc('data get block 8 250 8')
-        if 'not a block entity' in before:
-            print('  no block entity, breaks like any block')
-            rc('setblock 8 250 8 air')
-            continue
-        broke = rc('horde hitblock 8 250 8 100000')
-        wreck = 'passed' in rc('execute if block 8 250 8 alekseyshordes:turret_wreck')
-        rc('horde fixturret 8 250 8')
-        after = 'passed' in rc(f'execute if block 8 250 8 {b}')
-        check(f'{b} breaks to a wreck and comes back', wreck and after, broke)
-        rc('setblock 8 250 8 air')
-    # quest book: every item id must exist, and FTB Quests must load all of it
-    files = glob.glob('config/ftbquests/quests/chapters/*.snbt')
-    text = ''.join(open(f).read() for f in files)
-    for i in sorted(set(re.findall(r'\bid: "([a-z0-9_]+:[a-z0-9_/]+)"', text))):
-        out = rc(f'clear @a {i}')
-        check(f'quest item {i}', 'Unknown' not in out and 'Expected' not in out, out)
-    m = re.search(r'Loaded \d+ chapter groups, (\d+) chapters, (\d+) quests', open('console.log', errors='replace').read())
-    quests = text.count('\t\t\tx: ')
-    check('quest book loads', bool(m) and int(m[1]) == len(files) and int(m[2]) == quests, f'{m and m[0]}, expected {len(files)} and {quests}')
 
 
 main()

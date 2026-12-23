@@ -47,7 +47,7 @@ public final class WorldWalkers {
      * the share of tonight's tier goes 1:100 on the day after a horde night up to 100:1, and on the day before the
      * next horde night it is 100%.
      */
-    static int pickTier(net.minecraft.server.level.ServerLevel level) {
+    static int pickTier(net.minecraft.server.level.ServerLevel level, net.minecraft.util.RandomSource random) {
         var st = dev.aleksey.hordes.director.HordeState.get(level.getServer());
         int now = dev.aleksey.hordes.director.NightPlan.tier(st.week);
         int prev = dev.aleksey.hordes.director.NightPlan.tier(Math.max(1, st.week - 1));
@@ -56,7 +56,7 @@ public final class WorldWalkers {
         if (d >= dev.aleksey.hordes.director.HordeState.DAYS_PER_WEEK - 1) return now;
         double p = Math.max(0, d) / (double) (dev.aleksey.hordes.director.HordeState.DAYS_PER_WEEK - 1);
         double wNew = Math.pow(100, p), wOld = Math.pow(100, 1 - p);
-        return level.getRandom().nextDouble() < wNew / (wNew + wOld) ? now : prev;
+        return random.nextDouble() < wNew / (wNew + wOld) ? now : prev;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -78,7 +78,7 @@ public final class WorldWalkers {
         if (walker == null) return;
         walker.moveTo(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), 0);
         walker.finalizeSpawn(level, event.getDifficulty(), spawn, null);
-        walker.setWorldTier(pickTier(level.getLevel()));
+        walker.setWorldTier(pickTier(level.getLevel(), level.getRandom()));
         level.addFreshEntity(walker);
         event.setSpawnCancelled(true);
     }
