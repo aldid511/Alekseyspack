@@ -71,7 +71,16 @@
 					type: "item"
 					item: {
 						count: 1
-						id: "ballistix:missilesilo"
+						id: "ballistix:launcherplatformtier1"
+					}
+					count: 1L
+				}
+				{
+					id: "7DD4DC537945CE76"
+					type: "item"
+					item: {
+						count: 1
+						id: "ballistix:launchercontrolpaneltier1"
 					}
 					count: 1L
 				}

@@ -57,7 +57,7 @@ def number(text):
 
 
 def count(rc, selector, where=''):
-    out = rc(f'execute {where} if entity {selector}')
+    out = rc(' '.join(f'execute {where} if entity {selector}'.split()))
     m = re.search(r'ount: (\d+)', out)
     return int(m[1]) if m else 0
 

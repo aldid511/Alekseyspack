@@ -120,7 +120,7 @@ BOOK = [
     ('strategic', '7. Strategic Weapons (H5)', 'mekanism:elite_control_circuit', 'The last week of the campaign.', [
         ('netherite', 0, 0, 'Netherite', ['The nether is no safer than the overworld. Go in H4 armor or better.'], [item('minecraft:netherite_ingot', 4)], [xp(300)], []),
         ('elite', 2, 0, 'Elite control circuit', ['The gate to H5.'], [item('mekanism:elite_control_circuit', 4)], [xp(300)], ['netherite']),
-        ('silo', 4, -1.5, 'Missile silo', ['Missiles are for the crowd outside your walls. They do not care which blocks are yours.'], [item('ballistix:missilesilo')], [xp(300)], ['elite']),
+        ('silo', 4, -1.5, 'Missile launcher', ['Missiles are for the crowd outside your walls. They do not care which blocks are yours.'], [item('ballistix:launcherplatformtier1'), item('ballistix:launchercontrolpaneltier1')], [xp(300)], ['elite']),
         ('fifty', 4, 0, 'An H5 gun', ['A juggernaut has 400 health and most bullets bounce off. A .50 does not.'], [gun(5)], [xp(300), crate(2)], ['elite']),
         ('r5', 4, 1.5, 'Refractory V', ['Two obsidian walls between it and the field.'], [item(MOD + 'refractory_r5')], [kit('heavy', 6)], ['elite']),
         ('night7', 6, 0, 'Juggernaut', ['140 mobs for each base, and up to three juggernauts. Win this and the campaign is over.'], [night(7)], [xp(3000), crate(8), forceload(10)], ['fifty', 'r5'], 'minecraft:wither_skeleton_skull'),
