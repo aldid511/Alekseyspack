@@ -3,6 +3,18 @@
     {
       "structure": "alekseyshordes:landmark_field_hospital",
       "weight": 9
+    },
+    {
+      "structure": "alekseyshordes:landmark_highway",
+      "weight": 12
+    },
+    {
+      "structure": "alekseyshordes:landmark_train_wreck",
+      "weight": 9
+    },
+    {
+      "structure": "alekseyshordes:landmark_survivor_camp",
+      "weight": 10
     }
   ],
   "placement": {

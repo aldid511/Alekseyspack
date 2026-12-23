@@ -3,6 +3,12 @@
     "alekseyshordes:landmark_checkpoint",
     "alekseyshordes:landmark_field_hospital",
     "alekseyshordes:landmark_helicopter",
-    "alekseyshordes:landmark_gas_station"
+    "alekseyshordes:landmark_gas_station",
+    "alekseyshordes:landmark_highway",
+    "alekseyshordes:landmark_church",
+    "alekseyshordes:landmark_train_wreck",
+    "alekseyshordes:landmark_radio_tower",
+    "alekseyshordes:landmark_water_tower",
+    "alekseyshordes:landmark_survivor_camp"
   ]
 }

@@ -1,5 +1,6 @@
 """Everyday places along the road."""
-from kit import AIR, B, DIRS, Kit
+import math
+from kit import AIR, B, DIRS, Kit, is_air, is_full
 from parts import *
 from . import site
 
@@ -84,3 +85,83 @@ def gas_station():
     g.vines(.5, 5, .55, skip=('polished_deepslate', 'red_concrete', 'yellow_concrete', 'black_concrete')); g.webs((-9, 1, -17, 9, 4, -9), .4); g.shrub(-17, 1, -9, 2); g.shrub(16, 1, -17, 2); g.grow(.25)
     g.sleepers((-9, 1, -16, 9, 1, -9), 5, indoor=True); g.sleepers((-15, 1, -5, 15, 1, 15), 8)
     return g.finish()
+
+
+@site(12, 'large', 'Highway pile-up')
+def highway():
+    """Both sides of the interstate, solid with cars. A tanker went up in the middle of it."""
+    g = Kit('highway', 91); r = g.rng
+    g.pave(-44, -17, 44, 17, YARD, SOIL, edge=1, s=7, cut=.62)
+    for z0, z1 in ((-13, -3), (3, 13)):
+        g.pave(-46, z0, 46, z1, ASPHALT, ASPHALT_WORN, s=6, cut=.72, crack=.025)
+        for x in range(-46, 47):
+            for z in (z0, z1):
+                if g.noise(x, 0, z, 5) < .75: g.set(x, 0, z, B('white_concrete') if z in (z0, z1) and r.random() < .75 else B('light_gray_concrete_powder'))
+        lane_marks(g, -45, 45, (z0 + z1) // 2, dash=(3, 4))
+    for x in range(-46, 47):                                 # median with a barrier, broken through once
+        for z in (-2, -1, 0, 1, 2): g.set(x, 0, z, B('grass_block') if g.noise(x, 0, z, 4) < .6 else B('coarse_dirt'))
+        if not -6 < x < 5: g.set(x, 1, 0, B('smooth_stone_slab', type='bottom') if x % 9 == 0 and False else B('andesite_wall'))
+    for z in (-15, 15):                                      # guard rails
+        for x in range(-44, 45):
+            if abs(x - 20) > 4 or z < 0: g.set(x, 1, z, B('polished_andesite') if False else B('stone_brick_wall') if x % 5 == 0 else B('iron_bars')) if r.random() < .94 else None
+    # sign gantry across the southbound side and over the median
+    for z in (-15, 15): g.fill(-26, 1, z, -26, 11, z, B('polished_andesite'))
+    for z in range(-15, 16): g.set(-26, 11, z, B('polished_andesite')); g.set(-26, 9, z, B('iron_bars')) ; g.set(-26, 10, z, B('iron_bars'))
+    for z0, txt in ((15, 'I-95'), (-1, 'EXIT')):
+        g.fill(-25, 6, z0 - 14, -25, 12, z0, B('green_concrete'))
+        g.text(-25, 7, z0 - 1, txt, B('white_concrete'), axis='z')
+    g.blast(-25, 12, -14, 2.4)
+    # blast centre: a burnt tanker across the median
+    t = tanker(2); g.paste(t, 0, 0, 1, 0)
+    for x in range(-14, 15):
+        for z in range(-12, 14):
+            d = math.hypot(x, z) + (g.noise(x, 0, z, 3) - .5) * 6
+            if d < 11 and not is_air(g.get(x, 0, z)): g.set(x, 0, z, g.pick([B('black_concrete_powder')] * 3 + [B('gray_concrete_powder'), B('coal_block'), B('blackstone')]))
+    # vehicles, thick near the middle; east side runs west, west side runs east
+    cols = ['white', 'red', 'blue', 'light_gray', 'black', 'white', 'yellow', 'brown', 'orange', 'cyan']
+    kinds = ['sedan', 'wagon', 'van', 'sedan', 'pickup']
+    busy = []
+    def put(k, x, z, turn_, w, d):
+        a, b = (w, d) if turn_ % 2 == 0 else (d, w)
+        if any(abs(x - q[0]) * 2 < a + q[2] and abs(z - q[1]) * 2 < b + q[3] for q in busy): return False
+        busy.append((x, z, a, b)); g.paste(k, x, 0, z, turn_); return True
+    busy.append((0, 1, 7, 26))
+    put(bus(5, 'yellow', .35), 19, -10, 1, 6, 18); put(semi(6, 'red', 'white', .3), -16, 10, 3, 6, 23); put(army_truck(7, wreck=.4), 31, 6, 1, 6, 15); put(humvee(8, True, .3), -34, -6, 3, 6, 10)
+    for i in range(120):
+        x, lane = r.randint(-42, 42), r.choice([-11, -8, -5, 5, 8, 11])
+        far = abs(x) > 14
+        w = r.uniform(.7, 1) if not far else r.uniform(.05, .55)
+        put(car(r.choice(cols), w, 200 + i, r.choice(kinds)), x, lane, (1 if lane < 0 else 3) if r.random() < .72 else r.randint(0, 3), 5, 8)
+        if len(busy) > 26: break
+    g.paste(car('white', .3, 77, 'wagon'), 20, 0, 17, 0)
+    g.crate(15, 1, -7, 'medical') if is_air(g.get(15, 1, -7)) else None
+    for (x, z, k) in ((-10, 10, 'food'), (31, 9, 'weapons'), (-30, -3, 'weapons'), (22, 14, 'utility'), (-20, 7, 'utility')):
+        q = next(((x + a, z + c) for a in range(0, 5) for c in range(0, 4) if is_air(g.get(x + a, 1, z + c)) and not is_air(g.get(x + a, 0, z + c))), None)
+        if q: g.crate(q[0], 1, q[1], k)
+    # suitcases and lost things
+    for i in range(26):
+        x, z = r.randint(-42, 42), r.randint(-13, 13)
+        if is_air(g.get(x, 1, z)) and not is_air(g.get(x, 0, z)) and is_full(g.get(x, 0, z)): g.set(x, 1, z, r.choice([B('barrel', facing='north', open='true'), B('red_carpet'), B('blue_carpet'), B('skeleton_skull', rotation='5'), B('brown_carpet'), B('black_carpet')]))
+    lamp_post(g, 38, -15, 'south', 9); lamp_post(g, -4, 15, 'north', 9); lamp_post(g, 9, -15, 'south', 9, broken=True)
+    g.vines(.3, 5, .66, skip=('green_concrete', 'white_concrete')); g.grow(.3)
+    g.sleepers((-43, 1, -13, 43, 1, 13), 26, (('walker', 10), ('runner', 2), ('bloater', 1)))
+    return g.finish()
+
+
+def tanker(seed=1):
+    """Burst fuel tanker, lying where it stopped: cab to the south."""
+    g = Kit('tanker', seed)
+    for z in range(-13, 6):
+        for x in range(-2, 3):
+            if abs(x) == 2 and z in (-12, -11, -10, 3, 4): g.set(x, 1, z, B('coal_block'))
+            g.set(x, 2, z, B('polished_blackstone_slab', type='top'))
+            for y in range(3, 7):
+                e = (abs(x) == 2) + (y in (3, 6))
+                if e == 2: continue
+                g.set(x, y, z, B('light_gray_concrete') if e or z in (-13, 5) else AIR)
+    g.swap('light_gray_concrete', [B('black_concrete'), B('gray_concrete_powder'), B('brown_terracotta')], .8, s=4, cut=.42)
+    c = semi(3, 'gray', 'white', .5)
+    for (x, y, z), b in c.cells.items():
+        if z >= 5 and not is_air(b): g.set(x, y, z + 1, b)
+    g.blast(1, 6, -3, 4.2, keep=lambda x, y, z: y < 3)
+    return g
