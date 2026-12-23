@@ -48,6 +48,7 @@ Build facing south (+z); y = 0 is the ground layer.
     .venv\Scripts\python packs\horde\builds\town.py colonial --cond burnt --seed 3
 
 - `landmarks.py` (26 sites) and `town.py` (30 buildings) run the designs in `designs\`, copied from the repo on 2026-12-23. Run without a name to list them.
+- `designs\city\` holds the city buildings (`towers.py` makes most of them from a few adjustable styles). The repo's `tools/structures/gen_city.py` turns them into the mod's templates and city layout.
 - Extra passes: `collapsed`, `sleepers`, `stock_house`, `stock_shop`, `stock_clinic`, `stock_police`, `stock_military`, `stock_camp`, `stock_garage`.
 - `loot.py`: the new loot containers are written as plain supply crates until `RELEASED = True`. Set it once the mod version with them is in the pack.
 - `scan_mods.py "<instance>\minecraft\mods"` adds every modded block on your PC to the registry. It only reads the jars.
@@ -57,3 +58,12 @@ Build facing south (+z); y = 0 is the ground layer.
 ## Asking Claude for changes
 
 Name the pack and the file, for example "in packs\horde, add a fire station builder". That keeps the request small.
+
+### Which model designs new structures
+
+Aleksey's choice after comparing nine versions of one building (2026-12-23):
+
+- **Opus, medium effort:** landmarks and showpieces.
+- **Sonnet, high effort:** ordinary buildings.
+
+Try a variation of an existing design first (seed, condition, size). It costs far fewer tokens than a new design.
