@@ -98,6 +98,16 @@ def main():
             pass
         stopping = time.time()
         try:
+            srv.wait(30)
+        except subprocess.TimeoutExpired:
+            for when in (30, 90):   # what is the server busy with? two dumps, a minute apart
+                print(f'== still running {when} s after stop: thread dump')
+                for pid in subprocess.run(['pgrep', '-g', str(srv.pid), 'java'], capture_output=True, text=True).stdout.split():
+                    dump = subprocess.run(['jstack', pid], capture_output=True, text=True, timeout=120)
+                    print(dump.stdout[-60000:] or dump.stderr)
+                if when == 30:
+                    time.sleep(60)
+        try:
             # saving the generated land can take minutes; the second boot needs this one's ports
             srv.wait(600)
             print(f'server stopped after {time.time() - stopping:.0f} s')
