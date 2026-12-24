@@ -16,7 +16,8 @@ Layout (local coords, y=0 is the street level, world y 71 in GravewardenCity):
 """
 import argparse, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import nbtw
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'minecraft-builder', 'packs', 'horde'))
+import nbtw, scrap
 from nbtw import Byte, Int, IntList, DoubleList
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -806,6 +807,7 @@ def write_nbt(g, path):
         if (x, y, z) in g.bent:
             ent['nbt'] = g.bent[(x, y, z)]
         blocks.append(ent)
+    scrap.swap(palette, blocks, os.path.basename(path))
     root = {'DataVersion': Int(DATA_VERSION), 'size': IntList([SX, SY, SZ]), 'palette': palette,
             'blocks': blocks, 'entities': g.entities}
     os.makedirs(os.path.dirname(path), exist_ok=True)

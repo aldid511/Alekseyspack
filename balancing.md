@@ -68,6 +68,8 @@ All gun names are `tacz:` ids. Refractory blocks are `alekseyshordes:refractory_
 A week is 7 days of 20 minutes, so about 140 minutes of play. Split the week's budget roughly like this:
 walls 30%, turrets 25%, guns and ammo 25%, armor 10%, medicine and the rest 10%.
 
+**Ruins are not mines (live):** metal, gold and redstone lamps or wire in structures are look-alikes that drop a few nuggets or nothing (`tools/minecraft-builder/packs/horde/scrap.py`); only one to three real blocks sit inside bank vaults as prizes. The builder warns when a building's blocks are worth over 120 ingots. Copper is not covered yet.
+
 **Prices, in iron-equivalent per item (live):** the price of each material is the `ITEMS` table in the generator (assumed, machine time included).
 
 | Item | H0 | H1 | H2 | H3 | H4 | H5 | E |

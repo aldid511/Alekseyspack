@@ -7,7 +7,7 @@ import math, os, random, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 sys.path += [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('../..', '../../minecraft-builder/packs/horde')]
-import nbtw, guards, perches, spots
+import nbtw, guards, perches, spots, scrap
 from nbtw import Int, IntList, DoubleList, Byte
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -483,7 +483,9 @@ class Grid:
 
     def save(self, path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        nbtw.write(path, self.template())
+        t = self.template()
+        scrap.swap(t['palette'], t['blocks'], os.path.basename(path))
+        nbtw.write(path, t)
 
 
 # -------------------------------------------------------------------------------------------------- materials

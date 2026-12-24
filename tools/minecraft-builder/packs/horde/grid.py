@@ -5,7 +5,7 @@ Templates are placed without neighbour updates, so finish() works out pane, fenc
 """
 import json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import nbtw, spots
+import nbtw, spots, scrap
 from nbtw import Byte, Int, IntList, DoubleList
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -331,6 +331,7 @@ class Grid:
         ents = [{'pos': DoubleList([x - lo[0], float(y - lo[1]), z - lo[2]]), 'blockPos': IntList([math.floor(x) - lo[0], y - lo[1], math.floor(z) - lo[2]]), 'nbt': n}
                 for x, y, z, n in self.ents]
         size = [hi[i] - lo[i] + 1 for i in range(3)]
+        scrap.swap(pal, blocks, os.path.basename(path))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         nbtw.write(path, {'DataVersion': Int(DATA_VERSION), 'size': IntList(size), 'palette': pal, 'blocks': blocks, 'entities': ents})
         return size, -lo[1]

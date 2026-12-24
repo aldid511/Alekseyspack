@@ -158,8 +158,8 @@ def bank(cond='looted', seed=1):
     for z in range(3, 9):
         for y in (3, 4, 5):
             g.furn(21, y, z, B('barrel', facing='west', open=r.random() < .4))
-    for x in (15, 16):
-        g.furn(x, 3, 3, B('gold_block'))
+    g.furn(15, 3, 3, B('alekseyshordes:prize_gold_block'))
+    for x in (16, 17): g.furn(x, 3, 3, B('alekseyshordes:prize_iron_block'))
     g.furn(15, 4, 3, B('gold_block'))
 
     # ---- stairs

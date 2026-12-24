@@ -100,7 +100,8 @@ def bank(cond='looted', seed=1):
             for y in range(3, 6): g.set(x, y, z, B('barrel', facing='east' if x == 9 else 'west', open=r.random() < .4) if r.random() < .8 else B('chiseled_bookshelf', facing='east' if x == 9 else 'west'), 'vault')
     for x in range(10, 16):
         if x not in (12, 13): g.set(x, 3, 3, B('smooth_stone_slab', type='top'), 'vault')
-    g.set(10, 4, 3, B('light_weighted_pressure_plate', power=0), 'vault'); g.set(14, 4, 3, 'gold_block', 'vault')
+    g.set(10, 4, 3, B('light_weighted_pressure_plate', power=0), 'vault'); g.set(14, 4, 3, 'alekseyshordes:prize_gold_block', 'vault')
+    g.set(10, 3, 4, 'alekseyshordes:prize_iron_block', 'vault')
     g.crate(15, 3, 4, 'weapons')
     g.door(5, 3, 7, 'north', 'dark_oak', open=True); g.door(19, 3, 7, 'north', 'dark_oak', open=True)
     room(g, 'study', 3, 3, 2, 7, 6); room(g, 'storage', 18, 3, 2, 22, 6)
