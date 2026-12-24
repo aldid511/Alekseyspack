@@ -1,6 +1,19 @@
 {
   "values": [
     "alekseyshordes:mine_lift",
-    "alekseyshordes:loadout_locker"
+    "alekseyshordes:loadout_locker",
+    "alekseyshordes:rusted_iron_block",
+    "alekseyshordes:rusted_iron_bars",
+    "alekseyshordes:rusted_iron_door",
+    "alekseyshordes:rusted_iron_trapdoor",
+    "alekseyshordes:rusted_chain",
+    "alekseyshordes:rusted_cauldron",
+    "alekseyshordes:rusted_hopper",
+    "alekseyshordes:rusted_anvil",
+    "alekseyshordes:rusted_damaged_anvil",
+    "alekseyshordes:spent_coal_block",
+    "alekseyshordes:tarnished_gold_block",
+    "alekseyshordes:tarnished_raw_gold_block",
+    "alekseyshordes:dead_redstone_lamp"
   ]
 }

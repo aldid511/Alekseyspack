@@ -267,6 +267,7 @@ public final class ModRegistry {
         dev.aleksey.hordes.gear.MilitaryMaterials.MATERIALS.register(modBus);
         dev.aleksey.hordes.loot.LootRegistry.register(modBus);
         BLOCKS.register(modBus);
+        dev.aleksey.hordes.loot.ScrapBlocks.BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         TABS.register(modBus);

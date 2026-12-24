@@ -146,7 +146,7 @@ def check_design(name, fn, path, a, reg, items):
             for w in quality(g): WARNINGS.setdefault(path.name, []).append(f'{name}: {w}')
         try:
             if a.out and not bad: export_nbt.export(to_grid(g.template(), f'{name}_{cond}'), a.out, reg)
-            if cond in ('looted', 'collapsed'): items.append((f'{name} {cond}' + ('  FAILED' if bad else ''), to_grid(g.template(), name)))
+            if cond in ('looted', 'collapsed'): items.append((f'{name} {cond}' + ('  FAILED' if bad else ''), to_grid(g.template(marked=False), name)))
         except Exception as e:
             wrong.setdefault(explain(e, path), []).append(cond)
     return wrong

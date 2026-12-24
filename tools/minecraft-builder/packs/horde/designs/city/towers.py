@@ -253,6 +253,7 @@ def tower(style='glass', tiers=((0, 12),), plot=(26, 26), cond='looted', look=0,
     W, D = plot
     floors = sum(t[1] for t in tiers)
     g = Grid(W, 1 + floors * F + 22, D, seed)
+    g.place_kind = 'home' if style in ('flats', 'hotel') else 'office'      # what the ordinary loot boxes are (spots.py)
     L = dict(LOOKS[style][look % len(LOOKS[style])])
     L['mix'] = mix(seed, L['wall'], (L['worn'], .14 if style in ('flats', 'hotel') else .3), size=5)
     for x in range(W):
@@ -328,6 +329,7 @@ def garage(cond='looted', seed=1, floors=5, look=0):
     """Parking garage: open decks, a ramp along the back, parked wrecks."""
     W, D = 26, 26
     g = Grid(W, floors * F + 12, D, seed)
+    g.loot_share = .3       # bare parking decks
     m = mix(seed, ['light_gray_concrete', 'smooth_stone'][look % 2], ('andesite', .3), ('gray_concrete', .1), size=5)
     for x in range(W):
         for z in range(D): g.set(x, 0, z, *asphalt(g, x, z, .75))

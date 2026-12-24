@@ -318,5 +318,19 @@
   "direction.alekseyshordes.northwest": "northwest",
   "direction.alekseyshordes.southeast": "southeast",
   "direction.alekseyshordes.southwest": "southwest",
-  "gui.alekseyshordes.searching": "Searching"
+  "gui.alekseyshordes.searching": "Searching",
+  "block.alekseyshordes.rusted_iron_block": "Rusted Iron Block",
+  "block.alekseyshordes.rusted_iron_bars": "Rusted Iron Bars",
+  "block.alekseyshordes.rusted_iron_door": "Rusted Iron Door",
+  "block.alekseyshordes.rusted_iron_trapdoor": "Rusted Iron Trapdoor",
+  "block.alekseyshordes.rusted_chain": "Rusted Chain",
+  "block.alekseyshordes.rusted_cauldron": "Rusted Cauldron",
+  "block.alekseyshordes.rusted_hopper": "Rusted Hopper",
+  "block.alekseyshordes.rusted_anvil": "Rusted Anvil",
+  "block.alekseyshordes.rusted_damaged_anvil": "Damaged Rusted Anvil",
+  "block.alekseyshordes.spent_coal_block": "Spent Coal Block",
+  "block.alekseyshordes.tarnished_gold_block": "Tarnished Gold Block",
+  "block.alekseyshordes.tarnished_raw_gold_block": "Tarnished Raw Gold Block",
+  "block.alekseyshordes.dead_redstone_lamp": "Dead Redstone Lamp",
+  "block.alekseyshordes.dead_wire": "Dead Wire"
 }

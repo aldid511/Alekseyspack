@@ -10,7 +10,8 @@ SAMPLES = 100_000
 SECTIONS = [("Military", ["military_crate", "rifle_case", "gun_safe", "ammo_box", "ordnance_crate", "airdrop_crate"]),
             ("Supplies", ["medical_chest", "ration_crate", "parts_crate", "tool_chest", "cooler", "duffel_bag"]),
             ("Homes and offices", ["kitchen_cabinet", "fridge", "medicine_cabinet", "dresser", "filing_cabinet", "trash_pile"]),
-            ("Plain supply crates", ["supply_crate_weapons", "supply_crate_medical", "supply_crate_food", "supply_crate_utility"])]
+            ("Plain supply crates", ["supply_crate_weapons", "supply_crate_medical", "supply_crate_food", "supply_crate_utility"]),
+            ("Scraps (the many ordinary boxes)", ["scraps", "scraps_food", "scraps_meds", "scraps_tools"])]
 
 # names the game takes from other mods or the gun pack; everything else is the id with capitals
 NAMES = {

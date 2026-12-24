@@ -185,8 +185,9 @@ def ground_floor(g, cond):
         for y in range(4, 7):
             r = g.rng.random()
             g.furn(x, y, 3, B('barrel', facing='south', open=r < .2) if r < .5 else B('iron_block') if r < .75 else B('chiseled_bookshelf', facing='south'))
+    for x in (11, 12): g.furn(x, 4, 4, 'alekseyshordes:prize_iron_block')
     g.furn(18, 4, 6, 'raw_gold_block'); g.furn(18, 5, 6, B('light_weighted_pressure_plate', power=0))
-    if cond != 'looted': g.furn(18, 4, 5, 'gold_block')
+    if cond != 'looted': g.furn(18, 4, 5, 'alekseyshordes:prize_gold_block')
     for x, z in ((12, 5), (15, 4), (16, 6), (13, 4), (15, 5)):
         g.set(x, 4, z, B('light_weighted_pressure_plate', power=0) if (x + z) % 2 else B('green_carpet'), 'mess')
     g.set(14, 7, 4, B('lantern', hanging=True), 'furn')

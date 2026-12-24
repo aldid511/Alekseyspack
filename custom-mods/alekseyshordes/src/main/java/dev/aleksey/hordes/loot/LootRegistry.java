@@ -44,6 +44,7 @@ public final class LootRegistry {
             BLOCKS.put(t, block);
             ITEMS.put(t, ModRegistry.ITEMS.registerSimpleBlockItem(t.id(), block));
         }
+        LootSpots.register();
         FEATURES.register(modBus);
         MENU_TYPES.register(modBus);
     }

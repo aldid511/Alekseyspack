@@ -4,6 +4,7 @@ import dev.aleksey.hordes.AlekseysHordes;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,26 +87,34 @@ public final class LootVariety {
     }
 
     /** Maybe turns the untouched supply crate there into a themed container. For templates placed by code, call it yourself. */
-    public static void settle(ServerLevel level, BlockPos pos, int danger) {
+    public static void settle(ServerLevel level, BlockPos pos, int danger) { settle(level, pos, danger, t -> true); }
+
+    /** The same, with only the containers that suit the spot. */
+    static void settle(ServerLevel level, BlockPos pos, int danger, Predicate<ContainerType> suits) {
         if (!loaded(level, pos)) return;
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof SupplyCrateBlock) || state.getValue(LootBlock.LOOTED)
                 || !(level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity be) || !be.isUntouched()) return;
         if (!level.getBlockState(pos.above()).isAir() || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) return;
         RandomSource rnd = level.getRandom();
-        List<Option> options = options(state.getValue(SupplyCrateBlock.KIND), danger);
+        List<Option> options = options(state.getValue(SupplyCrateBlock.KIND), danger).stream().filter(o -> o.type() == null || suits.test(o.type())).toList();
         int roll = rnd.nextInt(options.stream().mapToInt(Option::weight).sum());
         ContainerType type = null;
         for (Option o : options) {
             roll -= o.weight();
             if (roll < 0) { type = o.type(); break; }
         }
-        if (type == null) return;
-        Direction facing = facing(level, pos, type, rnd);
-        if (facing == null) return;
+        if (type != null) place(level, pos, type);
+    }
+
+    /** Stands a container there, looking into the room. False when it does not fit. */
+    static boolean place(ServerLevel level, BlockPos pos, ContainerType type) {
+        Direction facing = facing(level, pos, type, level.getRandom());
+        if (facing == null) return false;
         BlockState turned = LootRegistry.BLOCKS.get(type).get().defaultBlockState().setValue(ContainerBlock.FACING, facing);
         level.setBlock(pos, turned, Block.UPDATE_CLIENTS);
         if (type.isLong) level.setBlock(pos.relative(LongContainerBlock.toRight(facing)), turned.setValue(LongContainerBlock.PART, LongContainerBlock.Part.RIGHT), Block.UPDATE_CLIENTS);
+        return true;
     }
 
     /** A side with free space in front, best with a wall behind; null when the container does not fit here. */
@@ -125,5 +134,5 @@ public final class LootVariety {
         return open.isEmpty() || type == ContainerType.MEDICINE_CABINET ? null : open.get(rnd.nextInt(open.size()));
     }
 
-    private static boolean loaded(ServerLevel level, BlockPos p) { return level.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) != null; }
+    static boolean loaded(ServerLevel level, BlockPos p) { return level.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) != null; }
 }
