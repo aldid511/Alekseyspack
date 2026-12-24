@@ -18,8 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [b8f1d48, claude/release-0772]
-        sync: ['true', 'false']
+        ref: [b8f1d4880fe68dea2691569a0c07f9b081006d43, fb3555421c6893aa01aa526a1f55eb908b8be8fe, claude/release-0772]
+        sync: ['true']
     steps:
       - uses: actions/checkout@v4
         with: { path: repo }
