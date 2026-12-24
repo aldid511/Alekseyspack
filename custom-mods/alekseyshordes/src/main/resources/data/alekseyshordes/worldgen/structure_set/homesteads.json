@@ -7,8 +7,8 @@
   ],
   "placement": {
     "type": "alekseyshordes:den_spread",
-    "spacing": 16,
-    "separation": 8,
+    "spacing": 20,
+    "separation": 10,
     "salt": 20417755,
     "min_distance": 100,
     "avoid": [
@@ -17,8 +17,8 @@
         "chunk_count": 11
       },
       {
-        "other_set": "alekseyshordes:dens",
-        "chunk_count": 24
+        "other_set": "alekseyshordes:cities",
+        "chunk_count": 11
       }
     ]
   }

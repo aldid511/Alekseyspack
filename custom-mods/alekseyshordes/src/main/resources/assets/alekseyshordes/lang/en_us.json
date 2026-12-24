@@ -154,6 +154,7 @@
   "structure.alekseyshordes.den_skyscraper": "Infested Tower",
   "block.alekseyshordes.mine_lift": "Mine Lift",
   "message.alekseyshordes.lift_locked": "The lift stays shut until you survive all %s campaign weeks",
+  "message.alekseyshordes.too_deep": "Too deep: the horde has to be able to reach your Home Block. Place it at most %s blocks below the surface.",
   "message.alekseyshordes.quarry_locked": "Quarries only work in the mining dimension. Take a Mine Lift.",
   "item.alekseyshordes.miners_stew": "Miner's Stew",
   "item.alekseyshordes.miners_stew.tip": "Haste and Night Vision for 8 minutes",

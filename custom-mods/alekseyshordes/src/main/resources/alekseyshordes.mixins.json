@@ -4,7 +4,9 @@
   "package": "dev.aleksey.hordes.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CarverMixin",
     "MobMixin",
+    "RandomStateMixin",
     "TaczHitboxMixin"
   ],
   "injectors": {

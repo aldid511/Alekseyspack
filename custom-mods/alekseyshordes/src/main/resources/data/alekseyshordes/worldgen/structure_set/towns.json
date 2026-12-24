@@ -21,8 +21,8 @@
     "min_distance": 250,
     "avoid": [
       {
-        "other_set": "alekseyshordes:dens",
-        "chunk_count": 29
+        "other_set": "alekseyshordes:cities",
+        "chunk_count": 14
       }
     ]
   }
