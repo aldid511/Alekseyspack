@@ -114,8 +114,6 @@ public final class HordeDirector {
             if (day > st.nightDay || (tod >= DAWN_TOD && !pending)) { holdAnnounced = false; endNight(level, st); }
             else {
                 extinguish(level);
-                keepLoaded(level);
-                if (gt % 100 == 0) rescueStranded(level);
                 if (gt % SPAWN_EVERY == 0) spawnPass(level, st);
                 if (gt % 20 == 0) march(level);
             }
@@ -244,7 +242,7 @@ public final class HordeDirector {
     /**
      * Drives horde mobs home from far away: route searches are capped by follow range (about 30 blocks), so a mob
      * 70 blocks out would stand still. Idle mobs with no target walk to a waypoint 24 blocks toward their team's
-     * Home Block; once a defense block is in range the breach and swarm AI take over.
+     * Home Block; inside 14 blocks the breach and swarm AI take over.
      */
     private static void march(ServerLevel level) {
         Map<UUID, BlockPos> teams = teams(level);
@@ -252,98 +250,24 @@ public final class HordeDirector {
             net.minecraft.world.entity.LivingEntity tg = z.getTarget();
             // never re-issue a path that is still being walked: restarting navigation every second made mobs stutter
             if ((tg != null && z.distanceToSqr(tg) < 20 * 20) || walking(z)) continue;
-            BlockPos home = homeOf(z, teams);
+            BlockPos home = null;
+            for (String t : z.getTags()) {
+                if (!t.startsWith(TEAM_PREFIX)) continue;
+                try { home = teams.get(UUID.fromString(t.substring(TEAM_PREFIX.length()))); } catch (IllegalArgumentException ignored) {}
+            }
             if (home == null) continue;
-            // In the breach goal's range the BreachGoal walks the mob itself; the director only steps in beyond it. Both
-            // steering the same navigator made mobs stutter. Asked, not measured again here: when the two measured the
-            // distance differently, mobs far above or below the Home Block belonged to neither and stood still.
-            if (dev.aleksey.hordes.breach.BreachGoal.defenseInRange(level, z) != null) continue;
             home = nearestDefense(level, z, home);
             double dx = home.getX() + 0.5 - z.getX(), dz = home.getZ() + 0.5 - z.getZ();
             double dist = Math.sqrt(dx * dx + dz * dz);
-            if (dist < 14) continue;
+            // Inside the breach goal's range (96) the BreachGoal walks the mob itself; the director only steps in
+            // beyond it. Both steering the same navigator made mobs stutter once a Home Block existed.
+            if (dist < dev.aleksey.hordes.breach.BreachGoal.RANGE - 6) continue;
             double step = Math.min(40, dist - 8);
             int wx = (int) Math.floor(z.getX() + dx / dist * step), wz = (int) Math.floor(z.getZ() + dz / dist * step);
             if (level.getChunkSource().getChunkNow(wx >> 4, wz >> 4) == null) continue;
             int wy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz);
             z.getNavigation().moveTo(wx + 0.5, wy, wz + 0.5, 1.0);
         }
-    }
-
-    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> NIGHT_TICKET =
-            net.minecraft.server.level.TicketType.create("alekseyshordes_night",
-                    java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 100);
-
-    /**
-     * Keeps the land around each loaded base running during the night, spawn ring included. Without it a zombie that
-     * spawned outside the player's simulation distance is frozen where it stands, and holds the night open.
-     */
-    private static void keepLoaded(ServerLevel level) {
-        int chunks = (SPAWN_RING_MAX >> 4) + 1;
-        for (BlockPos home : teams(level).values()) {
-            net.minecraft.world.level.ChunkPos c = new net.minecraft.world.level.ChunkPos(home);
-            if (level.getChunkSource().getChunkNow(c.x, c.z) == null) continue;
-            level.getChunkSource().addRegionTicket(NIGHT_TICKET, c, chunks + 2, c); // +2: mobs move in the outermost chunk too
-        }
-    }
-
-    /** Persistent data: where a horde mob was when it last got anywhere, and when that was. */
-    private static final String STAND_X = "ah_stand_x", STAND_Z = "ah_stand_z", STAND_SINCE = "ah_stand_since";
-    /** Ticks without getting anywhere before a far-off mob is moved, how far off that is, and how near no player may be. */
-    private static final int STRANDED_TICKS = 1200, STRANDED_DIST = 40, UNSEEN = 32;
-
-    /**
-     * Last resort, so a night never waits for a zombie that can't get out of where it is (a pit, an islet): one that is
-     * far from the base, fights nobody, breaks nothing and has not moved 4 blocks in a minute starts over from another
-     * place in the spawn ring. Not while a player is close to it.
-     */
-    private static void rescueStranded(ServerLevel level) {
-        Map<UUID, BlockPos> teams = teams(level);
-        List<BlockPos> safe = defenses(level);
-        long now = level.getGameTime();
-        for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde)) {
-            BlockPos home = homeOf(z, teams);
-            if (home == null) continue;
-            home = nearestDefense(level, z, home);
-            var data = z.getPersistentData();
-            boolean moved = !data.contains(STAND_SINCE) || Math.hypot(z.getX() - data.getDouble(STAND_X), z.getZ() - data.getDouble(STAND_Z)) > 4;
-            boolean busy = z.getTarget() != null || now - data.getLong(dev.aleksey.hordes.breach.BreachGoal.WORKED) < 200
-                    || Math.hypot(z.getX() - home.getX(), z.getZ() - home.getZ()) < STRANDED_DIST;
-            if (moved || busy) {
-                data.putDouble(STAND_X, z.getX());
-                data.putDouble(STAND_Z, z.getZ());
-                data.putLong(STAND_SINCE, now);
-                continue;
-            }
-            if (now - data.getLong(STAND_SINCE) < STRANDED_TICKS || level.hasNearbyAlivePlayer(z.getX(), z.getY(), z.getZ(), UNSEEN)) continue;
-            BlockPos to = findSpawn(level, home, safe, level.getRandom(), Double.NaN);
-            if (to == null) continue;
-            data.remove(STAND_SINCE);
-            // Its squad is elsewhere: it plans its own way from the new place.
-            for (String t : new ArrayList<>(z.getTags())) if (t.startsWith(dev.aleksey.hordes.breach.SquadPlans.PREFIX)) z.removeTag(t);
-            z.goalSelector.getAvailableGoals().forEach(g -> { if (g.isRunning()) g.stop(); });
-            z.getNavigation().stop();
-            z.getRootVehicle().teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
-            com.mojang.logging.LogUtils.getLogger().info("Horde mob {} was stranded, moved it to {}", z.getId(), to.toShortString());
-        }
-    }
-
-    private static List<BlockPos> defenses(ServerLevel level) {
-        List<BlockPos> out = new ArrayList<>();
-        for (DefenseRegistry.Entry en : DefenseRegistry.get(level.getServer()).entries()) {
-            if (en.dimension().equals(level.dimension())) out.add(en.pos());
-        }
-        return out;
-    }
-
-    /** The base of the team this mob was sent against, or null. */
-    private static BlockPos homeOf(BlightedZombie z, Map<UUID, BlockPos> teams) {
-        BlockPos home = null;
-        for (String t : z.getTags()) {
-            if (!t.startsWith(TEAM_PREFIX)) continue;
-            try { home = teams.get(UUID.fromString(t.substring(TEAM_PREFIX.length()))); } catch (IllegalArgumentException ignored) {}
-        }
-        return home;
     }
 
     /** True while the mob is mid-path; the next waypoint is issued when under 4 path nodes remain, so it never pauses. */
@@ -431,7 +355,11 @@ public final class HordeDirector {
 
     /** One den raiding party (see DenRaids), from the given side of the base. Returns the number of mobs spawned. */
     public static int spawnRaid(ServerLevel level, HordeState st, UUID team, BlockPos home, double angle, int size) {
-        return spawnSquad(level, st, team, home, defenses(level), size, level.getRandom(), angle);
+        List<BlockPos> safe = new ArrayList<>();
+        for (DefenseRegistry.Entry en : DefenseRegistry.get(level.getServer()).entries()) {
+            if (en.dimension().equals(level.dimension())) safe.add(en.pos());
+        }
+        return spawnSquad(level, st, team, home, safe, size, level.getRandom(), angle);
     }
 
     private static boolean isHorde(BlightedZombie z) { return z.isAlive() && z.getTags().contains(TAG); }
@@ -440,7 +368,10 @@ public final class HordeDirector {
         Map<UUID, BlockPos> teams = teams(level);
         Map<UUID, Integer> live = liveByTeam(level);
         RandomSource rnd = level.getRandom();
-        List<BlockPos> safe = defenses(level);
+        List<BlockPos> safe = new ArrayList<>();
+        for (DefenseRegistry.Entry en : DefenseRegistry.get(level.getServer()).entries()) {
+            if (en.dimension().equals(level.dimension())) safe.add(en.pos());
+        }
         for (Map.Entry<UUID, BlockPos> e : teams.entrySet()) {
             int queued = st.queue.getOrDefault(e.getKey(), 0);
             int room = DirectorConfig.liveCap() - live.getOrDefault(e.getKey(), 0);
@@ -462,25 +393,6 @@ public final class HordeDirector {
         }
     }
 
-    /** A place to spawn at: in the ring around the anchor, on open ground, clear of every defense block. Null if none turned up. */
-    private static BlockPos findSpawn(ServerLevel level, BlockPos anchor, List<BlockPos> safe, RandomSource rnd, double side) {
-        boolean raid = !Double.isNaN(side);
-        BlockPos center = null;
-        for (int attempt = 0; attempt < 12 && center == null; attempt++) {
-            double ang = raid ? side + (rnd.nextDouble() - 0.5) * 0.8 : rnd.nextDouble() * Math.PI * 2;
-            double dist = DirectorConfig.safeRadius() + 2 + rnd.nextDouble() * (SPAWN_RING_MAX - DirectorConfig.safeRadius());
-            BlockPos c = ground(level, anchor.getX() + (int) Math.round(Math.cos(ang) * dist),
-                    anchor.getZ() + (int) Math.round(Math.sin(ang) * dist));
-            if (c == null || !level.isPositionEntityTicking(c)) continue; // a mob in a frozen chunk would never move
-            boolean ok = true;
-            for (BlockPos d : safe) {
-                if (d.distSqr(c) < (double) DirectorConfig.safeRadius() * DirectorConfig.safeRadius()) { ok = false; break; }
-            }
-            if (ok) center = c;
-        }
-        return center;
-    }
-
     /**
      * One squad: a centre 64+ blocks from every defense block, members within 3 blocks of it. Horde squads come from
      * any side (side = NaN); a raid comes from its den's side (radians from +x) and does not count for the horde night.
@@ -488,7 +400,19 @@ public final class HordeDirector {
     private static int spawnSquad(ServerLevel level, HordeState st, UUID team, BlockPos anchor, List<BlockPos> safe,
                                   int size, RandomSource rnd, double side) {
         boolean raid = !Double.isNaN(side);
-        BlockPos center = findSpawn(level, anchor, safe, rnd, side);
+        BlockPos center = null;
+        for (int attempt = 0; attempt < 12 && center == null; attempt++) {
+            double ang = raid ? side + (rnd.nextDouble() - 0.5) * 0.8 : rnd.nextDouble() * Math.PI * 2;
+            double dist = DirectorConfig.safeRadius() + 2 + rnd.nextDouble() * (SPAWN_RING_MAX - DirectorConfig.safeRadius());
+            BlockPos c = ground(level, anchor.getX() + (int) Math.round(Math.cos(ang) * dist),
+                    anchor.getZ() + (int) Math.round(Math.sin(ang) * dist));
+            if (c == null) continue;
+            boolean ok = true;
+            for (BlockPos d : safe) {
+                if (d.distSqr(c) < (double) DirectorConfig.safeRadius() * DirectorConfig.safeRadius()) { ok = false; break; }
+            }
+            if (ok) center = c;
+        }
         if (center == null) return 0;
         int spawned = 0;
         String squad = dev.aleksey.hordes.breach.SquadPlans.PREFIX + Long.toHexString(rnd.nextLong());

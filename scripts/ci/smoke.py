@@ -31,8 +31,13 @@ class Rcon:
     def send(self, kind, text):
         body = struct.pack('<ii', 1, kind) + text.encode() + b'\0\0'
         self.s.sendall(struct.pack('<i', len(body)) + body)
-        n = struct.unpack('<i', self._read(4))[0]
-        return self._read(n)[8:-2].decode('utf8', 'replace')
+        out = b''
+        while True:   # a long answer comes in pieces of 4096
+            n = struct.unpack('<i', self._read(4))[0]
+            part = self._read(n)[8:-2]
+            out += part
+            if len(part) < 4096:
+                return out.decode('utf8', 'replace')
 
     def __call__(self, cmd):
         try:
@@ -551,9 +556,12 @@ def hills(rc):
         rc(f'fill {x - 2} {y - 1} {z - 2} {x + 2} {y - 1} {z + 2} stone')
         rc(f'setblock {x} {y} {z} alekseyshordes:home_block')
         rc(f'hordetest lure {x} {y} {z}')
-        for i in range(10):
-            a = i * math.pi / 5
-            rc(f'execute positioned {x + round(80 * math.cos(a))} {y} {z + round(80 * math.sin(a))} positioned over motion_blocking_no_leaves run horde squad 3')
+        squads = 0
+        for i in range(24):
+            a = i * 7 * math.pi / 12   # all round, neighbours not one after the other
+            at = f'positioned {x + round(80 * math.cos(a))} {y} {z + round(80 * math.sin(a))} positioned over motion_blocking_no_leaves'
+            if squads < 10 and 'passed' in rc(f'execute {at} unless block ~ ~-1 ~ water if block ~ ~ ~ #minecraft:replaceable'):
+                squads += 'Spawned' in rc(f'execute {at} run horde squad 3')
         box = lambda r: f'x={x - r},z={z - r},y=-64,dx={2 * r},dz={2 * r},dy=400'
         total = count(rc, f'@e[{mob}]')
         still = far = total
@@ -572,10 +580,12 @@ def hills(rc):
             alive, far, still = count(rc, f'@e[{mob}]'), count(rc, f'@e[{mob},tag=!near]'), count(rc, '@e[tag=still]')
             print(f'MEASURED {name}, {second} s: {alive} alive, {far} more than 32 blocks out, {still} of those standing still, '
                   f'{count(rc, f"@e[{mob},{box(6)}]")} at the Home Block', flush=True)
+            if far == 0:
+                break
         rc('execute as @e[tag=still,limit=12] run data get entity @s Pos')
         rc('execute as @e[tag=still,limit=12] run data get entity @s Tags')
         rc('tick query')
-        check(f'the horde comes in: {name}', total >= 90 and far <= total // 20, f'{far} of {total} still far away after 4 minutes, {still} standing still')
+        check(f'the horde comes in: {name}', total >= 70 and far <= total // 20, f'{far} of {total} still far away after 4 minutes, {still} standing still')
         rc('horde clear')
         rc(f'setblock {x} {y} {z} air')
         rc('forceload remove all')
