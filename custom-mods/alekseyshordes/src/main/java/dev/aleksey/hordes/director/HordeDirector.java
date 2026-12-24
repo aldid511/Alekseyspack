@@ -290,12 +290,12 @@ public final class HordeDirector {
     /** Persistent data: where a horde mob was when it last got anywhere, and when that was. */
     private static final String STAND_X = "ah_stand_x", STAND_Z = "ah_stand_z", STAND_SINCE = "ah_stand_since";
     /** Ticks without getting anywhere before a far-off mob is moved, how far off that is, and how near no player may be. */
-    private static final int STRANDED_TICKS = 1200, STRANDED_DIST = 40, UNSEEN = 32;
+    private static final int STRANDED_TICKS = 1200, DIGGING_TICKS = 3600, STRANDED_DIST = 40, UNSEEN = 32;
 
     /**
      * Last resort, so a night never waits for a zombie that can't get out of where it is (a pit, an islet): one that is
-     * far from the base, fights nobody, breaks nothing and has not moved 4 blocks in a minute starts over from another
-     * place in the spawn ring. Not while a player is close to it.
+     * far from the base, fights nobody and has not moved 4 blocks in a minute (3 minutes if it is digging) starts over
+     * from another place in the spawn ring. Not while a player is close to it.
      */
     private static void rescueStranded(ServerLevel level) {
         Map<UUID, BlockPos> teams = teams(level);
@@ -307,15 +307,15 @@ public final class HordeDirector {
             home = nearestDefense(level, z, home);
             var data = z.getPersistentData();
             boolean moved = !data.contains(STAND_SINCE) || Math.hypot(z.getX() - data.getDouble(STAND_X), z.getZ() - data.getDouble(STAND_Z)) > 4;
-            boolean busy = z.getTarget() != null || now - data.getLong(dev.aleksey.hordes.breach.BreachGoal.WORKED) < 200
-                    || Math.hypot(z.getX() - home.getX(), z.getZ() - home.getZ()) < STRANDED_DIST;
+            boolean busy = z.getTarget() != null || Math.hypot(z.getX() - home.getX(), z.getZ() - home.getZ()) < STRANDED_DIST;
             if (moved || busy) {
                 data.putDouble(STAND_X, z.getX());
                 data.putDouble(STAND_Z, z.getZ());
                 data.putLong(STAND_SINCE, now);
                 continue;
             }
-            if (now - data.getLong(STAND_SINCE) < STRANDED_TICKS || level.hasNearbyAlivePlayer(z.getX(), z.getY(), z.getZ(), UNSEEN)) continue;
+            boolean digging = now - data.getLong(dev.aleksey.hordes.breach.BreachGoal.WORKED) < 200;
+            if (now - data.getLong(STAND_SINCE) < (digging ? DIGGING_TICKS : STRANDED_TICKS) || level.hasNearbyAlivePlayer(z.getX(), z.getY(), z.getZ(), UNSEEN)) continue;
             BlockPos to = findSpawn(level, home, safe, level.getRandom(), Double.NaN);
             if (to == null) continue;
             data.remove(STAND_SINCE);
@@ -649,6 +649,20 @@ public final class HordeDirector {
             if (spawnMob(level, st, new UUID(0, 0), p == null ? pos : p, rnd, null, true)) spawned++;
         }
         return spawned;
+    }
+
+    /** Test: one line for each horde mob that is still far from the base it goes for. */
+    public static List<String> farMobs(ServerLevel level) {
+        List<String> out = new ArrayList<>();
+        for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde)) {
+            for (var g : z.goalSelector.getAvailableGoals()) {
+                if (!(g.getGoal() instanceof dev.aleksey.hordes.breach.BreachGoal b)) continue;
+                String line = b.describeFar();
+                if (line != null) out.add(z.kind().id + " " + line + (g.isRunning() ? "" : " (goal off)")
+                        + (z.getTarget() == null ? "" : " (hunting " + z.getTarget().getName().getString() + ")"));
+            }
+        }
+        return out;
     }
 
     /** Test: remove every horde mob. */
