@@ -6,7 +6,6 @@
   {"id": "@armor", "w": 9, "r": 1},
   {"id": "#tools", "w": 8},
   {"id": "alekseyshordes:field_kit_meal", "w": 5, "tier": "2-6", "r": 1},
-  {"id": "minecraft:gunpowder", "w": 8, "n": "3-8"},
   {"id": "@heavy", "w": 4, "tier": "4-6", "r": 2}
  ],
  "chances": [

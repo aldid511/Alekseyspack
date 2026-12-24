@@ -57,6 +57,9 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
     private boolean rolled, placed, restocked;
     /** An ordinary container that holds only a little. */
     private boolean scraps;
+    /** A skyscraper box or the prize of a climb: more in it. */
+    private boolean bonus;
+    private static final double BONUS = 1.6;
     /** It stands on a random spot of a building, which replaces it each week ({@link LootBuildings}). */
     private boolean spot;
     /** A player stored something in it, so it stays. */
@@ -98,6 +101,11 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
 
     void setScraps() {
         scraps = true;
+        setChanged();
+    }
+
+    void setBonus() {
+        bonus = true;
         setChanged();
     }
 
@@ -185,7 +193,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         rolled = true;
         searchedWeek = HordeState.get(sl.getServer()).week;
         hidden.clear();
-        for (Scavenge.Found f : Scavenge.roll(sl, worldPosition, table(), Math.max(danger, block().minDanger()), who, restocked)) {
+        for (Scavenge.Found f : Scavenge.roll(sl, worldPosition, table(), Math.max(danger, block().minDanger()), who, restocked, bonus ? BONUS : 1)) {
             hidden.add(new Hidden(f.stack(), f.rarity()));
         }
         java.util.Collections.shuffle(hidden, new java.util.Random(sl.getRandom().nextLong()));
@@ -326,6 +334,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         rolled = tag.getBoolean("Rolled");
         placed = tag.getBoolean("Placed");
         scraps = tag.getBoolean("Scraps");
+        bonus = tag.getBoolean("Bonus");
         spot = tag.getBoolean("Spot");
         kept = tag.getBoolean("Kept");
         restocked = tag.getBoolean("Restocked");
@@ -345,6 +354,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         tag.putBoolean("Rolled", rolled);
         if (placed) tag.putBoolean("Placed", true);
         if (scraps) tag.putBoolean("Scraps", true);
+        if (bonus) tag.putBoolean("Bonus", true);
         if (spot) tag.putBoolean("Spot", true);
         if (kept) tag.putBoolean("Kept", true);
         if (restocked) tag.putBoolean("Restocked", true);

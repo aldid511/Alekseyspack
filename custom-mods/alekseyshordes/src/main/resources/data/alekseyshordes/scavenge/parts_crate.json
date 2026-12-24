@@ -1,7 +1,7 @@
 {
- "rolls": "3-5",
+ "rolls": "4-6",
  "entries": [
-  {"id": "#materials", "w": 40},
+  {"id": "#parts", "w": 40},
   {"id": "#tools", "w": 6}
  ],
  "chances": [

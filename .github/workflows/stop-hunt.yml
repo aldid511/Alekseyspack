@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # fixed: 0.7.72 with this branch merged in; old: the same test with the mod of 0.7.70
+        # fixed: this branch; old: the same test with the mod of 0.7.70
         mod: [fixed, old]
         n: [1, 2, 3, 4, 5, 6, 7, 8]
         exclude: [{mod: old, n: 5}, {mod: old, n: 6}, {mod: old, n: 7}, {mod: old, n: 8}]
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: tools }
       - uses: actions/checkout@v4
-        with: { ref: 2c6e36203b3605ceb27e5a59db1839c32b9ea892, path: repo, fetch-depth: 0 }
+        with: { path: repo, fetch-depth: 0 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: actions/setup-go@v5
@@ -35,11 +35,6 @@ jobs:
           go install github.com/packwiz/packwiz@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - uses: gradle/actions/setup-gradle@v4
-      - if: matrix.mod == 'fixed'
-        working-directory: repo
-        run: |
-          git -c user.name=ci -c user.email=ci@localhost merge --no-edit ${{ github.sha }}
-          ls custom-mods/alekseyshordes/src/main/java/dev/aleksey/hordes/mixin
       - if: matrix.mod == 'old'
         working-directory: repo
         run: |

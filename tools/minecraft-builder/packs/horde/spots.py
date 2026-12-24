@@ -17,6 +17,7 @@ from nbtw import Int, IntList
 from perches import SIDES, TWO_LONG, _name, _open
 
 INDOOR, OUTDOOR, SPARE = 40, 400, 2
+TOWER = 130     # indoor cells per container in a skyscraper: few boxes, each worth opening
 BIG = 2000      # indoor cells beyond this count half: the big towers have enough at that
 AIR = ('minecraft:air', ())
 MARKER = ('alekseyshordes:loot_spot', (('facing', 'north'),))
@@ -28,9 +29,19 @@ SCRAPS = {
     'clinic': ['medicine_cabinet', 'filing_cabinet', 'trash_pile', 'medicine_cabinet', 'dresser', 'filing_cabinet'],
 }
 CLINICS = ('hospital', 'clinic', 'pharmacy', 'vet')
+# the other boxes of a skyscraper: whole containers, not scraps, and better the higher they stand (LootSpots.java)
+TOWER_BOXES = {
+    'home': ['dresser', 'kitchen_cabinet', 'duffel_bag', 'medicine_cabinet', 'fridge', 'tool_chest'],
+    'office': ['filing_cabinet', 'tool_chest', 'duffel_bag', 'cooler', 'medical_chest', 'parts_crate'],
+}
+# gun boxes that become a plain ammo box in a building with a climb or a puzzle: the best box is at the end of that
+GOOD_GUNS = ('weapons', 'military_crate', 'gun_safe', 'rifle_case', 'ordnance_crate')
 _NOT_FLAT = ('stairs', 'fence', 'wall', 'pane', 'bars', 'door', 'gate', 'leaves', 'farmland', 'path', 'bed', 'chest', 'campfire', 'cauldron', 'hopper', 'composter',
              'lantern', 'chain', 'rod', 'pot', 'head', 'skull', 'anvil', 'candle', 'water', 'lava', 'grindstone', 'stonecutter', 'lectern', 'brewing_stand', 'bell', 'cactus',
-             'cake', 'detector', 'conduit', 'snow', 'magma_block', 'enchanting_table', 'log', 'jigsaw')
+             'cake', 'detector', 'conduit', 'snow', 'magma_block', 'enchanting_table', 'log', 'jigsaw',
+             # litter lying on a floor: a box on top of it would float
+             'plate', 'fan', 'coral', 'bush', 'flower', 'daisy', 'bluet', 'dandelion', 'poppy', 'tulip', 'short_grass', 'tall_grass', 'fern', 'mushroom',
+             'sapling', 'dripstone', 'hook', 'wire')
 
 
 def _flat(b):
@@ -128,12 +139,15 @@ def plan(g):
         found['r' if p in inside else 'o'].append(p)
 
     # ---- how many
-    want = {'in': round((min(len(inside), BIG) + max(0, len(inside) - BIG) / 2) * getattr(g, 'loot_share', 1) / INDOOR), 'out': round(len(outside) / OUTDOOR)}
+    tower = getattr(g, 'tower', False)
+    want = {'in': round((min(len(inside), BIG) + max(0, len(inside) - BIG) / 2) * getattr(g, 'loot_share', 1) / (TOWER if tower else INDOOR)), 'out': round(len(outside) / OUTDOOR)}
+    if not tower and (prizes or perched):
+        fills = ['ammo_box' if f in GOOD_GUNS else f for f in fills]
     have_out = sum(k in 'oO' for k in spots.values())
     scraps_in = max(0, want['in'] - (keys - have_out)) if found['r'] or found['s'] else 0
     scraps_out = max(0, want['out'] - have_out)
     kinds = SCRAPS[getattr(g, 'place_kind', None) or ('home' if getattr(g, 'home', False) else 'clinic' if any(c in str(seed) for c in CLINICS) else 'work')]
-    near = {}       # distance to the nearest spot, kept up to date
+    if tower: kinds = TOWER_BOXES['home' if getattr(g, 'place_kind', None) == 'home' else 'office']
 
     def add(pool, n, least=2):
         """Spreads n more spots over the pool, away from each other. Returns how many found room."""
@@ -161,7 +175,7 @@ def plan(g):
     room = max(0, (len(spots) - len(perched & set(spots))) * 2 // 3 - len(fills))
     n = min(room, scraps_in + scraps_out)
     names = [kinds[i % len(kinds)] for i in range(n)]
-    return spots, fills + ['-' + k for k in names], dict(area=len(inside), open=len(outside), key=keys, scraps=n, spots=len(spots), truck=sum(k in 'tT' for k in spots.values()))
+    return spots, fills + [('+' if tower else '-') + k for k in names], dict(area=len(inside), open=len(outside), key=keys, scraps=n, spots=len(spots), truck=sum(k in 'tT' for k in spots.values()))
 
 
 def _groups(cells):
@@ -176,15 +190,39 @@ def _groups(cells):
     return out
 
 
+def clear_doors(g):
+    """Nothing stands right in front of or behind a door: no box, and no slab or other thing on the floor."""
+    for p, b in list(g.cells.items()):
+        if not _name(b).endswith('_door') or dict(b[1]).get('half') != 'lower': continue
+        dx, dz = SIDES[dict(b[1])['facing']]
+        for s in (1, -1):
+            for h in (0, 1):
+                q = (p[0] + dx * s, p[1] + h, p[2] + dz * s)
+                o = g.cells.get(q)
+                if not o: continue
+                n, props = _name(o), dict(o[1])
+                under = g.cells.get((q[0], q[1] - 1, q[2]))
+                box = n in CONTAINERS
+                litter = (n.endswith('_slab') and props.get('type') == 'bottom' or n.endswith(('_skull', '_head')) or n in ('barrel', 'crafting_table', 'composter', 'cauldron')) and not (under and _open(under))
+                if not box and not litter: continue
+                if box and 'part' in props:     # both halves go
+                    ex, ez = SIDES[list(SIDES)[(list(SIDES).index(props['facing']) + (1 if props['part'] == 'left' else 3)) % 4]]
+                    other = (q[0] - ex, q[1], q[2] - ez)
+                    g.cells[other] = AIR; g.bent.pop(other, None)
+                g.cells[q] = AIR; g.bent.pop(q, None)
+
+
 def mark(g, origin, size):
     """(cells, block entity data) with every spot written as a marker. origin = the template's lowest corner."""
+    clear_doors(g)
     spots, fills, g.loot_report = plan(g)
     cells, bent = dict(g.cells), dict(g.bent)
     if not spots: return cells, bent
     order = sorted(spots)
     count = {}
     for f in fills: count[f] = count.get(f, 0) + 1
-    shared = dict(kinds=''.join(spots[p] for p in order), fills=','.join(f'{f}*{n}' for f, n in sorted(count.items())), size=IntList(size))
+    shared = dict(kinds=''.join(spots[p] for p in order), fills=','.join(f'{f}*{n}' for f, n in sorted(count.items())), size=IntList(size),
+                  top=Int(max(p[1] for p in order) - origin[1]))
     for i, p in enumerate(order):
         name, props = _name(cells.get(p, AIR)), dict(cells.get(p, AIR)[1])
         if name in TWO_LONG and 'part' in props:

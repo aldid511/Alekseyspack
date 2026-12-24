@@ -12,6 +12,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -111,6 +112,7 @@ public final class LootVariety {
     static boolean place(ServerLevel level, BlockPos pos, ContainerType type) {
         Direction facing = facing(level, pos, type, level.getRandom());
         if (facing == null) return false;
+        if (type.isLong && byDoor(level, pos.relative(LongContainerBlock.toRight(facing)))) return false;
         BlockState turned = LootRegistry.BLOCKS.get(type).get().defaultBlockState().setValue(ContainerBlock.FACING, facing);
         level.setBlock(pos, turned, Block.UPDATE_CLIENTS);
         if (type.isLong) level.setBlock(pos.relative(LongContainerBlock.toRight(facing)), turned.setValue(LongContainerBlock.PART, LongContainerBlock.Part.RIGHT), Block.UPDATE_CLIENTS);
@@ -132,6 +134,16 @@ public final class LootVariety {
         }
         if (!walled.isEmpty()) return walled.get(rnd.nextInt(walled.size()));
         return open.isEmpty() || type == ContainerType.MEDICINE_CABINET ? null : open.get(rnd.nextInt(open.size()));
+    }
+
+    /** Right in front of or behind a door, where a box would block it. */
+    static boolean byDoor(ServerLevel level, BlockPos pos) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (!loaded(level, pos.relative(d))) continue;
+            BlockState s = level.getBlockState(pos.relative(d));
+            if (s.getBlock() instanceof DoorBlock && s.getValue(DoorBlock.FACING).getAxis() == d.getAxis()) return true;
+        }
+        return false;
     }
 
     static boolean loaded(ServerLevel level, BlockPos p) { return level.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) != null; }
