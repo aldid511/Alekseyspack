@@ -185,10 +185,6 @@
 		"Plates come from the press. You need a lot of them later."
 	]
 	"quest.4D5A95CBE7D01AD4.title": "Press"
-	"quest.5546DFC89A18C1C5.quest_desc": [
-		"A base within 1,500 blocks of an uncleared tower is raided at night. Clearing the tower stops it."
-	]
-	"quest.5546DFC89A18C1C5.title": "Raiding parties"
 	"quest.56EFFF7B0EF3678A.quest_desc": [
 		"Slow and hungry, so start it early in the week."
 	]
@@ -293,7 +289,6 @@
 	"reward.27680AB5AA8C7041.title": "4 more force-loaded chunks"
 	"reward.7843E5F2476D6C5E.title": "6 more force-loaded chunks"
 	"reward.7F7945216FB8675C.title": "4 more force-loaded chunks"
-	"task.061B6C95B6A843C2.title": "I have read this"
 	"task.070AE3811DFCA839.title": "Hold an H1 gun, or a better one"
 	"task.0E6BCCBC17F98BEE.title": "Survive horde night 10"
 	"task.0F2191EF0F5640D2.title": "Clear a tower in week 7 or later"

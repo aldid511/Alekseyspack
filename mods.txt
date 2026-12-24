@@ -52,6 +52,7 @@ cf triage-health-system
 mr worldedit
 mr chunky
 mr spark
+mr controlling
 # Test fort: AE2 with creative energy + creative storage cell (dev stock room, see docs/TESTWORLDS.md)
 mr ae2
 # Melee feel (Aleksey 2026-12-18): Better Combat, used as-is, configs only

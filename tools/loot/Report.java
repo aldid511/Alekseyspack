@@ -12,13 +12,16 @@ public class Report {
     static final Map<String, Double> ROUND = Map.of("50bmg", .95, "338", .5, "762x54", .15, "308", .19, "762x39", .13, "556x45", .13, "rpg_rocket", 25.0, "40mm", 12.0);
     static final Map<String, Double> ITEM = new HashMap<>();
     static {
-        String s = "iron_ingot 1 copper_ingot .3 coal .1 gunpowder .2 iron_nugget .11 redstone .25 gold_ingot 2 gold_nugget .2 create:andesite_alloy .2 create:brass_ingot .4 create:precision_mechanism 4 "
-                + "immersiveengineering:ingot_steel 2 immersiveengineering:component_steel 8 mekanism:alloy_infused 1.5 mekanism:alloy_reinforced 4 mekanism:advanced_control_circuit 5 mekanism:elite_control_circuit 13 "
-                + "mekanism:alloy_atomic 8 mekanism:ultimate_control_circuit 29 diamond 8 netherite_scrap 9 basic_repair_kit 4 reinforced_repair_kit 23 heavy_repair_kit 36 gun_repair_kit 5 bucket 3 iron_pickaxe 3 iron_axe 3 shears 2 "
+        String s = "create:shaft .1 create:cogwheel .2 create:large_cogwheel .3 create:belt_connector .3 create:fluid_pipe .2 create:propeller 2 create:whisk 1 create:andesite_casing .5 create:electron_tube 1 create:wrench 2 create:precision_mechanism 4 "
+                + "immersiveengineering:component_iron 2 immersiveengineering:component_steel 8 mekanism:basic_control_circuit 2 mekanism:advanced_control_circuit 5 mekanism:elite_control_circuit 13 "
+                + "mekanism:ultimate_control_circuit 29 basic_repair_kit 4 reinforced_repair_kit 23 heavy_repair_kit 36 gun_repair_kit 5 bucket 3 iron_pickaxe 3 iron_axe 3 shears 2 "
                 + "flint_and_steel 1 tnt 1 military_h1 7.5 military_h2 10 military_h3 19 military_h4 26 military_h5 60 iron_ 6";
         String[] p = s.split(" ");
         for (int i = 0; i < p.length; i += 2) ITEM.put(p[i], Double.parseDouble(p[i + 1]));
     }
+
+    /** More in a box: SupplyCrateBlockEntity.BONUS. */
+    static double amount = 1;
 
     record Sum(double stacks, double guns, double rounds, double meds, double food, double iron, double ahead) {}
 
@@ -26,7 +29,7 @@ public class Report {
         SplittableRandom rnd = new SplittableRandom(7);
         double stacks = 0, guns = 0, rounds = 0, meds = 0, food = 0, iron = 0, ahead = 0;
         for (int i = 0; i < times; i++) for (var e : places.entrySet()) for (int k = 0; k < e.getValue(); k++)
-            for (LootRoller.Drop d : r.roll(e.getKey(), new LootRoller.Context(tier, danger), rnd)) {
+            for (LootRoller.Drop d : r.roll(e.getKey(), new LootRoller.Context(tier, danger, amount, Set.of(), 0), rnd)) {
                 String id = d.spec().replaceAll("\\[.*", "").replace("minecraft:", "").replace("alekseyshordes:", "");
                 stacks++;
                 if (d.isGun()) { guns++; iron += GUN[d.gearTier()] * (1 - (d.wearMin() + d.wearMax()) / 200.0); if (d.gearTier() > tier) ahead++; }
@@ -73,10 +76,11 @@ public class Report {
         add(bunker, 20, "parts_crate 40 tool_chest 25 filing_cabinet 15 duffel_bag 10 supply_crate_utility 10"); add(bunker, 40, "military_crate 45 ammo_box 27 ordnance_crate 10 rifle_case 8 supply_crate_weapons 10");
         print("town of 55 supply crates, themed, danger 0", part(all(r, town, 0), 55));
         print("bunker of 12 supply crates, themed, danger 3", part(all(r, bunker, 3), 12));
-        // a 14-floor tower as spots.py fills it: its few key crates, and the scraps on top
-        Map<String, Integer> keys = Map.of("supply_crate_utility", 1, "filing_cabinet", 1, "kitchen_cabinet", 1, "medicine_cabinet", 1, "duffel_bag", 1);
-        print("skyscraper, 5 key boxes, danger 0", all(r, keys, 0));
-        print("skyscraper, 75 scraps, danger 0", all(r, Map.of("scraps", 46, "scraps_food", 18, "scraps_tools", 11), 0));
+        // a 14-floor tower as spots.py fills it: a few key crates and whole boxes, all with the bonus; LootSpots.towerBox at mid height
+        amount = 1.6;
+        print("skyscraper, 18 boxes, danger 0", all(r, Map.of("filing_cabinet", 4, "kitchen_cabinet", 2, "medicine_cabinet", 2, "dresser", 2, "duffel_bag", 3, "tool_chest", 2,
+                "ammo_box", 1, "military_crate", 1, "rifle_case", 1), 0));
+        amount = 1;
         print("police station or hospital, 12 containers, danger 2", all(r, Map.of("filing_cabinet", 3, "ammo_box", 2, "gun_safe", 1, "medical_chest", 2, "supply_crate_weapons", 1, "duffel_bag", 1, "ration_crate", 1, "medicine_cabinet", 1), 2));
         print("bunker or checkpoint, 14 containers, danger 3", all(r, Map.of("military_crate", 4, "ammo_box", 3, "rifle_case", 1, "ordnance_crate", 1, "medical_chest", 2, "ration_crate", 2, "duffel_bag", 1), 3));
         print("airdrop", all(r, Map.of("airdrop_crate", 1), 2));

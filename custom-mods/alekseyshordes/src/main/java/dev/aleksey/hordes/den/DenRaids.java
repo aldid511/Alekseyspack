@@ -22,7 +22,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * Raiding parties: an uncleared den within {@link #REACH} blocks of a Home Block sends a squad some nights between
- * horde nights. The closer the den, the more often and the bigger. They march and breach like horde mobs. Clearing
+ * horde nights, from tier H4 on. The closer the den, the more often and the bigger. They march and breach like horde mobs. Clearing
  * the den ends them. Nothing is sent at an owner who is offline.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
@@ -31,6 +31,8 @@ public final class DenRaids {
     private static final double REACH = 1500;
     /** Best chance per night, for a den right next to the base. */
     private static final double MAX_CHANCE = 0.6;
+    /** Towers are endgame places: nobody is raided before they have a chance to clear one. */
+    private static final int FIRST_TIER = 4;
     private static final int RAID_TOD = 14500;
     private static final int LIFETIME = 24000;
     private static final String[] COMPASS = {"south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"};
@@ -46,6 +48,7 @@ public final class DenRaids {
         HordeState st = HordeState.get(level.getServer());
         long day = level.getDayTime() / 24000L, tod = level.getDayTime() % 24000L;
         if (!st.enabled || !DirectorConfig.denRaids() || st.night || day == st.nightDay || st.lastRaidDay == day || day < st.raidsOffUntil
+                || NightPlan.tier(st.week) < FIRST_TIER
                 || tod < RAID_TOD || tod > RAID_TOD + 2000) return;
         st.lastRaidDay = day;
         st.touch();

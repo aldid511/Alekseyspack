@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": "alekseyshordes:overworld/vanilla_continents",
+      "points": [
+        {
+          "location": -1.25,
+          "value": -1.25,
+          "derivative": 0.95
+        },
+        {
+          "location": -1.05,
+          "value": -1.06,
+          "derivative": 1.3342
+        },
+        {
+          "location": -0.8,
+          "value": -0.5,
+          "derivative": 1.6953
+        },
+        {
+          "location": -0.58,
+          "value": -0.2,
+          "derivative": 1.2329
+        },
+        {
+          "location": -0.5,
+          "value": -0.11,
+          "derivative": 1.0202
+        },
+        {
+          "location": -0.35,
+          "value": 0.03,
+          "derivative": 0.6389
+        },
+        {
+          "location": 0.0,
+          "value": 0.2,
+          "derivative": 0.4928
+        },
+        {
+          "location": 0.4,
+          "value": 0.4,
+          "derivative": 0.5854
+        },
+        {
+          "location": 1.25,
+          "value": 1.0,
+          "derivative": 0.7059
+        }
+      ]
+    }
+  }
+}

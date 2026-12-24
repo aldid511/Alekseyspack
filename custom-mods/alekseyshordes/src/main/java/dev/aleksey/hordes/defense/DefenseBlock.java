@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -32,6 +33,9 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class DefenseBlock extends Block implements EntityBlock {
     public static final MapCodec<DefenseBlock> CODEC = simpleCodec(p -> new DefenseBlock(DefenseKind.HOME, p));
+
+    /** A Home Block may stand in a cellar this deep, not in a bunker the horde can hardly reach. */
+    private static final int MAX_DEPTH = 10;
 
     private final DefenseKind kind;
 
@@ -68,8 +72,18 @@ public class DefenseBlock extends Block implements EntityBlock {
                         getName()).withStyle(ChatFormatting.RED), true);
                 return null;
             }
+            if (kind.isHome() && !sp.isCreative() && tooDeep(level, ctx.getClickedPos())) {
+                sp.displayClientMessage(Component.translatable("message.alekseyshordes.too_deep", MAX_DEPTH).withStyle(ChatFormatting.RED), true);
+                return null;
+            }
         }
         return defaultBlockState();
+    }
+
+    /** Measured from the land as it was generated, so digging a shaft or a pit first does not help. */
+    private static boolean tooDeep(ServerLevel level, BlockPos pos) {
+        var chunks = level.getChunkSource();
+        return pos.getY() < chunks.getGenerator().getBaseHeight(pos.getX(), pos.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, chunks.randomState()) - MAX_DEPTH;
     }
 
     @Override

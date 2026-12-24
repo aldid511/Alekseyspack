@@ -507,20 +507,30 @@ public final class Showcase {
         return out;
     }
 
-    /** Glowing outlines on every container, visible through walls. */
-    public static int highlight(ServerLevel level, boolean on) {
+    private static final double OUTLINE_RANGE = 32;
+
+    /** Glowing outlines on the containers near a place, visible through walls. More of them lag the game. */
+    public static int highlight(ServerLevel level, boolean on, Vec3 near) {
         int n = 0;
         for (ShowcaseState.Plot p : ShowcaseState.get(level.getServer()).plots) {
             for (Entity e : level.getEntities((Entity) null, around(p.box()), e -> e.getTags().contains(TAG_MARK))) e.discard();
             if (!on) continue;
             for (BlockEntity be : containers(level, p)) {
                 BlockPos at = be.getBlockPos();
-                summon(level, "block_display " + at.getX() + " " + at.getY() + " " + at.getZ() + " {block_state:{Name:\""
-                        + BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock()) + "\"},Glowing:1b,Tags:[\"" + TAG_MARK + "\"]}");
+                if (at.getCenter().distanceToSqr(near) > OUTLINE_RANGE * OUTLINE_RANGE) continue;
+                BlockState state = be.getBlockState();
+                String props = state.getProperties().stream().map(k -> k.getName() + ":\"" + value(state, k) + "\"").collect(Collectors.joining(","));
+                // ".0": the command moves whole numbers to the middle of the block, which drew every box twice
+                summon(level, "block_display " + at.getX() + ".0 " + at.getY() + ".0 " + at.getZ() + ".0 {block_state:{Name:\""
+                        + BuiltInRegistries.BLOCK.getKey(state.getBlock()) + "\",Properties:{" + props + "}},Glowing:1b,Tags:[\"" + TAG_MARK + "\"]}");
                 n++;
             }
         }
         return n;
+    }
+
+    private static <T extends Comparable<T>> String value(BlockState state, Property<T> property) {
+        return property.getName(state.getValue(property));
     }
 
     // ---------------------------------------------------------------- talking to the player

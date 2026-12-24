@@ -3,7 +3,7 @@
  "entries": [
   {"id": "@ammo", "w": 40},
   {"id": "#meds", "w": 22},
-  {"id": "#materials", "w": 14},
+  {"id": "#parts", "w": 14},
   {"id": "@armor", "w": 8, "r": 1},
   {"id": "@heavy", "w": 6, "tier": "4-6", "r": 1},
   {"id": "#food", "w": 8}

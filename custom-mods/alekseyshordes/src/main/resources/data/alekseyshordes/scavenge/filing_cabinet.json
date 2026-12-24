@@ -1,16 +1,15 @@
 {
  "rolls": "1-3",
  "entries": [
-  {"id": "minecraft:paper", "w": 18, "n": "2-5"},
   {"id": "minecraft:book", "w": 8},
-  {"id": "minecraft:ink_sac", "w": 5},
-  {"id": "minecraft:iron_nugget", "w": 5, "n": "2-6"},
-  {"id": "alekseyshordes:cigarette", "w": 6, "n": "1-2"},
+  {"id": "alekseyshordes:cigarette", "w": 10, "n": "1-2"},
+  {"id": "#meds_basic", "w": 7},
+  {"id": "#parts", "w": 8},
   {"id": "minecraft:experience_bottle", "w": 5, "n": "1-2", "r": 1},
   {"id": "minecraft:compass", "w": 2, "r": 1}
  ],
  "chances": [
-  {"id": "@ammo", "p": 0.08},
+  {"id": "@ammo", "p": 0.12},
   {"id": "@pistol", "p": 0.02}
  ]
 }

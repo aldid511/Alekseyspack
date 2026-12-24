@@ -1,12 +1,18 @@
 package dev.aleksey.hordes.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import dev.aleksey.hordes.landmark.CityStructure;
+import dev.aleksey.hordes.landmark.GroundWork;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 
 /**
  * /hordevillage [town | suburb | trailers | roadside]: builds ruins around you, on the ground, whatever the land is
- * like. /hordecity: the middle of a city, 3 x 3 blocks, without the den tower. Op level 2. The buildings come from tools/structures/town.
+ * like; it takes the trees away first. /hordecity: the middle of a city, 3 x 3 blocks, without the den tower, on ground
+ * it levels first. Op level 2. The buildings come from tools/structures/town.
  */
 public final class VillageCommand {
     private VillageCommand() {}
@@ -22,7 +28,16 @@ public final class VillageCommand {
     }
 
     private static int place(CommandSourceStack src, String structure) {
-        src.getServer().getCommands().performPrefixedCommand(src, "place structure alekseyshordes:" + structure);
+        ServerLevel level = src.getLevel();
+        ChunkPos chunk = new ChunkPos(BlockPos.containing(src.getPosition()));
+        boolean city = structure.equals("city");
+        if (city) CityStructure.preparedGround = GroundWork.levelCity(level, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ());
+        else GroundWork.clearTrees(level, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), structure.equals("town_roadside") ? 40 : 90);
+        try {
+            src.getServer().getCommands().performPrefixedCommand(src, "place structure alekseyshordes:" + structure);
+        } finally {
+            CityStructure.preparedGround = null;
+        }
         return 1;
     }
 }

@@ -1,0 +1,66 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": "alekseyshordes:overworld/vanilla_ridges",
+      "points": [
+        {
+          "location": -1.25,
+          "value": -1.25,
+          "derivative": 1.0
+        },
+        {
+          "location": -0.67,
+          "value": -0.67,
+          "derivative": 0.9118
+        },
+        {
+          "location": -0.3,
+          "value": -0.36,
+          "derivative": 0.8678
+        },
+        {
+          "location": -0.1,
+          "value": -0.18,
+          "derivative": 1.1735
+        },
+        {
+          "location": -0.03,
+          "value": -0.062,
+          "derivative": 1.8569
+        },
+        {
+          "location": 0.0,
+          "value": 0.0,
+          "derivative": 2.0667
+        },
+        {
+          "location": 0.03,
+          "value": 0.062,
+          "derivative": 1.8569
+        },
+        {
+          "location": 0.1,
+          "value": 0.18,
+          "derivative": 1.1735
+        },
+        {
+          "location": 0.3,
+          "value": 0.36,
+          "derivative": 0.8678
+        },
+        {
+          "location": 0.67,
+          "value": 0.67,
+          "derivative": 0.9118
+        },
+        {
+          "location": 1.25,
+          "value": 1.25,
+          "derivative": 1.0
+        }
+      ]
+    }
+  }
+}
