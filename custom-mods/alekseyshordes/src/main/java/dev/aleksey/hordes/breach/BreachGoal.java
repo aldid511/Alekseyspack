@@ -52,6 +52,11 @@ public class BreachGoal extends Goal {
     private long vanillaCheck;
     private long nextFarMove;
     private int checkIn;
+    /** Far out: times in a row this mob got stuck, and where it last was. It plans for itself and in the end digs straight. */
+    private int stuckFar;
+    private Vec3 stuckFarAt = Vec3.ZERO;
+    /** A mob farther than this from its target (sideways) is still on its way, not at the walls. */
+    private static final int FAR = 32;
     private Vec3 lastPos = Vec3.ZERO;
 
     public BreachGoal(PathfinderMob mob) {
@@ -90,6 +95,7 @@ public class BreachGoal extends Goal {
         gap = null;
         path = null;
         index = 0;
+        stuckFar = 0;
         repathAt = 0;
         nextHit = now() + HIT_INTERVAL;
         stuckSince = -1;
@@ -187,6 +193,7 @@ public class BreachGoal extends Goal {
             boolean climbs = BreachPathfinder.fitsLadder(body());
             // Routes shared through the cache may use ladders, so wide mobs (brutes) search on their own.
             String squad = climbs && BreachPathfinder.cellsTall(body()) <= 2 && !BreachPathfinder.isWide(body()) ? squadKey() : null;
+            if (stuckFar > 0) squad = null; // the squad's route did not work for this one
             BreachPath shared = null;
             if (squad != null) {
                 // Squad brain: join the leader's route and target; if its target is gone, plan anew.
@@ -213,7 +220,8 @@ public class BreachGoal extends Goal {
             if (shared == null) {
                 if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
                 shared = horde()
-                        ? BreachPathfinder.findSiegeSpread(level, body().blockPosition(), nearest, climbs, tall, wide, mob.getId() % 6)
+                        ? stuckFar >= 3 ? BreachPathfinder.tunnel(level, body().blockPosition(), nearest)
+                        : BreachPathfinder.findSiegeSpread(level, body().blockPosition(), nearest, climbs, tall, wide, (mob.getId() + stuckFar) % 6)
                         : BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs, tall, wide);
                 if (shareable) RouteCache.put(level, shared);
                 if (squad != null && tall <= 2 && !wide) SquadPlans.put(level, squad, shared);
@@ -296,6 +304,11 @@ public class BreachGoal extends Goal {
                     String sq = squadKey();
                     if (sq != null && path.complete()) SquadPlans.prove(level, sq, path);
                 }
+            } else if (!path.complete() && !path.steps().isEmpty() && horde() && far()) {
+                // Walked the first leg of a long way: plan the next one from here.
+                dropSquadRoute(level);
+                repathAt = 0;
+                return;
             } else if (!path.complete() || mob.getNavigation().isDone()) {
                 repathAt = Math.max(repathAt, now() + 100);
                 // No way to the target (a floating fort): chew at the nearest block of the structure overhead or
@@ -349,14 +362,16 @@ public class BreachGoal extends Goal {
             int gx = Integer.signum(step.feet().getX() - from.getX()), gz = Integer.signum(step.feet().getZ() - from.getZ());
             if (useGap(level, step.feet(), gx, gz)) return;
             // Horde zombies each take their own column of this wall instead of all queuing for the route's one spot.
-            BreachPath.Step lane = from.getY() == step.feet().getY() ? lane(level, step.feet(), gx, gz) : null;
+            BreachPath.Step lane = !far() && from.getY() == step.feet().getY() ? lane(level, step.feet(), gx, gz) : null;
             if (lane != null) wall = firstStanding(level, lane);
-            // Riders get off at the wall and break in on foot.
-            dismount();
-            // Break the next block in the way, standing where we are.
-            mob.getNavigation().stop();
-            mob.getLookControl().setLookAt(Vec3.atCenterOf(wall));
+            // Break the next block in the way, standing where we are. Out of reach: keep walking there. (Stopping here as
+            // well cancelled every route the same tick, so mobs with a wall far ahead of them stood still.)
             boolean outOfReach = mob.position().distanceToSqr(Vec3.atCenterOf(wall)) > REACH * REACH;
+            if (!outOfReach) {
+                dismount(); // riders get off at the wall and break in on foot
+                mob.getNavigation().stop();
+                mob.getLookControl().setLookAt(Vec3.atCenterOf(wall));
+            }
             if (lane != null) {
                 // Walk right up to its own column, hitting it on the way once in reach, rather than stopping 4 blocks
                 // back behind the others.
@@ -368,7 +383,7 @@ public class BreachGoal extends Goal {
                     return;
                 }
             } else if (outOfReach) {
-                BlockPos stand = index > 0 ? path.steps().get(index - 1).feet() : mob.blockPosition();
+                BlockPos stand = index > 0 ? path.steps().get(index - 1).feet() : step.feet();
                 // Spread out along the wall: each mob takes its own slot beside the standing cell, so a crowd hits the
                 // wall block together instead of queuing behind the two zombies that fit in front of it.
                 BlockPos slotted = slotted(level, stand, wall);
@@ -378,6 +393,7 @@ public class BreachGoal extends Goal {
             }
             if (now() >= nextHit) {
                 nextHit = now() + wallInterval();
+                mob.getPersistentData().putLong(WORKED, now());
                 mob.swing(InteractionHand.MAIN_HAND);
                 float dmg = (float) (attackDamage() * DirectorConfig.blockDamageMult());
                 boolean steed = mob instanceof dev.aleksey.hordes.mob.BlightedZombie sz0 && sz0.kind() == dev.aleksey.hordes.mob.BlightedKind.STEED;
@@ -621,6 +637,7 @@ public class BreachGoal extends Goal {
             BlockPos ahead = BlockPos.containing(mob.getX() + dir.x * 0.9, mob.getY() + y, mob.getZ() + dir.z * 0.9);
             if (BreachPathfinder.breakCost(level, ahead) > 0) {
                 chewAt = now + wallInterval();
+                mob.getPersistentData().putLong(WORKED, now);
                 mob.getLookControl().setLookAt(Vec3.atCenterOf(ahead));
                 mob.swing(InteractionHand.MAIN_HAND);
                 BlockDamage.hit(level, ahead, (float) (attackDamage() * DirectorConfig.blockDamageMult()));
@@ -740,6 +757,19 @@ public class BreachGoal extends Goal {
         return true;
     }
 
+    /** Persistent data: game time of this mob's last hit on a wall. One that digs far out is busy, not lost. */
+    public static final String WORKED = "ah_worked";
+
+    private boolean far() {
+        return target != null && Math.hypot(body().getX() - target.getX(), body().getZ() - target.getZ()) > FAR;
+    }
+
+    /** Forget the squad's route if it is the one this mob just used up or got stuck on. */
+    private void dropSquadRoute(ServerLevel level) {
+        String sq = squadKey();
+        if (sq != null && path != null && SquadPlans.get(level, sq) == path) SquadPlans.drop(level, sq);
+    }
+
     private void trackStuck() {
         if (body().position().distanceToSqr(lastPos) > 0.25) {
             lastPos = body().position();
@@ -748,6 +778,13 @@ public class BreachGoal extends Goal {
             stuckSince = now();
         } else if (now() - stuckSince > STUCK_TICKS) {
             stuckSince = -1;
+            if (horde() && far()) {
+                stuckFar = body().position().distanceToSqr(stuckFarAt) > 8 * 8 ? 1 : stuckFar + 1;
+                stuckFarAt = body().position();
+                if (mob.level() instanceof ServerLevel level) dropSquadRoute(level);
+            } else {
+                stuckFar = 0;
+            }
             // Stuck on a shared siege route: rejoin at the nearest step. Alone: search a new route.
             if (Swarm.siegePlan(mob) != null && path != null) index = Math.max(0, RouteCache.nearestStep(path, body().blockPosition()));
             else repathAt = 0;
@@ -804,9 +841,15 @@ public class BreachGoal extends Goal {
 
     @Nullable
     private BlockPos nearestTarget(ServerLevel level) {
+        return defenseInRange(level, mob);
+    }
+
+    /** The defense block this mob goes for by itself, or null when all are out of range. Height does not count. */
+    @Nullable
+    public static BlockPos defenseInRange(ServerLevel level, Mob mob) {
         return DefenseRegistry.get(level.getServer()).nearest(level, mob.position())
                 .map(DefenseRegistry.Entry::pos)
-                .filter(p -> p.getCenter().distanceToSqr(mob.position()) <= RANGE * RANGE)
+                .filter(p -> Math.hypot(p.getX() + 0.5 - mob.getX(), p.getZ() + 0.5 - mob.getZ()) <= RANGE)
                 .orElse(null);
     }
 
