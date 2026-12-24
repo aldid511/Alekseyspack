@@ -608,9 +608,11 @@ def hills(rc):
             if far <= total // 20:
                 break
         rc('execute as @e[tag=still,limit=12] run data get entity @s Pos')
-        rc('execute as @e[tag=still,limit=12] run data get entity @s Tags')
+        # breaking something in the last seconds (ah_worked close to the game time) means digging, not lost
+        rc('time query gametime')
+        rc('execute as @e[tag=still,limit=12] run data get entity @s NeoForgeData.ah_worked')
         rc('tick query')
-        check(f'the horde comes in: {name}', total >= 70 and far <= total // 20, f'{far} of {total} still far away after 4 minutes, {still} standing still')
+        check(f'the horde comes in: {name}', total >= 70 and far <= total // 20, f'{far} of {total} still far away at the end, {still} standing still')
         rc('horde clear')
         rc(f'setblock {x} {y} {z} air')
         rc('forceload remove all')
