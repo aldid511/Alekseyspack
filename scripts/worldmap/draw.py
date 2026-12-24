@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run by run.sh: waits for the server, has it draw its maps over RCON and prints numbers and pictures."""
-import base64, os, re, socket, struct, sys, time
+import base64, os, re, socket, struct, subprocess, sys, time
 seed, log, run = sys.argv[1:]
 DIR = {}
 
@@ -17,7 +17,14 @@ def rcon(cmd, wait=600):
 
 def do(cmd):
     t = time.time()
-    out = rcon(cmd)
+    try: out = rcon(cmd, 240)
+    except TimeoutError:        # show what the server is busy with, then give up
+        for pid in subprocess.run(['pgrep', '-f', 'neoforge'], capture_output=True, text=True).stdout.split():
+            stack = subprocess.run(['jstack', pid], capture_output=True, text=True).stdout
+            for t in stack.split('\n\n'):
+                if '"Server thread"' in t or 'RUNNABLE' in t and '"Worker-Main' in t: print(t[:3500], flush=True)
+        print(''.join(open(log, errors='replace').readlines()[-30:]))
+        os._exit(1)
     print(f'[{seed}] /{cmd} ({time.time() - t:.1f} s)\n{out}', flush=True)
     return out
 
@@ -36,14 +43,13 @@ for _ in range(300):
     time.sleep(1)
 else: sys.exit('the server did not start in time')
 time.sleep(3)
-do('execute positioned 0 100 0 run hordemap land 3000')
+do('execute positioned 0 100 0 run hordemap land 2500')
 picture('hordemap-land')
-for what in ('city', 'den_skyscraper'):
-    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', do(f'locate structure alekseyshordes:{what}'))
-    if m and what == 'city':
-        do(f'execute positioned {m[1]} 100 {m[2]} run hordemap built 480')
-        os.rename(f'{run}/hordemap-built.png', f'{run}/city.png')
-        picture('city')
+if seed == '777':       # one whole city, from above
+    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', do('locate structure alekseyshordes:city'))
+    if m:
+        do(f'execute positioned {m[1]} 100 {m[2]} run hordemap built 400')
+        os.rename(f'{run}/hordemap-built.png', f'{run}/city.png'); picture('city')
 if seed == '4242':      # /hordecity in wild land: the mountains nearest to 0, 0
     m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', do('locate biome #minecraft:is_mountain'))
     if m:
@@ -53,5 +59,5 @@ if seed == '4242':      # /hordecity in wild land: the mountains nearest to 0, 0
         do(f'execute positioned {m[1]} 100 {m[2]} run hordecity')
         do(f'execute positioned {m[1]} 100 {m[2]} run hordemap built 200')
         os.rename(f'{run}/hordemap-built.png', f'{run}/after.png'); picture('after')
-try: do('stop')
+try: rcon('stop', 10)
 except Exception: pass

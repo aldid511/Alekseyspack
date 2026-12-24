@@ -13,5 +13,6 @@ for seed in "$@"; do
   ./gradlew runServer --console=plain > "run/server-$seed.log" 2>&1 &
   GRADLE=$!
   python3 "$HERE/draw.py" "$seed" "run/server-$seed.log" run || { tail -80 "run/server-$seed.log"; exit 1; }
-  wait $GRADLE || true
+  sleep 5; pkill -P $GRADLE 2>/dev/null || true; kill $GRADLE 2>/dev/null || true # the game can hang on its way out
+  ./gradlew --stop > /dev/null; pkill -f 'run/world|DevLaunch' || true; sleep 2
 done

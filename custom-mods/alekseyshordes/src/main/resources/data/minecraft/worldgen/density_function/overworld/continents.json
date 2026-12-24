@@ -5,6 +5,6 @@
     "part": "continents",
     "continents": "alekseyshordes:overworld/wild_continents",
     "erosion": "alekseyshordes:overworld/wild_erosion",
-    "ridges": "alekseyshordes:overworld/vanilla_ridges"
+    "ridges": "alekseyshordes:overworld/wild_ridges"
   }
 }

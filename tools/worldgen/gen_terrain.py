@@ -3,8 +3,8 @@
 
 python3 tools/worldgen/gen_terrain.py      then look at the result with the "World map" workflow (scripts/worldmap)
 
-Vanilla makes its land from a few slow noises. We keep its noises and its landforms, and only bend two of them:
-"continents" (sea to far inland) and "erosion" (mountains to flat land). Each curve maps vanilla's value to ours.
+Vanilla makes its land from a few slow noises. We keep its noises and its landforms, and only bend three of them:
+"continents" (sea to far inland) and "erosion" (mountains to flat land) and "ridges" (rivers to hilltops). Each curve maps vanilla's value to ours.
 Vanilla's borders on the right-hand side: continents deep sea -0.455, sea -0.19, coast -0.11, inland 0.03, far 0.3;
 erosion high mountains -0.78, mountains -0.375, hills -0.22, flat 0.05 to 0.45, broken cliffs to 0.55, swamps above.
 The cities then pull these values to flat land where they stand: landmark/CityClimate.java.
@@ -13,8 +13,11 @@ import json, os
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'custom-mods', 'alekseyshordes', 'src', 'main', 'resources', 'data')
 NS = 'alekseyshordes:overworld/'
 
-CONTINENTS = [(-1.25, -1.25), (-1.05, -1.06), (-0.8, -0.5), (-0.58, -0.2), (-0.5, -0.11), (-0.3, 0.0), (0.0, 0.12), (0.4, 0.35), (1.25, 1.0)]
-EROSION = [(-1.25, -1.1), (-0.85, -0.78), (-0.62, -0.375), (-0.48, -0.15), (-0.3, 0.05), (0.0, 0.2), (0.35, 0.36), (0.62, 0.44), (0.74, 0.6), (1.25, 1.0)]
+CONTINENTS = [(-1.25, -1.25), (-1.05, -1.06), (-0.8, -0.5), (-0.58, -0.2), (-0.5, -0.11), (-0.35, 0.03), (0.0, 0.2), (0.4, 0.4), (1.25, 1.0)]
+EROSION = [(-1.25, -1.1), (-0.85, -0.78), (-0.57, -0.375), (-0.45, -0.1), (-0.3, 0.1), (0.0, 0.24), (0.35, 0.36), (0.62, 0.44), (0.74, 0.6), (1.25, 1.0)]
+
+# rivers run where this is 0 and valleys follow them: a steeper middle makes both narrower
+RIDGES = [(-1.25, -1.25), (-0.67, -0.67), (-0.3, -0.36), (-0.1, -0.2), (-0.03, -0.075), (0.0, 0.0), (0.03, 0.075), (0.1, 0.2), (0.3, 0.36), (0.67, 0.67), (1.25, 1.25)]
 
 
 def dump(path, obj):
@@ -36,14 +39,16 @@ def curve(coordinate, points):
 
 def main():
     wild = {}
-    for part, name, points in (('continents', 'minecraft:continentalness', CONTINENTS), ('erosion', 'minecraft:erosion', EROSION), ('ridges', 'minecraft:ridge', None)):
+    for part, name, points in (('continents', 'minecraft:continentalness', CONTINENTS), ('erosion', 'minecraft:erosion', EROSION), ('ridges', 'minecraft:ridge', RIDGES)):
         dump(f'alekseyshordes/worldgen/density_function/overworld/vanilla_{part}', noise(name))
         wild[part] = f'{NS}vanilla_{part}'
-        if points:
-            dump(f'alekseyshordes/worldgen/density_function/overworld/wild_{part}', curve(wild[part], points))
-            wild[part] = f'{NS}wild_{part}'
+        dump(f'alekseyshordes/worldgen/density_function/overworld/wild_{part}', curve(wild[part], points))
+        wild[part] = f'{NS}wild_{part}'
     for part in wild:      # these replace vanilla's own files, which its height curves and its biomes read
         dump(f'minecraft/worldgen/density_function/overworld/{part}', {'type': 'minecraft:flat_cache', 'argument': {'type': 'alekseyshordes:city_climate', 'part': part, **wild}})
+    # vanilla's villages (ours are abandoned), but not inside our cities
+    dump('minecraft/worldgen/structure_set/villages', {'structures': [{'structure': f'minecraft:village_{v}', 'weight': 1} for v in ('plains', 'desert', 'savanna', 'snowy', 'taiga')],
+        'placement': {'type': 'alekseyshordes:den_spread', 'spacing': 34, 'separation': 8, 'salt': 10387312, 'min_distance': 0, 'avoid': [{'other_set': 'alekseyshordes:cities', 'chunk_count': 13}]}})
     # vanilla's lava lakes on the surface, but not in the streets
     dump('minecraft/worldgen/placed_feature/lake_lava_surface', {'feature': 'minecraft:lake_lava', 'placement': [
         {'type': 'minecraft:rarity_filter', 'chance': 200}, {'type': 'minecraft:in_square'}, {'type': 'minecraft:heightmap', 'heightmap': 'WORLD_SURFACE_WG'},

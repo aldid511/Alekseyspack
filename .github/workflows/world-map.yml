@@ -20,7 +20,11 @@ permissions:
 jobs:
   map:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [4242, 777, 90210]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -28,4 +32,4 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - run: bash scripts/worldmap/run.sh
+      - run: bash scripts/worldmap/run.sh ${{ matrix.seed }}

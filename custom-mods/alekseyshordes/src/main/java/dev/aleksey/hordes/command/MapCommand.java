@@ -25,8 +25,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
@@ -37,7 +41,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * Both write a picture into the game folder.
  */
 public final class MapCommand {
-    private static final int STEP = 12, SEA = 63;
+    private static final int STEP = 15, SEA = 63;
 
     private MapCommand() {}
 
@@ -91,14 +95,14 @@ public final class MapCommand {
             }
         }
 
-        // plots of 5 x 5 samples, about 60 blocks: how level they are, and whether a base fits there
+        // plots of 4 x 4 samples, 60 blocks: how level they are, and whether a base fits there
         int plots = 0, sea = 0, level4 = 0, level8 = 0, free = 0, high = 0;
         List<Integer> all = new ArrayList<>();
-        for (int i = 0; i + 5 <= n; i += 5) {
-            for (int j = 0; j + 5 <= n; j += 5) {
+        for (int i = 0; i + 4 <= n; i += 4) {
+            for (int j = 0; j + 4 <= n; j += 4) {
                 int lo = 999, hi = -999, wet = 0;
                 boolean used = false;
-                for (int a = i; a < i + 5; a++) for (int b = j; b < j + 5; b++) {
+                for (int a = i; a < i + 4; a++) for (int b = j; b < j + 4; b++) {
                     int y = height[a][b];
                     lo = Math.min(lo, y);
                     hi = Math.max(hi, y);
@@ -107,7 +111,7 @@ public final class MapCommand {
                     all.add(y);
                 }
                 plots++;
-                if (wet > 12) sea++;
+                if (wet > 8) sea++;
                 if (hi >= 110) high++;
                 if (wet > 0) continue;
                 if (hi - lo <= 4) level4++;
@@ -117,6 +121,9 @@ public final class MapCommand {
         }
         all.sort(null);
         int k = all.size() - 1;
+        report(src, "one height takes %d us, in vanilla's large biomes world %d us".formatted(cost(level, gen, random), cost(level,
+                new NoiseBasedChunkGenerator(gen.getBiomeSource(), level.registryAccess().registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.LARGE_BIOMES)),
+                RandomState.create(level.registryAccess().asGetterLookup(), NoiseGeneratorSettings.LARGE_BIOMES, level.getSeed()))));
         report(src, "land %d x %d: mostly water %d%%, reaching 110 or more %d%%, dry within 4 blocks %d%%, within 8 blocks %d%%, that and nothing within 48 blocks %d%% (plots of 60 blocks)"
                 .formatted(2 * radius, 2 * radius, 100 * sea / plots, 100 * high / plots, 100 * level4 / plots, 100 * level8 / plots, 100 * free / plots));
         report(src, "heights 5/25/50/75/95/99%%: %d %d %d %d %d %d".formatted(all.get(k / 20), all.get(k / 4), all.get(k / 2), all.get(k * 3 / 4), all.get(k * 19 / 20), all.get(k * 99 / 100)));
@@ -127,6 +134,16 @@ public final class MapCommand {
         report(src, "places: " + count);
         report(src, "towers: " + places.stream().filter(p -> p.name.startsWith("den")).map(p -> p.box.getCenter().toShortString()).toList());
         return save(src, img, "hordemap-land.png");
+    }
+
+    /** Microseconds per height lookup, which is what structures do to find good ground. */
+    private static long cost(ServerLevel level, ChunkGenerator gen, RandomState random) {
+        long start = 0;
+        for (int i = -300; i < 600; i++) {
+            if (i == 0) start = System.nanoTime();
+            gen.getBaseHeight(i * 37, i * 53, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+        }
+        return (System.nanoTime() - start) / 600_000;
     }
 
     /** Our structures that start in the area; only their first generation step runs. */
