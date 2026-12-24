@@ -10,7 +10,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -88,9 +87,9 @@ public final class TimedMedicine {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.CONSUME);
         if (player.getCooldowns().isOnCooldown(stack.getItem()) || player.isUsingItem()) return;
-        if (player instanceof ServerPlayer sp && !TriageBridge.hasWork(sp, kind) && !curesInfection(sp, kind)) {
-            // Let Triage say why ("nothing to treat", creative, ...) and stop the client's animation.
-            TriageBridge.refuse(sp, kind, event.getHand());
+        if (player instanceof ServerPlayer sp && !TriageOff.useful(sp, kind) && !curesInfection(sp, kind)) {
+            // Say there is nothing to do and stop the client's animation.
+            sp.displayClientMessage(Component.translatable("message.alekseyshordes.med.nothing"), true);
             sp.getCooldowns().addCooldown(stack.getItem(), 20);
             PacketDistributor.sendToPlayer(sp, StopTreatmentPayload.INSTANCE);
             return;
@@ -137,10 +136,9 @@ public final class TimedMedicine {
         if (kind == null) return;
         root(player, false);
         if (player instanceof ServerPlayer sp) {
-            InteractionHand hand = sp.getUsedItemHand();
             boolean infected = curesInfection(sp, kind);
-            if (!infected || TriageBridge.hasWork(sp, kind)) TriageBridge.treat(sp, kind, hand);
-            else if (!sp.isCreative()) sp.getItemInHand(hand).shrink(1); // nothing for Triage to do or consume
+            sp.heal(TriageOff.heal(kind));
+            if (!sp.isCreative()) sp.getItemInHand(sp.getUsedItemHand()).shrink(1);
             if (infected) Infection.cure(sp);
             sp.displayClientMessage(Component.empty(), true);
         }
