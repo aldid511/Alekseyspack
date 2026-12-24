@@ -1,0 +1,40 @@
+name: Stop test
+
+# How long the whole pack takes to save and stop after making a lot of new land, and why (scripts/stoptest).
+# Compares versions of the mod: 'refs' in the matrix. Runs only by hand or when its own files change.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['scripts/stoptest/**', '.github/workflows/stop-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [b8f1d4880fe68dea2691569a0c07f9b081006d43, fb3555421c6893aa01aa526a1f55eb908b8be8fe, claude/release-0772]
+        sync: ['true']
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: repo }
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.ref }}', path: modsrc, fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-go@v5
+        with: { go-version: stable }
+      - run: |
+          go install github.com/packwiz/packwiz@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build
+        working-directory: modsrc/custom-mods/alekseyshordes
+      - run: |
+          sed 's#scripts/ci/smoke.py#scripts/stoptest/stop.py#; s#^cp -r .*showcase$#exit $status#; s#spawn-protection=0#spawn-protection=0\\nsync-chunk-writes=${{ matrix.sync }}#' repo/scripts/ci/smoke.sh > repo/scripts/ci/stop.sh
+          bash repo/scripts/ci/stop.sh "$(ls modsrc/custom-mods/alekseyshordes/build/libs/*.jar | grep -v sources | head -1)"
