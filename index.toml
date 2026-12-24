@@ -34,7 +34,7 @@ hash = "3dbdb2aa6aad80df035cd9457355fdaeaa3e8202d47822dfac30475fcf48262e"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/towers.snbt"
-hash = "187b3e3df70928641e5e76458e4869a4461d93caaebc40e6ed37bbca8fd7addb"
+hash = "e71d922f94f8dc6e07f9a564757b5da708300b2df550f5e17bd90027d2803da3"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"
@@ -42,7 +42,7 @@ hash = "34750d641cbd052e52e7c9998d709cf17a77f884f3274629b64615ec156debe4"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "b08a7cf341f3e7e8495ef64876ab75295100973e6b768f9a36716738f25221a2"
+hash = "4eb12716eed0ee17e0e0e68db7ad4cbb6768d2dbd9518c53d7210a50d2193ad9"
 
 [[files]]
 file = "config/tacz_turrets-server.toml"
