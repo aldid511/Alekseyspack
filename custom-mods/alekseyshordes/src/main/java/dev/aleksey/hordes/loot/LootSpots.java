@@ -17,6 +17,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
@@ -275,8 +277,8 @@ public final class LootSpots {
     }
 
     private static BlockPos vec(CompoundTag data, String key) {
-        int[] v = data.getIntArray(key);
-        return v.length == 3 ? new BlockPos(v[0], v[1], v[2]) : BlockPos.ZERO;
+        ListTag v = data.getList(key, Tag.TAG_INT);
+        return new BlockPos(v.getInt(0), v.getInt(1), v.getInt(2));
     }
 
     private static void scraps(ServerLevel level, BlockPos pos, String fill, char spot) {
@@ -320,7 +322,7 @@ public final class LootSpots {
         int[][] posts = isWeapon(kind) ? WEAPON_POSTS : kind.startsWith("medic") ? MEDICAL_POSTS : OTHER_POSTS;
         List<Mob> sleepers = level.getEntitiesOfClass(Mob.class, AABB.of(building), m -> m.isAlive() && m.getTags().contains(Sleepers.TAG_ASLEEP));
         if (sleepers.isEmpty()) return;
-        Map<BlockPos, Integer> room = room(level, pos);
+        Map<BlockPos, Integer> room = room(level, pos, building);
         Set<Mob> here = new HashSet<>();
         for (int[] post : posts) {
             Mob own = null;
@@ -348,8 +350,8 @@ public final class LootSpots {
 
     private static int flat(BlockPos a, BlockPos b) { return Math.abs(a.getX() - b.getX()) + Math.abs(a.getZ() - b.getZ()); }
 
-    /** The floor within six steps of a container. Walls and closed doors end it. */
-    private static Map<BlockPos, Integer> room(ServerLevel level, BlockPos pos) {
+    /** The building's floor within six steps of a container. Walls and closed doors end it. */
+    private static Map<BlockPos, Integer> room(ServerLevel level, BlockPos pos, BoundingBox building) {
         Map<BlockPos, Integer> seen = new HashMap<>();
         List<BlockPos> todo = new ArrayList<>(List.of(pos));
         for (int i = 0; i < todo.size(); i++) {
@@ -359,7 +361,7 @@ public final class LootSpots {
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 for (int dy : new int[] {0, 1, -1}) {
                     BlockPos n = p.relative(d).above(dy);
-                    if (n.equals(pos) || seen.containsKey(n) || !canStand(level, n)) continue;
+                    if (n.equals(pos) || seen.containsKey(n) || !building.isInside(n) || !canStand(level, n)) continue;
                     seen.put(n, step + 1);
                     todo.add(n);
                 }

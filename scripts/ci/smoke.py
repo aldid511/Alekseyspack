@@ -283,7 +283,8 @@ def loot_spots(rc):
         check(f'{name}: every spot is settled', 'No blocks' in out, out)
         x, z = places[0]
         before = copies[0]
-        rc(f'execute positioned {x + 13} 175 {z + 13} run horde loot newweek 40')
+        out = rc(f'execute positioned {x + 13} 175 {z + 13} run horde loot newweek 40')
+        check(f'{name}: it counts as one building', number(out) == 1, out)
         time.sleep(7)
         check(f'{name}: loot nobody touched stays', boxes(x, z) == before)
         rc(f'execute positioned {x + 13} 175 {z + 13} run horde loot open 40')
@@ -706,9 +707,9 @@ def cities(rc):
     for cx in range(x - 112, x + 112, 32):
         for cz in range(z - 112, z + 112, 32):
             for y in (56, 88, 120):
-                m = re.search(r'filled (\d+)', rc(f'fill {cx} {y} {cz} {cx + 31} {y + 31} {cz + 31} air replace alekseyshordes:supply_crate'))
+                m = re.search(r'filled (\d+)', rc(f'fill {cx} {y} {cz} {cx + 31} {y + 31} {cz + 31} air replace #alekseyshordes:loot_containers'))
                 crates += int(m[1]) if m else 0
-    check('its buildings have loot', crates >= 30, f'{crates} crates')
+    check('its buildings have loot', crates >= 300, f'{crates} crates')
     rc('kill @e[tag=ah_town]')
     rc('forceload remove all')
     m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc('locate structure alekseyshordes:city'))
