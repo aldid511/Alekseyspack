@@ -501,6 +501,16 @@ def horde(rc):
     live, queued = state()
     check('raising the cap works during a night', 230 <= live <= 250, f'{live} alive, {queued} queued')
     rc('tick query')
+    # a zombie that can't get out of where it is starts over somewhere else, so the night never waits for it
+    rc('fill 73 251 -2 77 255 2 bedrock hollow')
+    rc('tag @e[tag=horde_night,limit=1] add walled')
+    rc('tp @e[tag=walled] 75 252 0')
+    time.sleep(3)
+    inside = '@e[tag=walled,x=73,y=251,z=-2,dx=4,dy=4,dz=4]'
+    check('a zombie is walled in', count(rc, inside) == 1)
+    time.sleep(75)
+    check('a stranded zombie is moved', count(rc, inside) == 0)
+    rc('fill 73 251 -2 77 255 2 air')
     rc('horde night end')
     rc('horde clear')
     # FORTS="h2:3" (tier:week) measures how much of a night the turrets of that fort kill alone in two minutes.
@@ -580,6 +590,7 @@ def hills(rc):
             alive, far, still = count(rc, f'@e[{mob}]'), count(rc, f'@e[{mob},tag=!near]'), count(rc, '@e[tag=still]')
             print(f'MEASURED {name}, {second} s: {alive} alive, {far} more than 32 blocks out, {still} of those standing still, '
                   f'{count(rc, f"@e[{mob},{box(6)}]")} at the Home Block', flush=True)
+            rc('tick query')
             if far == 0:
                 break
         rc('execute as @e[tag=still,limit=12] run data get entity @s Pos')

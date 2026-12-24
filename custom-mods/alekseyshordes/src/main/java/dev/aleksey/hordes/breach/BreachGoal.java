@@ -449,7 +449,7 @@ public class BreachGoal extends Goal {
             for (int k = reach; k >= 1; k--) {
                 Vec3 sc = Vec3.atBottomCenterOf(all.get(index + k).feet());
                 double ddx = b0.getX() - sc.x, ddz = b0.getZ() - sc.z;
-                if (ddx * ddx + ddz * ddz < 1.0 && Math.abs(b0.getY() - sc.y) < 1.2) {
+                if (ddx * ddx + ddz * ddz < 1.0 && atHeight(b0, sc)) {
                     index += k;
                     stuckSince = -1;
                     return;
@@ -462,7 +462,7 @@ public class BreachGoal extends Goal {
         double dx = body.getX() - c.x, dz = body.getZ() - c.z;
         // Throttled mobs check less often, so they may already be a little past the step: accept a wider circle,
         // and skip ahead over steps already behind us.
-        if (dx * dx + dz * dz < 0.9 * 0.9 && Math.abs(body.getY() - c.y) < 1.2) {
+        if (dx * dx + dz * dz < 0.9 * 0.9 && atHeight(body, c)) {
             index++;
             stuckSince = -1;
             return;
@@ -770,8 +770,19 @@ public class BreachGoal extends Goal {
         if (sq != null && path != null && SquadPlans.get(level, sq) == path) SquadPlans.drop(level, sq);
     }
 
+    /**
+     * High enough to count as standing on this step. A mob still below it has not climbed it yet: taking the step as done
+     * there aimed it at the next one, too far off to jump for, and it pushed against the hillside for good.
+     */
+    private static boolean atHeight(Entity b, Vec3 step) {
+        double dy = b.getY() - step.y;
+        return dy > -0.6 && dy < 1.2;
+    }
+
     private void trackStuck() {
-        if (body().position().distanceToSqr(lastPos) > 0.25) {
+        // Hopping on the spot is not getting anywhere, so height only counts from 1.5 blocks.
+        Vec3 at = body().position();
+        if (Math.hypot(at.x - lastPos.x, at.z - lastPos.z) > 0.5 || Math.abs(at.y - lastPos.y) > 1.5) {
             lastPos = body().position();
             stuckSince = -1;
         } else if (stuckSince < 0) {
