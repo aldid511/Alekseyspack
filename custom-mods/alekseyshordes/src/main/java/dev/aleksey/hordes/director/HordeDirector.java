@@ -651,6 +651,20 @@ public final class HordeDirector {
         return spawned;
     }
 
+    /** Test: one line for each horde mob that is still far from the base it goes for. */
+    public static List<String> farMobs(ServerLevel level) {
+        List<String> out = new ArrayList<>();
+        for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde)) {
+            for (var g : z.goalSelector.getAvailableGoals()) {
+                if (!(g.getGoal() instanceof dev.aleksey.hordes.breach.BreachGoal b)) continue;
+                String line = b.describeFar();
+                if (line != null) out.add(z.kind().id + " " + line + (g.isRunning() ? "" : " (goal off)")
+                        + (z.getTarget() == null ? "" : " (hunting " + z.getTarget().getName().getString() + ")"));
+            }
+        }
+        return out;
+    }
+
     /** Test: remove every horde mob. */
     public static int clear(ServerLevel level) {
         List<? extends BlightedZombie> all = level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde);

@@ -632,6 +632,8 @@ public class BreachGoal extends Goal {
             return;
         }
         if (now - bestAt < 40 || now < chewAt) return;
+        // Far out, the way round a hill leads away from the target for a while: stay on it. trackStuck notices standing still.
+        if (horde() && far()) return;
         Vec3 dir = new Vec3(t.x - mob.getX(), 0, t.z - mob.getZ()).normalize();
         boolean alongX = Math.abs(dir.x) > Math.abs(dir.z);
         BlockPos front = mob.blockPosition().offset(alongX ? (int) Math.signum(dir.x) : 0, 0, alongX ? 0 : (int) Math.signum(dir.z));
@@ -870,4 +872,24 @@ public class BreachGoal extends Goal {
     }
 
     @Nullable public BreachPath path() { return path; }
+
+    /** What this mob is doing on its way in, in one line, for /horde far. Null when it is not far out. */
+    @Nullable
+    public String describeFar() {
+        if (!far() || !(mob.level() instanceof ServerLevel level)) return null;
+        StringBuilder s = new StringBuilder(mob.blockPosition().toShortString()).append(" -> ").append(target.toShortString());
+        s.append(": ").append(vanilla ? "walking" : path == null ? "no route" : "step " + index + "/" + path.steps().size() + (path.complete() ? "" : " partial"));
+        s.append(", stuck ").append(stuckFar).append(gap != null ? ", gap" : "");
+        if (path != null && index < path.steps().size()) {
+            BreachPath.Step step = path.steps().get(index);
+            BlockPos wall = firstStanding(level, step);
+            s.append(", next ").append(step.feet().toShortString());
+            if (wall != null) s.append(", breaking ").append(level.getBlockState(wall).getBlock().getName().getString())
+                    .append(" at ").append(wall.toShortString()).append(" damage ").append(BlockDamage.damageAt(level, wall));
+            int digs = 0;
+            for (int i = index; i < path.steps().size(); i++) digs += path.steps().get(i).breaks().size();
+            s.append(", ").append(digs).append(" blocks to dig");
+        }
+        return s.toString();
+    }
 }

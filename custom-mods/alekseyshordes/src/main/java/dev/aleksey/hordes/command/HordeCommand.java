@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * /horde status | week <n> | cap [n] | warn | night start | night end | clear | raid | squad <week> | walkers [herd <size> | noise] | loot ... (LootCommand) | hitblock | fixturret | testplayer | enable | disable. Op level 2, for tests.
+ * /horde status | week <n> | cap [n] | warn | night start | night end | clear | far | raid | squad <week> | walkers [herd <size> | noise] | loot ... (LootCommand) | hitblock | fixturret | testplayer | enable | disable. Op level 2, for tests.
  * /horde cap n sets how many horde mobs may be alive at once (per base) and saves it to the config.
  * /horde week n sets the week of the NEXT night (next evening). /horde night start begins the night right now.
  */
@@ -73,6 +73,12 @@ public final class HordeCommand {
                             HordeDirector.endNight(l, st);
                             return 1;
                         })))
+                .then(Commands.literal("far").executes(c -> {
+                    var far = HordeDirector.farMobs(c.getSource().getServer().overworld());
+                    c.getSource().sendSuccess(() -> Component.literal(far.size() + " horde mobs far from their target\n"
+                            + String.join("\n", far.subList(0, Math.min(15, far.size())))), false);
+                    return far.size();
+                }))
                 .then(Commands.literal("clear").executes(c -> {
                     int n = HordeDirector.clear(c.getSource().getServer().overworld());
                     c.getSource().sendSuccess(() -> Component.literal("Removed " + n + " horde mobs."), true);
