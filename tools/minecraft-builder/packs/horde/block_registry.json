@@ -1063,6 +1063,7 @@
     "minecraft:vault": {"facing": "north|south|west|east", "ominous": "true|false", "vault_state": "inactive|active|unlocking|ejecting"},
     "minecraft:heavy_core": {"waterlogged": "true|false"},
     "alekseyshordes:garden_crop": {},
+    "alekseyshordes:loot_spot": {"facing": "north|east|south|west"},
     "alekseyshordes:supply_crate": {"kind": "medical|weapons|food|utility"},
     "alekseyshordes:airdrop_crate": {"facing": "north|east|south|west", "looted": "false|true"},
     "alekseyshordes:ammo_box": {"facing": "north|east|south|west", "looted": "false|true"},

@@ -162,6 +162,7 @@ def army_truck(seed=1, cover=True, load=True, wreck=0.0):
     if wreck:
         for (x, y, z), b in list(g.cells.items()):
             if y > 2 and g.rng.random() < wreck * 0.2: g.set(x, y, z, AIR)
+    g.beds = {(x, 3, z) for x in (-1, 0, 1) for z in range(0, 7)}
     return shift(g, 0, 0, -6)
 
 
@@ -225,6 +226,7 @@ def semi(seed=1, cab='red', trailer='white', wreck=0.2, open_back=True, length=1
         g.set(x, 5, n, B('iron_bars')); g.set(x, 4, n, B('iron_bars')); g.set(x, 3, n, B('iron_bars')); g.set(x, 2, n, B('polished_blackstone'))
     for (x, y, z), b in list(g.cells.items()):
         if y > 2 and g.rng.random() < wreck * (0.5 if 'glass' in b[0] else 0.12): g.set(x, y, z, AIR)
+    g.beds = {(x, 3, z) for x in (-1, 0, 1) for z in range(1, n - 1)}
     return shift(g, 0, 0, -((n + 6) // 2))
 
 

@@ -297,6 +297,7 @@ def p_truck(seed=13):
                 g.set(x, 5, z, m(x, 5, z), 'car')
             elif z < 10: g.set(x, 2, z, m(x, 2, z) if x != 2 or z == 8 else B('spruce_stairs', facing='north', half='bottom', shape='straight'), 'car'); g.set(x, 3, z, B('gray_stained_glass') if g.rng.random() < .6 else AIR, 'car'); g.set(x, 4, z, B('smooth_quartz_slab', type='bottom'), 'car')
             else: g.set(x, 2, z, B('smooth_quartz_slab', type='bottom'), 'car')
+    g.beds = {(2, 2, z) for z in range(1, 6)}
     g.crate(2, 2, 5, g.pick('food', 'utility')); g.set(2, 2, 6, B('barrel', facing='north', open=True), 'car')
     g.set(4, 2, 1, B('iron_trapdoor', facing='north', half='bottom', open=True, powered=False), 'car')
     g.connect()

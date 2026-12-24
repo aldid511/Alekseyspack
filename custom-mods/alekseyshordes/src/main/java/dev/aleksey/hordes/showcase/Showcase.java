@@ -6,9 +6,6 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.director.HordeState;
-import dev.aleksey.hordes.loot.ContainerBlock;
-import dev.aleksey.hordes.loot.LongContainerBlock;
-import dev.aleksey.hordes.loot.LootBlock;
 import dev.aleksey.hordes.loot.LootDanger;
 import dev.aleksey.hordes.loot.LootSpots;
 import dev.aleksey.hordes.loot.LootVariety;
@@ -413,17 +410,8 @@ public final class Showcase {
         StructureTemplate t = level.getServer().getStructureManager().get(id).orElse(null);
         if (t == null) return;
         List<StructureTemplate.StructureBlockInfo> spots = t.filterBlocks(plot.origin(), new StructurePlaceSettings(), LootSpots.block());
-        for (StructureTemplate.StructureBlockInfo s : spots) {
-            BlockState old = level.getBlockState(s.pos());
-            if (!(old.getBlock() instanceof LootBlock)) continue;
-            Clearable.tryClear(level.getBlockEntity(s.pos())); // or it would spill its loot
-            level.setBlock(s.pos(), Blocks.AIR.defaultBlockState(), 2 | 16);
-            if (old.getBlock() instanceof LongContainerBlock) {
-                BlockPos half = s.pos().relative(LongContainerBlock.toRight(old.getValue(ContainerBlock.FACING)));
-                if (level.getBlockState(half).is(old.getBlock())) level.setBlock(half, Blocks.AIR.defaultBlockState(), 2 | 16);
-            }
-        }
-        long salt = level.getRandom().nextLong();
+        for (StructureTemplate.StructureBlockInfo s : spots) LootSpots.remove(level, s.pos());
+        long salt = level.getRandom().nextLong() | 1; // never 0
         int danger = LootDanger.of(level, id);
         for (StructureTemplate.StructureBlockInfo s : spots) {
             if (s.nbt() != null) LootSpots.resolve(level, s.pos(), s.state(), s.nbt().getCompound("Spot"), danger, salt);

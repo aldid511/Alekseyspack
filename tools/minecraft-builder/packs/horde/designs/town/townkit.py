@@ -7,7 +7,7 @@ import math, os, random, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 sys.path += [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('../..', '../../minecraft-builder/packs/horde')]
-import nbtw, guards, perches
+import nbtw, guards, perches, spots
 from nbtw import Int, IntList, DoubleList, Byte
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -76,6 +76,7 @@ class Grid:
         self.roofs = []
         self.keep = set()      # cells that decay must not touch (jigsaws, crates, signs)
         self.jig = []
+        self.beds = set()      # truck beds: loot may stand there (spots.py)
         self.ents = []
         self.loose = False     # True for props without their own ground layer
         self.rooms = []        # (x0, y, z0, x1, z1), y = first air layer
@@ -470,9 +471,10 @@ class Grid:
             elif n in ('tall_grass', 'large_fern') and dict(b[1])['half'] == 'lower' and nm(c.get((x, y + 1, z), AIR)) != n: c[(x, y, z)] = B('short_grass')
             elif n.endswith('_door') and dict(b[1])['half'] == 'lower' and not nm(c.get((x, y + 1, z), AIR)).endswith('_door'): c[(x, y, z)] = AIR
 
-    def template(self, clear=6):
-        """NBT root. Air is written over the whole lot up to `clear`, and above that under and inside the building."""
-        cells = dict(self.cells)
+    def template(self, clear=6, marked=True):
+        """NBT root. Air is written over the whole lot up to `clear`, and above that under and inside the building.
+        marked: crates become random loot spots, as the game needs them; without, they are drawn where the design has them."""
+        cells, bent = dict(self.cells), self.bent
         hi = {}
         for (x, y, z), b in cells.items():
             if nm(b) != 'air': hi[(x, z)] = max(hi.get((x, z), 0), y)
@@ -480,11 +482,14 @@ class Grid:
             for z in range(self.D):
                 for y in range(1, min(self.H, max(clear, hi.get((x, z), 0)) + 1)): cells.setdefault((x, y, z), AIR)
         top = max(y for (x, y, z) in cells) + 1
+        if marked:
+            found, bent = spots.mark(self, (0, 0, 0), [self.W, top, self.D])
+            cells.update(found)
         pal, blocks = {}, []
         for (x, y, z), b in sorted(cells.items(), key=lambda i: (i[0][1], i[0][2], i[0][0])):
             i = pal.setdefault(b, len(pal))
             e = {'pos': IntList([x, y, z]), 'state': Int(i)}
-            if (x, y, z) in self.bent: e['nbt'] = self.bent[(x, y, z)]
+            if (x, y, z) in bent: e['nbt'] = bent[(x, y, z)]
             blocks.append(e)
         palette = [{'Name': n, 'Properties': dict(p)} if p else {'Name': n} for n, p in pal]
         return {'DataVersion': Int(DATA_VERSION), 'size': IntList([self.W, top, self.D]), 'palette': palette, 'blocks': blocks,

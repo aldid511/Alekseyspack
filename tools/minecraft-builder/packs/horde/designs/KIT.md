@@ -63,3 +63,5 @@ A building that only passes the check is not good enough. Every design meets all
 9. **Outdoor places** (gardens, parks, pools) still need a main structure of at least 12 x 8 with `h=5`, and props all over the lot, not an empty lawn.
 
 `check.py` prints a WARNING for the weaknesses it can measure. Fix them.
+
+**Loot spots:** crates are the building's key boxes. When the design is saved, a script turns them and many more free places into random loot spots, by walkable floor area. Leave some free floor along the walls; do nothing else for it.

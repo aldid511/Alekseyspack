@@ -26,9 +26,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * /horde loot list &lt;container&gt; [tier 0-6] [danger] | row | open &lt;radius&gt; [danger] | refill &lt;radius&gt; | where &lt;radius&gt; | theme &lt;radius&gt; [danger] | airdrop | check.
+ * /horde loot list &lt;container&gt; [tier 0-6] [danger] | row | open &lt;radius&gt; [danger] | refill &lt;radius&gt; | where &lt;radius&gt; | newweek &lt;radius&gt; | theme &lt;radius&gt; [danger] | airdrop | check.
  * list = what a container can hold and how often, row = one of each in front of you, open = fill all containers around you
- * at once, refill = make them unsearched again, where = list them, theme = turn plain supply
+ * at once, refill = make them unsearched again, where = list them, newweek = treat
+ * the buildings here as if a horde night had passed, theme = turn plain supply
  * crates into themed containers as new land does, airdrop = land one here, check = pool entries that don't exist.
  */
 public final class LootCommand {
@@ -55,8 +56,13 @@ public final class LootCommand {
                 .then(Commands.literal("where").then(Commands.argument("radius", IntegerArgumentType.integer(1, 64))
                         .executes(c -> each(c, be -> {
                             BlockPos p = be.getBlockPos();
-                            c.getSource().sendSuccess(() -> Component.literal(be.block().table(be.getBlockState()) + " " + p.getX() + " " + p.getY() + " " + p.getZ() + "; "), false);
+                            c.getSource().sendSuccess(() -> Component.literal(be.table() + " " + p.getX() + " " + p.getY() + " " + p.getZ() + "; "), false);
                         }))))
+                .then(Commands.literal("newweek").then(Commands.argument("radius", IntegerArgumentType.integer(1, 64)).executes(c -> {
+                    int n = LootBuildings.get(c.getSource().getLevel()).nextWeek(BlockPos.containing(c.getSource().getPosition()), IntegerArgumentType.getInteger(c, "radius"));
+                    c.getSource().sendSuccess(() -> Component.literal(n + " buildings get new loot spots once you are 40 blocks away, if somebody searched them."), true);
+                    return n;
+                })))
                 .then(Commands.literal("theme").then(Commands.argument("radius", IntegerArgumentType.integer(1, 64))
                         .executes(c -> each(c, be -> LootVariety.settle(c.getSource().getLevel(), be.getBlockPos(), LootDanger.at(c.getSource().getLevel(), be.getBlockPos()))))
                         .then(Commands.argument("danger", IntegerArgumentType.integer(0, LootDanger.MAX))

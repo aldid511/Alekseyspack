@@ -130,7 +130,7 @@ def bad_blocks(all_):
         for b in set(g.cells.values()):
             ns, i = b[0].split(':')
             if ns != 'minecraft':
-                if i not in guards.CONTAINERS: bad.add(b)
+                if i not in guards.CONTAINERS and i != 'garden_crop': bad.add(b)
             elif i not in known or any(k not in known[i] or v not in known[i][k] for k, v in b[1]): bad.add(b)
     return sorted(map(str, bad))
 

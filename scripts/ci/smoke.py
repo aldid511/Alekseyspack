@@ -197,7 +197,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, loot, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, garden, landmarks, towns, cities, den):
+    for part in (quests, loot, loot_spots, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, garden, landmarks, towns, cities, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -254,6 +254,53 @@ def loot(rc):
     out = rc('execute positioned 20 251 4 run horde loot airdrop')
     check('an airdrop lands', 'passed' in rc('execute positioned 20 251 4 if block ~ ~ ~6 alekseyshordes:airdrop_crate') or number(rc('execute positioned 20 251 4 run horde loot refill 10')) == 1, out)
     rc('fill -8 250 -8 47 252 15 air')
+    rc('forceload remove all')
+
+
+def loot_spots(rc):
+    # random loot spots: copies of one building differ in where the loot is, not in how much, and a new week deals it again
+    def boxes(x, z):
+        out = rc(f'execute positioned {x + 13} 175 {z + 13} run horde loot where 40')
+        return {(int(a) - x, int(b), int(c) - z): k for k, a, b, c in re.findall(r'(\w+) (-?\d+) (-?\d+) (-?\d+);', out)}
+
+    is_key = lambda k: not k.startswith('scraps')
+    for name, keys, least in (('city/glass_mid_1_looted', 2, 35), ('town/apartments_looted', 3, 8)):
+        rc('forceload add 11984 -16 12271 63')
+        time.sleep(6)
+        copies, places = [], [(12000 + 96 * i, 0) for i in range(3)]
+        for x, z in places:
+            out = rc(f'place template alekseyshordes:{name} {x} 150 {z}')
+            check(f'{name} can be placed', 'oaded' in out or 'enerated' in out, out)
+        time.sleep(4)
+        copies = [boxes(x, z) for x, z in places]
+        sizes = [len(c) for c in copies]
+        check(f'{name}: every copy keeps its number of containers', min(sizes) >= least and max(sizes) - min(sizes) <= max(1, max(sizes) // 10), str(sizes))
+        n = [sum(map(is_key, c.values())) for c in copies]
+        check(f'{name}: every copy has its key boxes', min(n) == max(n) >= keys, str(n))
+        same = [len(set(a) & set(b)) for a, b in ((copies[0], copies[1]), (copies[0], copies[2]), (copies[1], copies[2]))]
+        check(f'{name}: the copies differ in where the loot is', max(same) < .85 * min(sizes), f'{same} shared of {sizes}')
+        out = rc('fill 12000 150 0 12027 190 27 gold_block replace alekseyshordes:loot_spot')
+        check(f'{name}: every spot is settled', 'No blocks' in out, out)
+        x, z = places[0]
+        before = copies[0]
+        rc(f'execute positioned {x + 13} 175 {z + 13} run horde loot newweek 40')
+        time.sleep(7)
+        check(f'{name}: loot nobody touched stays', boxes(x, z) == before)
+        rc(f'execute positioned {x + 13} 175 {z + 13} run horde loot open 40')
+        (a, b, c), _ = sorted(before.items())[0]
+        rc(f'setblock {x + a} {b} {z + c} gold_block')      # a player's own block on a spot
+        rc(f'execute positioned {x + 13} 175 {z + 13} run horde loot newweek 40')
+        time.sleep(7)
+        after = boxes(x, z)
+        check(f'{name}: a new week brings fewer containers', .25 * len(before) <= len(after) <= .85 * len(before), f'{len(before)} -> {len(after)}')
+        check(f'{name}: and on new spots', len(set(after) - set(before)) >= len(after) // 5, f'{len(set(after) - set(before))} new of {len(after)}')
+        check(f'{name}: what a player built stays', 'passed' in rc(f'execute if block {x + a} {b} {z + c} gold_block'))
+        check(f'{name}: the other copies are left alone', boxes(*places[1]) == copies[1])
+        for x, z in places:
+            for y in range(150, 214, 32):
+                rc(f'fill {x} {y} {z} {x + 27} {y + 31} {z + 27} air')
+        rc('kill @e[tag=den_sleeper]')
+        rc('kill @e[type=item]')
     rc('forceload remove all')
 
 

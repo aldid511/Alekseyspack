@@ -3,10 +3,11 @@ package dev.aleksey.hordes.loot;
 import dev.aleksey.hordes.ModRegistry;
 import dev.aleksey.hordes.sleep.Sleepers;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -145,8 +146,20 @@ public final class LootSpots {
         };
     }
 
+    /** An ordinary container with little in it: "-dresser". */
+    private static boolean isScraps(String fill) { return fill.startsWith("-"); }
+
+    /** What a building deals out, remembered while its markers ask one after another. */
+    private record Deal(String kinds, String fills, long seed) {}
+
+    private static final Map<Deal, String[]> DEALS = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Deal, String[]> eldest) { return size() > 32; }
+    };
+
     private static double weight(char spot, String fill) {
         boolean weapon = isWeapon(fill);
+        if (isScraps(fill)) return 1;
         if (Character.isUpperCase(spot) && weapon) return 0;
         return switch (Character.toLowerCase(spot)) {
             case 't' -> weapon || fill.equals("medical") ? 1 : 3;
@@ -155,15 +168,19 @@ public final class LootSpots {
         };
     }
 
-    /** What stands on each spot, null for nothing. {@code kinds} has one letter per spot, {@code fills} is the budget. */
-    static String[] deal(String kinds, String[] fills, RandomSource rnd) {
+    /** What stands on each spot, null for nothing. {@code kinds} has one letter per spot, {@code fills} is the budget: "food*2,-dresser*9". */
+    private static String[] deal(String kinds, String fills, RandomSource rnd) {
         String[] out = new String[kinds.length()];
         for (int i = 0; i < out.length; i++) {
             if (kinds.charAt(i) == 'h') out[i] = rnd.nextFloat() >= HIGH_ARMED ? "duffel_bag" : rnd.nextInt(3) == 0 ? "rifle_case" : "ammo_box";
         }
-        // weapons first, while the spots that suit them are free
-        List<String> order = new ArrayList<>(Arrays.asList(fills));
-        order.sort(Comparator.comparing((String f) -> !isWeapon(f)).thenComparing(Comparator.naturalOrder()));
+        // weapons first, then the other key boxes, while the spots that suit them are free
+        List<String> order = new ArrayList<>();
+        for (String part : fills.isEmpty() ? new String[0] : fills.split(",")) {
+            int star = part.indexOf('*');
+            order.addAll(Collections.nCopies(Integer.parseInt(part.substring(star + 1)), part.substring(0, star)));
+        }
+        order.sort(Comparator.comparingInt((String f) -> isWeapon(f) ? 0 : isScraps(f) ? 2 : 1));
         for (String want : order) {
             String fill = want;
             int at = draw(kinds, out, fill, rnd);
@@ -191,30 +208,85 @@ public final class LootSpots {
     }
 
     /**
-     * Puts a container or air on a marked spot. {@code data} is the marker's own data; another {@code salt} deals the
-     * same building's loot out differently.
+     * Puts a container or air on a marked spot. {@code data} is the marker's own data. A {@code salt} other than 0 deals
+     * the same building's loot out differently and is for showcases: the building is not remembered for the weekly loot.
      */
     public static void resolve(ServerLevel level, BlockPos pos, BlockState state, CompoundTag data, int danger, long salt) {
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
-        String kinds = data.getString("kinds");
+        String kinds = data.getString("kinds"), fills = data.getString("fills");
         int index = data.getInt("i");
         if (index >= kinds.length()) return;
         Rotation turned = Rotation.NONE;
         for (Rotation r : Rotation.values()) if (r.rotate(Direction.NORTH) == state.getValue(Marker.FACING)) turned = r;
         BlockPos origin = pos.subtract(vec(data, "at").rotate(turned));
+        BoundingBox box = BoundingBox.fromCorners(origin, origin.offset(vec(data, "size").offset(-1, -1, -1).rotate(turned)));
+        if (salt == 0) LootBuildings.get(level).note(level, origin, kinds, fills, box, index, pos);
         // no height: on sloping ground two parts of a piece can differ in it
-        RandomSource rnd = RandomSource.create(level.getSeed() ^ BlockPos.asLong(origin.getX(), 0, origin.getZ()) * 0x9E3779B97F4A7C15L ^ salt);
-        String budget = data.getString("fills");
-        String fill = deal(kinds, budget.isEmpty() ? new String[0] : budget.split(","), rnd)[index];
-        if (fill == null) return;
-        put(level, pos, fill, kinds.charAt(index), danger);
-        BlockPos far = origin.offset(vec(data, "size").offset(-1, -1, -1).rotate(turned));
-        guard(level, pos, BoundingBox.fromCorners(origin, far));
+        long seed = level.getSeed() ^ BlockPos.asLong(origin.getX(), 0, origin.getZ()) * 0x9E3779B97F4A7C15L ^ salt;
+        String fill = DEALS.computeIfAbsent(new Deal(kinds, fills, seed), d -> deal(d.kinds(), d.fills(), RandomSource.create(d.seed())))[index];
+        if (fill != null) fill(level, pos, fill, kinds.charAt(index), danger, box);
+    }
+
+    private static void fill(ServerLevel level, BlockPos pos, String fill, char spot, int danger, BoundingBox building) {
+        if (isScraps(fill)) scraps(level, pos, fill.substring(1), spot);
+        else {
+            put(level, pos, fill, spot, danger);
+            guard(level, pos, building);
+        }
+        if (level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity be) be.setSpot();
+    }
+
+    /**
+     * A new week: takes last week's containers away and puts fewer of them on newly drawn spots. False, and nothing
+     * changes, when nobody has touched the building's loot. A container that players placed or stored something in stays,
+     * and so does everything they built: a spot counts only while it is empty and has its floor.
+     */
+    static boolean dealAgain(ServerLevel level, LootBuildings.Building b, int week) {
+        RandomSource rnd = level.getRandom();
+        List<BlockPos> old = new ArrayList<>();
+        boolean searched = false;
+        for (BlockPos p : b.spots) {
+            if (p == null || !(level.getBlockEntity(p) instanceof SupplyCrateBlockEntity be) || !be.isSpot()) continue;
+            searched |= be.wasSearched();
+            if (!be.isKept()) old.add(p);
+        }
+        if (!searched) return false;
+        old.forEach(p -> remove(level, p));
+        String[] fills = deal(b.kinds, b.fills, rnd);
+        for (int i = 0; i < fills.length; i++) {
+            BlockPos p = b.spots[i];
+            if (p == null || fills[i] == null || rnd.nextDouble() >= LootConfig.RESTOCK.get()) continue;
+            if (!level.getBlockState(p).isAir() || !level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) continue;
+            fill(level, p, fills[i], b.kinds.charAt(i), LootDanger.at(level, p), b.box);
+        }
+        return true;
+    }
+
+    /** Takes a container away, both halves, without dropping what is in it. */
+    public static void remove(ServerLevel level, BlockPos pos) {
+        BlockState old = level.getBlockState(pos);
+        if (!(old.getBlock() instanceof LootBlock)) return;
+        if (level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity be) be.empty();
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+        if (old.getBlock() instanceof LongContainerBlock) {
+            BlockPos half = pos.relative(LongContainerBlock.toRight(old.getValue(ContainerBlock.FACING)));
+            if (level.getBlockState(half).is(old.getBlock())) level.setBlock(half, Blocks.AIR.defaultBlockState(), FLAGS);
+        }
     }
 
     private static BlockPos vec(CompoundTag data, String key) {
         int[] v = data.getIntArray(key);
         return v.length == 3 ? new BlockPos(v[0], v[1], v[2]) : BlockPos.ZERO;
+    }
+
+    private static void scraps(ServerLevel level, BlockPos pos, String fill, char spot) {
+        ContainerType type = ContainerType.valueOf(fill.toUpperCase(java.util.Locale.ROOT));
+        char kind = Character.toLowerCase(spot);
+        if (kind == 'o' && !OUTDOORS.contains(type)) type = ContainerType.TRASH_PILE;
+        if (kind == 's' && !SMALL.contains(type)) type = ContainerType.COOLER;
+        if (kind == 't' && !TRUCK.contains(type)) type = ContainerType.TOOL_CHEST;
+        if (!LootVariety.place(level, pos, type) && !LootVariety.place(level, pos, ContainerType.TRASH_PILE)) return;
+        if (level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity be) be.setScraps();
     }
 
     private static void put(ServerLevel level, BlockPos pos, String fill, char spot, int danger) {
@@ -239,10 +311,11 @@ public final class LootSpots {
 
     /**
      * The building's sleeping zombies move to the filled spots, so they neither leave loot free to take nor give an
-     * empty spot away. Nobody is added: a building keeps the number its design has.
+     * empty spot away. Scraps are not worth a guard. Nobody is added: a building keeps the number its design has.
      */
     private static void guard(ServerLevel level, BlockPos pos, BoundingBox building) {
-        String table = level.getBlockState(pos).getBlock() instanceof LootBlock b ? b.table(level.getBlockState(pos)) : "";
+        if (!(level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity be) || be.isScraps()) return;
+        String table = be.table();
         String kind = table.replace("supply_crate_", "");
         int[][] posts = isWeapon(kind) ? WEAPON_POSTS : kind.startsWith("medic") ? MEDICAL_POSTS : OTHER_POSTS;
         List<Mob> sleepers = level.getEntitiesOfClass(Mob.class, AABB.of(building), m -> m.isAlive() && m.getTags().contains(Sleepers.TAG_ASLEEP));

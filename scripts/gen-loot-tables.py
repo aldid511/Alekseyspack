@@ -98,6 +98,15 @@ table("duffel_bag", "3-4", [item("#food", 24), item("@ammo", 22), item("#meds_ba
 table("trash_pile", "1-2", [item("rotten_flesh", 14, "1-2"), item("bone", 8, "1-2"), item("string", 9, "1-2"), item("paper", 8, "1-3"), item("glass_bottle", 9), item("iron_nugget", 12, "2-6"), item("copper_ingot", 5, "1-2"),
                             item("leather", 5)], [find("@ammo", .05), find("#meds_basic", .04)])
 
+# the many ordinary boxes of a building (LootSpots.java): a little of what stacks, never gear
+table("scraps", "1-2", [item("paper", 14, "1-3"), item("string", 12, "1-2"), item("iron_nugget", 12, "1-4"), item("glass_bottle", 9), item("bone", 6, "1-2"), item("leather", 6), item("coal", 7, "1-2"),
+                        item("torch", 7, "1-3"), item("copper_ingot", 4), item("gunpowder", 5, "1-2"), item(AH + "cigarette", 4)], [find("@ammo", .04), find("#food", .06)])
+table("scraps_food", "1-2", [item("bread", 9), item("baked_potato", 9, "1-2"), item("carrot", 8, "1-2"), item("apple", 8), item("sugar", 8, "1-2"), item("glass_bottle", 10), item("bowl", 6), item("rotten_flesh", 10, "1-2"),
+                             item("sweet_berries", 7, "1-3"), item("melon_slice", 6, "1-2")])
+table("scraps_meds", "1", [item("paper", 16, "1-2"), item("glass_bottle", 18), item("triage:bandage", 14), item("triage:painkillers", 5), item(AH + "cigarette", 6)])
+table("scraps_tools", "1-2", [item("iron_nugget", 18, "2-5"), item("torch", 10, "1-3"), item("string", 9, "1-2"), item("coal", 10, "1-3"), item("copper_ingot", 7, "1-2"), item("gunpowder", 6, "1-2"), item("redstone", 6, "1-3", "1"),
+                              item("iron_ingot", 3)], [find("@ammo", .04)])
+
 # the four old crates
 table("supply_crate_medical", "3-4", [item("#meds", 10)])
 table("supply_crate_food", "3-5", [item("#food", 20), item("golden_carrot", 3, "1-3", "2", 1)])

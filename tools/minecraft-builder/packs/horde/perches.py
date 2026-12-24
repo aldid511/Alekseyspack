@@ -120,7 +120,7 @@ def _free(cells, group, rng, avoid=()):
 
 def stock(cells, place, drop, seed, lost=(), avoid=()):
     """cells: the design's blocks {position: (id, properties)}. place(position, container name, facing) writes one.
-    Returns [(position, name)] of what it placed."""
+    Returns [(position, name)] of what it placed; name None for a perch that kept its own ordinary loot."""
     done = []
     for group in platforms(cells)[:MOST]:
         top = group[0]
@@ -130,7 +130,10 @@ def stock(cells, place, drop, seed, lost=(), avoid=()):
         armed = rng.random() < CHANCE and not wrecked(cells, lost, top)
         name = rng.choice(['ammo_box', 'ammo_box', 'rifle_case']) if armed else ORDINARY
         if here:
-            if not armed or any(loot(cells)[p] == 2 for p in here): continue
+            if any(loot(cells)[p] == 2 for p in here): continue
+            if not armed:
+                if not wrecked(cells, lost, top): done.append((here[0], None))      # spots.py rolls it anew in the game
+                continue
             p, f, name = here[0], 'south', 'ammo_box'
             f = next((s for s, (dx, dz) in SIDES.items() if (p[0] + dx, p[1], p[2] + dz) in group), f)
             props = dict(cells[p][1])
