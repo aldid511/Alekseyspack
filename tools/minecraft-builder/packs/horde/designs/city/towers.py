@@ -253,6 +253,8 @@ def tower(style='glass', tiers=((0, 12),), plot=(26, 26), cond='looted', look=0,
     W, D = plot
     floors = sum(t[1] for t in tiers)
     g = Grid(W, 1 + floors * F + 22, D, seed)
+    g.tower = floors >= 5       # a high-rise: few boxes with much in them (spots.py)
+    if W > 40: g.loot_share = .6    # the headquarters has floor enough for far too many
     g.place_kind = 'home' if style in ('flats', 'hotel') else 'office'      # what the ordinary loot boxes are (spots.py)
     L = dict(LOOKS[style][look % len(LOOKS[style])])
     L['mix'] = mix(seed, L['wall'], (L['worn'], .14 if style in ('flats', 'hotel') else .3), size=5)

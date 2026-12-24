@@ -58,6 +58,7 @@ public final class ShowcaseCommand {
                                 ShowcaseState.get(c.getSource().getServer()).plots)))
                         .then(name((c, p) -> refill(c.getSource(), java.util.List.of(p)))))
                 .then(Commands.literal("tier").then(Commands.argument("h", IntegerArgumentType.integer(1, 5)).executes(c -> {
+                    if (busy(c.getSource())) return 0; // before the week changes, or the boxes would not follow it
                     HordeState horde = HordeState.get(c.getSource().getServer());
                     int h = IntegerArgumentType.getInteger(c, "h");
                     horde.week = 1;
@@ -77,8 +78,8 @@ public final class ShowcaseCommand {
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"on", "off"}, b))
                         .executes(c -> {
                             int n = Showcase.highlight(c.getSource().getServer().overworld(),
-                                    StringArgumentType.getString(c, "on").equals("on"));
-                            c.getSource().sendSuccess(() -> Component.literal(n + " loot boxes outlined."), false);
+                                    StringArgumentType.getString(c, "on").equals("on"), c.getSource().getPosition());
+                            c.getSource().sendSuccess(() -> Component.literal(n + " loot boxes outlined near you. Run it again after moving."), false);
                             return 1;
                         }))));
     }

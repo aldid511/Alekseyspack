@@ -63,13 +63,13 @@ public final class Scavenge {
         return NightPlan.isEndless(week) ? LootRoller.ENDLESS : NightPlan.tier(week);
     }
 
-    static List<Found> roll(ServerLevel level, BlockPos pos, String table, int danger, @Nullable Player who, boolean restocked) {
+    static List<Found> roll(ServerLevel level, BlockPos pos, String table, int danger, @Nullable Player who, boolean restocked, double bonus) {
         double group = 1;
         if (who != null) {
             long near = level.players().stream().filter(p -> !p.isSpectator() && p.blockPosition().closerThan(pos, GROUP_RANGE)).count();
             group = Math.min(GROUP_MAX, 1 + LootConfig.GROUP_BONUS.get() * Math.max(0, near - 1));
         }
-        double amount = LootConfig.AMOUNT.get() * group * (restocked ? LootConfig.RESTOCK.get() : 1);
+        double amount = LootConfig.AMOUNT.get() * group * (restocked ? LootConfig.RESTOCK.get() : 1) * bonus;
         int dry = who == null ? 0 : saved(who).getInt(DRY);
         List<LootRoller.Drop> drops = roller.roll(table, new LootRoller.Context(tier(level), danger, amount, ammoOf(who), dry), new SplittableRandom(level.getRandom().nextLong()));
         // scraps never hold a gun, so they are no bad luck either

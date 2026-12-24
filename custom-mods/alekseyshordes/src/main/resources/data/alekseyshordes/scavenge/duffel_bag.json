@@ -5,7 +5,7 @@
   {"id": "@ammo", "w": 22},
   {"id": "#meds_basic", "w": 22},
   {"id": "#tools", "w": 14},
-  {"id": "#materials", "w": 8}
+  {"id": "#parts", "w": 8}
  ],
  "chances": [
   {"id": "@pistol", "p": 0.1},

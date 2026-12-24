@@ -1,10 +1,10 @@
 {
  "rolls": "1",
  "entries": [
-  {"id": "minecraft:paper", "w": 16, "n": "1-2"},
-  {"id": "minecraft:glass_bottle", "w": 18},
-  {"id": "triage:bandage", "w": 14},
-  {"id": "triage:painkillers", "w": 5},
+  {"id": "minecraft:glass_bottle", "w": 12},
+  {"id": "triage:bandage", "w": 18, "n": "1-2"},
+  {"id": "triage:painkillers", "w": 7},
+  {"id": "triage:antiseptic", "w": 5},
   {"id": "alekseyshordes:cigarette", "w": 6}
  ]
 }

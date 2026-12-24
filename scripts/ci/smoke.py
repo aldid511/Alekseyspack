@@ -264,7 +264,7 @@ def loot_spots(rc):
         return {(int(a) - x, int(b), int(c) - z): k for k, a, b, c in re.findall(r'(\w+) (-?\d+) (-?\d+) (-?\d+);', out)}
 
     is_key = lambda k: not k.startswith('scraps')
-    for name, keys, least, x0 in (('city/glass_mid_1_looted', 2, 35, 12000), ('town/apartments_looted', 3, 8, 12400)):
+    for name, keys, least, x0 in (('city/glass_mid_1_looted', 2, 12, 12000), ('town/apartments_looted', 3, 8, 12400)):
         rc(f'forceload add {x0 - 16} -16 {x0 + 271} 63')
         time.sleep(6)
         copies, places = [], [(x0 + 96 * i, 0) for i in range(3)]
@@ -709,7 +709,7 @@ def cities(rc):
             for y in (56, 88, 120):
                 m = re.search(r'filled (\d+)', rc(f'fill {cx} {y} {cz} {cx + 31} {y + 31} {cz + 31} air replace #alekseyshordes:loot_containers'))
                 crates += int(m[1]) if m else 0
-    check('its buildings have loot', crates >= 300, f'{crates} crates')
+    check('its buildings have loot', crates >= 200, f'{crates} crates')
     rc('kill @e[tag=ah_town]')
     rc('forceload remove all')
     # only some cities have a den tower: take the one around the nearest
