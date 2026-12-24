@@ -8,7 +8,8 @@
     "ChunkMapMixin",
     "MobMixin",
     "RandomStateMixin",
-    "TaczHitboxMixin"
+    "TaczHitboxMixin",
+    "TriageBodyMixin"
   ],
   "injectors": {
     "defaultRequire": 1
