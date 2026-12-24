@@ -143,6 +143,7 @@ def highway():
     lamp_post(g, 38, -15, 'south', 9); lamp_post(g, -4, 15, 'north', 9); lamp_post(g, 9, -15, 'south', 9, broken=True)
     g.vines(.3, 5, .66, skip=('green_concrete', 'white_concrete')); g.grow(.3)
     g.sleepers((-43, 1, -13, 43, 1, 13), 26, (('walker', 10), ('runner', 2), ('bloater', 1)))
+    g.set(31, 3, 6, AIR)                                                      # the army truck's crate cannot be got at here
     return g.finish()
 
 

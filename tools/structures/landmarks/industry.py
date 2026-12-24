@@ -180,6 +180,7 @@ def warehouse():
         for s in (x - 1, x + 4): g.fill(s, 1, z1, s, 6, z1, B('yellow_concrete')); g.set(s, 1, z1 + 1, B('yellow_concrete'))
         g.fill(x - 1, 6, z1, x + 4, 6, z1, B('yellow_concrete')); g.set(x + 1, 7, z1, B('black_concrete')); 
     g.paste(semi(2, 'orange', 'white', .12), -14, 0, 20, 0); g.paste(semi(3, 'green', 'light_gray', .35), -2, 0, 20, 0)
+    g.crate(-13, 3, 32, 'food')
     # sign and customer door
     g.fill(4, 8, z1 + 1, 24, 14, z1 + 1, BL); g.text(5, 9, z1 + 1, 'CARGO', WH)
     for x in (13, 14): g.fill(x, 1, z1, x, 3, z1, AIR); g.set(x, 0, z1, B('smooth_stone')); g.stair(x, 1, z1 - 1, 'polished_andesite', 'north') 
