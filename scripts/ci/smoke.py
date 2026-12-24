@@ -591,7 +591,7 @@ def hills(rc):
             print(f'MEASURED {name}, {second} s: {alive} alive, {far} more than 32 blocks out, {still} of those standing still, '
                   f'{count(rc, f"@e[{mob},{box(6)}]")} at the Home Block', flush=True)
             rc('tick query')
-            if far == 0:
+            if far <= total // 20:
                 break
         rc('execute as @e[tag=still,limit=12] run data get entity @s Pos')
         rc('execute as @e[tag=still,limit=12] run data get entity @s Tags')

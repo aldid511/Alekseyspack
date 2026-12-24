@@ -218,11 +218,16 @@ public class BreachGoal extends Goal {
             int index0 = path == null ? -1 : index; // where this mob was on its old route
             if (shared == null && shareable) shared = RouteCache.find(level, body().blockPosition(), nearest);
             if (shared == null) {
-                if (!BreachBudget.tryTake()) return; // too many searches this tick; try next tick
+                if (!BreachBudget.trySearch()) { // too many searches just now; try next tick
+                    if (horde() && far()) moveTo(nearest.getX() + 0.5, nearest.getY(), nearest.getZ() + 0.5); // and start walking
+                    return;
+                }
+                long began = System.nanoTime();
                 shared = horde()
                         ? stuckFar >= 3 ? BreachPathfinder.tunnel(level, body().blockPosition(), nearest)
                         : BreachPathfinder.findSiegeSpread(level, body().blockPosition(), nearest, climbs, tall, wide, (mob.getId() + stuckFar) % 6)
                         : BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs, tall, wide);
+                BreachBudget.searched(System.nanoTime() - began);
                 if (shareable) RouteCache.put(level, shared);
                 if (squad != null && tall <= 2 && !wide) SquadPlans.put(level, squad, shared);
                 index = 0;

@@ -195,6 +195,8 @@ public final class BreachPathfinder {
     public static BreachPath findSiege(ServerLevel level, BlockPos lead, BlockPos target) {
         BreachPath forward = find(level, lead, target);
         if (forward.complete()) return forward;
+        // Horde night, still a long way out: walk the part that leads closer and plan on from there.
+        if (SEED.get() >= 0 && worthWalking(lead, target, forward) && lastDistance(forward) > GREEDY_BEYOND) return forward;
         BreachPath back = find(level, target, lead);
         if (back.steps().isEmpty() && SEED.get() < 0) return forward;
         List<BreachPath.Step> steps = new ArrayList<>(back.steps());
@@ -344,16 +346,21 @@ public final class BreachPathfinder {
     /** A partial route that was searched from the target is only usable by a mob this close to where it starts. */
     private static final int JOIN = 6;
 
+    private static double lastDistance(BreachPath path) {
+        return Math.sqrt(path.steps().get(path.steps().size() - 1).feet().distSqr(path.target()));
+    }
+
+    private static boolean worthWalking(BlockPos lead, BlockPos target, BreachPath path) {
+        return !path.steps().isEmpty() && Math.sqrt(lead.distSqr(target)) - lastDistance(path) >= WORTH_WALKING;
+    }
+
     /**
      * Neither search found the whole way. Walk the part that does lead closer from here; if there is none, take the end
      * found from the target when it starts beside the mob; else dig straight there. Never a route that starts somewhere
      * the mob is not: it would wait for a wall it can't reach.
      */
     private static BreachPath partial(ServerLevel level, BlockPos lead, BlockPos target, BreachPath forward, BreachPath back) {
-        if (!forward.steps().isEmpty()) {
-            BlockPos end = forward.steps().get(forward.steps().size() - 1).feet();
-            if (Math.sqrt(lead.distSqr(target)) - Math.sqrt(end.distSqr(target)) >= WORTH_WALKING) return forward;
-        }
+        if (worthWalking(lead, target, forward)) return forward;
         if (!back.steps().isEmpty() && back.steps().get(0).feet().distSqr(lead) <= JOIN * JOIN) return back;
         return tunnel(level, lead, target);
     }

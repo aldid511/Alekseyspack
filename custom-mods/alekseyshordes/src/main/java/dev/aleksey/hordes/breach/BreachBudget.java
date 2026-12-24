@@ -13,5 +13,17 @@ public final class BreachBudget {
         return true;
     }
 
-    static void reset() { used = 0; }
+    /** Longest average time per tick that long route searches (whole ways to a base) may take. */
+    private static final long SEARCH_NANOS_PER_TICK = 10_000_000L;
+    private static int pause;
+
+    /** Like {@link #tryTake} for a long search. A slow one is paid back by ticks without any: report it to {@link #searched}. */
+    static boolean trySearch() { return pause <= 0 && tryTake(); }
+
+    static void searched(long nanos) { pause += (int) (nanos / SEARCH_NANOS_PER_TICK); }
+
+    static void reset() {
+        used = 0;
+        if (pause > 0) pause--;
+    }
 }
