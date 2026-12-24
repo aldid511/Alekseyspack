@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Starts the server in the current folder, checks our content over RCON, prints the results, exits 1 on a failure."""
-import glob, gzip, math, os, re, socket, struct, subprocess, sys, time, zipfile
+import signal, glob, gzip, math, os, re, socket, struct, subprocess, sys, time, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -80,7 +80,7 @@ def main():
                 print(jar, sorted({m[1] for n in z.namelist() if (m := re.fullmatch(r'assets/[^/]+/models/item/(.*)\.json', n))})[:250])
     prepare_horde()
     log = open('console.log', 'w')
-    srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
+    srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE, start_new_session=True)
     start = time.time()
     while 'RCON running' not in open('console.log', errors='replace').read():
         if srv.poll() is not None or time.time() - start > 600:
@@ -96,10 +96,14 @@ def main():
             rc('stop')
         except Exception:
             pass
+        stopping = time.time()
         try:
-            srv.wait(90)
+            # saving the generated land can take minutes; the second boot needs this one's ports
+            srv.wait(600)
+            print(f'server stopped after {time.time() - stopping:.0f} s')
         except subprocess.TimeoutExpired:
-            srv.kill()
+            check('the server stops within 10 minutes', False)
+            os.killpg(srv.pid, signal.SIGKILL)   # run.sh and its java child
     text = open('console.log', errors='replace').read()
     bad = [l for l in text.splitlines() if 'alekseyshordes' in l.lower() and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
     print('\n'.join(bad[:40]))
