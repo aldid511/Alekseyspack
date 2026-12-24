@@ -18,8 +18,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parts: ['village garden landmarks towns cities den', 'quests loot loot_spots mobs walkers turrets compat lag mining horde hills testlab village garden landmarks towns cities den']
-        n: [1, 2, 3, 4, 5, 6]
+        # fixed: 0.7.72 with this branch merged in; old: the same test with the mod of 0.7.70
+        mod: [fixed, old]
+        n: [1, 2, 3, 4, 5, 6, 7, 8]
+        exclude: [{mod: old, n: 5}, {mod: old, n: 6}, {mod: old, n: 7}, {mod: old, n: 8}]
     steps:
       - uses: actions/checkout@v4
         with: { path: tools }
@@ -33,10 +35,20 @@ jobs:
           go install github.com/packwiz/packwiz@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - uses: gradle/actions/setup-gradle@v4
+      - if: matrix.mod == 'fixed'
+        working-directory: repo
+        run: |
+          git -c user.name=ci -c user.email=ci@localhost merge --no-edit ${{ github.sha }}
+          ls custom-mods/alekseyshordes/src/main/java/dev/aleksey/hordes/mixin
+      - if: matrix.mod == 'old'
+        working-directory: repo
+        run: |
+          rm -rf custom-mods/alekseyshordes
+          git checkout b8f1d4880fe68dea2691569a0c07f9b081006d43 -- custom-mods/alekseyshordes
       - run: ./gradlew build
         working-directory: repo/custom-mods/alekseyshordes
       - env:
-          ONLY: ${{ matrix.parts }}
+          ONLY: village garden landmarks towns cities den
         run: |
           python3 tools/scripts/stoptest/hunt.py repo/scripts/ci/smoke.py
           bash repo/scripts/ci/smoke.sh "$(ls repo/custom-mods/alekseyshordes/build/libs/*.jar | grep -v sources | head -1)"
