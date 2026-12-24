@@ -264,10 +264,10 @@ def loot_spots(rc):
         return {(int(a) - x, int(b), int(c) - z): k for k, a, b, c in re.findall(r'(\w+) (-?\d+) (-?\d+) (-?\d+);', out)}
 
     is_key = lambda k: not k.startswith('scraps')
-    for name, keys, least in (('city/glass_mid_1_looted', 2, 35), ('town/apartments_looted', 3, 8)):
-        rc('forceload add 11984 -16 12271 63')
+    for name, keys, least, x0 in (('city/glass_mid_1_looted', 2, 35, 12000), ('town/apartments_looted', 3, 8, 12400)):
+        rc(f'forceload add {x0 - 16} -16 {x0 + 271} 63')
         time.sleep(6)
-        copies, places = [], [(12000 + 96 * i, 0) for i in range(3)]
+        copies, places = [], [(x0 + 96 * i, 0) for i in range(3)]
         for x, z in places:
             out = rc(f'place template alekseyshordes:{name} {x} 150 {z}')
             check(f'{name} can be placed', 'oaded' in out or 'enerated' in out, out)
@@ -279,7 +279,7 @@ def loot_spots(rc):
         check(f'{name}: every copy has its key boxes', min(n) == max(n) >= keys, str(n))
         same = [len(set(a) & set(b)) for a, b in ((copies[0], copies[1]), (copies[0], copies[2]), (copies[1], copies[2]))]
         check(f'{name}: the copies differ in where the loot is', max(same) < .85 * min(sizes), f'{same} shared of {sizes}')
-        out = rc('fill 12000 150 0 12027 190 27 gold_block replace alekseyshordes:loot_spot')
+        out = rc(f'fill {x0} 150 0 {x0 + 27} 190 27 gold_block replace alekseyshordes:loot_spot')
         check(f'{name}: every spot is settled', 'No blocks' in out, out)
         x, z = places[0]
         before = copies[0]
