@@ -18,11 +18,11 @@ CONTINENTS = [(-1.25, -1.25), (-1.05, -1.06), (-0.8, -0.5), (-0.58, -0.2), (-0.5
 EROSION = [(-1.25, -1.1), (-0.85, -0.78), (-0.57, -0.375), (-0.45, -0.1), (-0.3, 0.1), (0.0, 0.24), (0.35, 0.36), (0.62, 0.44), (0.74, 0.6), (1.25, 1.0)]
 
 # rivers run where this is 0 and valleys follow them: a steeper middle makes both narrower
-RIDGES = [(-1.25, -1.25), (-0.67, -0.67), (-0.3, -0.36), (-0.1, -0.2), (-0.03, -0.075), (0.0, 0.0), (0.03, 0.075), (0.1, 0.2), (0.3, 0.36), (0.67, 0.67), (1.25, 1.25)]
+RIDGES = [(-1.25, -1.25), (-0.67, -0.67), (-0.3, -0.36), (-0.1, -0.18), (-0.03, -0.062), (0.0, 0.0), (0.03, 0.062), (0.1, 0.18), (0.3, 0.36), (0.67, 0.67), (1.25, 1.25)]
 
 # share of vanilla's small bumps, by erosion: all of them in the mountains, few on flat land
 BUMPS = [(-0.45, 1.0), (-0.2, 0.75), (0.1, 0.35), (0.6, 0.3)]
-LIFT = 4        # blocks: without the bumps the land would sink into its own puddles
+LIFT = 3        # blocks: without the bumps the land would sink into its own puddles
 
 
 def dump(path, obj):

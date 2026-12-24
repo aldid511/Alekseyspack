@@ -41,7 +41,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * Both write a picture into the game folder.
  */
 public final class MapCommand {
-    private static final int STEP = 15, SEA = 63;
+    private static final int STEP = 20, SEA = 63;
 
     private MapCommand() {}
 
@@ -95,14 +95,14 @@ public final class MapCommand {
             }
         }
 
-        // plots of 4 x 4 samples, 60 blocks: how level they are, and whether a base fits there
+        // plots of 3 x 3 samples, 60 blocks: how level they are, and whether a base fits there
         int plots = 0, sea = 0, level4 = 0, level8 = 0, free = 0, high = 0;
         List<Integer> all = new ArrayList<>();
-        for (int i = 0; i + 4 <= n; i += 4) {
-            for (int j = 0; j + 4 <= n; j += 4) {
+        for (int i = 0; i + 3 <= n; i += 3) {
+            for (int j = 0; j + 3 <= n; j += 3) {
                 int lo = 999, hi = -999, wet = 0;
                 boolean used = false;
-                for (int a = i; a < i + 4; a++) for (int b = j; b < j + 4; b++) {
+                for (int a = i; a < i + 3; a++) for (int b = j; b < j + 3; b++) {
                     int y = height[a][b];
                     lo = Math.min(lo, y);
                     hi = Math.max(hi, y);
@@ -111,7 +111,7 @@ public final class MapCommand {
                     all.add(y);
                 }
                 plots++;
-                if (wet > 8) sea++;
+                if (wet > 4) sea++;
                 if (hi >= 110) high++;
                 if (wet > 0) continue;
                 if (hi - lo <= 4) level4++;

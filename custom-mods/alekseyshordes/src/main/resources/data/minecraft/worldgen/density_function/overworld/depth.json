@@ -2,8 +2,8 @@
   "type": "minecraft:add",
   "argument1": {
     "type": "minecraft:y_clamped_gradient",
-    "from_y": -60,
-    "to_y": 324,
+    "from_y": -61,
+    "to_y": 323,
     "from_value": 1.5,
     "to_value": -1.5
   },
