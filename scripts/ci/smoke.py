@@ -140,11 +140,45 @@ def showcase_world():
             if name:
                 out = rc(f'hordeshowcase loot {name}')
                 check('showcase finds loot in a landmark', title in out and ' x ' in out, out)
+        out = rc('hordeshowcase list gemini')
+        check('showcase has a Gemini side', '[Ci stand in]' in out, out)
+        out = rc('hordeshowcase loot gemini/ci_stand_in')
+        check('a Gemini design has themed loot', ' x ' in out, out)
+        rc('forceload add -176 0 -17 143')
+        time.sleep(5)
+        out = rc('execute if entity @e[type=text_display,x=-200,y=-60,z=0,dx=183,dy=120,dz=160]')
+        check('the Gemini design stands west of the spawn point', 'passed' in out, out)
+        rc('forceload remove -176 0 -17 143')
         out = rc('hordeshowcase loot den_skyscraper')
         check('showcase reads a building\'s loot', 'Den skyscraper' in out, out)
         rc('hordeshowcase highlight on')
         rc('hordeshowcase reroll den_skyscraper')
         time.sleep(10)
+
+        def done(text, times=1):
+            for _ in range(300):
+                if read().count(text) >= times:
+                    return True
+                time.sleep(2)
+            return False
+
+        # tier and sleepers must leave the buildings alone: a block put inside the first one's box survives both
+        rc('forceload add 14 14 255 255')
+        rc('setblock 15 -25 15 gold_block')
+        rc('hordeshowcase tier 5')
+        check('a tier change refills the loot', done('Loot refilled', 2))  # the reroll above said it once
+        rc('hordeshowcase sleepers on')
+        check('sleepers switch on', done('Sleepers are on'))
+        time.sleep(5)
+        on = count(rc, '@e[tag=den_asleep]')
+        rc('hordeshowcase sleepers off')
+        check('sleepers switch off', done('Sleepers are off'))
+        time.sleep(5)
+        off = count(rc, '@e[tag=den_asleep]')
+        check('sleeping zombies come and go', on > 0 and off == 0, f'{on} with sleepers on, {off} with them off')
+        out = rc('execute if block 15 -25 15 gold_block')
+        check('nothing was rebuilt', 'passed' in out and read().count('Showcase ready') == 2, out)
+        rc('forceload remove 14 14 255 255')
         rc('tick query')
     finally:
         try:
@@ -163,7 +197,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, loot, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, landmarks, towns, cities, den):
+    for part in (quests, loot, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, garden, landmarks, towns, cities, den):
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -588,6 +622,21 @@ def towns(rc):
                 rc('kill @e[tag=street_test]')
             rc('kill @e[tag=ah_town]')
             rc('forceload remove all')
+
+
+def garden(rc):
+    # a structure's farm bed: markers on soil turn into one crop when the bed ticks
+    rc('forceload add 3000 3000')
+    time.sleep(5)
+    rc('fill 3000 199 3000 3005 199 3000 minecraft:farmland')
+    rc('fill 3000 200 3000 3005 200 3000 alekseyshordes:garden_crop')
+    time.sleep(3)
+    crops = ('cotton yarrow aloe garlic medicinal_poppy tobacco long_staple_cotton surgical_cotton healing_yarrow '
+             'regenerative_aloe black_garlic antiseptic_garlic opiate_poppy cured_tobacco').split()
+    found = [c for c in crops if all('passed' in rc(f'execute if block {x} 200 3000 alekseyshordes:{c}_crop') for x in (3000, 3005))]
+    check('a garden bed picks one crop', len(found) == 1, str(found))
+    rc('fill 3000 199 3000 3005 200 3000 air')
+    rc('forceload remove all')
 
 
 def cities(rc):

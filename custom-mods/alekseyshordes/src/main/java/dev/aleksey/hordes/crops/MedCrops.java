@@ -1,30 +1,22 @@
 package dev.aleksey.hordes.crops;
 
-import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.ModRegistry;
 import java.util.List;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
  * Medicine crops: cotton, yarrow, aloe, garlic, medicinal poppy, tobacco. Plain wheat-like crops (8 ages, bonemeal and
- * farmland work); seeds drop rarely from grass. Produce feeds hand-craft recipes for Triage meds and cigarettes
+ * farmland work); seeds are found in structure farm beds ({@link GardenCrop}). Produce feeds hand-craft recipes for Triage meds and cigarettes
  * (assets and recipes come from scripts/gen-med-crops.py).
  */
-@EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class MedCrops {
     public static final List<String> IDS = List.of("cotton", "yarrow", "aloe", "garlic", "medicinal_poppy", "tobacco");
     /**
@@ -35,9 +27,7 @@ public final class MedCrops {
             "regenerative_aloe", "black_garlic", "antiseptic_garlic", "opiate_poppy", "cured_tobacco");
     private static final List<DeferredItem<Item>> STRAINS = new java.util.ArrayList<>();
     private static final List<DeferredItem<Item>> SEEDS = new java.util.ArrayList<>();
-    /** Chance (percent) that breaking tall grass or grass drops a seed. */
-    private static final int SEED_CHANCE = 6;
-
+    private static final List<DeferredBlock<Block>> CROPS = new java.util.ArrayList<>();
     private MedCrops() {}
 
     /** Called from ModRegistry before the registries are attached to the mod bus. */
@@ -50,9 +40,14 @@ public final class MedCrops {
             holder[0] = ModRegistry.BLOCKS.register(id + "_crop",
                     () -> new MedCrop(BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT), seeds));
             SEEDS.add(seeds);
+            CROPS.add(holder[0]);
         }
         for (String id : STRAIN_IDS) STRAINS.add(ModRegistry.ITEMS.registerSimpleItem(id, new Item.Properties()));
+        GardenCrop.init(STRAIN_IDS);
     }
+
+    /** The six wild crops. */
+    static List<Block> crops() { return CROPS.stream().<Block>map(DeferredBlock::get).toList(); }
 
     public static List<DeferredItem<Item>> seeds() { return SEEDS; }
 
@@ -69,16 +64,5 @@ public final class MedCrops {
 
         @Override
         protected ItemLike getBaseSeedId() { return seeds.get(); }
-    }
-
-    @SubscribeEvent
-    public static void onBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) || event.getPlayer().isCreative()) return;
-        BlockState s = event.getState();
-        if (!(s.is(Blocks.SHORT_GRASS) || s.is(Blocks.TALL_GRASS))) return;
-        if (level.getRandom().nextInt(100) >= SEED_CHANCE) return;
-        Item seed = SEEDS.get(level.getRandom().nextInt(SEEDS.size())).get();
-        level.addFreshEntity(new ItemEntity(level, event.getPos().getX() + 0.5, event.getPos().getY() + 0.3,
-                event.getPos().getZ() + 0.5, new ItemStack(seed)));
     }
 }

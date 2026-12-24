@@ -158,6 +158,7 @@ def army_truck(seed=1, cover=True, load=True, wreck=0.0):
     for x in (-2, 2): door_button(g, x, 2, 13, 'south', 'birch')
     if load:
         g.barrel(-1, 3, 2); g.barrel(1, 3, 4)
+        g.crate(0, 3, 6, 'utility'); g.barrel(0, 1, -2)          # something left in the back, and a step up to it
     if wreck:
         for (x, y, z), b in list(g.cells.items()):
             if y > 2 and g.rng.random() < wreck * 0.2: g.set(x, y, z, AIR)
@@ -206,6 +207,7 @@ def semi(seed=1, cab='red', trailer='white', wreck=0.2, open_back=True, length=1
             g.set(x, 6, z, B('smooth_quartz_slab' if trailer == 'white' else 'smooth_stone_slab', type='bottom'))
     if open_back:
         for y in (3, 4, 5): trap(g, -3, y, 0, 'west', 'iron'); trap(g, 3, y, 0, 'east', 'iron')
+        g.crate(0, 3, n - 2, 'utility'); g.barrel(0, 1, -1)      # something left in the trailer, and a step up to it
     else:
         for x in (-1, 0, 1):
             for y in (3, 4, 5): g.set(x, y, 0, W)

@@ -85,7 +85,7 @@ table("tool_chest", "2-4", [item("#tools", 24), item("#materials", 14)], [find(A
 table("cooler", "1-3", [item("#food", 20), item("melon_slice", 8, "2-5"), item("sweet_berries", 7, "2-6"), item(AH + "vodka", 3, r=1), item("cooked_cod", 6, "1-3")])
 
 # homes and offices
-table("kitchen_cabinet", "2-4", [item("#food", 34), item("bowl", 5, "1-2"), item("glass_bottle", 8, "1-2"), item("sugar", 6, "1-4"), item("farmersdelight:iron_knife", 2, r=1), item(AH + "garlic_seeds", 4, "1-2")],
+table("kitchen_cabinet", "2-4", [item("#food", 34), item("bowl", 5, "1-2"), item("glass_bottle", 8, "1-2"), item("sugar", 6, "1-4"), item("farmersdelight:iron_knife", 2, r=1)],
       [find("#meds_basic", .06), find("flint_and_steel", .04)])
 table("fridge", "2-3", [item("rotten_flesh", 14, "1-4"), item("#food", 26), item("milk_bucket", 4), item("sweet_berries", 5, "2-5"), item("poisonous_potato", 4), item("egg", 5, "1-4")])
 table("medicine_cabinet", "1-2", [item("#meds_basic", 30), item("glass_bottle", 5), item("paper", 4, "1-2")])
@@ -96,7 +96,7 @@ table("filing_cabinet", "1-3", [item("paper", 18, "2-5"), item("book", 8), item(
       [find("@ammo", .08), find("@pistol", .02)])
 table("duffel_bag", "3-4", [item("#food", 24), item("@ammo", 22), item("#meds_basic", 22), item("#tools", 14), item("#materials", 8)], [find("@pistol", .10), find("@gun", .05), find(AH + "bandoleer", .02, r=2)])
 table("trash_pile", "1-2", [item("rotten_flesh", 14, "1-2"), item("bone", 8, "1-2"), item("string", 9, "1-2"), item("paper", 8, "1-3"), item("glass_bottle", 9), item("iron_nugget", 12, "2-6"), item("copper_ingot", 5, "1-2"),
-                            item("leather", 5), item(AH + "garlic_seeds", 4)], [find("@ammo", .05), find("#meds_basic", .04)])
+                            item("leather", 5)], [find("@ammo", .05), find("#meds_basic", .04)])
 
 # the four old crates
 table("supply_crate_medical", "3-4", [item("#meds", 10)])

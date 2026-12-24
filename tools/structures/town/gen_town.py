@@ -51,12 +51,16 @@ def lot(g):
     raise ValueError('no free cell at the street')
 
 
+HOMES = ('colonial', 'ranch', 'bungalow', 'suburban', 'victorian', 'capecod', 'trailer', 'modern', 'cabin', 'brownstones')
+
+
 def sound(fn, seed, guests, outside, **kw):
     """The building with the first seed that leaves every crate and room within reach."""
     for s in range(seed, seed + 400, 7):
         g = fn(seed=s, **kw)
         with contextlib.redirect_stdout(io.StringIO()): ok = check(g)
         if ok:
+            g.home = fn.__name__ in HOMES
             sleepers(g, guests, outside=outside)
             return lot(g)
     raise ValueError(f'{fn.__name__} {kw}: no seed passes the check')
@@ -126,7 +130,7 @@ def bad_blocks(all_):
         for b in set(g.cells.values()):
             ns, i = b[0].split(':')
             if ns != 'minecraft':
-                if i != 'supply_crate': bad.add(b)
+                if i not in guards.CONTAINERS: bad.add(b)
             elif i not in known or any(k not in known[i] or v not in known[i][k] for k, v in b[1]): bad.add(b)
     return sorted(map(str, bad))
 

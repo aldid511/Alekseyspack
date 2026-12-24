@@ -7,7 +7,7 @@ import math, os, random, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 sys.path += [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('../..', '../../minecraft-builder/packs/horde')]
-import nbtw, guards
+import nbtw, guards, perches
 from nbtw import Int, IntList, DoubleList, Byte
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -53,7 +53,7 @@ SOFT = ('air', 'glass', 'fence', '_wall', 'pane', 'bars', 'stairs', 'slab', 'doo
         'vine', 'grass', 'fern', 'bush', 'flower', 'web', 'sign', 'banner', 'head', 'skull', 'bed', 'candle', 'chain', 'rail', 'ladder',
         'leaves', 'sapling', 'lever', 'wire', 'hook', 'cauldron', 'hopper', 'anvil', 'campfire', 'chest', 'pot', 'rod', 'roots', 'lichen',
         'poppy', 'dandelion', 'bell', 'stand', 'grindstone', 'stonecutter', 'lectern', 'enchanting', 'jigsaw', 'water', 'path', 'snow',
-        'coral', 'bamboo', 'cane', 'mushroom', 'azalea', 'farmland', 'wheat', 'scaffolding', 'cake', 'composter', 'petals', 'daisy',
+        'coral', 'bamboo', 'cane', 'mushroom', 'azalea', 'farmland', 'wheat', 'crop', 'scaffolding', 'cake', 'composter', 'petals', 'daisy',
         'bluet', 'tulip', 'orchid', 'cornflower', 'peony', 'lilac', 'amethyst_cluster', 'conduit', 'candle', 'frogspawn', 'tripwire')
 HARD = ('bookshelf', 'grass_block', 'bamboo_block', 'bamboo_planks', 'bamboo_mosaic', 'snow_block', 'mushroom_block', 'mushroom_stem', 'bedrock',
         'potted_x', 'spruce_wood')
@@ -331,6 +331,17 @@ class Grid:
                 v = n(x, 0, z) + self.rng.uniform(-.08, .08)
                 self.set(x, 0, z, B('coarse_dirt') if v > .74 else B('podzol', snowy=False) if v > .69 else B('grass_block', snowy=False), 'ground')
 
+    def garden_bed(self, x0, y, z0, x1, z1, frame=None, fill=.85):
+        """A farm bed with the mod's crops: soil at y, plants at y + 1. frame = a block around it (a raised bed; y is then
+        above the ground), None for a patch in the ground. The game picks one crop per bed by H tier when it loads."""
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if frame and (x in (x0, x1) or z in (z0, z1)):
+                    self.set(x, y, z, frame, 'trim')
+                    continue
+                self.set(x, y, z, B('farmland', moisture=7), 'core')
+                self.set(x, y + 1, z, B('alekseyshordes:garden_crop') if self.rng.random() < fill else AIR, 'plant')
+
     def plants(self, density=.3, x0=0, z0=0, x1=None, z1=None):
         """Tall grass, weeds and bushes on open grass."""
         n = Noise(self.seed + 9, 4)
@@ -516,6 +527,7 @@ def broken_windows(g, share):
         if r == 'glass' and g.rng.random() < share: g.set(*p, AIR)
 
 
+@perches.damage
 def hole(g, cx, cy, cz, r, rubble=True, roles=('wall', 'roof', 'glass', 'floor', 'furn', 'trim', 'ceil', 'board', 'door'), edge=None, floor_y=1):
     """Tears a rough ball out of the building and drops part of it as rubble."""
     n = Noise(g.seed + int(cx * 7 + cz * 13), 2.5)
@@ -543,6 +555,7 @@ def hole(g, cx, cy, cz, r, rubble=True, roles=('wall', 'roof', 'glass', 'floor',
         if solid(g.get(x, y - 1, z)): g.set(x, y, z, b, 'mess')
 
 
+@perches.damage
 def burn(g, cx, cy, cz, r):
     """Chars everything near a point, more the closer it is."""
     n = Noise(g.seed + 77, 3)
@@ -911,6 +924,9 @@ def sleepers(g, n, kinds=(('walker', 8), ('runner', 1)), outside=0):
             used.add(p); many -= 1
             g.ents.append((p, asleep(g.rng.choice(pool), g.rng.randrange(8) * 45.0)))
     stand = lambda x, y, z: (g.empty(x, y, z) or nm(g.get(x, y, z)).endswith('_carpet')) and g.empty(x, y + 1, z) and solid(g.get(x, y - 1, z)) and nm(g.get(x, y - 1, z)) != 'glass'
+    def place(p, name, facing):
+        for q, i, props in perches.halves(p, name, facing): g.set(*q, B(i, **props), 'crate'); g.keep.add(q)
+    perches.apply(g, place, lambda p: g.set(*p, AIR), g.seed)
     moved, added = guards.post(g.cells, stand, [p for p, _ in g.ents], g.seed)
     for i, (p, yaw) in moved.items(): g.ents[i] = (p, {**g.ents[i][1], 'Rotation': [nbtw.Float(yaw), nbtw.Float(0)]})
     g.ents += [(p, asleep(pool[(p[0] * 7 + p[2]) % len(pool)], yaw)) for p, yaw in added]

@@ -91,4 +91,16 @@ for cid, p1, p2, _ in STRAINS:
     plant(cid, [], 0.5 if cid in TIER3 else 0.65)
     dump({"chance": 0.25 if cid in TIER3 else 0.5, "child": f"alekseyshordes:{cid}", "parent1": p1, "parent2": p2}, D, "agricraft", "mutations", f"{cid}.json")
     dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"alekseyshordes:item/{cid}"}}, A, "models", "item", f"{cid}.json")
+# Structure farm beds (crops/GardenCrop.java): a wild strain is one ripe plant giving produce and no seeds; garden_crop
+# is the marker a design places, turned into a real crop when the bed loads.
+for cid, _, _, _ in STRAINS:
+    dump({"parent": "minecraft:block/crop", "render_type": "minecraft:cutout", "textures": {"crop": f"alekseyshordes:block/{cid}_s3"}}, A, "models", "block", f"{cid}_s3.json")
+    dump({"variants": {"": {"model": f"alekseyshordes:block/{cid}_s3"}}}, A, "blockstates", f"{cid}_crop.json")
+    dump({"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"alekseyshordes:{cid}",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]}]}]},
+         D, "loot_table", "blocks", f"{cid}_crop.json")
+dump({"variants": {"": {"model": "alekseyshordes:block/cotton_s3"}}}, A, "blockstates", "garden_crop.json")
+# farmland under any of these stays farmland
+dump({"values": [f"alekseyshordes:{c[0]}_crop" for c in CROPS + STRAINS] + ["alekseyshordes:garden_crop"]},
+     ROOT, "data", "minecraft", "tags", "block", "maintains_farmland.json")
 print("medicine crop assets written (recipes: scripts/gen-med-recipes.py; textures: scripts/gen-gritty-art.py)")

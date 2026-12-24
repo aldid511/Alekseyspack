@@ -66,7 +66,7 @@ def checkpoint():
         g.paste(car(c, w, 20 + i, k), x, 0, z, m)
     # army side (west): trucks, tents, tower
     g.paste(humvee(3), -8, 0, 3, 3); g.paste(army_truck(4, wreck=.3), -19, 0, -2, 1)
-    guard_tower(g, -6, -11, 8, 'west'); guard_tower(g, 14, 12, 6, 'north', roof=False)
+    guard_tower(g, -6, -11, 8, 'west'); g.place((-5, 9, -11), 'rifle_case', 'south'); guard_tower(g, 14, 12, 6, 'north', roof=False)
     g.paste(army_tent(9, 5, floor=[B('spruce_planks'), B('packed_mud')]), -21, 0, 7, 2); g.paste(army_tent(8, 6, torn=.3), -13, 0, 7, 2)
     for x, z in ((-23, 9), (-23, 11), (-19, 10)): g.bed(x, 1, z, 'south', 'green')
     g.crate(-19, 1, 13, 'medical'); g.crate(-11, 1, 12, 'food'); g.barrel(-15, 1, 11); g.barrel(-15, 1, 12); g.barrel(-15, 2, 11); g.set(-12, 1, 9, B('crafting_table'))
@@ -410,6 +410,7 @@ def military_base():
     for x in (-29, -28, -14, -13): 
         for y in range(1, 9): g.set(x, y, -5, B('yellow_concrete') if y == 1 else B('light_gray_concrete')) if math.hypot(x + 21, y) < 12 else None
     g.paste(blackhawk(3), -21, 0, -17, 0)
+    g.prize((-21, 3, -22), 'military_crate', 'south')          # inside the helicopter, at the end of the jump through its door
     for z in (-28, -25, -10): g.barrel(-31, 1, z); g.barrel(-31, 1, z + 1); g.barrel(-31, 2, z)
     g.crate(-12, 1, -30, 'utility'); g.crate(-13, 1, -30, 'utility'); g.crate(-30, 1, -31, 'weapons'); g.crate(-29, 1, -31, 'weapons'); g.set(-11, 1, -20, B('anvil', facing='north')); g.set(-11, 1, -22, B('smithing_table')); g.set(-11, 1, -24, B('blast_furnace', facing='west', lit='false'))
     for z in (-26, -18, -10): g.set(-21, 12, z, B('redstone_lamp', lit='false'))

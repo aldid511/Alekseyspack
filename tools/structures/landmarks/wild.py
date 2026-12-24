@@ -222,7 +222,7 @@ def survivor_camp():
     for x in range(-18, -12):
         for z in range(13, 18):
             g.set(x, 0, z, B('water', level='0') if x == -15 and z == 15 else B('farmland', moisture='3') if z % 2 else B('coarse_dirt')); 
-            if z % 2 and r.random() < .75 and not (x == -15 and z == 15): g.set(x, 1, z, r.choice([B('wheat', age='6'), B('carrots', age='5'), B('potatoes', age='4'), B('dead_bush')]) if r.random() < .8 else AIR)
+            if z % 2 and r.random() < .75 and not (x == -15 and z == 15): g.set(x, 1, z, B('alekseyshordes:garden_crop') if r.random() < .85 else B('dead_bush'))
     for x, z in line(-19, 12, -11, 12) + line(-11, 13, -11, 18): g.set(x, 1, z, B('spruce_fence')) if r.random() < .8 else None
     for x, z in ((-7, 14), (-8, 14), (-7, 15)): g.set(x, 1, z, B('water_cauldron', level='3'))
     g.fill(12, 3 + 1, 13, 18, 4, 18, B('waxed_weathered_cut_copper_slab', type='bottom'))
@@ -556,9 +556,11 @@ def carnival():
         g.fill(s * 9, 1, 28, s * 11, 1, 30, WH) if s > 0 else g.fill(-11, 1, 28, -9, 1, 30, WH)
         a = 9 if s > 0 else -11
         g.fill(a, 1, 28, a + 2, 4, 30, B('light_blue_concrete')); g.fill(a + 1, 1, 29, a + 1, 3, 29, AIR); g.set(a + 1, 3, 30, AIR); g.set(a + 1, 2, 30, AIR); g.fill(a, 5, 28, a + 2, 5, 30, B('red_wool')); g.set(a + 1, 1, 28, AIR); g.set(a + 1, 2, 28, AIR)
-    g.fill(-15, 9, 30, 15, 15, 30, BU); g.fill(-15, 9, 30, 15, 9, 30, YL); g.fill(-15, 15, 30, 15, 15, 30, YL); g.text(-14, 10, 30, 'FUN', YL); g.text(-1, 10, 30, 'LAND', WH)
-    for x in range(-14, 15, 2): g.set(x, 16, 30, B('redstone_lamp', lit='false'))
-    g.blast(16, 16, 30, 2.2)
+    # the sign: red frame (no letter is red), a blank blue row above and below the letters, a solid two-wide diagonal on the N, a square D
+    g.fill(-21, 9, 30, 20, 17, 30, RD); g.fill(-20, 10, 30, 19, 16, 30, BU)
+    big = {'N': '110001 111001 101101 100111 100011', 'D': '1110 1001 1001 1001 1110'}
+    g.text(-18, 11, 30, 'FUN', YL, glyphs=big); g.text(-1, 11, 30, 'LAND', WH, glyphs=big)
+    for x in range(-20, 20, 3): g.set(x, 18, 30, B('redstone_lamp', lit='false'))
     for x, z in line(-32, 30, -12, 30) + line(12, 30, 32, 30): g.set(x, 1, z, B('birch_fence')) if r.random() < .8 else None
     g.paste(car('red', .3, 3, 'wagon'), 27, 0, 25, 1); g.paste(semi(4, 'yellow', 'white', .2, length=11), -26, 0, -20, 0); g.paste(bus(4, 'red', .4, 13), 24, 0, -20, 0)
     generator(g, -10, -20); g.set(3, 1, 22, B('red_wool')); g.set(-3, 1, 14, B('yellow_wool')); g.set(2, 1, 8, B('light_blue_wool'))

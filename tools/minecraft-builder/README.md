@@ -68,6 +68,8 @@ Name the pack and the file, for example "in packs\horde, add a fire station buil
 2. Save the code it answers with as `my_shop.py` in `packs\horde\my-designs` (each pack has its own folder; updates never touch it) and run the second command. It ends with PASSED and leaves a preview and `.nbt` files in the same folder.
 3. If it fails, paste the last lines back into the chat. If it cannot fix them in two tries, ask Claude.
 
+To see one in the Horde Showcase world, its `.nbt` files go into the mod under `custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes/structure/gemini/`. That folder is Gemini's side of the showcase (west of spawn); everything outside it counts as ours. Put only Gemini-made designs there.
+
 Designs may only use the kit: the check refuses files that import anything else or touch files. Zombies are added later, when the building goes into the mod.
 
 ### Designing new structures

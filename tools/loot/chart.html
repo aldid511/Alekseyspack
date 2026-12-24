@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horde loot chart</title>
+<meta name="claude:search" content="Master loot chart for a Minecraft horde modpack. Pick a horde tier H0 to H5 or endless and a danger level, and each loot container shows its items, the chance to find at least one in a box, and the amounts.">
+<style>
+:root{--bg:#f4f4f1;--card:#fff;--ink:#1d1e1b;--dim:#666a62;--line:#e2e3dd;--accent:#8a4b16;--bar:#f0dcc6}
+@media (prefers-color-scheme:dark){:root{--bg:#151614;--card:#1f201d;--ink:#e9e9e4;--dim:#9a9e94;--line:#32342f;--accent:#e2a35f;--bar:#4a3622}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:3px 0}
+.row>b{width:58px;font-size:12px;color:var(--dim)}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 10px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+main{padding:12px}
+.note{color:var(--dim);margin:0 0 10px;max-width:90ch}
+code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+#cards{columns:340px;column-gap:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 12px;break-inside:avoid}
+h2{font-size:15px;margin:0 0 4px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:1px 4px;border-top:1px solid var(--line)}
+td.p,td.n{text-align:right;white-space:nowrap}
+td.p{width:64px}
+td.n{width:82px;color:var(--dim)}
+tr.g td{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);font-weight:700;padding-top:7px;border-top:0}
+tr.i td:first-child{background:linear-gradient(90deg,var(--bar) var(--w),transparent var(--w))}
+tr.new td:first-child::after{content:" new";color:var(--accent);font-size:11px;font-weight:700}
+details summary{cursor:pointer;color:var(--dim);margin-bottom:8px}
+details ul{margin:0 0 10px;padding-left:18px;color:var(--dim);max-width:90ch}
+</style>
+</head>
+<body>
+<header>
+ <div class="row" id="tiers"><b>Tier</b></div>
+ <div class="row" id="dangers"><b>Danger</b></div>
+ <div class="row"><b>Show</b><select id="box" aria-label="Container"></select><input id="q" placeholder="Find an item, e.g. ak47" aria-label="Find an item"></div>
+</header>
+<main>
+ <p class="note" id="world"></p>
+ <details><summary>How to read this, and what changes the odds</summary><ul>
+  <li><b>%</b> is the chance that one freshly opened box holds at least one. <b>Amount</b> is how many you get when it does: lowest to highest seen.</li>
+  <li>The orange line on a group (Guns, Ammo...) is the chance of anything at all from that group.</li>
+  <li><b>new</b> marks an item this box could not give one tier lower.</li>
+  <li><b>Danger</b>: 0 homes and shops, 1 ordinary landmarks, 2 police, fire, supermarkets, field hospitals, crash sites, 3 military, big hospital, power plant, den towers. More than 1,500 blocks from spawn adds one step, up to 2. The showcase uses each building's own danger.</li>
+  <li>These numbers are one player, first opening. A restocked box holds about 60%. Each extra player within 64 blocks adds 50%, up to 2.5 times.</li>
+  <li>After 12 boxes without a gun, each further box that can hold one adds 4% for a gun.</li>
+  <li>35% of ammo stacks switch to fit a gun you are carrying, so ammo rows shift with your loadout.</li>
+  <li>Simulated, not playtested: <span id="n"></span> boxes per table with the game's own roller. Very rare rows can be off by a few tenths.</li>
+ </ul></details>
+ <div id="cards"></div>
+</main>
+<script>
+const D = /*DATA*/null;
+const TIERS = ["H0","H1","H2","H3","H4","H5","Endless"], WEEK = [1,2,3,5,6,7,8];
+const ORDER = ["Guns","Ammo","Armor","Gun parts & kit","Medicine & stress","Food","Materials","Tools & junk"];
+let tier = 0, danger = 0;
+try { const s = JSON.parse(localStorage.getItem("loot")||"{}"); tier = s.t|0; danger = s.d|0; } catch(e) {}
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text!=null) e.textContent = text; if (cls) e.className = cls; return e; };
+const pct = h => { const p = 100*h/D.samples; return p < 0.1 ? "<0.1%" : p >= 99.95 ? "100%" : p.toFixed(p < 10 ? 1 : 0) + "%"; };
+
+function buttons(host, labels, get, set) {
+  labels.forEach((l, i) => { const b = el("button", l); b.onclick = () => { set(i); draw(); }; b.dataset.i = i; host.append(b); });
+}
+buttons($("tiers"), TIERS, () => tier, i => tier = i);
+buttons($("dangers"), ["0 homes","1 landmarks","2 police","3 military"], () => danger, i => danger = i);
+$("box").append(new Option("All containers", ""));
+for (const [label, ids] of D.sections) {
+  const g = document.createElement("optgroup"); g.label = label;
+  ids.forEach(id => g.append(new Option(D.boxes[id], id)));
+  $("box").append(g);
+}
+$("box").onchange = $("q").oninput = () => draw();
+$("n").textContent = D.samples.toLocaleString("en-US");
+
+function draw() {
+  try { localStorage.setItem("loot", JSON.stringify({t:tier, d:danger})); } catch(e) {}
+  for (const [id, v] of [["tiers",tier],["dangers",danger]]) $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.i == v));
+  const w = $("world");
+  const low = Math.max(0, 40 - 12*danger);
+  w.replaceChildren("To match this in game: ", el("code", tier >= 1 && tier <= 5 ? "/hordeshowcase tier " + tier : "/horde week " + WEEK[tier]),
+    tier >= 1 && tier <= 5 ? " (showcase, rebuilds the boxes) or /horde week " + WEEK[tier] + "." : " (boxes already opened keep their loot).",
+    ` Guns found here are ${low} to ${low+30}% worn` + (danger >= 2 && tier < 5 ? "; a gun a tier ahead is 60 to 90% worn." : "."));
+  const want = $("box").value, q = $("q").value.trim().toLowerCase();
+  const cards = $("cards"); cards.replaceChildren();
+  for (const id of D.sections.flatMap(s => s[1])) {
+    if (want && id !== want) continue;
+    const t = D.data[`${id}|${tier}|${danger}`];
+    const before = tier ? new Set(D.data[`${id}|${tier-1}|${danger}`].rows.map(r => r[0])) : null;
+    const rows = t.rows.filter(r => !q || (D.names[r[0]] + " " + r[0] + " " + r[1]).toLowerCase().includes(q));
+    if (!rows.length) continue;
+    const sec = el("section"), table = el("table");
+    sec.append(el("h2", D.boxes[id]), table);
+    for (const g of ORDER) {
+      const mine = rows.filter(r => r[1] === g).sort((a, b) => b[2] - a[2]);
+      if (!mine.length) continue;
+      const head = el("tr", null, "g");
+      head.append(el("td", g), el("td", pct(t.groups[g]), "p"), el("td", "amount", "n"));
+      table.append(head);
+      for (const [key, , hits, min, max] of mine) {
+        const tr = el("tr", null, "i" + (before && !before.has(key) ? " new" : ""));
+        const name = el("td", D.names[key]); tr.style.setProperty("--w", (100*hits/D.samples) + "%");
+        tr.append(name, el("td", pct(hits), "p"), el("td", min === max ? String(min) : min + "–" + max, "n"));
+        table.append(tr);
+      }
+    }
+    cards.append(sec);
+  }
+  if (!cards.children.length) cards.append(el("p", "No box gives that at this tier and danger.", "note"));
+}
+draw();
+</script>
+</body>
+</html>

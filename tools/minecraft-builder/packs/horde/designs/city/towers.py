@@ -185,6 +185,7 @@ def roof(g, style, L, box, y, top, use):
             for d in RING: g.set(a + DIRS[d][0], y + h, c + DIRS[d][1], 'iron_bars', 'trim')
 
 
+@perches.damage
 def collapse(g, y_low, y_high, seed):
     """Cuts the building off along a slanting, ragged plane and heaps the rest around its foot."""
     r, n = g.rng, Noise(seed + 5, 3.2)
@@ -212,6 +213,7 @@ def collapse(g, y_low, y_high, seed):
                     if g.empty(x, y, z): g.set(x, y, z, r.choice(mats), 'mess')
 
 
+@perches.damage
 def drop_loose(g):
     """Removes whatever no longer hangs on the ground."""
     solid_ = {p for p, b in g.cells.items() if nm(b) != 'air'}
