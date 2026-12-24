@@ -4,6 +4,7 @@ import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.ModEntities;
 import dev.aleksey.hordes.director.HordeState;
 import dev.aleksey.hordes.director.NightPlan;
+import dev.aleksey.hordes.landmark.CityGround;
 import dev.aleksey.hordes.mob.ArenaBounds;
 import dev.aleksey.hordes.mob.BlightedZombie;
 import dev.aleksey.hordes.mob.GravewardenEntity;
@@ -45,7 +46,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Den skyscrapers in the overworld: about one per 2,560 blocks, none within 1,500 blocks of 0, 0 (structure set
+ * Den skyscrapers in the overworld: in some of the cities, none within 1,500 blocks of 0, 0 (structure set
  * alekseyshordes:dens). The template carries markers for the boss spot and two arena corners; when a player comes
  * near, the Gravewarden is spawned there. Den mobs gain strength with the current H tier. Killing the boss clears the
  * den, which stops its raiding parties ({@link DenRaids}).
@@ -108,12 +109,12 @@ public final class DenSites extends SavedData {
         int cx = from.getX() >> 4, cz = from.getZ() >> 4;
         ChunkPos best = null;
         double bestD = Double.MAX_VALUE;
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
                 ChunkPos c = place.getPotentialStructureChunk(level.getSeed(), cx + dx * place.spacing(), cz + dz * place.spacing());
-                if (!place.farEnough(c.x, c.z) || sites.isCleared(c)) continue;
+                if (!place.farEnough(c.x, c.z) || !place.hasTower(level.getSeed(), c) || sites.isCleared(c)) continue;
                 double d = Math.pow(c.x - cx, 2) + Math.pow(c.z - cz, 2);
-                if (d >= bestD || !denBiome(level, c)) continue;
+                if (d >= bestD || !CityGround.accepts(level.getSeed(), c, level.getChunkSource().randomState()) || !denBiome(level, c)) continue;
                 bestD = d;
                 best = c;
             }

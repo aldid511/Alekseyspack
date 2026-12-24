@@ -43,6 +43,10 @@ def route(g, steps, ledge, prize, at, facing='south', ledge_block='smooth_stone'
         if block: g.set(x, y - 1, z, B(block) if isinstance(block, str) else block)
     g.prize((at[0], top, at[1]), prize, facing)
     g.routes.append(stands)
+    # vines near the route would be a way up beside it
+    xs, zs = [s[0] for s in stands] + [x0, x1], [s[2] for s in stands] + [z0, z1]
+    for p, b in list(g.cells.items()):
+        if b[0] == 'minecraft:vine' and min(xs) - 4 <= p[0] <= max(xs) + 4 and min(zs) - 4 <= p[2] <= max(zs) + 4: g.set(*p, AIR)
 
 
 def armory(g, door, wall_block, prize='gun_safe', at=None):

@@ -222,6 +222,7 @@ class Kit:
     def prize(self, p, name, facing='south'):
         """A container at the end of a jump or puzzle: always a good one, never downgraded."""
         self.place(p, name, facing)
+        self.bent[tuple(p)] = {'id': 'alekseyshordes:supply_crate', 'Bonus': Int(1)}
         self.prizes.add(tuple(p))
 
     def place(self, p, name, facing):

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -83,10 +84,13 @@ public class CityStructure extends Structure {
 
     public static void register(IEventBus modBus) { TYPES.register(modBus); }
 
-    private static final ResourceKey<StructureSet> CITIES = ResourceKey.create(Registries.STRUCTURE_SET, AlekseysHordes.id("cities"));
+    static final ResourceKey<StructureSet> CITIES = ResourceKey.create(Registries.STRUCTURE_SET, AlekseysHordes.id("cities"));
     private static final TagKey<Biome> HAS_DEN = TagKey.create(Registries.BIOME, AlekseysHordes.id("has_den"));
     /** The land may differ this much between the corners of a block, and between the front and the back of a building. */
     private static final int MAX_BLOCK_SLOPE = 18, MAX_LOT_SLOPE = 9;
+
+    /** Set while /hordecity places its city: the first free height of the ground it has levelled there. */
+    @Nullable public static volatile Integer preparedGround;
 
     private final List<Zone> zones;
     private final Streets streets;
@@ -101,6 +105,7 @@ public class CityStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext ctx) {
         boolean forced = LandmarkStructure.forced(ctx);
         CityPlan plan;
+        boolean tower = false;
         if (forced) { // by command: the middle district, around the spot
             int x = ctx.chunkPos().getMiddleBlockX(), z = ctx.chunkPos().getMiddleBlockZ();
             plan = CityPlan.at(ctx.chunkPos(), x - CityPlan.CELL / 2, z - CityPlan.CELL / 2, x, z);
@@ -108,11 +113,15 @@ public class CityStructure extends Structure {
             StructureSet set = ctx.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).get(CITIES);
             if (set == null || !(set.placement() instanceof CityPlacement p)) return Optional.empty();
             plan = CityPlan.find(p.dens(), ctx.seed(), ctx.chunkPos().x, ctx.chunkPos().z);
-            if (plan == null || !towerStands(ctx, plan)) return Optional.empty();
+            if (plan == null) return Optional.empty();
+            tower = p.dens().hasTower(ctx.seed(), plan.den());
+            if (tower && !towerStands(ctx, plan)) return Optional.empty();
         }
         int x = plan.x0() + plan.districtX() * 3 * CityPlan.CELL + CityPlan.CELL / 2, z = plan.z0() + plan.districtZ() * 3 * CityPlan.CELL + CityPlan.CELL / 2;
-        BlockPos middle = new BlockPos(x, LandmarkStructure.height(ctx, x, z, Heightmap.Types.WORLD_SURFACE_WG), z);
-        return Optional.of(new GenerationStub(middle, pieces -> new District(ctx, plan, forced, pieces).build()));
+        Integer level = forced ? preparedGround : null;
+        BlockPos middle = new BlockPos(x, level != null ? level : LandmarkStructure.height(ctx, x, z, Heightmap.Types.WORLD_SURFACE_WG), z);
+        boolean den = tower;
+        return Optional.of(new GenerationStub(middle, pieces -> new District(ctx, plan, forced, den, level, pieces).build()));
     }
 
     /** The den is only built in its own biomes, tested at the middle of its box. */
@@ -128,15 +137,20 @@ public class CityStructure extends Structure {
         private final GenerationContext ctx;
         private final CityPlan plan;
         private final boolean forced;
+        /** Whether the middle block belongs to a den tower. */
+        private final boolean tower;
+        @Nullable private final Integer level;
         private final StructurePiecesBuilder out;
         private final Map<Long, Integer> heights = new HashMap<>();
         /** Buildings go on top of the yards and streets. */
         private final List<PoolElementStructurePiece> upper = new ArrayList<>();
 
-        District(GenerationContext ctx, CityPlan plan, boolean forced, StructurePiecesBuilder out) {
+        District(GenerationContext ctx, CityPlan plan, boolean forced, boolean tower, @Nullable Integer level, StructurePiecesBuilder out) {
             this.ctx = ctx;
             this.plan = plan;
             this.forced = forced;
+            this.tower = tower;
+            this.level = level;
             this.out = out;
         }
 
@@ -244,7 +258,7 @@ public class CityStructure extends Structure {
 
         private void block(int i, int j, RandomSource random) {
             boolean middle = i == 0 && j == 0;
-            if (middle && !forced) return; // the den tower
+            if (middle && tower) return;
             int x = plan.x0() + i * CityPlan.CELL + CityPlan.STREET, z = plan.z0() + j * CityPlan.CELL + CityPlan.STREET;
             Zone zone = zones.getLast();
             double far = distance(i, j);
@@ -299,10 +313,12 @@ public class CityStructure extends Structure {
         }
 
         private int free(int x, int z) {
+            if (level != null) return level;
             return heights.computeIfAbsent(BlockPos.asLong(x, 0, z), k -> LandmarkStructure.height(ctx, x, z, Heightmap.Types.WORLD_SURFACE_WG));
         }
 
         private boolean water(int x, int z) {
+            if (level != null) return false;
             return heights.computeIfAbsent(BlockPos.asLong(x, 1, z), k -> LandmarkStructure.height(ctx, x, z, Heightmap.Types.OCEAN_FLOOR_WG)) != free(x, z);
         }
     }

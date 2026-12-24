@@ -30,24 +30,6 @@
 			]
 		}
 		{
-			id: "5546DFC89A18C1C5"
-			x: 0.0d
-			y: 1.5d
-			tasks: [
-				{
-					id: "061B6C95B6A843C2"
-					type: "checkmark"
-				}
-			]
-			rewards: [
-				{
-					id: "1924EBB1436B71C3"
-					type: "xp"
-					xp: 30
-				}
-			]
-		}
-		{
 			id: "46FD770BAC4EAAB5"
 			x: 2.0d
 			y: 0.0d

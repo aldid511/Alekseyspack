@@ -1,10 +1,10 @@
-"""Climb for it: high platforms that only a ladder reaches hold a gun or ammo container more often than not.
+"""Climb for it: high platforms that only a ladder reaches always hold a good gun or ammo container.
 Shared by every kit of the horde pack (landmarks, towns, cities, builder), and run before guards.py so the new
 container gets its sleeper.
 
 A perch is floor at least HIGH blocks up that a player gets to by ladder or scaffolding and not by walking and jumping.
-So upper floors and attics with stairs are left alone. Each perch is decided by its own seed: CHANCE of them hold a
-gun or ammo container, the rest something ordinary (their own loot if they already have some).
+So upper floors and attics with stairs are left alone. Unless the room is wrecked, each perch holds a gun or ammo
+container, and the game upgrades it (loot/LootSpots.java).
 Vines do not count as a way up, the ruin pass hangs them everywhere.
 
 Wrecked rooms pay less: where damage took half or more of the roof and walls around a container, a gun or military
@@ -14,7 +14,7 @@ never had a roof, so both keep theirs. The damage steps are marked @damage so th
 import functools, random
 from guards import loot
 
-HIGH, CHANCE, MOST = 5, .65, 3      # MOST per structure, highest first
+HIGH, CHANCE, MOST = 5, 1, 3        # MOST per structure, highest first
 CLIMB = ('ladder', 'scaffolding')
 SIDES = {'north': (0, -1), 'east': (1, 0), 'south': (0, 1), 'west': (-1, 0)}
 ORDINARY = 'duffel_bag'
@@ -130,10 +130,8 @@ def stock(cells, place, drop, seed, lost=(), avoid=()):
         armed = rng.random() < CHANCE and not wrecked(cells, lost, top)
         name = rng.choice(['ammo_box', 'ammo_box', 'rifle_case']) if armed else ORDINARY
         if here:
-            if any(loot(cells)[p] == 2 for p in here): continue
-            if not armed:
-                if not wrecked(cells, lost, top): done.append((here[0], None))      # spots.py rolls it anew in the game
-                continue
+            if not armed: continue
+            here.sort(key=lambda q: -loot(cells)[q])
             p, f, name = here[0], 'south', 'ammo_box'
             f = next((s for s, (dx, dz) in SIDES.items() if (p[0] + dx, p[1], p[2] + dz) in group), f)
             props = dict(cells[p][1])

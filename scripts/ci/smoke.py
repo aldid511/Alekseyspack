@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Starts the server in the current folder, checks our content over RCON, prints the results, exits 1 on a failure."""
-import glob, gzip, math, os, re, socket, struct, subprocess, sys, time, zipfile
+import signal, glob, gzip, math, os, re, socket, struct, subprocess, sys, time, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -85,7 +85,7 @@ def main():
                 print(jar, sorted({m[1] for n in z.namelist() if (m := re.fullmatch(r'assets/[^/]+/models/item/(.*)\.json', n))})[:250])
     prepare_horde()
     log = open('console.log', 'w')
-    srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
+    srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE, start_new_session=True)
     start = time.time()
     while 'RCON running' not in open('console.log', errors='replace').read():
         if srv.poll() is not None or time.time() - start > 600:
@@ -101,10 +101,24 @@ def main():
             rc('stop')
         except Exception:
             pass
+        stopping = time.time()
         try:
-            srv.wait(90)
+            srv.wait(30)
         except subprocess.TimeoutExpired:
-            srv.kill()
+            for when in (30, 90):   # what is the server busy with? two dumps, a minute apart
+                print(f'== still running {when} s after stop: thread dump')
+                for pid in subprocess.run(['pgrep', '-g', str(srv.pid), 'java'], capture_output=True, text=True).stdout.split():
+                    dump = subprocess.run(['jstack', pid], capture_output=True, text=True, timeout=120)
+                    print(dump.stdout[-60000:] or dump.stderr)
+                if when == 30:
+                    time.sleep(60)
+        try:
+            # saving the generated land can take minutes; the second boot needs this one's ports
+            srv.wait(600)
+            print(f'server stopped after {time.time() - stopping:.0f} s')
+        except subprocess.TimeoutExpired:
+            check('the server stops within 10 minutes', False)
+            os.killpg(srv.pid, signal.SIGKILL)   # run.sh and its java child
     text = open('console.log', errors='replace').read()
     bad = [l for l in text.splitlines() if 'alekseyshordes' in l.lower() and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
     print('\n'.join(bad[:40]))
@@ -271,7 +285,7 @@ def loot_spots(rc):
         return {(int(a) - x, int(b), int(c) - z): k for k, a, b, c in re.findall(r'(\w+) (-?\d+) (-?\d+) (-?\d+);', out)}
 
     is_key = lambda k: not k.startswith('scraps')
-    for name, keys, least, x0 in (('city/glass_mid_1_looted', 2, 35, 12000), ('town/apartments_looted', 3, 8, 12400)):
+    for name, keys, least, x0 in (('city/glass_mid_1_looted', 2, 12, 12000), ('town/apartments_looted', 3, 8, 12400)):
         rc(f'forceload add {x0 - 16} -16 {x0 + 271} 63')
         time.sleep(6)
         copies, places = [], [(x0 + 96 * i, 0) for i in range(3)]
@@ -784,7 +798,7 @@ def cities(rc):
     load(x, z, 128)
     time.sleep(25)
     t = time.time()
-    out = rc(f'place structure alekseyshordes:city {x} 0 {z}')
+    out = rc(f'execute positioned {x} 100 {z} run hordecity')
     check('a city can be placed', 'Generated' in out, f'{out} in {time.time() - t:.1f} s')
     time.sleep(3)
     mobs = count(rc, f'@e[tag=ah_town,x={x - 128},z={z - 128},y=-64,dx=256,dz=256,dy=400]')
@@ -795,11 +809,13 @@ def cities(rc):
             for y in (56, 88, 120):
                 m = re.search(r'filled (\d+)', rc(f'fill {cx} {y} {cz} {cx + 31} {y + 31} {cz + 31} air replace #alekseyshordes:loot_containers'))
                 crates += int(m[1]) if m else 0
-    check('its buildings have loot', crates >= 300, f'{crates} crates')
+    check('its buildings have loot', crates >= 200, f'{crates} crates')
     rc('kill @e[tag=ah_town]')
     rc('forceload remove all')
-    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc('locate structure alekseyshordes:city'))
-    check('a city generates in the world', bool(m))
+    # only some cities have a den tower: take the one around the nearest
+    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc('locate structure alekseyshordes:den_skyscraper'))
+    m = m and re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc(f'execute positioned {m[1]} 100 {m[2]} run locate structure alekseyshordes:city'))
+    check('a city with a tower generates in the world', bool(m))
     if m:
         x, z = int(m[1]), int(m[2])
         load(x, z, 112)

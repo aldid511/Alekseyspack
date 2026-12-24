@@ -2,7 +2,6 @@
  "rolls": "2-4",
  "entries": [
   {"id": "@ammo", "w": 30},
-  {"id": "minecraft:gunpowder", "w": 5, "n": "2-5"},
   {"id": "@armor", "w": 3, "r": 1}
  ],
  "chances": [

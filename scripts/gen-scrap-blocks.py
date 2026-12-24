@@ -15,7 +15,7 @@ IRON, GOLD = 'minecraft:iron_nugget', 'minecraft:gold_nugget'
 # block: (vanilla block, name, drop, fewest, most, chance, tool tier, extra tags)
 BLOCKS = {
     'rusted_iron_block': ('iron_block', 'Rusted Iron Block', IRON, 1, 3, 1, 'stone', []),
-    'rusted_iron_bars': ('iron_bars', 'Rusted Iron Bars', IRON, 1, 1, .2, None, []),
+    'rusted_iron_bars': ('iron_bars', 'Rusted Iron Bars', IRON, 1, 1, 1, None, []),
     'rusted_iron_door': ('iron_door', 'Rusted Iron Door', IRON, 1, 2, 1, None, ['doors']),
     'rusted_iron_trapdoor': ('iron_trapdoor', 'Rusted Iron Trapdoor', IRON, 1, 2, 1, None, ['trapdoors']),
     'rusted_chain': ('chain', 'Rusted Chain', IRON, 1, 1, .2, None, []),
@@ -23,7 +23,7 @@ BLOCKS = {
     'rusted_hopper': ('hopper', 'Rusted Hopper', IRON, 1, 3, 1, None, []),
     'rusted_anvil': ('anvil', 'Rusted Anvil', IRON, 2, 4, 1, None, []),
     'rusted_damaged_anvil': ('damaged_anvil', 'Damaged Rusted Anvil', IRON, 1, 3, 1, None, []),
-    'spent_coal_block': ('coal_block', 'Spent Coal Block', 'minecraft:coal', 1, 1, 1, None, []),
+    'spent_coal_block': ('coal_block', 'Spent Coal Block', 'minecraft:coal', 1, 3, 1, None, []),
     'tarnished_gold_block': ('gold_block', 'Tarnished Gold Block', GOLD, 1, 3, 1, 'iron', []),
     'tarnished_raw_gold_block': ('raw_gold_block', 'Tarnished Raw Gold Block', GOLD, 1, 3, 1, 'iron', []),
     # redstone is week 1's gate material: ruins give none
