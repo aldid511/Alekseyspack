@@ -54,6 +54,7 @@ public class BreachGoal extends Goal {
     private int checkIn;
     /** Far out: times in a row this mob got stuck, and where it last was. It plans for itself and in the end digs straight. */
     private int stuckFar;
+    private static final int DIG_AFTER = 5;
     private Vec3 stuckFarAt = Vec3.ZERO;
     /** A mob farther than this from its target (sideways) is still on its way, not at the walls. */
     private static final int FAR = 32;
@@ -224,10 +225,11 @@ public class BreachGoal extends Goal {
                 }
                 long began = System.nanoTime();
                 shared = horde()
-                        ? stuckFar >= 3 ? BreachPathfinder.tunnel(level, body().blockPosition(), nearest)
-                        : BreachPathfinder.findSiegeSpread(level, body().blockPosition(), nearest, climbs, tall, wide, (mob.getId() + stuckFar) % 6)
+                        ? stuckFar >= DIG_AFTER ? BreachPathfinder.tunnel(level, standing(level), nearest)
+                        : BreachPathfinder.findSiegeSpread(level, standing(level), nearest, climbs, tall, wide, (mob.getId() + stuckFar) % 6)
                         : BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs, tall, wide);
                 BreachBudget.searched(System.nanoTime() - began);
+                if (stuckFar >= DIG_AFTER) stuckFar = 0; // dig for a while; when that ends or fails, look for a way round again
                 if (shareable) RouteCache.put(level, shared);
                 if (squad != null && tall <= 2 && !wide) SquadPlans.put(level, squad, shared);
                 index = 0;
@@ -779,11 +781,20 @@ public class BreachGoal extends Goal {
 
     /**
      * High enough to count as standing on this step. A mob still below it has not climbed it yet: taking the step as done
-     * there aimed it at the next one, too far off to jump for, and it pushed against the hillside for good.
+     * there aimed it at the next one, too far off to jump for, and it pushed against the hillside for good. The same
+     * happened when the top of a jump that then fell short counted, so it has to have landed.
      */
     private static boolean atHeight(Entity b, Vec3 step) {
         double dy = b.getY() - step.y;
-        return dy > -0.6 && dy < 1.2;
+        return dy > -0.6 && dy < 1.2 && (b.onGround() || b.isInWater() || b instanceof net.minecraft.world.entity.LivingEntity l && l.onClimbable());
+    }
+
+    /** The cell this mob stands in, or will land in when it is in the middle of a jump: where its routes start. */
+    private BlockPos standing(ServerLevel level) {
+        BlockPos at = body().blockPosition();
+        if (body().onGround() || body().isInWater()) return at;
+        for (int i = 0; i < 3 && !BreachPathfinder.solid(level, at.below()) && BreachPathfinder.breakCost(level, at.below()) == 0; i++) at = at.below();
+        return at;
     }
 
     private void trackStuck() {
