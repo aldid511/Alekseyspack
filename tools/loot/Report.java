@@ -73,6 +73,10 @@ public class Report {
         add(bunker, 20, "parts_crate 40 tool_chest 25 filing_cabinet 15 duffel_bag 10 supply_crate_utility 10"); add(bunker, 40, "military_crate 45 ammo_box 27 ordnance_crate 10 rifle_case 8 supply_crate_weapons 10");
         print("town of 55 supply crates, themed, danger 0", part(all(r, town, 0), 55));
         print("bunker of 12 supply crates, themed, danger 3", part(all(r, bunker, 3), 12));
+        // a 14-floor tower as spots.py fills it: its few key crates, and the scraps on top
+        Map<String, Integer> keys = Map.of("supply_crate_utility", 1, "filing_cabinet", 1, "kitchen_cabinet", 1, "medicine_cabinet", 1, "duffel_bag", 1);
+        print("skyscraper, 5 key boxes, danger 0", all(r, keys, 0));
+        print("skyscraper, 75 scraps, danger 0", all(r, Map.of("scraps", 46, "scraps_food", 18, "scraps_tools", 11), 0));
         print("police station or hospital, 12 containers, danger 2", all(r, Map.of("filing_cabinet", 3, "ammo_box", 2, "gun_safe", 1, "medical_chest", 2, "supply_crate_weapons", 1, "duffel_bag", 1, "ration_crate", 1, "medicine_cabinet", 1), 2));
         print("bunker or checkpoint, 14 containers, danger 3", all(r, Map.of("military_crate", 4, "ammo_box", 3, "rifle_case", 1, "ordnance_crate", 1, "medical_chest", 2, "ration_crate", 2, "duffel_bag", 1), 3));
         print("airdrop", all(r, Map.of("airdrop_crate", 1), 2));

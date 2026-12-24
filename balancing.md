@@ -68,6 +68,8 @@ All gun names are `tacz:` ids. Refractory blocks are `alekseyshordes:refractory_
 A week is 7 days of 20 minutes, so about 140 minutes of play. Split the week's budget roughly like this:
 walls 30%, turrets 25%, guns and ammo 25%, armor 10%, medicine and the rest 10%.
 
+**Ruins are not mines (live):** metal, gold and redstone lamps or wire in structures are look-alikes that drop a few nuggets or nothing (`tools/minecraft-builder/packs/horde/scrap.py`); only one to three real blocks sit inside bank vaults as prizes. The builder warns when a building's blocks are worth over 120 ingots. Copper is not covered yet.
+
 **Prices, in iron-equivalent per item (live):** the price of each material is the `ITEMS` table in the generator (assumed, machine time included).
 
 | Item | H0 | H1 | H2 | H3 | H4 | H5 | E |
@@ -262,9 +264,12 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 - **No bad luck without end:** after 12 containers without a gun, each further one that can hold a gun adds 4% for one.
 - **Ammo for your gun:** 35% of ammo stacks fit a gun the searcher carries, if this week or an earlier one has that ammo.
 - **Groups:** each further player within 64 blocks adds 50% to a container when it is first opened, up to 2.5 times.
-- **Restock:** after a horde night, a searched container fills again with 60%, if no player is within 40 blocks and no Home Block or refractory within 64. Containers players place never refill.
+- **Random spots:** a building marks about twice as many places for loot as it fills, and every copy fills others (`loot/LootSpots.java`; the spots come from `tools/minecraft-builder/packs/horde/spots.py`).
+- **How many:** one container per 40 walkable blocks indoors, all floors added up (one per 80 beyond the first 2,000), and one per 400 in the open. The crates a design has are its **key boxes** and keep their loot; high perches hold a gun or ammo container 65% of the time. The rest are **scraps**: ordinary furniture with a little that stacks, never gear, and no guard. A 14-floor tower has about 5 key boxes and 75 scraps, worth 23 iron at H0 and 72 at H5 (calculated).
+- **New week:** after a horde night, a building somebody searched takes its containers away and deals 60% as many out on new spots, once it is loaded with no player within 40 blocks and no Home Block or refractory within 64 (`loot/LootBuildings.java`). Containers that players placed or stored something in stay, and a spot that was built on or lost its floor is skipped.
+- **Restock:** containers outside buildings (caches), prizes of puzzles and those in the den tower fill again with 60% under the same limits. Containers players place never refill.
 - **Gun safe:** 6 seconds beside it, and zombies within 32 blocks come to the noise.
 - **In the wild:** one small cache in every 32 chunks of natural ground (camp 40%, picnic 20%, military load 20%, first aid 10%, cargo 10%).
 - **Airdrops:** two a week, 4 and 2 days before the horde night, in the morning, 150 to 300 blocks from a player. The place is announced, it smokes until searched, and a herd of the week's size waits there.
 
-`config/alekseyshordes-loot.toml` scales amount, restock, group bonus, search speed, safe noise and airdrops. In the game: `/horde loot list <container> [tier] [danger]`, `/horde loot row`, `/horde loot open <radius>`, `/horde loot refill <radius>`, `/horde loot theme <radius> [danger]`, `/horde loot airdrop`.
+`config/alekseyshordes-loot.toml` scales amount, restock, group bonus, search speed, safe noise and airdrops. In the game: `/horde loot list <container> [tier] [danger]`, `/horde loot row`, `/horde loot open <radius>`, `/horde loot refill <radius>`, `/horde loot where <radius>`, `/horde loot newweek <radius>`, `/horde loot theme <radius> [danger]`, `/horde loot airdrop`.

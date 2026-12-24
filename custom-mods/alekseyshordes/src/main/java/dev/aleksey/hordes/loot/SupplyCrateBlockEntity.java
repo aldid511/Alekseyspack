@@ -5,7 +5,9 @@ import dev.aleksey.hordes.defense.DefenseRegistry;
 import dev.aleksey.hordes.director.HordeState;
 import dev.aleksey.hordes.mob.Lure;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -28,6 +30,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
@@ -52,6 +55,15 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
     private NonNullList<ItemStack> items;
     private final List<Hidden> hidden = new ArrayList<>();
     private boolean rolled, placed, restocked;
+    /** An ordinary container that holds only a little. */
+    private boolean scraps;
+    /** It stands on a random spot of a building, which replaces it each week ({@link LootBuildings}). */
+    private boolean spot;
+    /** A player stored something in it, so it stays. */
+    private boolean kept;
+    /** What was found here and is still inside, since it was last opened or closed. */
+    @Nullable
+    private Map<Item, Integer> found;
     /** Horde week in which it was searched. */
     private int searchedWeek;
     /** Ticks of work left on the lock; -1 = untouched. */
@@ -83,6 +95,63 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
 
     /** Generated and never opened, and nothing put inside. */
     boolean isUntouched() { return !rolled && !placed && items.stream().allMatch(ItemStack::isEmpty); }
+
+    void setScraps() {
+        scraps = true;
+        setChanged();
+    }
+
+    void setSpot() {
+        spot = true;
+        setChanged();
+    }
+
+    boolean isSpot() { return spot; }
+
+    boolean wasSearched() { return rolled; }
+
+    boolean isKept() { return kept || placed; }
+
+    void empty() {
+        hidden.clear();
+        items.clear();
+    }
+
+    private Map<Item, Integer> count() {
+        Map<Item, Integer> n = new HashMap<>();
+        for (ItemStack s : items) if (!s.isEmpty()) n.merge(s.getItem(), s.getCount(), Integer::sum);
+        return n;
+    }
+
+    @Override
+    public void startOpen(Player player) {
+        if (found == null && !player.level().isClientSide) found = count();
+    }
+
+    /** More of something than was found means a player put it there. */
+    @Override
+    public void stopOpen(Player player) {
+        if (found == null || player.level().isClientSide) return;
+        if (count().entrySet().stream().anyMatch(e -> e.getValue() > found.getOrDefault(e.getKey(), 0))) {
+            kept = true;
+            setChanged();
+        }
+        found = count();
+    }
+
+    boolean isScraps() { return scraps; }
+
+    /** The pool it rolls. */
+    String table() {
+        String own = block().table(getBlockState());
+        if (!scraps) return own;
+        return switch (own) {
+            case "kitchen_cabinet", "fridge", "cooler", "ration_crate" -> "scraps_food";
+            case "medicine_cabinet", "medical_chest" -> "scraps_meds";
+            case "tool_chest", "parts_crate" -> "scraps_tools";
+            default -> "scraps";
+        };
+    }
 
     /** Placed by a survival player: rolls once like any other, as an ordinary place, and never restocks. */
     void setPlaced() {
@@ -116,7 +185,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         rolled = true;
         searchedWeek = HordeState.get(sl.getServer()).week;
         hidden.clear();
-        for (Scavenge.Found f : Scavenge.roll(sl, worldPosition, block().table(getBlockState()), Math.max(danger, block().minDanger()), who, restocked)) {
+        for (Scavenge.Found f : Scavenge.roll(sl, worldPosition, table(), Math.max(danger, block().minDanger()), who, restocked)) {
             hidden.add(new Hidden(f.stack(), f.rarity()));
         }
         java.util.Collections.shuffle(hidden, new java.util.Random(sl.getRandom().nextLong()));
@@ -145,7 +214,9 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         List<Integer> free = new ArrayList<>();
         for (int i = 0; i < items.size(); i++) if (items.get(i).isEmpty()) free.add(i);
         if (free.isEmpty()) return false;
-        items.set(free.get(sl.getRandom().nextInt(free.size())), hidden.remove(0).stack());
+        ItemStack next = hidden.remove(0).stack();
+        if (found != null) found.merge(next.getItem(), next.getCount(), Integer::sum);
+        items.set(free.get(sl.getRandom().nextInt(free.size())), next);
         setChanged();
         return true;
     }
@@ -222,7 +293,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
 
     /** Random tick of a searched container. */
     void tryRestock(ServerLevel sl) {
-        if (placed || LootConfig.RESTOCK.get() <= 0 || !hidden.isEmpty() || HordeState.get(sl.getServer()).week <= searchedWeek) return;
+        if (placed || spot || LootConfig.RESTOCK.get() <= 0 || !hidden.isEmpty() || HordeState.get(sl.getServer()).week <= searchedWeek) return;
         BlockPos at = worldPosition;
         if (sl.players().stream().anyMatch(p -> !p.isSpectator() && p.blockPosition().closerThan(at, WATCHED))) return;
         if (DefenseRegistry.get(sl.getServer()).entries().stream().anyMatch(e -> e.dimension().equals(sl.dimension()) && e.pos().closerThan(at, HOME))) return;
@@ -254,6 +325,9 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         ContainerHelper.loadAllItems(tag, items, registries);
         rolled = tag.getBoolean("Rolled");
         placed = tag.getBoolean("Placed");
+        scraps = tag.getBoolean("Scraps");
+        spot = tag.getBoolean("Spot");
+        kept = tag.getBoolean("Kept");
         restocked = tag.getBoolean("Restocked");
         searchedWeek = tag.getInt("SearchedWeek");
         lock = tag.contains("Lock") ? tag.getInt("Lock") : -1;
@@ -270,6 +344,9 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         ContainerHelper.saveAllItems(tag, items, registries);
         tag.putBoolean("Rolled", rolled);
         if (placed) tag.putBoolean("Placed", true);
+        if (scraps) tag.putBoolean("Scraps", true);
+        if (spot) tag.putBoolean("Spot", true);
+        if (kept) tag.putBoolean("Kept", true);
         if (restocked) tag.putBoolean("Restocked", true);
         if (rolled) tag.putInt("SearchedWeek", searchedWeek);
         if (lock >= 0) tag.putInt("Lock", lock);

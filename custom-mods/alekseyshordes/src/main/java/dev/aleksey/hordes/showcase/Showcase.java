@@ -7,6 +7,7 @@ import com.mojang.logging.LogUtils;
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.director.HordeState;
 import dev.aleksey.hordes.loot.LootDanger;
+import dev.aleksey.hordes.loot.LootSpots;
 import dev.aleksey.hordes.loot.LootVariety;
 import dev.aleksey.hordes.loot.Scavenge;
 import dev.aleksey.hordes.loot.SupplyCrateBlockEntity;
@@ -277,11 +278,12 @@ public final class Showcase {
         });
     }
 
-    /** Fresh unopened-looking loot in the given buildings, nearest first. No block of a building is touched. */
+    /** Fresh loot on newly rolled spots in the given buildings, nearest first. Nothing else of a building is touched. */
     public static void refill(ServerLevel level, List<ShowcaseState.Plot> plots, Vec3 near) {
         plots.stream().sorted(Comparator.comparingDouble((ShowcaseState.Plot p) -> p.box().getCenter().distToCenterSqr(near)))
                 .forEach(p -> JOBS.add(() -> {
                     ResourceLocation id = ResourceLocation.parse(p.id());
+                    deal(level, p, id);
                     for (BlockEntity be : containers(level, p)) {
                         if (be instanceof SupplyCrateBlockEntity crate) {
                             crate.clearContent();
@@ -290,7 +292,7 @@ public final class Showcase {
                         }
                     }
                 }));
-        JOBS.add(() -> say(level.getServer(), Component.literal("Loot refilled (tier H" + Scavenge.tier(level) + ").")
+        JOBS.add(() -> say(level.getServer(), Component.literal("Loot refilled on new spots (tier H" + Scavenge.tier(level) + ").")
                 .withStyle(ChatFormatting.GREEN)));
     }
 
@@ -310,6 +312,7 @@ public final class Showcase {
                 if (on && t != null) {
                     t.placeInWorld(level, p.origin(), p.origin(), new StructurePlaceSettings().addProcessor(noBlocks)
                             .setKnownShape(true), level.getRandom(), 2 | 16);
+                    post(level, p);
                 }
             });
         }
@@ -395,10 +398,29 @@ public final class Showcase {
      */
     private static void stock(ServerLevel level, ShowcaseState.Plot plot, ResourceLocation id) {
         int danger = LootDanger.of(level, id);
+        deal(level, plot, id);
         for (BlockEntity be : containers(level, plot)) LootVariety.settle(level, be.getBlockPos(), danger);
         for (BlockEntity be : containers(level, plot)) {
             if (be instanceof SupplyCrateBlockEntity crate) crate.fillNow(level, id);
         }
+    }
+
+    /** Rolls which of a building's loot spots are filled, after taking away what stood on them. */
+    private static void deal(ServerLevel level, ShowcaseState.Plot plot, ResourceLocation id) {
+        StructureTemplate t = level.getServer().getStructureManager().get(id).orElse(null);
+        if (t == null) return;
+        List<StructureTemplate.StructureBlockInfo> spots = t.filterBlocks(plot.origin(), new StructurePlaceSettings(), LootSpots.block());
+        for (StructureTemplate.StructureBlockInfo s : spots) LootSpots.remove(level, s.pos());
+        long salt = level.getRandom().nextLong() | 1; // never 0
+        int danger = LootDanger.of(level, id);
+        for (StructureTemplate.StructureBlockInfo s : spots) {
+            if (s.nbt() != null) LootSpots.resolve(level, s.pos(), s.state(), s.nbt().getCompound("Spot"), danger, salt);
+        }
+        if (!spots.isEmpty()) post(level, plot);
+    }
+
+    private static void post(ServerLevel level, ShowcaseState.Plot plot) {
+        LootSpots.guardAll(level, plot.box(), containers(level, plot).stream().map(BlockEntity::getBlockPos).toList());
     }
 
     private static void label(ServerLevel level, ShowcaseState.Plot plot, Vec3i size, int ground) {

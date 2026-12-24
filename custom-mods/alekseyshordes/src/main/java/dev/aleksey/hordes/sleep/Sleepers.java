@@ -248,6 +248,14 @@ public final class Sleepers {
         sync(m, SleepPayload.ASLEEP, pose);
     }
 
+    /** Lets a sleeping mob sleep somewhere else. */
+    public static void move(Mob m, BlockPos to, float yaw) {
+        m.moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, yaw, 0);
+        m.setYBodyRot(yaw);
+        m.setYHeadRot(yaw);
+        if (data(m).contains("hx")) setHome(m, to);
+    }
+
     private static SleepPose pickPose(ServerLevel level, Mob m) {
         RandomSource r = m.getRandom();
         if (m instanceof AbstractHorse || m.isPassenger() || m.isVehicle()) return SleepPose.STANDING;

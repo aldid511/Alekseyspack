@@ -5,7 +5,7 @@ Templates are placed without neighbour updates, so finish() works out pane, fenc
 """
 import json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import nbtw
+import nbtw, spots, scrap
 from nbtw import Byte, Int, IntList, DoubleList
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -125,6 +125,7 @@ class Grid:
     def __init__(self, name, seed=1):
         self.name = name
         self.cells, self.bent, self.ents = {}, {}, []
+        self.beds = set()      # truck beds: loot may stand there (spots.py)
         self.rng = random.Random(seed)
         self.noise = Noise(seed * 7 + 3)
 
@@ -181,6 +182,10 @@ class Grid:
             if mirror: a = -a
             for _ in range(k % 4): a, c = -c, a
             self.bent[(x + a, y + b, z + c)] = n
+        for a, b, c in other.beds:
+            if mirror: a = -a
+            for _ in range(k % 4): a, c = -c, a
+            self.beds.add((x + a, y + b, z + c))
 
     # ---- fittings
     def door(self, x, y, z, facing, kind='iron_door', open=False, hinge='left'):
@@ -312,19 +317,21 @@ class Grid:
     def write(self, path, markers=()):
         """Writes the template. Returns (size, layers below the ground surface)."""
         lo, hi = self.bounds()
+        cells, bent = spots.mark(self, lo, [hi[i] - lo[i] + 1 for i in range(3)])
         pal, idx, blocks = [], {}, []
-        for (x, y, z), b in sorted(self.cells.items(), key=lambda kv: (kv[0][1], kv[0][2], kv[0][0])):
+        for (x, y, z), b in sorted(cells.items(), key=lambda kv: (kv[0][1], kv[0][2], kv[0][0])):
             if b not in idx:
                 idx[b] = len(pal)
                 e = {'Name': b[0]}
                 if b[1]: e['Properties'] = dict(b[1])
                 pal.append(e)
             e = {'state': Int(idx[b]), 'pos': IntList([x - lo[0], y - lo[1], z - lo[2]])}
-            if (x, y, z) in self.bent: e['nbt'] = self.bent[(x, y, z)]
+            if (x, y, z) in bent: e['nbt'] = bent[(x, y, z)]
             blocks.append(e)
         ents = [{'pos': DoubleList([x - lo[0], float(y - lo[1]), z - lo[2]]), 'blockPos': IntList([math.floor(x) - lo[0], y - lo[1], math.floor(z) - lo[2]]), 'nbt': n}
                 for x, y, z, n in self.ents]
         size = [hi[i] - lo[i] + 1 for i in range(3)]
+        scrap.swap(pal, blocks, os.path.basename(path))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         nbtw.write(path, {'DataVersion': Int(DATA_VERSION), 'size': IntList(size), 'palette': pal, 'blocks': blocks, 'entities': ents})
         return size, -lo[1]
