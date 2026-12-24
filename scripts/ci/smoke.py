@@ -31,8 +31,13 @@ class Rcon:
     def send(self, kind, text):
         body = struct.pack('<ii', 1, kind) + text.encode() + b'\0\0'
         self.s.sendall(struct.pack('<i', len(body)) + body)
-        n = struct.unpack('<i', self._read(4))[0]
-        return self._read(n)[8:-2].decode('utf8', 'replace')
+        out = b''
+        while True:   # a long answer comes in pieces of 4096
+            n = struct.unpack('<i', self._read(4))[0]
+            part = self._read(n)[8:-2]
+            out += part
+            if len(part) < 4096:
+                return out.decode('utf8', 'replace')
 
     def __call__(self, cmd):
         try:
@@ -211,7 +216,9 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    for part in (quests, loot, loot_spots, mobs, walkers, turrets, compat, lag, mining, horde, testlab, village, garden, landmarks, towns, cities, den):
+    parts = (quests, loot, loot_spots, mobs, walkers, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
+    for part in [p for p in parts if not only or p.__name__ in only]:
         try:
             part(rc)
         except (TimeoutError, ConnectionError):
@@ -508,6 +515,16 @@ def horde(rc):
     live, queued = state()
     check('raising the cap works during a night', 230 <= live <= 250, f'{live} alive, {queued} queued')
     rc('tick query')
+    # a zombie that can't get out of where it is starts over somewhere else, so the night never waits for it
+    rc('fill 73 251 -2 77 255 2 bedrock hollow')
+    rc('tag @e[tag=horde_night,limit=1] add walled')
+    rc('tp @e[tag=walled] 75 252 0')
+    time.sleep(3)
+    inside = '@e[tag=walled,x=73,y=251,z=-2,dx=4,dy=4,dz=4]'
+    check('a zombie is walled in', count(rc, inside) == 1)
+    time.sleep(75)
+    check('a stranded zombie is moved', count(rc, inside) == 0)
+    rc('fill 73 251 -2 77 255 2 air')
     rc('horde night end')
     rc('horde clear')
     # FORTS="h2:3" (tier:week) measures how much of a night the turrets of that fort kill alone in two minutes.
@@ -529,6 +546,79 @@ def horde(rc):
         rc('horde night end')
         rc('horde clear')
     rc('forceload remove -96 -96 95 95')
+
+
+def hills(rc):
+    # horde squads 80 blocks out on natural, hilly ground must all come to the Home Block: on the surface, and buried
+    config = 'config/alekseyshordes-director.toml'
+    def home_damage(v):
+        text = open(config).read()
+        open(config, 'w').write(re.sub(r'defenseDamage = [0-9.]+', f'defenseDamage = {v}', text))
+        time.sleep(3)
+
+    home_damage('0.0')   # the Home Block has to stand until the last zombie is there
+    rc('horde clear')
+    rc('scoreboard objectives add x0 dummy')
+    rc('scoreboard objectives add z0 dummy')
+    rc('scoreboard objectives add x1 dummy')
+    rc('scoreboard objectives add z1 dummy')
+    mob = 'tag=horde_night'
+    for biome, deep in (('minecraft:badlands', 0), ('minecraft:windswept_hills', 0), ('minecraft:windswept_hills', 30)):
+        m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc(f'execute positioned 3000 80 3000 run locate biome {biome}'))
+        if not m:
+            check(f'{biome} exists', False)
+            continue
+        x, z = int(m[1]), int(m[2])
+        name = f'{biome[10:]}, Home Block {"%d blocks down" % deep if deep else "on the surface"}'
+        for cx in range(x - 112, x + 112, 56):
+            rc(f'forceload add {cx} {z - 112} {cx + 55} {z + 111}')
+        time.sleep(30)
+        rc(f'execute positioned {x} 0 {z} positioned over motion_blocking_no_leaves run summon marker ~ ~ ~ {{Tags:["hill"]}}')
+        y = number(rc('data get entity @e[tag=hill,limit=1] Pos[1]').split('data:')[-1]) - deep
+        rc('kill @e[tag=hill]')
+        rc(f'fill {x - 2} {y} {z - 2} {x + 2} {y + 2} {z + 2} air')
+        rc(f'fill {x - 2} {y - 1} {z - 2} {x + 2} {y - 1} {z + 2} stone')
+        rc(f'setblock {x} {y} {z} alekseyshordes:home_block')
+        rc(f'hordetest lure {x} {y} {z}')
+        squads = 0
+        for i in range(24):
+            a = i * 7 * math.pi / 12   # all round, neighbours not one after the other
+            at = f'positioned {x + round(80 * math.cos(a))} {y} {z + round(80 * math.sin(a))} positioned over motion_blocking_no_leaves'
+            if squads < 10 and 'passed' in rc(f'execute {at} unless block ~ ~-1 ~ water if block ~ ~ ~ #minecraft:replaceable'):
+                squads += 'Spawned' in rc(f'execute {at} run horde squad 3')
+        box = lambda r: f'x={x - r},z={z - r},y=-64,dx={2 * r},dz={2 * r},dy=400'
+        total = count(rc, f'@e[{mob}]')
+        still = far = total
+        for second in range(30, 241, 30):
+            rc(f'execute as @e[{mob}] store result score @s x0 run data get entity @s Pos[0]')
+            rc(f'execute as @e[{mob}] store result score @s z0 run data get entity @s Pos[2]')
+            time.sleep(30)
+            rc(f'execute as @e[{mob}] store result score @s x1 run data get entity @s Pos[0]')
+            rc(f'execute as @e[{mob}] store result score @s z1 run data get entity @s Pos[2]')
+            rc(f'execute as @e[{mob}] run scoreboard players operation @s x1 -= @s x0')
+            rc(f'execute as @e[{mob}] run scoreboard players operation @s z1 -= @s z0')
+            rc('tag @e remove still')
+            rc('tag @e remove near')
+            rc(f'tag @e[{mob},{box(32)}] add near')
+            rc(f'tag @e[{mob},tag=!near,scores={{x1=-2..2,z1=-2..2}}] add still')
+            alive, far, still = count(rc, f'@e[{mob}]'), count(rc, f'@e[{mob},tag=!near]'), count(rc, '@e[tag=still]')
+            print(f'MEASURED {name}, {second} s: {alive} alive, {far} more than 32 blocks out, {still} of those standing still, '
+                  f'{count(rc, f"@e[{mob},{box(6)}]")} at the Home Block', flush=True)
+            rc('tick query')
+            if far <= 20:
+                print(rc('horde far'), flush=True)
+            if far <= total // 20:
+                break
+        rc('execute as @e[tag=still,limit=12] run data get entity @s Pos')
+        # breaking something in the last seconds (ah_worked close to the game time) means digging, not lost
+        rc('time query gametime')
+        rc('execute as @e[tag=still,limit=12] run data get entity @s NeoForgeData.ah_worked')
+        rc('tick query')
+        check(f'the horde comes in: {name}', total >= 70 and far <= total // 20, f'{far} of {total} still far away at the end, {still} standing still')
+        rc('horde clear')
+        rc(f'setblock {x} {y} {z} air')
+        rc('forceload remove all')
+    home_damage('1.0')
 
 
 def testlab(rc):

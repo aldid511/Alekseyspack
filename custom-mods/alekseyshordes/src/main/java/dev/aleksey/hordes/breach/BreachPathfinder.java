@@ -56,17 +56,29 @@ public final class BreachPathfinder {
     /** Flat break cost of a cell on horde night. A 2-high wall costs about 5 steps (2 cells, times taste), so a zombie walks only about 5 extra steps to use a hole that already exists rather than break its own spot. */
     private static final float FLAT_BREAK = 2.5f;
 
-    /** Break cost of a cell for the current search: the real one, or a flat one with taste on horde night. */
+    /** The defense block a horde search goes for, whichever end it starts from; null for other searches. */
+    private static final ThreadLocal<BlockPos> BASE = new ThreadLocal<>();
+
+    /**
+     * Break cost of a cell for the current search: the real one, or a flat one with taste on horde night. The flat one is
+     * for the base's walls. Farther out than that is mostly hillside, where digging through stone takes minutes and the
+     * way round takes seconds, so the real cost counts there.
+     */
     private static float bc(ServerLevel level, BlockPos p) {
         float c = breakCost(level, p);
-        if (c > 0 && SEED.get() >= 0) return FLAT_BREAK * taste(p);
+        if (c > 0 && SEED.get() >= 0) {
+            BlockPos base = BASE.get();
+            boolean far = base != null && Math.hypot(p.getX() - base.getX(), p.getZ() - base.getZ()) > GREEDY_BEYOND;
+            return (far ? Math.max(FLAT_BREAK, c) : FLAT_BREAK) * taste(p);
+        }
         return c;
     }
 
     /** Like the 6-argument findSiege, for a horde-night mob: seed 0-5, flat break cost, per-group route taste. */
     public static BreachPath findSiegeSpread(ServerLevel level, BlockPos lead, BlockPos target, boolean canClimb, int tall, boolean wide, int seed) {
         SEED.set(seed);
-        try { return findSiege(level, lead, target, canClimb, tall, wide); } finally { SEED.set(-1); }
+        BASE.set(target);
+        try { return findSiege(level, lead, target, canClimb, tall, wide); } finally { SEED.set(-1); BASE.remove(); }
     }
 
     /** Cells a mob of this height needs to stand in: its body size decides which doorways it fits through. */
@@ -178,6 +190,8 @@ public final class BreachPathfinder {
                 tryLevel(level, n, m, target, open, best);
                 // Step up onto the block in front.
                 tryStepUp(level, n, m, target, open, best);
+                // Horde night: dig a step down a cliff that is too high to jump off.
+                if (SEED.get() >= 0 && n.pos.getY() > target.getY()) tryStepDown(level, n, m, target, open, best);
             }
         }
         return build(closest, target, false);
@@ -193,11 +207,14 @@ public final class BreachPathfinder {
     public static BreachPath findSiege(ServerLevel level, BlockPos lead, BlockPos target) {
         BreachPath forward = find(level, lead, target);
         if (forward.complete()) return forward;
+        // Horde night, still a long way out: walk the part that leads closer and plan on from there.
+        if (SEED.get() >= 0 && worthWalking(lead, target, forward) && lastDistance(forward) > GREEDY_BEYOND) return forward;
         BreachPath back = find(level, target, lead);
-        if (back.steps().isEmpty()) return forward;
+        if (back.steps().isEmpty() && SEED.get() < 0) return forward;
         List<BreachPath.Step> steps = new ArrayList<>(back.steps());
         Collections.reverse(steps);
-        return new BreachPath(steps, target, back.complete());
+        BreachPath turned = new BreachPath(steps, target, back.complete());
+        return SEED.get() < 0 || back.complete() ? turned : partial(level, lead, target, forward, turned);
     }
 
     /** Stairs and single slabs: partial blocks a mob walks over (step height) instead of breaking or climbing around. */
@@ -243,9 +260,30 @@ public final class BreachPathfinder {
                 push(n, land, cost + i + 1, breaks, target, open, best);
                 return;
             }
-            // Climbable cells (ladders) are walked down for free of fall limits; plain air counts as a fall.
-            if (!isClimbable(level, land) && ++fall > MAX_FALL) return;
+            // Climbable cells (ladders) are walked down for free of fall limits, and zombies sink to the bottom of
+            // water unhurt; plain air counts as a fall.
+            if (!isClimbable(level, land) && level.getFluidState(land).isEmpty() && ++fall > MAX_FALL) return;
         }
+    }
+
+    /** Break the floor one block ahead and stand in the hole: one step of a staircase down. */
+    private static void tryStepDown(ServerLevel level, Node n, BlockPos m, BlockPos target, PriorityQueue<Node> open, Map<Long, Float> best) {
+        BlockPos down = m.below();
+        if (!solid(level, down) || !solid(level, down.below())) return;
+        List<BlockPos> breaks = new ArrayList<>(3);
+        float cost = 1.5f * taste(m);
+        for (int i = 0; i <= TALL.get(); i++) {
+            BlockPos p = down.above(i);
+            float c = bc(level, p);
+            if (c < 0) return;
+            if (c > 0) { cost += c; breaks.add(p); }
+        }
+        if (WIDE.get()) {
+            float extra = widen(level, n.pos, down, breaks);
+            if (extra < 0) return;
+            cost += extra;
+        }
+        push(n, down, cost, breaks, target, open, best);
     }
 
     private static void tryStepUp(ServerLevel level, Node n, BlockPos m, BlockPos target, PriorityQueue<Node> open, Map<Long, Float> best) {
@@ -307,8 +345,71 @@ public final class BreachPathfinder {
         return dx <= 1 && dz <= 1 && dx + dz > 0 && dy >= -1 && dy <= 1;
     }
 
+    /** Beyond this distance a horde search heads for the target greedily, so 80 blocks of hills fit in the node budget. */
+    private static final float GREEDY_BEYOND = 32f;
+
     private static float h(BlockPos a, BlockPos b) {
-        return (float) Math.sqrt(a.distSqr(b));
+        float d = (float) Math.sqrt(a.distSqr(b));
+        return SEED.get() >= 0 && d > GREEDY_BEYOND ? d + 0.8f * (d - GREEDY_BEYOND) : d;
+    }
+
+    /** Least distance (blocks) a partial route must bring a horde mob closer to be worth walking. */
+    private static final int WORTH_WALKING = 8;
+    /** A partial route that was searched from the target is only usable by a mob this close to where it starts. */
+    private static final int JOIN = 6;
+
+    private static double lastDistance(BreachPath path) {
+        return Math.sqrt(path.steps().get(path.steps().size() - 1).feet().distSqr(path.target()));
+    }
+
+    private static boolean worthWalking(BlockPos lead, BlockPos target, BreachPath path) {
+        return !path.steps().isEmpty() && Math.sqrt(lead.distSqr(target)) - lastDistance(path) >= WORTH_WALKING;
+    }
+
+    /**
+     * Neither search found the whole way. Walk the part that does lead closer from here; if there is none, take the end
+     * found from the target when it starts beside the mob; else dig straight there. Never a route that starts somewhere
+     * the mob is not: it would wait for a wall it can't reach.
+     */
+    private static BreachPath partial(ServerLevel level, BlockPos lead, BlockPos target, BreachPath forward, BreachPath back) {
+        if (worthWalking(lead, target, forward)) return forward;
+        if (!back.steps().isEmpty() && back.steps().get(0).feet().distSqr(lead) <= JOIN * JOIN) return back;
+        return tunnel(level, lead, target);
+    }
+
+    /**
+     * The straight way to the target, digging through whatever is in it: one block forward per step, and one up or down
+     * while the target is higher or lower (round in a tight spiral when it is right above or below). Needs no search.
+     */
+    public static BreachPath tunnel(ServerLevel level, BlockPos start, BlockPos target) {
+        List<BreachPath.Step> steps = new ArrayList<>();
+        BlockPos at = start;
+        int tall = TALL.get(), turn = 0;
+        while (steps.size() < 200 && !reached(at, target)) {
+            int dx = target.getX() - at.getX(), dz = target.getZ() - at.getZ(), dy = target.getY() - at.getY();
+            Direction dir;
+            if (Math.abs(dy) > Math.abs(dx) + Math.abs(dz)) dir = Direction.from2DDataValue(turn++ / 2);
+            else if (Math.abs(dx) >= Math.abs(dz)) dir = dx > 0 ? Direction.EAST : Direction.WEST;
+            else dir = dz > 0 ? Direction.SOUTH : Direction.NORTH;
+            int up = Integer.signum(dy);
+            BlockPos to = at.relative(dir).above(up);
+            if (to.equals(target)) to = at.relative(dir);
+            List<BlockPos> breaks = new ArrayList<>();
+            // Room to stand there, plus the cell above the lower of the two spots, which the step up or down passes.
+            int cells = up < 0 ? tall + 1 : tall;
+            if (up > 0 && !dig(level, at.above(tall), breaks)) return new BreachPath(steps, target, false);
+            for (int i = 0; i < cells; i++) if (!dig(level, to.above(i), breaks)) return new BreachPath(steps, target, false);
+            if (WIDE.get() && widen(level, at, to, breaks) < 0) return new BreachPath(steps, target, false);
+            steps.add(new BreachPath.Step(to, List.copyOf(breaks)));
+            at = to;
+        }
+        return new BreachPath(steps, target, reached(at, target));
+    }
+
+    private static boolean dig(ServerLevel level, BlockPos p, List<BlockPos> breaks) {
+        float c = breakCost(level, p);
+        if (c > 0) breaks.add(p);
+        return c >= 0;
     }
 
     private static BreachPath build(Node end, BlockPos target, boolean complete) {
