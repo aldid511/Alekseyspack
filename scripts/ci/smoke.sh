@@ -27,6 +27,7 @@ echo "-Xmx5G" > user_jvm_args.txt
 export REPO_DATA="$ROOT/custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes"
 status=0
 python3 "$ROOT/scripts/ci/smoke.py" || status=1
+[ -z "${ONLY:-}" ] || exit $status
 cp -r "$ROOT/saves/HordeShowcase" showcase
 # a stand-in Gemini design, so the second side is built even while the mod ships none
 G=showcase/datapacks/showcase/data/alekseyshordes/structure/gemini
