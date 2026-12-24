@@ -7,6 +7,7 @@ Vanilla makes its land from a few slow noises. We keep its noises and its landfo
 "continents" (sea to far inland) and "erosion" (mountains to flat land) and "ridges" (rivers to hilltops). Each curve maps vanilla's value to ours.
 Vanilla's borders on the right-hand side: continents deep sea -0.455, sea -0.19, coast -0.11, inland 0.03, far 0.3;
 erosion high mountains -0.78, mountains -0.375, hills -0.22, flat 0.05 to 0.45, broken cliffs to 0.55, swamps above.
+The small bumps on top (base_3d_noise) are turned down on flat land.
 The cities then pull these values to flat land where they stand: landmark/CityClimate.java.
 """
 import json, os
@@ -18,6 +19,10 @@ EROSION = [(-1.25, -1.1), (-0.85, -0.78), (-0.57, -0.375), (-0.45, -0.1), (-0.3,
 
 # rivers run where this is 0 and valleys follow them: a steeper middle makes both narrower
 RIDGES = [(-1.25, -1.25), (-0.67, -0.67), (-0.3, -0.36), (-0.1, -0.2), (-0.03, -0.075), (0.0, 0.0), (0.03, 0.075), (0.1, 0.2), (0.3, 0.36), (0.67, 0.67), (1.25, 1.25)]
+
+# share of vanilla's small bumps, by erosion: all of them in the mountains, few on flat land
+BUMPS = [(-0.45, 1.0), (-0.2, 0.75), (0.1, 0.35), (0.6, 0.3)]
+LIFT = 4        # blocks: without the bumps the land would sink into its own puddles
 
 
 def dump(path, obj):
@@ -46,6 +51,10 @@ def main():
         wild[part] = f'{NS}wild_{part}'
     for part in wild:      # these replace vanilla's own files, which its height curves and its biomes read
         dump(f'minecraft/worldgen/density_function/overworld/{part}', {'type': 'minecraft:flat_cache', 'argument': {'type': 'alekseyshordes:city_climate', 'part': part, **wild}})
+    blended = {'type': 'minecraft:old_blended_noise', 'xz_scale': 0.25, 'y_scale': 0.125, 'xz_factor': 80.0, 'y_factor': 160.0, 'smear_scale_multiplier': 8.0}
+    dump('minecraft/worldgen/density_function/overworld/base_3d_noise', {'type': 'minecraft:mul', 'argument1': curve('minecraft:overworld/erosion', BUMPS), 'argument2': blended})
+    dump('minecraft/worldgen/density_function/overworld/depth', {'type': 'minecraft:add',
+        'argument1': {'type': 'minecraft:y_clamped_gradient', 'from_y': -64 + LIFT, 'to_y': 320 + LIFT, 'from_value': 1.5, 'to_value': -1.5}, 'argument2': 'minecraft:overworld/offset'})
     # vanilla's villages (ours are abandoned), but not inside our cities
     dump('minecraft/worldgen/structure_set/villages', {'structures': [{'structure': f'minecraft:village_{v}', 'weight': 1} for v in ('plains', 'desert', 'savanna', 'snowy', 'taiga')],
         'placement': {'type': 'alekseyshordes:den_spread', 'spacing': 34, 'separation': 8, 'salt': 10387312, 'min_distance': 0, 'avoid': [{'other_set': 'alekseyshordes:cities', 'chunk_count': 13}]}})

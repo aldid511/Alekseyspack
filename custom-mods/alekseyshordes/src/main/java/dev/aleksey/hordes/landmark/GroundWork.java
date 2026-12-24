@@ -48,6 +48,9 @@ public final class GroundWork {
                     now = (int) Math.round(target + (was - target) * t * t * (3 - 2 * t));
                 }
                 column(level, p.set(x, was, z), was, now);
+                boolean edgeOnly = x < x0 || x > x1 || z < z0 || z > z1; // the city lays its own ground
+                if (edgeOnly && level.getBlockState(p.setY(now)).isSolidRender(level, p) && level.getBlockState(p.setY(now + 1)).isAir()
+                        && level.getBiome(p).value().coldEnoughToSnow(p)) level.setBlock(p, Blocks.SNOW.defaultBlockState(), FLAGS);
             }
         }
         for (int cx = (x0 - edge) >> 4; cx <= (x1 + edge) >> 4; cx++) { // streets are laid on this height map, which nothing updates later
@@ -79,8 +82,7 @@ public final class GroundWork {
         for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, p.getX(), p.getZ()) - 1; y > now; y--) {
             if (!level.getBlockState(p.setY(y)).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
         }
-        if (now == was && !wet) return;
-        if (wet && now == was) return; // the water at the outer edge stays
+        if (now == was) return; // also keeps the water at the outer edge
         BlockState cover = wet || top.is(BlockTags.BASE_STONE_OVERWORLD) ? Blocks.GRASS_BLOCK.defaultBlockState() : top;
         BlockState fill = cover.is(BlockTags.DIRT) ? Blocks.DIRT.defaultBlockState() : cover.is(Blocks.SAND) ? Blocks.SANDSTONE.defaultBlockState() : cover;
         for (int y = now - 1; y >= Math.min(was, now - 3); y--) level.setBlock(p.setY(y), fill, FLAGS);
