@@ -1,21 +1,18 @@
 {
  "rolls": "1-3",
  "entries": [
-  {"id": "minecraft:string", "w": 12, "n": "1-3"},
-  {"id": "minecraft:leather", "w": 10, "n": "1-3"},
-  {"id": "minecraft:white_wool", "w": 6, "n": "1-2"},
-  {"id": "minecraft:gold_nugget", "w": 6, "n": "2-6"},
-  {"id": "alekseyshordes:cigarette", "w": 7, "n": "1-3"},
-  {"id": "minecraft:leather_chestplate", "w": 4},
-  {"id": "minecraft:leather_boots", "w": 4},
-  {"id": "minecraft:leather_helmet", "w": 3},
-  {"id": "minecraft:leather_leggings", "w": 3},
+  {"id": "alekseyshordes:cigarette", "w": 10, "n": "1-3"},
+  {"id": "minecraft:leather_chestplate", "w": 5},
+  {"id": "minecraft:leather_boots", "w": 5},
+  {"id": "minecraft:leather_helmet", "w": 4},
+  {"id": "minecraft:leather_leggings", "w": 4},
   {"id": "minecraft:book", "w": 3},
-  {"id": "#meds_basic", "w": 7}
+  {"id": "minecraft:torch", "w": 4, "n": "2-5"},
+  {"id": "#meds_basic", "w": 12},
+  {"id": "@ammo", "w": 8}
  ],
  "chances": [
   {"id": "@pistol", "p": 0.05},
-  {"id": "@ammo", "p": 0.1},
   {"id": "minecraft:clock", "r": 1, "p": 0.02}
  ]
 }

@@ -62,10 +62,12 @@ public final class LootSpots {
             OUTDOORS = Set.of(ContainerType.RATION_CRATE, ContainerType.PARTS_CRATE, ContainerType.MEDICAL_CHEST, ContainerType.MILITARY_CRATE,
                     ContainerType.ORDNANCE_CRATE, ContainerType.AMMO_BOX, ContainerType.COOLER, ContainerType.TOOL_CHEST, ContainerType.RIFLE_CASE,
                     ContainerType.DUFFEL_BAG, ContainerType.TRASH_PILE);
-    /** Share of high perches that hold a gun or ammo container. */
-    private static final float HIGH_ARMED = 0.65f;
+    /** A skyscraper box turns into a gun or medical container this often at the bottom, and this much more at the top. */
+    private static final float TOWER_TOP_LOW = 0.08f, TOWER_TOP_RISE = 0.45f;
     /** The chunks around a building and its sleepers load within this time. */
     private static final int SETTLE_TICKS = 20;
+    /** A building whose highest spot is this far up is a skyscraper: its key boxes hold more. */
+    private static final int TOWER_HEIGHT = 26;
     /** A zombie that already guards a container. */
     private static final String TAG_GUARD = "ah_loot_guard";
     /** Steps from the container at which its guards sleep, as in guards.py: weapons, medicine, anything else. */
@@ -151,6 +153,9 @@ public final class LootSpots {
     /** An ordinary container with little in it: "-dresser". */
     private static boolean isScraps(String fill) { return fill.startsWith("-"); }
 
+    /** An ordinary box of a skyscraper: a whole container, better the higher it stands: "+dresser". */
+    private static boolean isTowerBox(String fill) { return fill.startsWith("+"); }
+
     /** What a building deals out, remembered while its markers ask one after another. */
     private record Deal(String kinds, String fills, long seed) {}
 
@@ -161,7 +166,7 @@ public final class LootSpots {
 
     private static double weight(char spot, String fill) {
         boolean weapon = isWeapon(fill);
-        if (isScraps(fill)) return 1;
+        if (isScraps(fill) || isTowerBox(fill)) return 1;
         if (Character.isUpperCase(spot) && weapon) return 0;
         return switch (Character.toLowerCase(spot)) {
             case 't' -> weapon || fill.equals("medical") ? 1 : 3;
@@ -174,7 +179,7 @@ public final class LootSpots {
     private static String[] deal(String kinds, String fills, RandomSource rnd) {
         String[] out = new String[kinds.length()];
         for (int i = 0; i < out.length; i++) {
-            if (kinds.charAt(i) == 'h') out[i] = rnd.nextFloat() >= HIGH_ARMED ? "duffel_bag" : rnd.nextInt(3) == 0 ? "rifle_case" : "ammo_box";
+            if (kinds.charAt(i) == 'h') out[i] = pickOne(rnd, "military_crate", "military_crate", "rifle_case", "rifle_case", "gun_safe", "ammo_box");
         }
         // weapons first, then the other key boxes, while the spots that suit them are free
         List<String> order = new ArrayList<>();
@@ -182,7 +187,7 @@ public final class LootSpots {
             int star = part.indexOf('*');
             order.addAll(Collections.nCopies(Integer.parseInt(part.substring(star + 1)), part.substring(0, star)));
         }
-        order.sort(Comparator.comparingInt((String f) -> isWeapon(f) ? 0 : isScraps(f) ? 2 : 1));
+        order.sort(Comparator.comparingInt((String f) -> isWeapon(f) ? 0 : isScraps(f) || isTowerBox(f) ? 2 : 1));
         for (String want : order) {
             String fill = want;
             int at = draw(kinds, out, fill, rnd);
@@ -218,24 +223,55 @@ public final class LootSpots {
         String kinds = data.getString("kinds"), fills = data.getString("fills");
         int index = data.getInt("i");
         if (index >= kinds.length()) return;
+        BlockPos floor = ground(level, pos);
         Rotation turned = Rotation.NONE;
         for (Rotation r : Rotation.values()) if (r.rotate(Direction.NORTH) == state.getValue(Marker.FACING)) turned = r;
         BlockPos origin = pos.subtract(vec(data, "at").rotate(turned));
         BoundingBox box = BoundingBox.fromCorners(origin, origin.offset(vec(data, "size").offset(-1, -1, -1).rotate(turned)));
-        if (salt == 0) LootBuildings.get(level).note(level, origin, kinds, fills, box, index, pos);
+        if (floor == null) return;      // nothing to stand on, or in a doorway
+        if (salt == 0) LootBuildings.get(level).note(level, origin, kinds, fills, box, index, floor);
         // no height: on sloping ground two parts of a piece can differ in it
         long seed = level.getSeed() ^ BlockPos.asLong(origin.getX(), 0, origin.getZ()) * 0x9E3779B97F4A7C15L ^ salt;
         String fill = DEALS.computeIfAbsent(new Deal(kinds, fills, seed), d -> deal(d.kinds(), d.fills(), RandomSource.create(d.seed())))[index];
-        if (fill != null) fill(level, pos, fill, kinds.charAt(index), danger, box);
+        if (fill != null) fill(level, floor, fill, kinds.charAt(index), danger, box, origin.getY() + data.getInt("top"));
     }
 
-    private static void fill(ServerLevel level, BlockPos pos, String fill, char spot, int danger, BoundingBox building) {
+    /** Where the box of a spot stands: on the spot, one lower in place of litter on the floor, or nowhere (null). */
+    @Nullable
+    private static BlockPos ground(ServerLevel level, BlockPos pos) {
+        for (BlockPos p : new BlockPos[] {pos, pos.below()}) {
+            BlockPos under = p.below();
+            if (level.getBlockState(under).isFaceSturdy(level, under, Direction.UP)) {
+                if (p != pos) {
+                    BlockState litter = level.getBlockState(p);
+                    if (!litter.getCollisionShape(level, p).isEmpty() && litter.getCollisionShape(level, p).max(Direction.Axis.Y) > 0.25) return null;
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                }
+                return LootVariety.byDoor(level, p) ? null : p;
+            }
+        }
+        return null;
+    }
+
+    private static void fill(ServerLevel level, BlockPos pos, String fill, char spot, int danger, BoundingBox building, int top) {
         if (isScraps(fill)) scraps(level, pos, fill.substring(1), spot);
         else {
-            put(level, pos, fill, spot, danger);
+            boolean tower = isTowerBox(fill);
+            put(level, pos, tower ? towerBox(level.getRandom(), fill.substring(1), pos.getY() - building.minY(), top - building.minY()) : fill, spot, danger);
+            // high up, at the end of a climb and in a skyscraper there is more in it
+            if ((tower || spot == 'h' || top - building.minY() >= TOWER_HEIGHT) && level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity be) be.setBonus();
             guard(level, pos, building);
         }
         if (level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity be) be.setSpot();
+    }
+
+    private static String pickOne(RandomSource rnd, String... of) { return of[rnd.nextInt(of.length)]; }
+
+    private static String towerBox(RandomSource rnd, String own, int height, int top) {
+        float up = top <= 0 ? 0 : Math.min(1f, Math.max(0f, (float) height / top));
+        if (rnd.nextFloat() < TOWER_TOP_LOW + TOWER_TOP_RISE * up * up) return pickOne(rnd, "military_crate", "rifle_case", "gun_safe", "ammo_box", "ammo_box", "medical_chest");
+        if (rnd.nextFloat() < 0.5f * up) return pickOne(rnd, "duffel_bag", "duffel_bag", "tool_chest", "parts_crate", "medical_chest");
+        return own;
     }
 
     /**
@@ -255,11 +291,13 @@ public final class LootSpots {
         if (!searched) return false;
         old.forEach(p -> remove(level, p));
         String[] fills = deal(b.kinds, b.fills, rnd);
+        int top = b.box.minY();
+        for (BlockPos p : b.spots) if (p != null) top = Math.max(top, p.getY());
         for (int i = 0; i < fills.length; i++) {
             BlockPos p = b.spots[i];
             if (p == null || fills[i] == null || rnd.nextDouble() >= LootConfig.RESTOCK.get()) continue;
             if (!level.getBlockState(p).isAir() || !level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) continue;
-            fill(level, p, fills[i], b.kinds.charAt(i), LootDanger.at(level, p), b.box);
+            fill(level, p, fills[i], b.kinds.charAt(i), LootDanger.at(level, p), b.box, top);
         }
         return true;
     }
