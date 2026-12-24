@@ -56,17 +56,29 @@ public final class BreachPathfinder {
     /** Flat break cost of a cell on horde night. A 2-high wall costs about 5 steps (2 cells, times taste), so a zombie walks only about 5 extra steps to use a hole that already exists rather than break its own spot. */
     private static final float FLAT_BREAK = 2.5f;
 
-    /** Break cost of a cell for the current search: the real one, or a flat one with taste on horde night. */
+    /** The defense block a horde search goes for, whichever end it starts from; null for other searches. */
+    private static final ThreadLocal<BlockPos> BASE = new ThreadLocal<>();
+
+    /**
+     * Break cost of a cell for the current search: the real one, or a flat one with taste on horde night. The flat one is
+     * for the base's walls. Farther out than that is mostly hillside, where digging through stone takes minutes and the
+     * way round takes seconds, so the real cost counts there.
+     */
     private static float bc(ServerLevel level, BlockPos p) {
         float c = breakCost(level, p);
-        if (c > 0 && SEED.get() >= 0) return FLAT_BREAK * taste(p);
+        if (c > 0 && SEED.get() >= 0) {
+            BlockPos base = BASE.get();
+            boolean far = base != null && Math.hypot(p.getX() - base.getX(), p.getZ() - base.getZ()) > GREEDY_BEYOND;
+            return (far ? Math.max(FLAT_BREAK, c) : FLAT_BREAK) * taste(p);
+        }
         return c;
     }
 
     /** Like the 6-argument findSiege, for a horde-night mob: seed 0-5, flat break cost, per-group route taste. */
     public static BreachPath findSiegeSpread(ServerLevel level, BlockPos lead, BlockPos target, boolean canClimb, int tall, boolean wide, int seed) {
         SEED.set(seed);
-        try { return findSiege(level, lead, target, canClimb, tall, wide); } finally { SEED.set(-1); }
+        BASE.set(target);
+        try { return findSiege(level, lead, target, canClimb, tall, wide); } finally { SEED.set(-1); BASE.remove(); }
     }
 
     /** Cells a mob of this height needs to stand in: its body size decides which doorways it fits through. */
