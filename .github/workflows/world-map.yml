@@ -1,0 +1,31 @@
+name: World map
+
+# Generates land with only our own mod and draws it: height, biomes and what stands where (scripts/worldmap/run.sh).
+# The log holds the numbers and the pictures; scripts/worldmap/fetch.py saves them. Runs when world generation changes.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'custom-mods/alekseyshordes/src/main/resources/data/*/worldgen/density_function/**'
+      - 'custom-mods/alekseyshordes/src/main/resources/data/*/worldgen/structure_set/**'
+      - 'custom-mods/alekseyshordes/src/main/java/dev/aleksey/hordes/landmark/**'
+      - 'custom-mods/alekseyshordes/src/main/java/dev/aleksey/hordes/command/MapCommand.java'
+      - 'scripts/worldmap/**'
+      - '.github/workflows/world-map.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: bash scripts/worldmap/run.sh

@@ -7,9 +7,13 @@
   ],
   "placement": {
     "type": "alekseyshordes:around_dens",
-    "spacing": 160,
-    "separation": 80,
+    "spacing": 92,
+    "separation": 60,
     "salt": 77120481,
-    "min_distance": 1500
+    "min_distance": 750,
+    "towers": {
+      "chance": 0.35,
+      "min_distance": 1500
+    }
   }
 }

@@ -107,7 +107,9 @@ def main():
                   dict(until=3.3, rows=pool('mid'), blocks=pool('mid_blocks'), block_chance=.3, yard=pool('yard_mid')),
                   dict(until=4.9, rows=pool('outer'), blocks=pool('mid_blocks'), block_chance=.08)],
         'streets': dict(road=pool('road'), crossing=pool('crossing'), props=NS + 'town/props', big_props=NS + 'town/props_big', lamps=pool('lamps'), signals=NS + 'town/signals')})
-    dens = json.load(open(f'{DATA}/worldgen/structure_set/dens.json'))['placement']      # the same sites as the den towers
+    # spacing and separation in chunks: a city about every 1,470 blocks, their middles at least 960 apart. A third have a den tower.
+    dens = {'type': NS + 'den_spread', 'spacing': 92, 'separation': 60, 'salt': 77120481, 'min_distance': 750, 'towers': {'chance': 0.35, 'min_distance': 1500}}
+    dump('worldgen/structure_set/dens', {'structures': [{'structure': NS + 'den_skyscraper', 'weight': 1}], 'placement': dens})
     dump('worldgen/structure_set/cities', {'structures': [{'structure': NS + 'city', 'weight': 1}], 'placement': {**dens, 'type': NS + 'around_dens'}})
     dump('tags/worldgen/biome/has_city', {'values': ['#' + NS + 'has_den', '#' + NS + 'has_town', 'minecraft:river', 'minecraft:beach']})
     print(len(all_), 'templates,', sum(os.path.getsize(f) for f in glob.glob(f'{DATA}/structure/city/*.nbt')) // 1024, 'KB')

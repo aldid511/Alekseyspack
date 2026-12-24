@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "alekseyshordes:city_climate",
+    "part": "erosion",
+    "continents": "alekseyshordes:overworld/wild_continents",
+    "erosion": "alekseyshordes:overworld/wild_erosion",
+    "ridges": "alekseyshordes:overworld/vanilla_ridges"
+  }
+}

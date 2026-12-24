@@ -698,7 +698,7 @@ def cities(rc):
     load(x, z, 128)
     time.sleep(25)
     t = time.time()
-    out = rc(f'place structure alekseyshordes:city {x} 0 {z}')
+    out = rc(f'execute positioned {x} 100 {z} run hordecity')
     check('a city can be placed', 'Generated' in out, f'{out} in {time.time() - t:.1f} s')
     time.sleep(3)
     mobs = count(rc, f'@e[tag=ah_town,x={x - 128},z={z - 128},y=-64,dx=256,dz=256,dy=400]')
@@ -712,8 +712,10 @@ def cities(rc):
     check('its buildings have loot', crates >= 300, f'{crates} crates')
     rc('kill @e[tag=ah_town]')
     rc('forceload remove all')
-    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc('locate structure alekseyshordes:city'))
-    check('a city generates in the world', bool(m))
+    # only some cities have a den tower: take the one around the nearest
+    m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc('locate structure alekseyshordes:den_skyscraper'))
+    m = m and re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc(f'execute positioned {m[1]} 100 {m[2]} run locate structure alekseyshordes:city'))
+    check('a city with a tower generates in the world', bool(m))
     if m:
         x, z = int(m[1]), int(m[2])
         load(x, z, 112)

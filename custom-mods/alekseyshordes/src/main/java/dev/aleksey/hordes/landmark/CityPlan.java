@@ -8,7 +8,7 @@ import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 
 /**
- * Where a city lies: around every den tower, which stands on the middle block. A structure may only reach 8 chunks from
+ * Where a city lies: around a site of the den towers. If the site has one, it stands on the middle block. A structure may only reach 8 chunks from
  * its start, so a city is 3 x 3 structures ("districts") of 3 x 3 blocks each, all drawn on one street grid.
  *
  * @param x0 north-west corner of block (0, 0), the one with the tower, on the crossing

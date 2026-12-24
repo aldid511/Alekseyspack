@@ -1,0 +1,61 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": "alekseyshordes:overworld/vanilla_erosion",
+      "points": [
+        {
+          "location": -1.25,
+          "value": -1.1,
+          "derivative": 0.8
+        },
+        {
+          "location": -0.85,
+          "value": -0.78,
+          "derivative": 1.1002
+        },
+        {
+          "location": -0.62,
+          "value": -0.375,
+          "derivative": 1.6805
+        },
+        {
+          "location": -0.48,
+          "value": -0.15,
+          "derivative": 1.3139
+        },
+        {
+          "location": -0.3,
+          "value": 0.05,
+          "derivative": 0.6897
+        },
+        {
+          "location": 0.0,
+          "value": 0.2,
+          "derivative": 0.4776
+        },
+        {
+          "location": 0.35,
+          "value": 0.36,
+          "derivative": 0.3596
+        },
+        {
+          "location": 0.62,
+          "value": 0.44,
+          "derivative": 0.4848
+        },
+        {
+          "location": 0.74,
+          "value": 0.6,
+          "derivative": 0.9877
+        },
+        {
+          "location": 1.25,
+          "value": 1.0,
+          "derivative": 0.7843
+        }
+      ]
+    }
+  }
+}

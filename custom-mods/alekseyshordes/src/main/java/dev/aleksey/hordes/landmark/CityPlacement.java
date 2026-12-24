@@ -18,7 +18,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Nine district starts around every den site. It has the same spread as the dens, so /locate finds the middle district. */
+/** Nine district starts around every city site, with or without a den tower. It has the same spread as the dens, so /locate finds the middle district. */
 public class CityPlacement extends RandomSpreadStructurePlacement {
     public static final MapCodec<CityPlacement> CODEC = DenPlacement.CODEC.xmap(CityPlacement::new, p -> p.dens);
 
@@ -29,7 +29,11 @@ public class CityPlacement extends RandomSpreadStructurePlacement {
 
     private static StructurePlacementType<CityPlacement> placementType() { return () -> CODEC; }
 
-    public static void register(IEventBus modBus) { TYPES.register(modBus); }
+    public static void register(IEventBus modBus) {
+        TYPES.register(modBus);
+        CityClimate.register(modBus);
+        OutsideCities.register(modBus);
+    }
 
     /** A copy of the dens' own numbers; the generator writes both. */
     private final DenPlacement dens;
@@ -46,7 +50,7 @@ public class CityPlacement extends RandomSpreadStructurePlacement {
         return CityPlan.around(seed, dens.getPotentialStructureChunk(seed, x, z)).base();
     }
 
-    /** No tower in this dimension, no city. */
+    /** No towers in this dimension, no cities. */
     private static boolean hasDens(ChunkGeneratorStructureState state) {
         for (Holder<StructureSet> set : state.possibleStructureSets()) if (set.is(DenSites.DENS)) return true;
         return false;
@@ -54,7 +58,8 @@ public class CityPlacement extends RandomSpreadStructurePlacement {
 
     @Override
     protected boolean isPlacementChunk(ChunkGeneratorStructureState state, int x, int z) {
-        return CityPlan.find(dens, state.getLevelSeed(), x, z) != null && hasDens(state);
+        CityPlan plan = CityPlan.find(dens, state.getLevelSeed(), x, z);
+        return plan != null && hasDens(state) && CityGround.accepts(state.getLevelSeed(), plan.den(), state.randomState());
     }
 
     @Override

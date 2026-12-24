@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Writes the shape of the overworld into the mod: how much sea, how flat, how many mountains.
+
+python3 tools/worldgen/gen_terrain.py      then look at the result with the "World map" workflow (scripts/worldmap)
+
+Vanilla makes its land from a few slow noises. We keep its noises and its landforms, and only bend two of them:
+"continents" (sea to far inland) and "erosion" (mountains to flat land). Each curve maps vanilla's value to ours.
+Vanilla's borders on the right-hand side: continents deep sea -0.455, sea -0.19, coast -0.11, inland 0.03, far 0.3;
+erosion high mountains -0.78, mountains -0.375, hills -0.22, flat 0.05 to 0.45, broken cliffs to 0.55, swamps above.
+The cities then pull these values to flat land where they stand: landmark/CityClimate.java.
+"""
+import json, os
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'custom-mods', 'alekseyshordes', 'src', 'main', 'resources', 'data')
+NS = 'alekseyshordes:overworld/'
+
+CONTINENTS = [(-1.25, -1.25), (-1.05, -1.06), (-0.8, -0.5), (-0.58, -0.2), (-0.5, -0.11), (-0.3, 0.0), (0.0, 0.12), (0.4, 0.35), (1.25, 1.0)]
+EROSION = [(-1.25, -1.1), (-0.85, -0.78), (-0.62, -0.375), (-0.48, -0.15), (-0.3, 0.05), (0.0, 0.2), (0.35, 0.36), (0.62, 0.44), (0.74, 0.6), (1.25, 1.0)]
+
+
+def dump(path, obj):
+    path = os.path.join(DATA, path + '.json')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as f: f.write(json.dumps(obj, indent=2) + '\n')
+
+
+def noise(name): return {'type': 'minecraft:flat_cache', 'argument': {'type': 'minecraft:shifted_noise', 'noise': name, 'shift_x': 'minecraft:shift_x', 'shift_y': 0.0, 'shift_z': 'minecraft:shift_z', 'xz_scale': 0.25, 'y_scale': 0.0}}
+
+
+def curve(coordinate, points):
+    """A smooth curve through the points that never turns back (slopes: harmonic mean of the two sides)."""
+    s = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(points, points[1:])]
+    slopes = [s[0]] + [2 * a * b / (a + b) for a, b in zip(s, s[1:])] + [s[-1]]
+    return {'type': 'minecraft:flat_cache', 'argument': {'type': 'minecraft:spline', 'spline': {'coordinate': coordinate,
+        'points': [{'location': x, 'value': y, 'derivative': round(d, 4)} for (x, y), d in zip(points, slopes)]}}}
+
+
+def main():
+    wild = {}
+    for part, name, points in (('continents', 'minecraft:continentalness', CONTINENTS), ('erosion', 'minecraft:erosion', EROSION), ('ridges', 'minecraft:ridge', None)):
+        dump(f'alekseyshordes/worldgen/density_function/overworld/vanilla_{part}', noise(name))
+        wild[part] = f'{NS}vanilla_{part}'
+        if points:
+            dump(f'alekseyshordes/worldgen/density_function/overworld/wild_{part}', curve(wild[part], points))
+            wild[part] = f'{NS}wild_{part}'
+    for part in wild:      # these replace vanilla's own files, which its height curves and its biomes read
+        dump(f'minecraft/worldgen/density_function/overworld/{part}', {'type': 'minecraft:flat_cache', 'argument': {'type': 'alekseyshordes:city_climate', 'part': part, **wild}})
+    # vanilla's lava lakes on the surface, but not in the streets
+    dump('minecraft/worldgen/placed_feature/lake_lava_surface', {'feature': 'minecraft:lake_lava', 'placement': [
+        {'type': 'minecraft:rarity_filter', 'chance': 200}, {'type': 'minecraft:in_square'}, {'type': 'minecraft:heightmap', 'heightmap': 'WORLD_SURFACE_WG'},
+        {'type': 'alekseyshordes:outside_cities'}, {'type': 'minecraft:biome'}]})
+
+
+if __name__ == '__main__': main()
