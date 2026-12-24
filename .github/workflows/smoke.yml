@@ -11,6 +11,9 @@ on:
       forts:
         description: 'Also measure the turrets of one fort, as tier:week (h2:3)'
         default: ''
+      only:
+        description: 'Only run these parts of smoke.py, by name (hills lag). Empty: everything'
+        default: ''
 
 permissions:
   contents: read
@@ -38,4 +41,5 @@ jobs:
       - name: Boot and check
         env:
           FORTS: ${{ inputs.forts }}
+          ONLY: ${{ inputs.only }}
         run: bash scripts/ci/smoke.sh "$(ls custom-mods/alekseyshordes/build/libs/*.jar | grep -v sources | head -1)"
