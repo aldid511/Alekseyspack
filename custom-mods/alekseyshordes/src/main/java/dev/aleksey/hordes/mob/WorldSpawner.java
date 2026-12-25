@@ -120,7 +120,7 @@ public final class WorldSpawner {
         for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), e -> e.getTags().contains(TAG))) {
             if (z.getTarget() != null) continue;
             boolean near = level.players().stream().anyMatch(p -> !p.isSpectator() && p.distanceToSqr(z) < GONE * GONE);
-            if (!near || z.tickCount > MAX_AGE) z.discard();
+            if (!near || z.tickCount > MAX_AGE && !dev.aleksey.hordes.swarm.Swarm.isHunting(z)) z.discard();
             else z.setNoActionTime(0); // vanilla would remove idle mobs more than 32 blocks away after half a minute
         }
     }

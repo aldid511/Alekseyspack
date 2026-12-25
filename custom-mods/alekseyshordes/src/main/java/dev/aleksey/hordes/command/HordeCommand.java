@@ -127,6 +127,26 @@ public final class HordeCommand {
                             dev.aleksey.hordes.swarm.Swarm.testPlayer = null;
                             return 1;
                         }))
+                        .then(Commands.literal("move").then(Commands.argument("to", BlockPosArgument.blockPos()).executes(c -> {
+                            var fake = dev.aleksey.hordes.swarm.Swarm.testPlayer;
+                            if (fake == null) return 0;
+                            fake.setPos(BlockPosArgument.getLoadedBlockPos(c, "to").getBottomCenter());
+                            return 1;
+                        })))
+                        .then(Commands.literal("sneak").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c -> {
+                            var fake = dev.aleksey.hordes.swarm.Swarm.testPlayer;
+                            if (fake == null) return 0;
+                            fake.setShiftKeyDown(com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on"));
+                            return 1;
+                        })))
+                        .then(Commands.literal("noticed").then(Commands.argument("by", net.minecraft.commands.arguments.EntityArgument.entity()).executes(c -> {
+                            // would this mob, as it stands, notice the test player?
+                            var fake = dev.aleksey.hordes.swarm.Swarm.testPlayer;
+                            boolean yes = fake != null && net.minecraft.commands.arguments.EntityArgument.getEntity(c, "by") instanceof net.minecraft.world.entity.Mob m
+                                    && dev.aleksey.hordes.swarm.Senses.notices(m, fake);
+                            c.getSource().sendSuccess(() -> Component.literal(yes ? "Noticed." : "Not noticed."), false);
+                            return yes ? 1 : 0;
+                        })))
                         .then(Commands.literal("stats").executes(c -> {
                             String stats = dev.aleksey.hordes.swarm.TargetChoice.takeStats();
                             c.getSource().sendSuccess(() -> Component.literal(stats), false);

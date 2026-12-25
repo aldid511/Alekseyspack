@@ -3,6 +3,9 @@ package dev.aleksey.hordes.caves;
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.director.HordeState;
 import dev.aleksey.hordes.mob.BlightedZombie;
+import dev.aleksey.hordes.swarm.Senses;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -18,11 +21,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * Custom cave spawns, replacing the blocked vanilla ones: every 10 s each survival player underground (below y 48, no
  * sky) may get one Blighted mob in a dark spot 20-36 blocks away. Cap 4 + week/2 (max 10) cave mobs within 64 blocks.
+ * A killed one counts towards that cap for 10 minutes, so a cave you cleared stays quiet until you move on.
  * Deeper and later weeks give tougher kinds and more health. Tagged cave_blighted (not horde_night).
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
@@ -30,7 +36,24 @@ public final class CaveSpawner {
     public static final String TAG = "cave_blighted";
     private static final ResourceLocation HP = AlekseysHordes.id("cave_spawn_hp");
 
+    /** How long a kill keeps its place empty, and how far around it. */
+    private static final int QUIET_TICKS = 12000;
+    private static final double QUIET_RANGE = 48;
+
+    private record Kill(BlockPos at, long time) {}
+    private static final List<Kill> KILLS = new ArrayList<>();
+
     private CaveSpawner() {}
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof BlightedZombie z && z.level() instanceof ServerLevel level && z.getTags().contains(TAG)) {
+            KILLS.add(new Kill(z.blockPosition(), level.getGameTime()));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) { KILLS.clear(); }
 
     @SubscribeEvent
     public static void onTick(LevelTickEvent.Post event) {
@@ -40,7 +63,7 @@ public final class CaveSpawner {
         for (BlightedZombie z : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(BlightedZombie.class),
                 e -> e.getTags().contains(TAG))) {
             ServerPlayer near = null;
-            for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceToSqr(z) < 80 * 80) { near = p; break; }
+            for (ServerPlayer p : Senses.players(level)) if (!p.isSpectator() && p.distanceToSqr(z) < 80 * 80) { near = p; break; }
             boolean onSurface = level.canSeeSky(z.blockPosition())
                     || level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, z.getBlockX(), z.getBlockZ()) - z.getBlockY() < 4;
             boolean watched = false;
@@ -55,13 +78,15 @@ public final class CaveSpawner {
             if (near == null || z.tickCount > 12000 || (onSurface && !watched) || stale) z.discard();
         }
         int week = HordeState.get(level.getServer()).week;
-        for (ServerPlayer p : level.players()) {
+        KILLS.removeIf(k -> level.getGameTime() - k.time() > QUIET_TICKS);
+        for (ServerPlayer p : Senses.players(level)) {
             if (p.isSpectator()) continue;
             BlockPos pp = p.blockPosition();
             if (CaveScaling.blocksBelowSurface(level, pp) < CaveScaling.MIN_BELOW || level.canSeeSky(pp)) continue;
             int cap = Math.min(10, 4 + week / 2);
             int near = level.getEntitiesOfClass(BlightedZombie.class, new AABB(pp).inflate(64), z -> z.getTags().contains(TAG)).size();
-            if (near >= cap) continue;
+            long killed = KILLS.stream().filter(k -> k.at().closerThan(pp, QUIET_RANGE)).count();
+            if (near + killed >= cap) continue;
             trySpawn(level, p, week);
         }
     }

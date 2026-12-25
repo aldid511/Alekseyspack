@@ -74,7 +74,7 @@ public class BreachGoal extends Goal {
             target = plan.target();
             return true;
         }
-        if (mob.getTarget() != null) return false;
+        if (mob.getTarget() != null || Swarm.searching(mob)) return false;
         // Look for a target about once a second, spread across mobs. (The old tickCount % 20 == id % 20 check
         // never passed for about half of all mobs: vanilla only calls canUse every other tick, on a parity that
         // doesn't line up with tickCount for those mobs.)
@@ -87,7 +87,7 @@ public class BreachGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         if (!climber && Swarm.siegePlan(mob) != null) return mob.getTarget() == null;
-        return mob.getTarget() == null && target != null
+        return mob.getTarget() == null && target != null && !Swarm.searching(mob)
                 && mob.level().getBlockEntity(target) instanceof DefenseBlockEntity;
     }
 

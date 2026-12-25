@@ -39,4 +39,14 @@ public interface SwarmMob {
     void ah$setSeen(long time, @Nullable BlockPos where);
 
     void ah$setSight(int sight);
+
+    /** Game time this mob last had its player in sight itself (not told, not heard); 0 = never. */
+    long ah$sawAt();
+
+    void ah$setSaw(long time);
+
+    /** While it searches: the spot near the last known place it is checking now, or null while it still walks there. */
+    @Nullable BlockPos ah$spot();
+
+    void ah$setSpot(@Nullable BlockPos spot);
 }

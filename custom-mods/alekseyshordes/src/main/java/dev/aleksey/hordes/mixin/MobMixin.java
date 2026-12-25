@@ -39,11 +39,22 @@ public abstract class MobMixin implements SwarmMob {
     @Unique private long ah$seenAt;
     @Unique private BlockPos ah$known;
     @Unique private int ah$sight;
+    @Unique private long ah$sawAt;
+    @Unique private BlockPos ah$spot;
+
+    @Override public long ah$sawAt() { return ah$sawAt; }
+    @Override public void ah$setSaw(long time) { ah$sawAt = time; }
+    @Override public BlockPos ah$spot() { return ah$spot; }
+    @Override public void ah$setSpot(BlockPos spot) { ah$spot = spot; }
 
     @Override public long ah$seenAt() { return ah$seenAt; }
     @Override public BlockPos ah$known() { return ah$known; }
     @Override public int ah$sight() { return ah$sight; }
-    @Override public void ah$setSeen(long time, BlockPos where) { ah$seenAt = time; ah$known = where; }
+    @Override public void ah$setSeen(long time, BlockPos where) {
+        if (where == null || !where.equals(ah$known)) ah$spot = null;
+        ah$seenAt = time;
+        ah$known = where;
+    }
     @Override public void ah$setSight(int sight) { ah$sight = sight; }
 
     @WrapWithCondition(method = "serverAiStep", at = @At(value = "INVOKE",

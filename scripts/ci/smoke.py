@@ -216,7 +216,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (quests, loot, loot_spots, mobs, walkers, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (quests, loot, loot_spots, mobs, walkers, hunt, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -364,6 +364,139 @@ def walkers(rc):
     rc('forceload remove all')
     rc('forceload add -16 -16 15 15')   # as mobs() left it
     rc('horde week 1')
+
+
+def hunt(rc):
+    # zombies that hunt by sight and sound: what they notice, breaking into a house, giving up, sound and refill in caves
+    rc('forceload add -48 -48 47 47')
+    time.sleep(5)
+    rc('horde week 1')
+    rc('fill -48 199 -48 47 199 47 stone')
+    rc('setblock 40 200 40 alekseyshordes:home_block')
+    rc('horde testplayer 0 200 20 40 200 40')
+    rc('setblock 40 200 40 air')   # only needed to place the test player; it would draw the zombies
+
+    # one that stands still and looks south
+    rc('summon alekseyshordes:blighted_walker 0 200 0 {NoAI:1b,Rotation:[0f,0f],Tags:["watcher"]}')
+    for name, at, sneak, block, want in (
+            ('a player walking 20 blocks in front', '0 200 20', False, None, True),
+            ('not one sneaking 20 blocks in front', '0 200 20', True, None, False),
+            ('one sneaking 8 blocks in front', '0 200 8', True, None, True),
+            ('not one standing 4 blocks behind', '0 200 -4', False, None, False),
+            ('not one sneaking 2 blocks behind', '0 200 -2', True, None, False),
+            ('a player through a window', '0 200 8', False, 'glass', True),
+            ('a player through a pane', '0 200 8', False, 'glass_pane', True),
+            ('not a player behind a wall', '0 200 8', False, 'stone', False)):
+        rc(f'fill -2 200 4 2 203 4 {block or "air"}')
+        rc(f'horde testplayer move {at}')
+        rc(f'horde testplayer sneak {"true" if sneak else "false"}')
+        time.sleep(1.2)   # the step sound of the move itself has to pass
+        out = rc('horde testplayer noticed @e[tag=watcher,limit=1]')
+        check(f'a zombie notices {name}', out.startswith('Noticed') == want, out)
+    rc('fill -2 200 4 2 203 4 air')
+    rc('kill @e[tag=watcher]')
+
+    # seen at the door, then inside in a corner with the door shut
+    rc('fill -4 199 -4 4 204 4 oak_planks hollow')
+    rc('fill 4 201 -1 4 201 1 glass_pane')
+    rc('setblock 0 200 4 oak_door[half=lower,facing=south]')
+    rc('setblock 0 201 4 oak_door[half=upper,facing=south]')
+    rc('horde testplayer move 0 200 7')
+    for i in range(10):
+        rc(f'summon alekseyshordes:blighted_walker {2 * i - 9} 200 26 {{Rotation:[180f,0f],Tags:["hunter"]}}')
+    time.sleep(3)
+    out = rc('hordeswarm')
+    check('they go for a player they see', number(out.split(':')[1]) > 0, out)
+    rc('horde testplayer move -3 200 -3')
+    rc('horde testplayer sneak true')
+    inside, second = 0, 0
+    while second < 150 and not inside:
+        time.sleep(10)
+        second += 10
+        inside = count(rc, '@e[tag=hunter,x=-3,y=200,z=-3,dx=6,dy=2,dz=6]')
+        if second % 30 == 10:
+            rc('hordeswarm')
+    check('they break into the house', inside > 0, f'{inside} inside after {second} s')
+    for what, where in (('door', '0 200 4'), ('window', '4 201 0')):
+        print(f'MEASURED {what} still there:', 'passed' in rc(f'execute unless block {where} air'))
+    walls = number(rc('fill -4 200 -4 4 203 4 minecraft:spruce_planks replace minecraft:oak_planks'))
+    print('MEASURED planks broken:', 4 * 32 - 2 - 3 - walls)
+
+    # gone without a trace: they search for 2 to 3 minutes, then go back to where they came from
+    rc('horde testplayer move 0 100 0')
+    time.sleep(5)
+    out = rc('hordeswarm')
+    looking = number((re.search(r'(\d+) searching', out) or ['0'])[0])
+    check('they search for a player who is gone', looking >= 5, out)
+    rc('tick rate 100')
+    for _ in range(12):   # at most 200 s of game time each 40 s
+        time.sleep(10)
+        out = rc('hordeswarm')
+        if ' 0 searching' in out:
+            break
+    check('they give up in the end', ' 0 searching' in out, out)
+    time.sleep(20)
+    back = count(rc, '@e[tag=hunter,x=-20,y=198,z=16,dx=40,dy=6,dz=20]')
+    check('they go back to where they came from', back >= 6, f'{back} of 10')
+    rc('tick rate 20')
+    rc('kill @e[tag=hunter]')
+
+    # a shot inside the closed house, from somebody they never saw
+    rc('fill -4 199 -4 4 204 4 oak_planks hollow')
+    rc('setblock 0 200 4 oak_door[half=lower,facing=south]')
+    rc('setblock 0 201 4 oak_door[half=upper,facing=south]')
+    for i in range(8):
+        rc(f'summon alekseyshordes:blighted_walker {2 * i - 7} 200 34 {{Tags:["hunter"]}}')
+    out = rc('execute positioned -2 200 -2 run horde walkers noise')
+    check('a shot in a house is heard', number(out) >= 8, out)
+    for second in range(10, 181, 10):
+        time.sleep(10)
+        inside = count(rc, '@e[tag=hunter,x=-3,y=200,z=-3,dx=6,dy=2,dz=6]')
+        if inside:
+            break
+    rc('hordeswarm')
+    check('they break into a house with a shot in it', inside > 0, f'{inside} inside after {second} s')
+    rc('kill @e[tag=hunter]')
+    rc('fill -48 199 -48 47 204 47 air')
+
+    # underground: a bent tunnel with a zombie at its far end, and a nearer one walled in
+    rc('kill @e[type=!player,y=-64,dy=64,x=-48,z=-48,dx=96,dz=96]')
+    rc('fill -24 -32 -24 24 -22 24 stone')
+    rc('fill -20 -28 0 11 -26 1 air')
+    rc('fill 10 -28 0 11 -26 21 air')
+    rc('fill -20 -28 10 -18 -26 12 air')
+    rc('summon alekseyshordes:blighted_walker 10.5 -28 20 {Tags:["far_end"]}')
+    rc('summon alekseyshordes:blighted_walker -18.5 -28 11.5 {Tags:["walled_in"]}')
+    time.sleep(1)
+    out = rc('execute positioned -19 -28 0 run horde walkers noise')
+    check('sound follows the tunnel and not the rock', number(out) == 1, out)
+    time.sleep(20)
+    near = count(rc, '@e[tag=far_end,x=4,y=-29,z=-1,dx=9,dy=4,dz=9]')
+    check('it walks towards the shot, not to it', near == 1, rc('data get entity @e[tag=far_end,limit=1] Pos'))
+    rc('kill @e[tag=far_end]')
+    rc('kill @e[tag=walled_in]')
+
+    # a cave fills up once; what is killed there is not replaced at once
+    rc('fill -40 -30 -40 39 -29 39 stone')
+    rc('fill -40 -28 -40 39 -25 39 air')
+    rc('fill -40 -24 -40 39 -24 39 stone')
+    rc('horde testplayer move 0 -28 0')
+    rc('tick rate 100')
+    for _ in range(12):
+        time.sleep(5)
+        full = count(rc, '@e[tag=cave_blighted]')
+        if full >= 4:
+            break
+    check('a cave fills with zombies', full >= 4, str(full))
+    rc('kill @e[tag=cave_blighted]')
+    time.sleep(40)
+    again = count(rc, '@e[tag=cave_blighted]')
+    check('a cleared cave stays quiet', again <= max(0, 4 - full), f'{again} came back within 3 minutes')
+    rc('tick rate 20')
+    rc('horde testplayer sneak false')
+    rc('horde testplayer off')
+    rc('forceload remove all')
+    rc('forceload add -16 -16 15 15')   # as mobs() left it
 
 
 def turrets(rc):
