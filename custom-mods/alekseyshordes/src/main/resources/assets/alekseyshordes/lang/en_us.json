@@ -333,5 +333,7 @@
   "block.alekseyshordes.tarnished_gold_block": "Tarnished Gold Block",
   "block.alekseyshordes.tarnished_raw_gold_block": "Tarnished Raw Gold Block",
   "block.alekseyshordes.dead_redstone_lamp": "Dead Redstone Lamp",
-  "block.alekseyshordes.dead_wire": "Dead Wire"
+  "block.alekseyshordes.dead_wire": "Dead Wire",
+  "key.alekseyshordes.skip_scene": "Skip boss scene (hold)",
+  "key.categories.alekseyshordes": "Aleksey's Hordes"
 }
