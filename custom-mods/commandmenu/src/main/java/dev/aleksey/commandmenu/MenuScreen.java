@@ -76,8 +76,7 @@ public final class MenuScreen extends Screen {
     private List<Library.Entry> matches(List<Library.Entry> from, String text) {
         String[] words = text.split("\\s+");
         return from.stream().filter(e -> {
-            String hay = (e.code() + " " + e.name() + " " + e.desc() + " " + e.tab() + " " + e.section() + " "
-                    + String.join(" ", e.run())).toLowerCase(Locale.ROOT);
+            String hay = (e.code() + " " + e.name() + " " + e.desc() + " " + String.join(" ", e.run())).toLowerCase(Locale.ROOT);
             for (String word : words) if (!hay.contains(word)) return false;
             return true;
         }).toList();

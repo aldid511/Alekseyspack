@@ -16,6 +16,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.ClientCommandHandler;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -63,7 +64,7 @@ public final class Shots {
         });
         shot("4b-mod-search");
         steps.add(() -> {
-            Library.Entry fields = Library.load().entries().stream().filter(e -> e.auto() && e.blanks().size() > 1).findFirst().orElseThrow();
+            Library.Entry fields = Library.load().entries().stream().filter(e -> e.code().equals("horde-loot-list-container-tier")).findFirst().orElseThrow();
             mc.setScreen(new DetailScreen(fields, null));
         });
         shot("6-fields");
@@ -101,6 +102,10 @@ public final class Shots {
                     checked++;
                     var parsed = server.getCommands().getDispatcher().parse(command, source);
                     boolean ok = !parsed.getReader().canRead() && parsed.getContext().getLastChild().getCommand() != null;
+                    if (!ok) { // a client command
+                        var client = ClientCommandHandler.getDispatcher().parse(command, ClientCommandHandler.getSource());
+                        ok = !client.getReader().canRead() && client.getContext().getLastChild().getCommand() != null;
+                    }
                     if (ok && command.startsWith("function "))
                         ok = server.getFunctions().get(ResourceLocation.parse(command.substring(9))).isPresent();
                     if (!ok) System.out.println("SHOTS bad command " + entry.code() + ": " + command);
