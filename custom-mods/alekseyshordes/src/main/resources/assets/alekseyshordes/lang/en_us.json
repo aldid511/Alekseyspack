@@ -1,6 +1,12 @@
 {
   "itemGroup.alekseyshordes": "Hordes: Defense & Mobs",
   "block.alekseyshordes.home_block": "Home Block",
+  "block.alekseyshordes.spawn_bed": "Spawn Bed",
+  "message.alekseyshordes.no_move_night": "The Home Block can't be moved during a horde night.",
+  "message.alekseyshordes.bed_needs_home": "Place your Home Block first, then the bed within %s blocks of it.",
+  "message.alekseyshordes.bed_set": "Spawn point set. You will respawn on this bed.",
+  "message.alekseyshordes.bed_blocked": "Your spawn bed was blocked, so you woke next to your Home Block.",
+  "message.alekseyshordes.random_respawn": "You woke somewhere else. Place your Home Block and its Spawn Bed to choose where.",
   "block.alekseyshordes.refractory_r1": "Refractory I",
   "block.alekseyshordes.refractory_r2": "Refractory II",
   "block.alekseyshordes.refractory_r3": "Refractory III",

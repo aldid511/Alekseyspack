@@ -3,6 +3,7 @@ package dev.aleksey.hordes;
 import dev.aleksey.hordes.command.DefenseCommands;
 import dev.aleksey.hordes.defense.DefenseKind;
 import dev.aleksey.hordes.defense.DefenseRegistry;
+import dev.aleksey.hordes.defense.HomeRules;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -30,7 +31,7 @@ public final class GameEvents {
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         if (!persisted.getBoolean(GOT_HOME_BLOCK)) {
             ItemStack home = new ItemStack(ModRegistry.DEFENSE_ITEMS.get(DefenseKind.HOME).get());
-            if (!player.addItem(home)) player.drop(home, false);
+            HomeRules.give(player, home);
             persisted.putBoolean(GOT_HOME_BLOCK, true);
             player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
         }
