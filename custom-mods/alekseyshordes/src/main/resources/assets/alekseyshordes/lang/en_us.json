@@ -345,5 +345,7 @@
   "tooltip.alekseyshordes.melee.blade": "blade",
   "tooltip.alekseyshordes.melee.club": "club",
   "tooltip.alekseyshordes.melee.heavy": "heavy",
-  "tooltip.alekseyshordes.melee.spear": "spear"
+  "tooltip.alekseyshordes.melee.spear": "spear",
+  "key.alekseyshordes.skip_scene": "Skip boss scene (hold)",
+  "key.categories.alekseyshordes": "Aleksey's Hordes"
 }

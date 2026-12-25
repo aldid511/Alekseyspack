@@ -1,0 +1,47 @@
+# The boss scenes (/scene) in a ruined street, with the hand and HUD shown.
+/difficulty normal
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/time set 13800
+/tp @s 0 70 0
+wait 40
+/hordecity
+wait 400
+/place template alekseyshordes:city/bank_a_looted 12 63 -77 clockwise_90
+/place template alekseyshordes:city/hotel_core_1_looted 12 63 -51 clockwise_90
+/place template alekseyshordes:city/garage_looted -50 63 -52 counterclockwise_90
+/place template alekseyshordes:city/flats_mid_1_looted -50 63 -26 counterclockwise_90
+wait 100
+/kill @e[type=!player]
+/tp @s -18.5 64 -10 180 -5
+/gamemode survival
+wait 100
+/scene nomad
+wait 18
+shot nomad-intro
+wait 80
+shot nomad
+/scene taunt
+wait 90
+shot taunt
+/scene attacked
+wait 90
+shot attacked
+/scene nomad
+wait 70
+/damage @s 1
+wait 30
+shot nomad-hit
+/scene lastwords
+wait 190
+shot lastwords
+/scene parting
+wait 60
+shot parting
+/scene stop
+wait 20
+shot stopped
+/scene stillrunning
+wait 90
+shot stillrunning

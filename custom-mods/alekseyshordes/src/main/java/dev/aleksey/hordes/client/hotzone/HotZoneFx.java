@@ -60,7 +60,7 @@ public final class HotZoneFx {
         }
     }
 
-    enum Ripple { VIRUS, RED, SHIFTING }
+    public enum Ripple { VIRUS, RED, SHIFTING }
 
     /** Blocks on each side of the border over which the two worlds slide past each other. */
     private static final double SLIDE = 3;
@@ -118,7 +118,7 @@ public final class HotZoneFx {
 
     static void faceSun() { sunYaw = Minecraft.getInstance().gameRenderer.getMainCamera().getYRot(); }
 
-    static void ripple(Ripple look, Vec3 at) {
+    public static void ripple(Ripple look, Vec3 at) {
         ripple = look;
         rippleAt = at;
         rippleStart = System.nanoTime();
@@ -132,6 +132,9 @@ public final class HotZoneFx {
 
     /** Plays the crossing without walking. */
     static void cross() { crossStart = System.nanoTime(); }
+
+    /** The /hotzone strength setting, 0..1; the boss scenes follow it. */
+    public static float strength() { return strength; }
 
     private static float seconds(long since) { return (System.nanoTime() - since) / 1e9f; }
 
