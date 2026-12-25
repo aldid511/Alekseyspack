@@ -58,7 +58,7 @@ vec3 rainbow(float t) { return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.
 /** Fog color in this direction: brighter toward the hidden sun. */
 vec3 haze(vec3 d) {
     float glow = pow(max(dot(normalize(d.xz + 1e-5), normalize(SunDir.xz)), 0.0), 5.0);
-    return HAZE * 0.8 + (SunColor * 0.22 + HAZE * 0.25) * glow;
+    return HAZE * 0.8 + (SunColor * 0.16 + HAZE * 0.25) * glow;
 }
 
 vec3 zoneSky(vec3 d) {
@@ -154,7 +154,7 @@ vec3 world(vec2 at, float zone) {
         float g = dot(c, LUM);
         vec3 lit = mix(vec3(g), c, 0.55) * vec3(0.72, 0.92, 0.62);
         float face = max(dot(faceNormal(at, p), SunDir), 0.0);
-        lit *= 0.80 + face * SunColor * 1.5;
+        lit *= 0.80 + face * SunColor * 0.9;
         c = mix(c, lit, Light * Strength);
         float roll = 0.75 + 0.5 * noise((p + Cam) * vec3(0.06, 0.12, 0.06) + vec3(Time * 0.10, -Time * 0.03, 0.0));
         float low = mix(1.0, 1.5, exp(-max(p.y + 1.0, 0.0) / 7.0));
@@ -204,8 +204,8 @@ void main() {
         c = world(at, Cross);
     } else {
         // both worlds at once, one sliding left and the other right, in torn bands that stay put as you look around
-        float band = noise(vec3(ray.y * 9.0, atan(ray.z, ray.x) * 0.9, 4.0)) * 0.65 + noise(ray * 5.0 + 3.0) * 0.35;
-        float seam = Cross * 1.5 - 0.25 - band;
+        float band = noise(vec3(ray.y * 17.0, ray.x * 1.3, ray.z * 1.3)) * 0.75 + noise(vec3(ray.y * 60.0, ray.x * 7.0, ray.z * 7.0)) * 0.25;
+        float seam = Cross * 1.1 - 0.05 - smoothstep(0.20, 0.80, band);
         float side = smoothstep(-0.02, 0.02, seam);
         float k = away * 0.11;
         vec3 a = world(at - vec2(k * Cross, 0.0), 0.0);

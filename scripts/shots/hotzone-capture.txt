@@ -10,6 +10,15 @@ gui off
 wait 40
 /hordecity
 wait 400
+/place template alekseyshordes:city/bank_a_looted 12 63 -77 clockwise_90
+/place template alekseyshordes:city/hotel_core_1_looted 12 63 -51 clockwise_90
+/place template alekseyshordes:city/glass_core_1_collapsed 12 63 -12 clockwise_90
+/place template alekseyshordes:city/flats_core_1_looted 12 63 14 clockwise_90
+/place template alekseyshordes:city/garage_looted -50 63 -52 counterclockwise_90
+/place template alekseyshordes:city/flats_mid_1_looted -50 63 -26 counterclockwise_90
+/place template alekseyshordes:city/loft_mid_1_looted -50 63 13 counterclockwise_90
+/place template alekseyshordes:city/deco_core_1_looted -50 63 39 counterclockwise_90
+wait 100
 /kill @e[type=!player]
 /summon alekseyshordes:blighted_walker -17 64 -50 {NoAI:1b,Rotation:[180f,0f]}
 /summon alekseyshordes:blighted_runner -21 64 -44 {NoAI:1b,Rotation:[170f,0f]}
@@ -40,6 +49,10 @@ shot game-all
 /hotzone ripple red
 wait 14
 shot game-ripple
+/hotzone border
+/tp @s -18.5 64 -51 0 -9
+wait 20
+shot game-border
 /hotzone off
 wait 60
 shot game-off

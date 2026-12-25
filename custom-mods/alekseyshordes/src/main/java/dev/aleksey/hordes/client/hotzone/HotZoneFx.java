@@ -118,6 +118,12 @@ public final class HotZoneFx {
 
     private static double depthInZone(Vec3 cam) { return zoneRadius - Math.hypot(cam.x - zone.x, cam.z - zone.z); }
 
+    /** Asked while the level is drawn. */
+    public static boolean hidesClouds() {
+        return shader != null && shown(Part.SKY) * strength > 0.3f
+                && crossing(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 0.5f;
+    }
+
     private static float shown(Part part) { return shown.get(part); }
 
     private static boolean anything() {
@@ -155,7 +161,7 @@ public final class HotZoneFx {
         shader.safeGetUniform("Colors").set(shown(Part.COLORS));
         shader.safeGetUniform("Edge").set(zone == null ? 0f : (float) Mth.clamp(1 + depthInZone(cam) / EDGE, 0, 1));
         shader.safeGetUniform("Cross").set(crossing(cam));
-        Vec3 s = Vec3.directionFromRotation(-34, sunYaw);
+        Vec3 s = Vec3.directionFromRotation(-30, sunYaw);
         shader.safeGetUniform("SunDir").set((float) s.x, (float) s.y, (float) s.z);
         shader.safeGetUniform("SunColor").set(sun.color.x, sun.color.y, sun.color.z);
         Vec3 r = rippleAt == null ? Vec3.ZERO : rippleAt.subtract(cam);
@@ -243,9 +249,9 @@ public final class HotZoneFx {
             float a = Math.max(shown(Part.SKY), shown(Part.FOG)) * strength;
             if (a <= 0 || !clearView(event.getCamera())) return;
             a *= crossing(event.getCamera().getPosition());
-            event.setRed(Mth.lerp(a, event.getRed(), 0.24f));
+            event.setRed(Mth.lerp(a, event.getRed(), 0.208f));
             event.setGreen(Mth.lerp(a, event.getGreen(), 0.336f));
-            event.setBlue(Mth.lerp(a, event.getBlue(), 0.104f));
+            event.setBlue(Mth.lerp(a, event.getBlue(), 0.112f));
         }
 
         @SubscribeEvent
