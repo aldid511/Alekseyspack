@@ -7,5 +7,5 @@
   {"code": "sv-down", "name": "Knock me down", "desc": "As if you had just lost your last heart.", "run": "survival down"},
   {"code": "sv-passout", "name": "Pass out", "desc": "Black screen, then you wake up beside the nearest horde. In a hardcore world this can end it.", "run": "survival passout", "confirm": true},
   {"code": "sv-nowait", "name": "Skip medicine waits", "desc": "Every medicine can be taken again at once.", "run": "survival nowait"},
-  {"code": "sv-selftest", "name": "Self test", "desc": "Runs a pretend player through hits, medicine, bars and passing out, and says what failed. Can leave a few zombies near you.", "run": "survival selftest"}
+  {"code": "sv-selftest", "name": "Self test", "desc": "Runs a pretend player through hits, medicine, bars and passing out, and says what failed.", "run": "survival selftest"}
 ]}

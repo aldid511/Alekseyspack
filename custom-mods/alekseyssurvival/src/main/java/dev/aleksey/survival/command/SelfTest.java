@@ -9,10 +9,13 @@ import dev.aleksey.survival.bars.Stress;
 import dev.aleksey.survival.body.Body;
 import dev.aleksey.survival.body.BodyPart;
 import dev.aleksey.survival.body.Down;
+import dev.aleksey.survival.body.Hits;
 import dev.aleksey.survival.med.Med;
 import dev.aleksey.survival.med.MedItems;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.nbt.CompoundTag;
@@ -29,8 +32,10 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -106,6 +111,7 @@ final class SelfTest {
     }
 
     private void all() {
+        Set<Mob> before = new HashSet<>(mobs());
         LivingEntity zombie = EntityType.ZOMBIE.create(level);
         zombie.setPos(at.add(1, 0, 0));
         hits(zombie);
@@ -117,6 +123,11 @@ final class SelfTest {
         passingOut();
         saving();
         zombie.discard();
+        for (Mob m : mobs()) if (!before.contains(m)) m.discard(); // the herd that gathered, and what rose
+    }
+
+    private List<Mob> mobs() {
+        return level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(80), m -> m.getType().is(Hits.INFECTS) || m.getType().is(Hits.INFECTS_A_LITTLE));
     }
 
     private void hits(LivingEntity zombie) {
@@ -304,7 +315,7 @@ final class SelfTest {
         ticks(p, 101);
         check("you wake up with stress 100 and half your hearts", b.passingOut == 0 && Math.abs(b.stress - 100) < 1 && p.getHealth() == 10, b.stress, p.getHealth());
         int horde = level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(24),
-                e -> e.getType().is(dev.aleksey.survival.body.Hits.INFECTS) || e.getType().is(dev.aleksey.survival.body.Hits.INFECTS_A_LITTLE)).size();
+                e -> e.getType().is(Hits.INFECTS) || e.getType().is(Hits.INFECTS_A_LITTLE)).size();
         boolean hooked = net.neoforged.fml.ModList.get().isLoaded("alekseyshordes");
         check("beside a horde", !hooked || horde >= 4 && p.position().distanceTo(before) > 1, horde, p.position());
         p.discard();

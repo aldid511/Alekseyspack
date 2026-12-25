@@ -2,7 +2,7 @@
 name: pack-verifier
 description: >-
   Verifier subagent for Alekseyspack: Horde. Compiles custom-mods/alekseyshordes,
-  checks that the Triage config has a single copy, refreshes the Packwiz index
+  checks that Triage stays out, refreshes the Packwiz index
   while preserving HordeTest and GravewardenCity world flags, and verifies zero
   dev files leaked into index.toml.
 subagent: true
