@@ -7,49 +7,65 @@ kill @e[type=item,distance=..160]
 fill ~-27 ~ ~-1 ~27 ~11 ~27 air
 fill ~-27 ~-1 ~-1 ~27 ~-1 ~27 light_gray_concrete
 setblock ~-20 ~-1 ~8 sea_lantern
-summon alekseyshordes:blighted_walker ~-19.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:3},CustomName:'{"text": "Walker"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
-setblock ~-20 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Walker"}','{"text": "24 HP"}','{"text": "4 damage"}','{"text": ""}']}}
+summon alekseyshordes:blighted_walker ~-19.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:3},CustomName:'{"text": "Scout"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
+setblock ~-20 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Blighted"}','{"text": "Scout"}','{"text": "40 HP"}','{"text": "5 damage"}']}}
 setblock ~-20 ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/live_0"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-16 ~-1 ~8 sea_lantern
-summon alekseyshordes:blighted_runner ~-15.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:4},CustomName:'{"text": "Runner"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
-setblock ~-16 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Runner"}','{"text": "18 HP"}','{"text": "2 damage"}','{"text": ""}']}}
+summon alekseyshordes:blighted_runner ~-15.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:4},CustomName:'{"text": "Stalker"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
+setblock ~-16 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Blighted"}','{"text": "Stalker"}','{"text": "30 HP"}','{"text": "3 damage"}']}}
 setblock ~-16 ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/live_1"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-12 ~-1 ~8 sea_lantern
-summon alekseyshordes:blighted_armored ~-11.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:4},CustomName:'{"text": "Armored"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
-setblock ~-12 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Armored"}','{"text": "28 HP"}','{"text": "5 damage"}','{"text": ""}']}}
+summon alekseyshordes:blighted_armored ~-11.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:5},CustomName:'{"text": "Armored"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
+setblock ~-12 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Blighted"}','{"text": "Armored"}','{"text": "28 HP"}','{"text": "5 damage"}']}}
 setblock ~-12 ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/live_2"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-8 ~-1 ~8 sea_lantern
-summon alekseyshordes:blighted_miner ~-7.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:4},CustomName:'{"text": "Miner"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
-setblock ~-8 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Miner"}','{"text": "20 HP"}','{"text": "5 damage"}','{"text": ""}']}}
+summon alekseyshordes:blighted_miner ~-7.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:5},CustomName:'{"text": "Miner"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
+setblock ~-8 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Blighted"}','{"text": "Miner"}','{"text": "20 HP"}','{"text": "5 damage"}']}}
 setblock ~-8 ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/live_3"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-4 ~-1 ~8 sea_lantern
 summon alekseyshordes:blighted_spitter ~-3.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:5},CustomName:'{"text": "Spitter"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
-setblock ~-4 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Spitter"}','{"text": "16 HP"}','{"text": "3 damage"}','{"text": ""}']}}
+setblock ~-4 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Blighted"}','{"text": "Spitter"}','{"text": "16 HP"}','{"text": "3 damage"}']}}
 setblock ~-4 ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/live_4"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~ ~-1 ~8 sea_lantern
 summon alekseyshordes:blighted_bloater ~0.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:5},CustomName:'{"text": "Bloater"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
-setblock ~ ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Bloater"}','{"text": "20 HP"}','{"text": "6 damage"}','{"text": ""}']}}
+setblock ~ ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Blighted"}','{"text": "Bloater"}','{"text": "20 HP"}','{"text": "6 damage"}']}}
 setblock ~ ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/live_5"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~4 ~-1 ~8 sea_lantern
 summon alekseyshordes:blighted_brute ~4.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:7},CustomName:'{"text": "Brute"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
-setblock ~4 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Brute"}','{"text": "60 HP"}','{"text": "12 damage"}','{"text": ""}']}}
+setblock ~4 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Blighted"}','{"text": "Brute"}','{"text": "60 HP"}','{"text": "12 damage"}']}}
 setblock ~4 ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/live_6"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~8 ~-1 ~8 sea_lantern
 summon alekseyshordes:blighted_screamer ~8.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:7},CustomName:'{"text": "Screamer"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
-setblock ~8 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Screamer"}','{"text": "30 HP"}','{"text": "3 damage"}','{"text": ""}']}}
+setblock ~8 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Blighted"}','{"text": "Screamer"}','{"text": "30 HP"}','{"text": "3 damage"}']}}
 setblock ~8 ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/live_7"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~12 ~-1 ~8 sea_lantern
 summon alekseyshordes:blighted_captain ~12.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:8},CustomName:'{"text": "Captain"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
-setblock ~12 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Captain"}','{"text": "80 HP"}','{"text": "8 damage"}','{"text": ""}']}}
+setblock ~12 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Blighted"}','{"text": "Captain"}','{"text": "80 HP"}','{"text": "8 damage"}']}}
 setblock ~12 ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/live_8"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~16 ~-1 ~8 sea_lantern
 summon alekseyshordes:blighted_steed ~16.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:8},CustomName:'{"text": "Steed"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
-setblock ~16 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Steed"}','{"text": "70 HP"}','{"text": "9 damage"}','{"text": ""}']}}
+setblock ~16 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Blighted"}','{"text": "Steed"}','{"text": "70 HP"}','{"text": "9 damage"}']}}
 setblock ~16 ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/live_9"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~20 ~-1 ~8 sea_lantern
 summon alekseyshordes:blighted_juggernaut ~20.5 ~0 ~8.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:9},CustomName:'{"text": "Juggernaut"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
-setblock ~20 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Juggernaut"}','{"text": "400 HP"}','{"text": "25 damage"}','{"text": ""}']}}
+setblock ~20 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Blighted"}','{"text": "Juggernaut"}','{"text": "400 HP"}','{"text": "25 damage"}']}}
 setblock ~20 ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/live_10"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~-9 ~-1 ~14 sea_lantern
+summon alekseyshordes:regular_walker ~-8.5 ~0 ~14.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:3},CustomName:'{"text": "Walker"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
+setblock ~-9 ~ ~12 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Regular"}','{"text": "Walker"}','{"text": "20 HP"}','{"text": "3 damage"}']}}
+setblock ~-7 ~ ~12 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/regular_0"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~-3 ~-1 ~14 sea_lantern
+summon alekseyshordes:regular_runner ~-2.5 ~0 ~14.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:4},CustomName:'{"text": "Runner"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
+setblock ~-3 ~ ~12 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Regular"}','{"text": "Runner"}','{"text": "14 HP"}','{"text": "2 damage"}']}}
+setblock ~-1 ~ ~12 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/regular_1"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~3 ~-1 ~14 sea_lantern
+summon alekseyshordes:regular_screamer ~3.5 ~0 ~14.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:4},CustomName:'{"text": "Screamer"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
+setblock ~3 ~ ~12 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Regular"}','{"text": "Screamer"}','{"text": "18 HP"}','{"text": "2 damage"}']}}
+setblock ~5 ~ ~12 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/regular_2"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~9 ~-1 ~14 sea_lantern
+summon alekseyshordes:regular_brute ~9.5 ~0 ~14.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,NeoForgeData:{ah_week:5},CustomName:'{"text": "Brute"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
+setblock ~9 ~ ~12 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Regular"}','{"text": "Brute"}','{"text": "50 HP"}','{"text": "8 damage"}']}}
+setblock ~11 ~ ~12 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake a", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_mobs,limit=1,sort=nearest] align xyz run function test_world:test/mobs/regular_3"}}','{"text": "copy", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-9 ~-1 ~20 sea_lantern
 summon alekseyshordes:parched_walker ~-8.5 ~0 ~20.5 {Tags:["lab_e_mobs"],PersistenceRequired:1b,CustomName:'{"text": "Parched (desert)"}',CustomNameVisible:1b,NoAI:1b,Rotation:[180f,0f]}
 setblock ~-3 ~-1 ~20 sea_lantern

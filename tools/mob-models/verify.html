@@ -2,7 +2,7 @@
 import * as THREE from './node_modules/three/build/three.module.js';
 import { stage } from './lib.js';
 const q = new URLSearchParams(location.search); const name = q.get('mob');
-const st = stage({ w: 700, h: 700, view: +(q.get('view')||84), yaw: +(q.get('yaw')||30), pitch: 12, targetY: +(q.get('ty')||36), ground: 128 });
+const st = stage({ w: 700, h: 700, view: +(q.get('view')||84), yaw: +(q.get('yaw')||30), pitch: 12, targetY: +(q.get('ty')||36), ground: 128, neutral: q.get('light') === 'neutral' });
 const geo = await (await fetch('exp/' + name + '.geo.json')).json();
 const g = geo['minecraft:geometry'][0]; const TW = g.description.texture_width, TH = g.description.texture_height;
 const tex = new THREE.TextureLoader().load('exp/' + name + '.png'); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;

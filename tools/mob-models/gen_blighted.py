@@ -1,4 +1,4 @@
-"""Writes GeckoLib animation JSON for the Blighted horde zombies (walker, runner, brute).
+"""Writes GeckoLib animation JSON for every horde zombie, blighted and regular.
 
 Same conventions as gen_anims.py: angles as the sketch model is posed (x>0 tips a part forward;
 for arms and legs, negative x swings them forward/up; for forearms and shins, negative x bends the
@@ -378,6 +378,159 @@ def world_walker():
     return A
 
 
+# ------------------------------------------------------------------ regular infected
+# The plain dead: heavier and clumsier than the blighted. Attacks keep the blighted timings; hit ticks must match BlightedKind.java.
+def _hurt(k=1.0):
+    return once(0.5,
+        torso=bone(rotation=[(0, (0, 0)), (0.1, (-14 * k, 6 * k)), (0.5, (0, 0))]),
+        head=bone(rotation=[(0, (0, 0)), (0.1, (-20 * k, -10 * k)), (0.5, (0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (0.1, (30 * k,)), (0.5, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.1, (14 * k, 0, -24 * k)), (0.5, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.1, (18 * k, 0, 24 * k)), (0.5, (0, 0, 0))]),
+    )
+
+def regular_walker():
+    A = walker()
+    W = 2.0  # one dead leg dragged behind, the body falls into each good step
+    A["walk"] = loop(W,
+        root=bone(position=[(0, (0, 0)), (W * .25, (0, -0.5)), (W * .5, (0, 0)), (W * .75, (0, -1.6)), (W, (0, 0))],
+                  rotation=[(0, (0, 4, 0)), (W * .5, (0, -5, 0)), (W, (0, 4, 0))]),
+        leg_r=bone(rotation=[(0, (-20,)), (W * .5, (18,)), (W, (-20,))]),
+        shin_r=bone(rotation=[(0, (4,)), (W * .5, (6,)), (W * .75, (30,)), (W, (4,))]),
+        leg_l=bone(rotation=[(0, (24, 0, -6)), (W * .5, (-10, 0, -6)), (W, (24, 0, -6))]),
+        shin_l=bone(rotation=[(0, (3,)), (W * .3, (9,)), (W * .5, (2,)), (W, (3,))]),
+        torso=bone(rotation=[(0, (2, 6, 5)), (W * .5, (7, -4, -8)), (W * .75, (3, 0, -3)), (W, (2, 6, 5))]),
+        head=bone(rotation=[(0, (2, -4, -8)), (W * .5, (8, 4, 9)), (W * .75, (0, 6, 6)), (W, (2, -4, -8))]),
+        arm_r=bone(rotation=[(0, (10, 0, 0)), (W * .5, (-6, 0, 3)), (W, (10, 0, 0))]),
+        arm_l=bone(rotation=[(0, (-14, 0, 0)), (W * .5, (4, 0, -4)), (W, (-14, 0, 0))]),
+        fore_r=bone(rotation=[(0, (-4,)), (W * .5, (-14,)), (W, (-4,))]),
+        fore_l=bone(rotation=[(0, (-18,)), (W * .5, (-6,)), (W, (-18,))]),
+        jaw=bone(rotation=[(0, (4,)), (W * .5, (14,)), (W, (4,))]),
+    )
+    A["hurt"] = _hurt()
+    return A
+
+def regular_runner():
+    A = runner()
+    R = 0.5  # sprint without any care for its own body: head thrown forward, arms loose
+    A["run"] = loop(R,
+        root=bone(position=[(0, (0, -1)), (R / 4, (0, -2.2)), (R / 2, (0, -1)), (3 * R / 4, (0, -2.2)), (R, (0, -1))]),
+        torso=bone(rotation=[(0, (8, 9, 4)), (R / 2, (12, -9, -4)), (R, (8, 9, 4))]),
+        head=bone(rotation=[(0, (-10, -8, -6)), (R / 2, (-6, 8, 8)), (R, (-10, -8, -6))]),
+        leg_r=bone(rotation=cycle(R, (-50,), (38,))),
+        leg_l=bone(rotation=cycle(R, (38,), (-50,))),
+        shin_r=bone(rotation=[(0, (18,)), (R / 2, (14,)), (3 * R / 4, (68,)), (R, (18,))]),
+        shin_l=bone(rotation=[(0, (14,)), (R / 4, (68,)), (R / 2, (18,)), (R, (14,))]),
+        arm_r=bone(rotation=[(0, (55, 0, -8)), (R / 2, (-30, 0, 6)), (R, (55, 0, -8))]),
+        arm_l=bone(rotation=[(0, (-60, 0, 10)), (R / 2, (30, 0, 14)), (R, (-60, 0, 10))]),
+        fore_r=bone(rotation=cycle(R, (-6,), (-30,))),
+        fore_l=bone(rotation=cycle(R, (-40,), (-4,))),
+        jaw=bone(rotation=[(0, (22,)), (R / 2, (30,)), (R, (22,))]),
+    )
+    for k, open_ in (("slash", 30), ("pounce", 40), ("alert", 42)):
+        L = A[k]["length"]
+        A[k]["bones"]["jaw"] = bone(rotation=[(0, (0,)), (L * .25, (open_,)), (L * .7, (open_ * .6,)), (L, (0,))])
+    A["hurt"] = _hurt()
+    return A
+
+def regular_brute():
+    A = brute()
+    W = 2.2  # heavy, wide steps, the whole upper body rolls from side to side
+    A["walk"] = loop(W,
+        root=bone(position=[(0, (0, 0)), (W / 4, (0, -1.4)), (W / 2, (0, 0)), (3 * W / 4, (0, -1.4)), (W, (0, 0))]),
+        leg_r=bone(rotation=[(0, (-20, 0, 4)), (W / 2, (18, 0, 4)), (W, (-20, 0, 4))]),
+        leg_l=bone(rotation=[(0, (18, 0, -4)), (W / 2, (-20, 0, -4)), (W, (18, 0, -4))]),
+        shin_r=bone(rotation=[(0, (6,)), (W / 2, (4,)), (3 * W / 4, (28,)), (W, (6,))]),
+        shin_l=bone(rotation=[(0, (4,)), (W / 4, (28,)), (W / 2, (6,)), (W, (4,))]),
+        torso=bone(rotation=[(0, (3, 4, 9)), (W / 2, (3, -4, -9)), (W, (3, 4, 9))]),
+        head=bone(rotation=[(0, (4, -3, -9)), (W / 2, (4, 3, 9)), (W, (4, -3, -9))]),
+        arm_r=bone(rotation=cycle(W, (10, 0, 0), (-10, 0, 0))),
+        arm_l=bone(rotation=cycle(W, (-10, 0, 0), (10, 0, 0))),
+        fore_r=bone(rotation=cycle(W, (-8,), (-16,))),
+        fore_l=bone(rotation=cycle(W, (-16,), (-8,))),
+        jaw=bone(rotation=[(0, (4,)), (W / 2, (10,)), (W, (4,))]),
+    )
+    A["hurt"] = _hurt(0.4)
+    return A
+
+def regular_screamer():
+    """Stiff and upright, long arms hanging, the head never quite still. Everything ends in the scream."""
+    A = {}
+    A["idle"] = loop(4.0,
+        torso=bone(rotation=[(0, (0, 0, 0)), (2.0, (4, 3, 3)), (4.0, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0, 0, 0)), (1.2, (6, -8, 10)), (1.25, (0, 14, -8)), (1.35, (6, -6, 9)), (3.0, (8, 6, -6)), (4.0, (0, 0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (2.0, (8,)), (4.0, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 14)), (2.0, (4, 0, 11)), (4.0, (0, 0, 14))]),
+        arm_l=bone(rotation=[(0, (0, 0, -14)), (2.0, (-4, 0, -11)), (4.0, (0, 0, -14))]),
+        fore_r=bone(rotation=[(0, (-6,)), (2.0, (-12,)), (4.0, (-6,))]),
+        fore_l=bone(rotation=[(0, (-12,)), (2.0, (-6,)), (4.0, (-12,))]),
+    )
+    W = 1.3  # short stiff steps under the dress
+    A["walk"] = loop(W,
+        root=bone(position=[(0, (0, 0)), (W / 4, (0, -0.5)), (W / 2, (0, 0)), (3 * W / 4, (0, -0.5)), (W, (0, 0))]),
+        leg_r=bone(rotation=cycle(W, (-20,), (18,))),
+        leg_l=bone(rotation=cycle(W, (18,), (-20,))),
+        shin_r=bone(rotation=[(0, (3,)), (W / 2, (2,)), (3 * W / 4, (14,)), (W, (3,))]),
+        shin_l=bone(rotation=[(0, (2,)), (W / 4, (14,)), (W / 2, (3,)), (W, (2,))]),
+        torso=bone(rotation=[(0, (8, 5, 2)), (W / 2, (8, -5, -2)), (W, (8, 5, 2))]),
+        head=bone(rotation=[(0, (4, -5, -7)), (W / 2, (4, 5, 7)), (W, (4, -5, -7))]),
+        arm_r=bone(rotation=[(0, (10, 0, 12)), (W / 2, (-12, 0, 12)), (W, (10, 0, 12))]),
+        arm_l=bone(rotation=[(0, (-12, 0, -12)), (W / 2, (10, 0, -12)), (W, (-12, 0, -12))]),
+        fore_r=bone(rotation=cycle(W, (-6,), (-18,))),
+        fore_l=bone(rotation=cycle(W, (-18,), (-6,))),
+        jaw=bone(rotation=[(0, (2,)), (W / 2, (8,)), (W, (2,))]),
+    )
+    # Quick rake with one long arm. Hit at 0.4 s.
+    A["claw"] = once(0.9,
+        torso=bone(rotation=[(0, (0, 0)), (0.25, (-6, 25)), (0.4, (14, -26)), (0.9, (0, 0))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.25, (-95, 0, -30)), (0.4, (-45, 0, 30)), (0.9, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.25, (-40,)), (0.4, (-4,)), (0.9, (0,))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.4, (12, 0, 10)), (0.9, (0, 0, 0))]),
+        head=bone(rotation=[(0, (0, 0)), (0.25, (-10, 14)), (0.4, (12, -14)), (0.9, (0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (0.25, (18,)), (0.9, (0,))]),
+    )
+    # One long breath you can see (0.9 s), then the scream (0.9 to 2.6 s): chest out, arms thrown back, shaking.
+    shake = [(0.9 + i * 0.1, (-16 + (4 if i % 2 else -2), (3 if i % 2 else -3), 0)) for i in range(17)]
+    A["scream"] = once(3.0,
+        torso=bone(rotation=[(0, (0,)), (0.8, (-16,)), (0.95, (18,)), (2.5, (14,)), (3.0, (0,))]),
+        head=bone(rotation=[(0, (0, 0, 0)), (0.7, (24, 0, 0))] + shake + [(3.0, (0, 0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (0.7, (-14,)), (0.95, (34,)), (2.5, (30,)), (3.0, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.8, (-24, 0, 16)), (0.95, (42, 0, -34)), (2.5, (38, 0, -30)), (3.0, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.8, (-24, 0, -16)), (0.95, (42, 0, 34)), (2.5, (38, 0, 30)), (3.0, (0, 0, 0))]),
+        fore_r=bone(rotation=[(0, (0,)), (0.8, (-50,)), (0.95, (-8,)), (3.0, (0,))]),
+        fore_l=bone(rotation=[(0, (0,)), (0.8, (-50,)), (0.95, (-8,)), (3.0, (0,))]),
+        root=bone(position=[(0, (0, 0, 0)), (0.8, (0, 0.4, -0.6)), (0.95, (0, -0.4, 0.8)), (3.0, (0, 0, 0))]),
+    )
+    # Spotted you: the head snaps round and tips to one side.
+    A["alert"] = once(1.0,
+        torso=bone(rotation=[(0, (0,)), (0.15, (-8,)), (0.7, (-6,)), (1.0, (0,))]),
+        head=bone(rotation=[(0, (0, 0, 0)), (0.12, (10, 0, 26)), (0.7, (10, 0, 26)), (1.0, (0, 0, 0))]),
+        jaw=bone(rotation=[(0, (0,)), (0.3, (16,)), (0.7, (16,)), (1.0, (0,))]),
+        arm_r=bone(rotation=[(0, (0, 0, 0)), (0.15, (-14, 0, -10)), (0.7, (-14, 0, -10)), (1.0, (0, 0, 0))]),
+        arm_l=bone(rotation=[(0, (0, 0, 0)), (0.15, (-14, 0, 10)), (0.7, (-14, 0, 10)), (1.0, (0, 0, 0))]),
+    )
+    A["hurt"] = _hurt(0.8)
+    return A
+
+def skirt(anims):
+    """Skirt bones for every animation that moves the legs: the front panel follows the leg furthest forward, the back one the furthest back."""
+    def at(track, t):
+        ks = sorted((float(k), v[0]) for k, v in track.items())
+        if t <= ks[0][0]: return ks[0][1]
+        for (t0, a), (t1, b) in zip(ks, ks[1:]):
+            if t <= t1: return a + (b - a) * (t - t0) / (t1 - t0)
+        return ks[-1][1]
+    for a in anims.values():
+        legs = [a["bones"][l]["rotation"] for l in ("leg_r", "leg_l") if "rotation" in a["bones"].get(l, {})]
+        if not legs: continue
+        still = {"0.0": [0, 0, 0]}
+        while len(legs) < 2: legs.append(still)
+        times = {float(k) for l in legs for k in l}
+        times |= {(s + e) / 2 for s, e in zip(sorted(times), sorted(times)[1:])}
+        a["bones"]["skirt_f"] = bone(rotation=[(t, (min(0, *(at(l, t) for l in legs)),)) for t in sorted(times)])
+        a["bones"]["skirt_b"] = bone(rotation=[(t, (max(0, *(at(l, t) for l in legs)),)) for t in sorted(times)])
+
+
 # ------------------------------------------------------------------ horde roster, part 2
 # These share the walker's idle / walk / alert (all use the same humanoid bones) and add their own attacks.
 # Weapon arm is arm_l (model side +1). Hit ticks must match BlightedKind.java.
@@ -716,9 +869,15 @@ WORLD = ["parched_walker", "tattered_walker", "frostbitten_walker", "sodden_walk
 for _n in WORLD:
     REST[_n] = dict(hunch=8, arm_r=-45, arm_l=-30, depth=4, shoulder=8, legH=12)
 
+REGULAR = dict(regular_walker=regular_walker, regular_runner=regular_runner, regular_brute=regular_brute, regular_screamer=regular_screamer)
+REST["regular_walker"] = dict(hunch=12, arm_r=-40, arm_l=-20, depth=4, shoulder=8, legH=12)
+REST["regular_runner"] = dict(hunch=28, arm_r=-36, arm_l=-36, depth=3, shoulder=6, legH=13)
+REST["regular_brute"] = dict(hunch=20, arm_r=-24, arm_l=-34, depth=8, shoulder=13, legH=13)
+REST["regular_screamer"] = dict(hunch=-6, arm_r=-10, arm_l=-10, depth=3, shoulder=7, legH=15)
+
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "exp"
-    for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)] + [(n, world_walker) for n in WORLD] + list(NEW.items()):
+    for name, fn in [("blighted_walker", walker), ("blighted_runner", runner), ("blighted_brute", brute)] + [(n, world_walker) for n in WORLD] + list(NEW.items()) + list(REGULAR.items()):
         A = fn()
         if name == "blighted_steed":
             A["death"] = steed_death()
@@ -727,5 +886,9 @@ if __name__ == "__main__":
             A["death"] = death(name, REST[name])
         if name in ("blighted_runner", "blighted_screamer", "blighted_juggernaut"):  # no jaw bone
             for a in A.values(): a["bones"].pop("jaw", None)
+        if name in REGULAR:  # their jaw is the whole lower face, so it opens less far
+            for a in A.values():
+                for v in a["bones"].get("jaw", {}).get("rotation", {}).values(): v[0] = round(v[0] * 0.55, 2)
+        if name == "regular_screamer": skirt(A)
         write(name, A, out)
         print(name, ", ".join(A.keys()))

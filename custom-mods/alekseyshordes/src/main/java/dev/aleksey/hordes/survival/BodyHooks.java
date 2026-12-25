@@ -97,7 +97,7 @@ public final class BodyHooks implements SurvivalHooks {
         int n = 0;
         for (int i = 0; i < 60 && n < GATHERED; i++) {
             Vec3 at = stand(level, p, p.getX() + level.random.nextInt(17) - 8, p.getY(), p.getZ() + level.random.nextInt(17) - 8);
-            BlightedZombie z = at == null || at.closerThan(p.position(), 4) ? null : ModEntities.BLIGHTED_WALKER.get().create(level);
+            BlightedZombie z = at == null || at.closerThan(p.position(), 4) ? null : ModEntities.REGULAR_WALKER.get().create(level);
             if (z == null) continue;
             z.moveTo(at.x, at.y, at.z, level.random.nextFloat() * 360f, 0f);
             z.addTag(WorldSpawner.TAG);

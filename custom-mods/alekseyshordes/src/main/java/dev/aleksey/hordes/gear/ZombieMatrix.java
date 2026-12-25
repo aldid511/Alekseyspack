@@ -45,13 +45,13 @@ public final class ZombieMatrix {
         }
     }
 
-    /** Zombie class: brutes and juggernauts are BRUTE; 3-4 military pieces or a captain are HEAVY; 1-2 pieces or an armored kind are ARMORED. */
+    /** Zombie class: Blighted brutes and juggernauts are BRUTE; 3-4 military pieces or a captain are HEAVY; 1-2 pieces a regular brute or an armored kind are ARMORED. */
     public static int zombieClass(Zombie z) {
         BlightedKind kind = z instanceof BlightedZombie bz ? bz.kind() : null;
         if (kind == BlightedKind.BRUTE || kind == BlightedKind.JUGGERNAUT) return BRUTE;
         int pieces = GearDamage.militaryPieces(z);
         if (kind == BlightedKind.CAPTAIN || pieces >= 3) return HEAVY;
-        if (kind == BlightedKind.ARMORED || pieces >= 1) return ARMORED;
+        if (kind == BlightedKind.ARMORED || kind == BlightedKind.REGULAR_BRUTE || pieces >= 1) return ARMORED;
         return UNARMORED;
     }
 }

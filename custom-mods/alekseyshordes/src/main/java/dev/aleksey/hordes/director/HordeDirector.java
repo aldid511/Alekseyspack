@@ -477,13 +477,14 @@ public final class HordeDirector {
         for (int i = 0; i < size; i++) {
             BlockPos pos = i == 0 ? center : ground(level, center.getX() + rnd.nextInt(7) - 3, center.getZ() + rnd.nextInt(7) - 3);
             if (pos == null) pos = center;
-            var type = i == 0 ? dev.aleksey.hordes.ModEntities.BLIGHTED_WALKER.get() : dev.aleksey.hordes.mob.WorldWalkers.typeFor(level.getBiome(pos));
+            var type = i == 0 ? dev.aleksey.hordes.ModEntities.BLIGHTED_WALKER.get()
+                    : dev.aleksey.hordes.mob.RegularMix.pick(tier, dev.aleksey.hordes.mob.RegularMix.WORLD, rnd);
             BlightedZombie mob = type.create(level);
             if (mob == null) continue;
             joinHorde(level, mob, team, pos, rnd, st.week);
             mob.addTag(dev.aleksey.hordes.den.DenRaids.TAG);
             mob.addTag(tag);
-            mob.setWorldTier(tier);
+            mob.setWorldTier(tier, dev.aleksey.hordes.mob.RegularMix.steps(mob.kind(), tier));
             if (i == 0) {
                 mob.addTag(SCOUT);
                 mob.setGlowingTag(true);
@@ -513,8 +514,10 @@ public final class HordeDirector {
                     if (en.dimension().equals(level.dimension())) owned.add(en.pos());
                 }
                 BlockPos anchor = owned.isEmpty() ? e.getValue() : owned.get(rnd.nextInt(owned.size()));
+                boolean first = queued == NightPlan.count(st.week);
                 int spawned = spawnSquad(level, st, e.getKey(), anchor, safe, size, rnd, Double.NaN);
                 if (spawned == 0) break;
+                if (first && NightPlan.tier(st.week) == 0) leadScout(level, e.getKey());
                 queued -= spawned;
                 room -= spawned;
             }
@@ -552,10 +555,13 @@ public final class HordeDirector {
         if (center == null) return 0;
         int spawned = 0;
         String squad = dev.aleksey.hordes.breach.SquadPlans.PREFIX + Long.toHexString(rnd.nextLong());
+        // Blighted lead: the first ones of a squad, as many as the tier's share gives. Later they will command the rest from here.
+        double share = blightedShare(st.week) * size;
+        int leaders = (int) share + (rnd.nextDouble() < share - (int) share ? 1 : 0);
         for (int i = 0; i < size; i++) {
             BlockPos p = ground(level, center.getX() + rnd.nextInt(7) - 3, center.getZ() + rnd.nextInt(7) - 3);
             if (p == null) p = center;
-            if (spawnMob(level, st, team, p, rnd, squad, raid)) spawned++;
+            if (spawnMob(level, st, team, p, rnd, squad, raid, i < leaders)) spawned++;
         }
         return spawned;
     }
@@ -574,15 +580,41 @@ public final class HordeDirector {
         return pos;
     }
 
-    private static boolean spawnMob(ServerLevel level, HordeState st, UUID team, BlockPos pos, RandomSource rnd, String squad, boolean raid) {
+    /** Part of a horde that is Blighted, 0 to 1. */
+    private static double blightedShare(int week) {
+        return dev.aleksey.hordes.mob.RegularMix.percent(dev.aleksey.hordes.WorldConfig.HORDE_BLIGHTED.get(), NightPlan.tier(week)) / 100.0;
+    }
+
+    /** The first horde night has a single Blighted: a scout beside the first of its zombies, on top of the count. */
+    private static void leadScout(ServerLevel level, UUID team) {
+        HordeState st = HordeState.get(level.getServer());
+        for (BlightedZombie z : level.getEntities(EntityTypeTest.forClass(BlightedZombie.class), HordeDirector::isHorde)) {
+            if (!z.getTags().contains(TEAM_PREFIX + team)) continue;
+            BlightedZombie scout = dev.aleksey.hordes.ModEntities.BLIGHTED_WALKER.get().create(level);
+            if (scout == null) return;
+            joinHorde(level, scout, team, z.blockPosition(), level.getRandom(), st.week);
+            scout.setGlowingTag(true);
+            scout.setCustomName(Component.translatable("entity.alekseyshordes.blighted_scout"));
+            level.addFreshEntity(scout);
+            return;
+        }
+    }
+
+    private static boolean spawnMob(ServerLevel level, HordeState st, UUID team, BlockPos pos, RandomSource rnd, String squad, boolean raid, boolean blighted) {
+        if (!blighted) {
+            int tier = NightPlan.tier(st.week);
+            BlightedZombie mob = dev.aleksey.hordes.mob.RegularMix.pick(tier, dev.aleksey.hordes.mob.RegularMix.HORDE, rnd).create(level);
+            if (mob == null) return false;
+            prepare(level, mob, st, team, pos, rnd, squad, raid);
+            mob.setWorldTier(tier, dev.aleksey.hordes.mob.RegularMix.hordeSteps(mob.kind(), tier));
+            level.addFreshEntity(mob);
+            if (!raid) st.spawned = true;
+            return true;
+        }
         NightPlan.HordeClass cls = NightPlan.pick(st.week, NightPlan.theme(st.week, level.getSeed()), rnd.nextInt(100));
         HordeUnits.Unit unit = HordeUnits.pick(cls, st.week, rnd);
         if (!(unit.type().create(level) instanceof BlightedZombie mob)) return false;
-        joinHorde(level, mob, team, pos, rnd, st.week);
-        if (raid) mob.addTag(dev.aleksey.hordes.den.DenRaids.TAG);
-        if (DirectorConfig.glow()) mob.setGlowingTag(true);
-        if (squad != null) mob.addTag(squad);
-        applyDrift(mob, st.week);
+        prepare(level, mob, st, team, pos, rnd, squad, raid);
         HordeUnits.applyRank(mob, unit);
         if (unit.mount() == HordeUnits.Mount.NONE) level.addFreshEntity(mob);
         else HordeUnits.addMounted(level, mob, unit.mount());
@@ -591,6 +623,14 @@ public final class HordeDirector {
     }
 
     /** Puts a new mob in its place and makes it one that goes for this team's base. It is not in the world yet. */
+    private static void prepare(ServerLevel level, BlightedZombie mob, HordeState st, UUID team, BlockPos pos, RandomSource rnd, String squad, boolean raid) {
+        joinHorde(level, mob, team, pos, rnd, st.week);
+        if (raid) mob.addTag(dev.aleksey.hordes.den.DenRaids.TAG);
+        if (DirectorConfig.glow()) mob.setGlowingTag(true);
+        if (squad != null) mob.addTag(squad);
+        applyDrift(mob, st.week);
+    }
+
     private static void joinHorde(ServerLevel level, BlightedZombie mob, UUID team, BlockPos pos, RandomSource rnd, int week) {
         mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
@@ -633,8 +673,10 @@ public final class HordeDirector {
     /** Endless stat drift: HP no cap, armor +1 per two weeks, damage capped (resistance is applied on hurt). */
     private static void applyDrift(BlightedZombie mob, int week) {
         if (!NightPlan.isEndless(week)) return;
-        add(mob.getAttribute(Attributes.MAX_HEALTH), "drift_hp", NightPlan.hpMultiplier(week) - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         add(mob.getAttribute(Attributes.ARMOR), "drift_armor", NightPlan.extraArmor(week), AttributeModifier.Operation.ADD_VALUE);
+        var health = mob.getAttribute(Attributes.MAX_HEALTH);
+        if (health != null && health.hasModifier(BlightedZombie.WEEK_HEALTH)) return; // regular ones already grew in finalizeSpawn
+        add(health, "drift_hp", NightPlan.hpMultiplier(week) - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         add(mob.getAttribute(Attributes.ATTACK_DAMAGE), "drift_damage", NightPlan.damageMultiplier(week) - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         mob.setHealth(mob.getMaxHealth());
     }
@@ -702,14 +744,15 @@ public final class HordeDirector {
     }
 
     /** Test: n mobs of the given week at a spot, picked like on that week's horde night. They belong to no team. */
-    public static int testSquad(ServerLevel level, int week, BlockPos pos, int n) {
+    /** @param blighted true for only Blighted, false for only regular ones, null for the mix of that week. */
+    public static int testSquad(ServerLevel level, int week, BlockPos pos, int n, @javax.annotation.Nullable Boolean blighted) {
         HordeState st = new HordeState(); // a throwaway state, so the real night is not touched
         st.week = week;
         RandomSource rnd = level.getRandom();
         int spawned = 0;
         for (int i = 0; i < n; i++) {
             BlockPos p = ground(level, pos.getX() + rnd.nextInt(9) - 4, pos.getZ() + rnd.nextInt(9) - 4);
-            if (spawnMob(level, st, new UUID(0, 0), p == null ? pos : p, rnd, null, true)) spawned++;
+            if (spawnMob(level, st, new UUID(0, 0), p == null ? pos : p, rnd, null, true, blighted != null ? blighted : rnd.nextDouble() < blightedShare(week))) spawned++;
         }
         return spawned;
     }

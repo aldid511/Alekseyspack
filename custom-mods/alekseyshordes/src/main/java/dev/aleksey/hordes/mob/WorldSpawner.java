@@ -53,10 +53,10 @@ public final class WorldSpawner {
     private static final TagKey<Block> STREET = TagKey.create(Registries.BLOCK, AlekseysHordes.id("street_ground"));
     private static final int PERIOD = 200, NEAR = 96, GONE = 112, MAX_AGE = 12000;
 
-    /** Kinds besides plain walkers, by the tier they come with. Diggers, bloaters and juggernauts stay with the horde. */
-    private static final List<List<Supplier<EntityType<BlightedZombie>>>> SPECIALS = List.of(
-            List.of(),
-            List.of(ModEntities.BLIGHTED_RUNNER, ModEntities.BLIGHTED_ARMORED),
+    /** Blighted kinds by the tier they come with, for worldBlighted in the config (none by default). A hot zone will need its own list. */
+    private static final List<List<Supplier<EntityType<BlightedZombie>>>> BLIGHTED = List.of(
+            List.of(ModEntities.BLIGHTED_WALKER),
+            List.of(ModEntities.BLIGHTED_WALKER, ModEntities.BLIGHTED_RUNNER),
             List.of(ModEntities.BLIGHTED_RUNNER, ModEntities.BLIGHTED_ARMORED, ModEntities.BLIGHTED_SPITTER),
             List.of(ModEntities.BLIGHTED_ARMORED, ModEntities.BLIGHTED_SPITTER, ModEntities.BLIGHTED_SCREAMER, ModEntities.BLIGHTED_BRUTE),
             List.of(ModEntities.BLIGHTED_ARMORED, ModEntities.BLIGHTED_SCREAMER, ModEntities.BLIGHTED_BRUTE, ModEntities.BLIGHTED_STEED),
@@ -221,16 +221,15 @@ public final class WorldSpawner {
     @Nullable
     private static BlightedZombie spawn(ServerLevel level, BlockPos at, RandomSource rnd) {
         int tier = WorldWalkers.pickTier(level, rnd);
-        var specials = SPECIALS.get(tier);
-        boolean special = !specials.isEmpty() && rnd.nextInt(100) < WorldPlan.specialPercent(tier);
-        BlightedZombie mob = (special ? specials.get(rnd.nextInt(specials.size())).get() : WorldWalkers.typeFor(level.getBiome(at))).create(level);
+        var blighted = BLIGHTED.get(tier);
+        BlightedZombie mob = (rnd.nextInt(100) < WorldConfig.WORLD_BLIGHTED.get() ? blighted.get(rnd.nextInt(blighted.size())).get()
+                : WorldWalkers.typeFor(level.getBiome(at), tier, rnd)).create(level);
         if (mob == null) return null;
         mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
         if (!level.noCollision(mob)) return null;
         mob.addTag(TAG); // before it joins: ZombieGear reads it
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.NATURAL, null);
-        // Special kinds have the stats of their own tier already; only the tiers above it count.
-        mob.setWorldTier(tier, special ? Math.max(0, tier - dev.aleksey.hordes.director.MobInfo.of(mob.kind()).tier()) : tier);
+        mob.setWorldTier(tier, RegularMix.steps(mob.kind(), tier));
         return level.addFreshEntity(mob) ? mob : null;
     }
 

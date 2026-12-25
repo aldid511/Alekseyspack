@@ -98,12 +98,10 @@ public final class HordeCommand {
                     c.getSource().sendSuccess(() -> Component.literal("Revived " + p.getName().getString() + "."), true);
                     return 1;
                 })))
-                .then(Commands.literal("squad").then(Commands.argument("week", IntegerArgumentType.integer(1, 1000)).executes(c -> {
-                    int n = HordeDirector.testSquad(c.getSource().getLevel(), IntegerArgumentType.getInteger(c, "week"),
-                            BlockPos.containing(c.getSource().getPosition()), 10);
-                    c.getSource().sendSuccess(() -> Component.literal("Spawned " + n + " mobs of that week."), true);
-                    return n;
-                })))
+                .then(Commands.literal("squad").then(Commands.argument("week", IntegerArgumentType.integer(1, 1000))
+                        .executes(c -> squad(c, null))
+                        .then(Commands.literal("regular").executes(c -> squad(c, false)))
+                        .then(Commands.literal("blighted").executes(c -> squad(c, true)))))
                 .then(Commands.literal("walkers").executes(c -> {
                             var t = dev.aleksey.hordes.mob.WorldSpawner.today(c.getSource().getServer().overworld());
                             var here = dev.aleksey.hordes.mob.Districts.around(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()));
@@ -236,5 +234,12 @@ public final class HordeCommand {
                 + NightPlan.count(st.week) + " mobs per base). Today is day " + (dt / 24000L + 1) + ", night on day " + (st.nightDay + 1)
                 + ". Night running: " + st.night + ", live " + HordeDirector.liveCount(l) + " (cap " + DirectorConfig.liveCap() + " per base)" + ", queued " + HordeDirector.queued(st) + "."), false);
         return 1;
+    }
+
+    private static int squad(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, Boolean blighted) {
+        int n = HordeDirector.testSquad(c.getSource().getLevel(), IntegerArgumentType.getInteger(c, "week"),
+                BlockPos.containing(c.getSource().getPosition()), 10, blighted);
+        c.getSource().sendSuccess(() -> Component.literal("Spawned " + n + " mobs of that week."), true);
+        return n;
     }
 }

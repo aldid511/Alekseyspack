@@ -2,7 +2,7 @@ hash-format = "sha256"
 
 [[files]]
 file = "config/commandmenu/10-playtests.json"
-hash = "3753325d353591f4bd55c326afef89faf119cda9bca7681e67e46510d9e5705a"
+hash = "73c1479bfdab6971cf698cd8e6221da7d842f93cf2fdc602138980c17c5d1359"
 
 [[files]]
 file = "config/commandmenu/15-opening.json"
@@ -18,7 +18,7 @@ hash = "cbd38b3eab5c5e250abd7cab77643713a63ce5626d9d7b3e39e1707d7aef2fcd"
 
 [[files]]
 file = "config/commandmenu/30-horde.json"
-hash = "fd84fa1288bfc97ed0415a73e840372520e7ba4d0d622f808e208de8e7787e55"
+hash = "a76f0ad30dd64e1173ec55f0eaefba80e60a6854ede8d14156598da6d205b645"
 
 [[files]]
 file = "config/commandmenu/40-build.json"
@@ -62,7 +62,7 @@ hash = "3afe054fb1df0404805b662656a11265f935b9e0ab4edec635fa1e608826713b"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/towers.snbt"
-hash = "e71d922f94f8dc6e07f9a564757b5da708300b2df550f5e17bd90027d2803da3"
+hash = "984af9e5a3e753d2da650bf041a06bb8d4162822891b0cf49136930c4ad4809f"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"
@@ -666,7 +666,7 @@ hash = "242c5e21685601922aa9e021cce11b36ee91af1ba40139613f086382d210628e"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt"
-hash = "75e6a3869ed95d8884400328cb21084a6d98f05f21d3f8ee572a8afa73dce4ef"
+hash = "8ea2051367a9e60e6dad501a1a0451767b139d24477136f36dc3dea6bd92da0b"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/pack.mcmeta"

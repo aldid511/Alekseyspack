@@ -8,7 +8,7 @@ import guards, perches
 
 
 def asleep(kind, yaw, tier='ruin'):
-    return {'id': 'alekseyshordes:blighted_' + kind, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
+    return {'id': 'alekseyshordes:' + ('regular_' if kind in ('walker', 'runner', 'brute', 'screamer') else 'blighted_') + kind, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
             'Rotation': [Float(yaw), Float(0)], 'Tags': ['den_sleeper', 'den_asleep', 'den_tier_' + tier, 'ah_landmark']}
 
 

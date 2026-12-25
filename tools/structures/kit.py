@@ -124,7 +124,7 @@ def passable(b):
 
 
 def asleep(kind, yaw, tier='ruin'):
-    return {'id': 'alekseyshordes:blighted_' + kind, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
+    return {'id': 'alekseyshordes:' + ('regular_' if kind in ('walker', 'runner', 'brute', 'screamer') else 'blighted_') + kind, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
             'Rotation': [nbtw.Float(yaw), nbtw.Float(0)], 'Tags': ['den_sleeper', 'den_asleep', 'den_tier_' + tier, 'ah_landmark']}
 
 
@@ -552,6 +552,6 @@ class Kit:
         for i, s in enumerate(shots):
             s.setdefault('out', f'{out}-{i}.png')
             if callable(s.get('make')): s.update(s.pop('make')(lo, hi))
-        ents = [(x, y, z, float(n['Rotation'][0])) for x, y, z, n in self.ents if 'blighted' in n['id']]
+        ents = [(x, y, z, float(n['Rotation'][0])) for x, y, z, n in self.ents if n['id'].startswith(('alekseyshordes:regular_', 'alekseyshordes:blighted_'))]
         view3d.shoot({p: b for p, b in self.cells.items()}, shots, ents, keep, 0 if margin else None, margin)
         return [s['out'] for s in shots]

@@ -5,24 +5,25 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
 
 /**
- * The Blighted horde zombies (approved pass-2 sketches). Models and animations come from
- * tools/mob-models (mobs.js + gen_blighted.py); attack timings here must match gen_blighted.py.
+ * Every zombie kind. The regular infected (REGULAR_*) are the normal zombies of the world and the bulk of a horde
+ * ({@link RegularMix}); the Blighted are the rarer elite that leads them (HordeUnits). Models and animations come from
+ * tools/mob-models (mobs.js, regular.js + gen_blighted.py); attack timings here must match gen_blighted.py.
  */
 public enum BlightedKind {
-    /** H0 base zombie: shambles, grabs and bites, or claws overhand. */
-    WALKER("blighted_walker", 24, 4, 0.23, 2, 0.0, 0.0, 0.6f,
+    /** H0 scout: leads the first hordes. Shambles, grabs and bites, or claws overhand. */
+    WALKER("blighted_walker", 40, 5, 0.23, 2, 0.0, 0.0, 0.6f,
             new Attack("bite", 10, 20, 0.0f), new Attack("claw", 8, 16, 0.0f)),
-    /** H1 hooded runner: sprints, fast double slash or a pounce. Fragile. */
-    RUNNER("blighted_runner", 18, 2, 0.33, 0, 0.0, 0.0, 0.45f,
+    /** H1 stalker, hooded: sprints, fast double slash or a pounce. */
+    RUNNER("blighted_runner", 30, 3, 0.33, 0, 0.0, 0.0, 0.45f,
             new Attack("slash", 5, 12, 0.0f), new Attack("pounce", 9, 18, 0.4f)),
     /** H3 brute: slow, tough, telegraphed hits that knock you back. */
     BRUTE("blighted_brute", 60, 12, 0.20, 6, 0.8, 1.2, 1.0f,
             new Attack("smash", 15, 28, 0.0f), new Attack("backhand", 10, 20, 0.8f)),
-    /** H1 soldier: scrap plates and a pot helmet. Plain armor, slower, club or shoulder shove. */
+    /** H2 soldier: scrap plates and a pot helmet. Plain armor, slower, club or shoulder shove. */
     ARMORED("blighted_armored", 28, 5, 0.21, 8, 0.2, 0.0, 0.6f,
             new Attack("club", 12, 24, 0.0f),
             new Attack("shove", 7, 18, 0.9f)),
-    /** H1 breacher: hard hat and pickaxe, plays dig while breaking blocks. */
+    /** H2 breacher: hard hat and pickaxe, plays dig while breaking blocks. */
     MINER("blighted_miner", 20, 5, 0.22, 1, 0.0, 0.0, 0.6f,
             new Attack("pick_swing", 10, 20, 0.0f),
             new Attack("pick_jab", 6, 16, 0.0f)),
@@ -61,7 +62,20 @@ public enum BlightedKind {
             new Attack("bite", 10, 20, 0.0f), new Attack("claw", 8, 16, 0.0f)),
     /** Swamp, jungle, mangrove. */
     SODDEN("sodden_walker", 22, 3, 0.19, 0, 0.0, 0.0, 0.5f,
-            new Attack("bite", 10, 20, 0.0f), new Attack("claw", 8, 16, 0.0f));
+            new Attack("bite", 10, 20, 0.0f), new Attack("claw", 8, 16, 0.0f)),
+    // Regular infected: plain people who turned. No powers.
+    /** The common dead: slow, grabs and bites or claws. */
+    REGULAR_WALKER("regular_walker", 20, 3, 0.20, 0, 0.0, 0.0, 0.5f,
+            new Attack("bite", 10, 20, 0.0f), new Attack("claw", 8, 16, 0.0f)),
+    /** Fresh and fast: slashes or pounces. Falls quickly. */
+    REGULAR_RUNNER("regular_runner", 14, 2, 0.31, 0, 0.0, 0.0, 0.45f,
+            new Attack("slash", 5, 12, 0.0f), new Attack("pounce", 9, 18, 0.4f)),
+    /** Big and slow, hits hard. Unlike the Blighted brute it throws nothing and bullets work on it. */
+    REGULAR_BRUTE("regular_brute", 50, 8, 0.19, 2, 0.6, 0.8, 0.9f,
+            new Attack("smash", 15, 28, 0.0f), new Attack("backhand", 10, 20, 0.8f)),
+    /** Weak, but her scream brings everything in earshot. She only makes noise: no buffs, no harm by herself. */
+    REGULAR_SCREAMER("regular_screamer", 18, 2, 0.23, 0, 0.0, 0.0, 0.5f,
+            new Attack("claw", 8, 18, 0.0f));
 
     /**
      * One attack: animation name, tick the hit lands, total ticks before the next attack, and extra
@@ -94,13 +108,19 @@ public enum BlightedKind {
             case MINER -> new String[]{"dig"};
             case SPITTER -> new String[]{"spit"};
             case BLOATER -> new String[]{"burst"};
-            case SCREAMER -> new String[]{"scream"};
+            case SCREAMER, REGULAR_SCREAMER -> new String[]{"scream"};
             case CAPTAIN -> new String[]{"rally"};
             default -> new String[0];
         };
     }
 
-    /** True for the natural-spawn world walkers (they get weekly scaling and burn in sunlight like zombies). */
+    /** Brutes of both sorts, for footsteps, wind-ups and slow swings at walls. */
+    public boolean brute() { return this == BRUTE || this == REGULAR_BRUTE; }
+
+    /** The quick, light ones of both sorts. */
+    public boolean quick() { return this == RUNNER || this == SCREAMER || this == REGULAR_RUNNER || this == REGULAR_SCREAMER; }
+
+    /** True for everything that is not Blighted: the regular infected and the older biome walkers. They grow with the weeks when they spawn. */
     public boolean world() {
         return ordinal() >= PARCHED.ordinal();
     }

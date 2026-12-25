@@ -7,6 +7,7 @@
   {"code": "clear", "name": "Remove horde mobs", "desc": "Deletes every horde mob.", "run": "horde clear", "confirm": true},
   {"code": "cap", "name": "Live mob cap", "desc": "Most horde mobs alive per base.", "run": "horde cap {mobs=100}"},
   {"code": "squad", "name": "Spawn a squad", "desc": "10 mobs of a week, here.", "run": "horde squad {week=3}"},
+  {"code": "squad-of", "name": "Spawn only regular or only blighted", "desc": "10 mobs of a week, all of one sort, here.", "run": "horde squad {week=9} {sort=regular|blighted}"},
   {"code": "raid", "name": "Den raid", "desc": "The nearest uncleared den raids your Home Block.", "run": "horde raid"},
   {"code": "far", "name": "Mobs far from target", "desc": "Lists horde mobs that are still far away.", "run": "horde far"},
   {"code": "walkers", "name": "World zombie status", "desc": "Today's above-ground crowd here.", "run": "horde walkers"},

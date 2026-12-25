@@ -17,8 +17,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 
 /**
- * Natural zombie spawns outside the overworld and from chunk generation (WorldSpawner does the overworld) become the world walker that fits the biome:
- * parched (dry), frostbitten (cold), sodden (wet) or tattered (everything else). Spawns from commands, spawn eggs,
+ * Natural zombie spawns outside the overworld and from chunk generation (WorldSpawner does the overworld) become regular
+ * infected ({@link RegularMix}). With biomeWalkers in the config, plain walkers look like their biome instead: parched
+ * (dry), frostbitten (cold), sodden (wet) or tattered (everything else). Spawns from commands, spawn eggs,
  * structures (dens), the horde director and reinforcements are left alone.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
@@ -35,7 +36,13 @@ public final class WorldWalkers {
         return TagKey.create(Registries.BIOME, ResourceLocation.parse(id));
     }
 
-    public static EntityType<BlightedZombie> typeFor(Holder<Biome> biome) {
+    /** A zombie for above ground: a regular one, mostly a walker. */
+    public static EntityType<BlightedZombie> typeFor(Holder<Biome> biome, int tier, net.minecraft.util.RandomSource rnd) {
+        EntityType<BlightedZombie> type = RegularMix.pick(tier, RegularMix.WORLD, rnd);
+        return type == ModEntities.REGULAR_WALKER.get() && dev.aleksey.hordes.WorldConfig.BIOME_WALKERS.get() ? biomeWalker(biome) : type;
+    }
+
+    private static EntityType<BlightedZombie> biomeWalker(Holder<Biome> biome) {
         if (biome.is(DRY) || biome.is(BADLANDS) || biome.is(SAVANNA)) return ModEntities.PARCHED_WALKER.get();
         if (biome.is(COLD) || biome.is(SNOWY)) return ModEntities.FROSTBITTEN_WALKER.get();
         if (biome.is(SWAMP) || biome.is(JUNGLE)) return ModEntities.SODDEN_WALKER.get();
@@ -71,11 +78,12 @@ public final class WorldWalkers {
             event.setSpawnCancelled(true);
             return;
         }
-        BlightedZombie walker = typeFor(level.getBiome(mob.blockPosition())).create(level.getLevel());
+        int tier = pickTier(level.getLevel(), level.getRandom());
+        BlightedZombie walker = typeFor(level.getBiome(mob.blockPosition()), tier, level.getRandom()).create(level.getLevel());
         if (walker == null) return;
         walker.moveTo(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), 0);
         walker.finalizeSpawn(level, event.getDifficulty(), spawn, null);
-        walker.setWorldTier(pickTier(level.getLevel(), level.getRandom()));
+        walker.setWorldTier(tier, RegularMix.steps(walker.kind(), tier));
         level.addFreshEntity(walker);
         event.setSpawnCancelled(true);
     }

@@ -21,6 +21,10 @@
     "alekseyshordes:blighted_screamer",
     "alekseyshordes:blighted_captain",
     "alekseyshordes:blighted_juggernaut",
-    "alekseyshordes:blighted_steed"
+    "alekseyshordes:blighted_steed",
+    "alekseyshordes:regular_walker",
+    "alekseyshordes:regular_runner",
+    "alekseyshordes:regular_brute",
+    "alekseyshordes:regular_screamer"
   ]
 }

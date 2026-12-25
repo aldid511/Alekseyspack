@@ -33,3 +33,15 @@ python3 gen_blighted.py exp
 
 Animations: idle, walk (runner also run), two attacks each, alert, and one sleep pose per den `SleepPose`.
 Attack hit frames must match `BlightedKind.java`. `vsheet.js` renders many verify.html frames in one browser.
+
+## Regular zombies (walker, runner, brute, screamer)
+
+`regular.js` holds the plain, non-blighted zombies, from Aleksey's approved drawings; `export.html` loads it. No glow, and the same bones
+as the blighted ones, plus `skirt_f` and `skirt_b` on the screamer. Faces are 10x10 pixel maps at the top of the file, finer than the body
+(`opts.tex` in `box`), and the lower two rows are the jaw. `gen_blighted.py` writes their animations too and moves the skirt with the legs.
+Compare with a drawing in plain daylight: `verify.html?mob=regular_walker&light=neutral`.
+
+```
+for m in walker runner brute screamer; do node export.js regular_$m exp; done
+python3 gen_blighted.py exp
+```

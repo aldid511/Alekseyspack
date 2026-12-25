@@ -149,6 +149,10 @@ public final class ModRegistry {
                         out.accept(ModRegistry.MINE_LIFT_ITEM.get());
                         ModRegistry.MEALS.forEach(i -> out.accept(i.get()));
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
+                        out.accept(ModEntities.REGULAR_WALKER_SPAWN_EGG.get());
+                        out.accept(ModEntities.REGULAR_RUNNER_SPAWN_EGG.get());
+                        out.accept(ModEntities.REGULAR_BRUTE_SPAWN_EGG.get());
+                        out.accept(ModEntities.REGULAR_SCREAMER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_WALKER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_RUNNER_SPAWN_EGG.get());
                         out.accept(ModEntities.BLIGHTED_BRUTE_SPAWN_EGG.get());

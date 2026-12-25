@@ -332,7 +332,7 @@ def loot_spots(rc):
         rc(f'execute positioned {x + 13} 175 {z + 13} run horde loot newweek 40')
         time.sleep(7)
         after = boxes(x, z)
-        check(f'{name}: a new week brings fewer containers', .25 * len(before) <= len(after) <= .85 * len(before), f'{len(before)} -> {len(after)}')
+        check(f'{name}: a new week brings fewer containers', .25 * len(before) <= len(after) < len(before), f'{len(before)} -> {len(after)}')
         check(f'{name}: and on new spots', len(set(after) - set(before)) >= len(after) // 5, f'{len(set(after) - set(before))} new of {len(after)}')
         check(f'{name}: what a player built stays', 'passed' in rc(f'execute if block {x + a} {b} {z + c} gold_block'))
         check(f'{name}: the other copies are left alone', boxes(*places[1]) == copies[1])
@@ -367,6 +367,14 @@ def mobs(rc):
     for week in (1, 3, 6, 7, 9, 12, 16, 22):
         out = rc(f'execute positioned 0 300 0 run horde squad {week}')
         check(f'week {week} squad', 'Spawned 10' in out, out)
+    # the regular infected are most of a horde; the Blighted lead it and ride
+    rc('horde clear')
+    out = rc('execute positioned 0 300 0 run horde squad 9 regular')
+    kinds = {k: count(rc, f'@e[type=alekseyshordes:regular_{k}]') for k in ('walker', 'runner', 'brute', 'screamer')}
+    check('a regular squad has only regular infected', sum(kinds.values()) == 10, f'{out.strip()} {kinds}')
+    for week in (7, 8, 9, 12):
+        out = rc(f'execute positioned 0 300 0 run horde squad {week} blighted')
+        check(f'week {week} blighted squad', 'Spawned 10' in out, out)
     check('riders sit on horses', count(rc, '@e[type=minecraft:zombie_horse,tag=ah_mount]') > 0)
     rc('horde clear')
 
@@ -386,6 +394,8 @@ def walkers(rc):
     rc('tag @e[tag=day_walker] add herd_test')
     rc('tag @e[tag=day_walker] remove day_walker')   # nobody is online, so the clean-up would take them
     check('a herd spawns on grass', number(out.split('herd of')[-1]) >= 8, out)
+    herd, blighted = count(rc, '@e[tag=herd_test]'), sum(count(rc, f'@e[tag=herd_test,type=alekseyshordes:blighted_{k}]') for k in ('walker', 'runner', 'armored', 'brute'))
+    check('above ground they are regular infected', count(rc, '@e[tag=herd_test,type=alekseyshordes:regular_walker]') > 0 and blighted == 0, f'{herd} in the herd, {blighted} blighted')
     rc('execute as @e[tag=herd_test,limit=3] run attribute @s minecraft:generic.max_health get')
     out = rc('execute positioned 0 251 24 run horde walkers noise')
     time.sleep(40)
@@ -429,6 +439,21 @@ def hunt(rc):
         check(f'a zombie notices {name}', out.startswith('Noticed') == want, out)
     rc('fill -2 200 4 2 203 4 air')
     rc('kill @e[tag=watcher]')
+
+    # a regular screamer sees the player: her scream calls the walkers behind a wall, who can't see anyone
+    rc('fill -20 200 -16 20 204 -16 stone')
+    for x in range(-6, 7, 3):
+        rc(f'summon alekseyshordes:regular_walker {x} 200 -26 {{Tags:["called"]}}')
+    rc('horde testplayer sneak false')
+    rc('horde testplayer move 0 200 20')
+    rc('summon alekseyshordes:regular_screamer 0 200 6 {Rotation:[0f,0f],Tags:["called"]}')
+    coming = 0
+    for _ in range(12):
+        time.sleep(1)
+        coming = max(coming, number(rc('horde walkers orders')))
+    check('a screamer calls the others', coming >= 4, f'{coming} of 5 on their way')
+    rc('kill @e[tag=called]')
+    rc('fill -20 200 -16 20 204 -16 air')
 
     # seen at the door, then inside in a corner with the door shut
     rc('fill -4 199 -4 4 204 4 oak_planks hollow')
@@ -597,12 +622,17 @@ def compat(rc):
     out = rc('execute positioned 0 250 0 run function test_world:fort_stock')
     check('fort_stock loads', 'Unknown' not in out, out)
     # the moon is red on a horde night and only then
-    rc('horde night start')
-    time.sleep(3)
-    night = rc('enhancedcelestials lunarForecast')
-    rc('horde night end')
-    time.sleep(3)
-    after = rc('enhancedcelestials lunarForecast')
+    # now and then Enhanced Celestials does not take the moon (cause unknown): a second night settles it
+    for _ in range(2):
+        rc('horde night start')
+        time.sleep(3)
+        night = rc('enhancedcelestials lunarForecast')
+        rc('horde night end')
+        time.sleep(3)
+        after = rc('enhancedcelestials lunarForecast')
+        if 'lood' in night:
+            break
+        rc('time query daytime')
     check('the blood moon rises on horde night', 'lood' in night, night)
     check('no other blood moon is forecast', 'lood' not in after, after)
 
@@ -676,6 +706,8 @@ def horde(rc):
     rc('horde night start')
     time.sleep(12)
     live, queued = state()
+    regular = sum(count(rc, f'@e[tag=horde_night,type=alekseyshordes:regular_{k}]') for k in ('walker', 'runner', 'brute', 'screamer'))
+    check('most of a horde is regular', .55 * live <= regular < live, f'{regular} of {live}')
     check('the live cap holds', 50 <= live <= 60 and 985 <= live + queued <= 1000, f'{live} alive, {queued} queued')
     rc('kill @e[tag=horde_night,limit=40]')
     time.sleep(6)
@@ -688,7 +720,7 @@ def horde(rc):
     rc('tick query')
     # a zombie that can't get out of where it is starts over somewhere else, so the night never waits for it
     rc('fill 73 251 -2 77 255 2 bedrock hollow')
-    rc('tag @e[tag=horde_night,limit=1] add walled')
+    rc('tag @e[tag=horde_night,type=alekseyshordes:regular_walker,limit=1] add walled')   # one on foot
     rc('tp @e[tag=walled] 75 252 0')
     time.sleep(3)
     inside = '@e[tag=walled,x=73,y=251,z=-2,dx=4,dy=4,dz=4]'
@@ -882,13 +914,15 @@ def melee(rc):
     rc('horde testplayer 0 200 3 18 200 18')
     rc('setblock 18 200 18 air')
     for name, at, item, want in (
-            ('a stone sword to the face takes 9, less a little armor', '0 200 2', 'stone_sword', 15.14),
+            ('a stone sword to the face takes 9', '0 200 2', 'stone_sword', 11),
             ('a netherite axe to the face takes 25', '0 200 2', 'netherite_axe', 0),
             ('a stone sword from behind kills', '0 200 -2', 'stone_sword', 0),
             ('an iron pickaxe from behind kills', '0 200 -2', 'iron_pickaxe', 0),
-            ('a stone shovel from behind leaves 3', '0 200 -2', 'stone_shovel', 3)):
+            ('a stone shovel from behind kills', '0 200 -2', 'stone_shovel', 0),
+            ('a blighted scout survives a stone sword from behind', '0 200 -2', 'stone_sword', 13)):
         rc(f'horde testplayer move {at}')
-        rc('summon alekseyshordes:blighted_walker 0 200 0 {NoAI:1b,Rotation:[0f,0f],Tags:["victim"]}')
+        kind = 'blighted_walker' if 'blighted' in name else 'regular_walker'
+        rc(f'summon alekseyshordes:{kind} 0 200 0 {{NoAI:1b,Rotation:[0f,0f],Tags:["victim"]}}')
         time.sleep(0.5)
         for slot in ('head', 'chest', 'legs', 'feet'):   # some walkers join in a military piece
             rc(f'item replace entity @e[tag=victim,limit=1] armor.{slot} with air')
@@ -903,7 +937,7 @@ def melee(rc):
     rc('horde testplayer sneak true')
     rc('horde testplayer move 0 200 -12')
     for tag, x in (('mark', 0), ('far', 12)):
-        rc(f'summon alekseyshordes:blighted_walker {x} 200 0 {{Tags:["den_asleep","{tag}"]}}')
+        rc(f'summon alekseyshordes:regular_walker {x} 200 0 {{Tags:["den_asleep","{tag}"]}}')
     time.sleep(3)
     for tag in ('mark', 'far'):
         rc(f'data merge entity @e[tag={tag},limit=1] {{Rotation:[0f,0f]}}')

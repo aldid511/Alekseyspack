@@ -20,18 +20,18 @@ fill ~-4 ~ ~24 ~-4 ~3 ~24 polished_deepslate
 setblock ~-4 ~2 ~23 soul_wall_torch[facing=north]
 fill ~4 ~ ~24 ~4 ~3 ~24 polished_deepslate
 setblock ~4 ~2 ~23 soul_wall_torch[facing=north]
-summon alekseyshordes:blighted_walker ~-6.5 ~0 ~10.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
-summon alekseyshordes:blighted_walker ~7.5 ~0 ~11.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
-summon alekseyshordes:blighted_runner ~-1.5 ~0 ~14.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
-summon alekseyshordes:blighted_walker ~3.5 ~0 ~17.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
+summon alekseyshordes:regular_walker ~-6.5 ~0 ~10.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
+summon alekseyshordes:regular_walker ~7.5 ~0 ~11.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
+summon alekseyshordes:regular_runner ~-1.5 ~0 ~14.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
+summon alekseyshordes:regular_walker ~3.5 ~0 ~17.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
 summon alekseyshordes:blighted_armored ~-6.5 ~0 ~19.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
-summon alekseyshordes:blighted_walker ~7.5 ~0 ~22.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
-summon alekseyshordes:blighted_runner ~-2.5 ~0 ~24.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
-summon alekseyshordes:blighted_brute ~0.5 ~0 ~27.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
-summon alekseyshordes:blighted_walker ~5.5 ~0 ~29.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
-summon alekseyshordes:blighted_walker ~-5.5 ~0 ~30.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
+summon alekseyshordes:regular_walker ~7.5 ~0 ~22.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
+summon alekseyshordes:regular_runner ~-2.5 ~0 ~24.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
+summon alekseyshordes:regular_brute ~0.5 ~0 ~27.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
+summon alekseyshordes:regular_walker ~5.5 ~0 ~29.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
+summon alekseyshordes:regular_walker ~-5.5 ~0 ~30.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
 summon alekseyshordes:blighted_armored ~7.5 ~0 ~30.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
-summon alekseyshordes:blighted_walker ~-7.5 ~0 ~15.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
+summon alekseyshordes:regular_walker ~-7.5 ~0 ~15.5 {Tags:["lab_e_sleepers","den_sleeper","den_asleep"],PersistenceRequired:1b,NeoForgeData:{ah_week:3}}
 setblock ~-6 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Wake all", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_sleepers,limit=1,sort=nearest] align xyz run function test_world:test/sleepers/wake"}}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-4 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Sleep again", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_sleepers,limit=1,sort=nearest] align xyz run function test_world:test/sleepers/sleep"}}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~-2 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Count asleep", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_sleepers,limit=1,sort=nearest] align xyz run function test_world:test/sleepers/count"}}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}

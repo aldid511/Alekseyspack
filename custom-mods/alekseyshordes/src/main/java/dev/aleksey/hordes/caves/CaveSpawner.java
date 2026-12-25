@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * Custom cave spawns, replacing the blocked vanilla ones: every 10 s each survival player underground (below y 48, no
- * sky) may get one Blighted mob in a dark spot 20-36 blocks away. Cap 4 + horde night number/2 (max 10) cave mobs within 64 blocks.
+ * sky) may get one zombie in a dark spot 20-36 blocks away. Cap 4 + horde night number/2 (max 10) cave mobs within 64 blocks.
  * A killed one counts towards that cap for 10 minutes, so a cave you cleared stays quiet until you move on.
  * Deeper and later weeks give tougher kinds and more health. Tagged cave_blighted (not horde_night).
  */
@@ -110,18 +110,18 @@ public final class CaveSpawner {
             mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
             if (!level.noCollision(mob)) continue; // big kinds need more room than the 2-block check above
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null);
-            mob.setWorldTier(tier); // the same stat ladder the horde uses
+            mob.setWorldTier(tier, dev.aleksey.hordes.mob.RegularMix.steps(mob.kind(), tier));
             mob.addTag(TAG);
             level.addFreshEntity(mob);
             return;
         }
     }
 
-    /** Kinds by the H tier they appear at (same classes as the horde). */
+    /** Blighted kinds by the H tier they appear at, for worldBlighted in the config (none by default). */
     private static final String[][] BY_TIER = {
         {"blighted_walker"},
-        {"blighted_runner", "blighted_armored", "blighted_miner"},
-        {"blighted_spitter", "blighted_armored"},
+        {"blighted_runner"},
+        {"blighted_spitter", "blighted_armored", "blighted_miner"},
         {"blighted_brute", "blighted_bloater", "blighted_screamer"},
         {"blighted_captain", "blighted_steed", "blighted_brute"},
         {"blighted_juggernaut", "blighted_captain"}};
@@ -135,6 +135,9 @@ public final class CaveSpawner {
     private static EntityType<?> typeFor(int tier, RandomSource rnd) {
         // Mostly the cave's own tier, sometimes one or two below it.
         int t = Math.max(0, tier - (rnd.nextInt(3) == 0 ? 1 + rnd.nextInt(2) : 0));
+        if (rnd.nextInt(100) >= dev.aleksey.hordes.WorldConfig.WORLD_BLIGHTED.get()) {
+            return dev.aleksey.hordes.mob.RegularMix.pick(t, dev.aleksey.hordes.mob.RegularMix.CAVES, rnd);
+        }
         String[] ids = BY_TIER[t];
         String id = ids[rnd.nextInt(ids.length)];
         return BuiltInRegistries.ENTITY_TYPE.getOptional(AlekseysHordes.id(id))
