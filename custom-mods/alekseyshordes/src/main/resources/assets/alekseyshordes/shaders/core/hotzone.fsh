@@ -1,7 +1,7 @@
 #version 150
 
 // Everything you see in a hot zone (HotZoneFx.java). It only repaints the finished picture, so nothing in the world changes.
-// SkyPass 1 paints the zone's sky before the land is drawn, and SkyPass 2 the planet creeping over the normal sun;
+// SkyPass 1 paints the zone's sky before the land is drawn, and SkyPass 2 the sick night outside the zones;
 // SkyPass 0 repaints the whole picture afterwards.
 
 uniform sampler2D Sampler0; // the picture
@@ -18,8 +18,9 @@ uniform float Edge;         // 0..1, how close the border is from outside
 uniform float Cross;        // 0 = normal world, 1 = hot zone, between = on the border
 uniform float Planet;       // half the planet's width inside a zone, as an angle in radians
 uniform vec2 Hang;          // where it hangs next to the sun: right, up; 0 0 = right in front of it
-uniform float Bite;         // 0..1, how much of the normal sun it covers outside
-uniform vec3 DaySun;        // where the normal sun stands
+uniform float Week;         // 0..1, how green the nights outside have become
+uniform float Horde;        // 0..1, a horde night: deep red
+uniform float Night;        // 0 = day, 1 = night
 uniform vec3 SunDir;
 uniform vec3 SunColor;
 uniform vec3 RippleAt;      // where the ripples start, seen from the camera
@@ -128,25 +129,17 @@ vec3 zoneSky(vec3 d) {
     return mix(haze(d), col, smoothstep(-0.02, 0.10, up));
 }
 
-/** Outside the zones: their world sliding in front of the normal sun, bigger and closer the more it bites off. */
-vec4 biteSky(vec3 d) {
-    const float SUN = 0.075; // half the width of the normal sun
-    float size = mix(0.045, 0.42, Bite * Bite);
-    vec3 side = normalize(cross(DaySun, vec3(0.0, 1.0, 0.001)));
-    vec3 way = normalize(side * 0.8 + cross(side, DaySun) * 0.6); // it comes in from this side
-    float gap = mix(SUN + size * 0.75, size * 0.55, Bite);        // from a nibble at the edge to all of it
-    Disc o = disc(d, normalize(DaySun + way * tan(gap)), size);
-    float day = smoothstep(-0.05, 0.15, DaySun.y), low = smoothstep(-0.03, 0.12, d.y);
-    vec4 c = vec4(vec3(0.10, 0.13, 0.05), Bite * Bite * 0.62 * day * low); // the day goes dim and sick
-    float glow = exp(-max(o.r - 1.0, 0.0) * 7.0) * Bite * 0.5 * day;
-    c = mix(c, vec4(SunColor, 1.0), glow * low);
-    if (o.r < 1.0) {
-        vec3 body = ground(o, 0.45 * Bite);
-        vec2 toSun = normalize(vec2(dot(DaySun, o.px), dot(DaySun, o.py)) + 1e-5);
-        body += SunColor * pow(max(dot(normalize(o.q + 1e-5), toSun), 0.0), 3.0) * smoothstep(0.86, 1.0, o.r) * (0.3 + Bite);
-        c = vec4(body, mix(0.80, 0.97, Bite) * low);
-    }
-    return c;
+/** Outside the zones: slow curtains of light over the night sky, greener each week and red when a horde comes. */
+vec4 nightSky(vec3 d) {
+    float up = max(d.y, 0.0), low = exp(-up * 3.2);
+    vec2 at = d.xz / (up + 0.35);
+    float fold = fbm(vec3(at * 1.3, Time * 0.03));
+    float curtain = pow(noise(vec3(at.x * 2.0 + fold * 5.0, at.y * 1.2 - fold * 3.0, Time * 0.05)), 2.0) * smoothstep(0.02, 0.35, up);
+    vec3 green = mix(vec3(0.05, 0.17, 0.05), vec3(0.16, 0.60, 0.14), curtain);
+    vec3 red = mix(vec3(0.30, 0.025, 0.02), vec3(0.75, 0.07, 0.04), curtain);
+    float much = max(Week, Horde);
+    float cover = mix(0.25 + 0.55 * curtain, 0.85, low) * Night + 0.18 * low * (1.0 - Night);
+    return vec4(mix(green, red, Horde), clamp(cover * much, 0.0, 1.0) * Strength);
 }
 
 vec3 toWorld(vec2 at, float depth) {
@@ -184,10 +177,13 @@ vec3 world(vec2 at, float zone) {
     bool sky = depth >= 1.0;
     if (zone < 0.5) {
         if (sky && Cross > 0.0 && Sky > 0.0) c = texture(Sampler2, at).rgb;
-        return sky ? c : drift(c, p + Cam, Edge * Colors * 0.45 * Strength);
+        if (sky) return c;
+        c = drift(c, p + Cam, Edge * Colors * 0.45 * Strength);
+        vec3 tinted = mix(vec3(dot(c, LUM)), c, 0.45) * mix(vec3(0.75, 1.30, 0.70), vec3(1.75, 0.55, 0.50), Horde);
+        return mix(c, tinted, max(Week * 0.8, Horde) * Night * Strength);
     }
     if (!sky) {
-        c = drift(c, p + Cam, Colors * 0.55 * Strength);
+        c = drift(c, p + Cam, Colors * 0.75 * Strength);
         float g = dot(c, LUM);
         vec3 lit = mix(vec3(g), c, 0.55) * vec3(0.72, 0.92, 0.62);
         float face = max(dot(faceNormal(at, p), SunDir), 0.0);
@@ -208,7 +204,7 @@ void main() {
         return;
     }
     if (SkyPass == 2) {
-        fragColor = biteSky(ray);
+        fragColor = nightSky(ray);
         return;
     }
     vec2 size = vec2(textureSize(Sampler0, 0));

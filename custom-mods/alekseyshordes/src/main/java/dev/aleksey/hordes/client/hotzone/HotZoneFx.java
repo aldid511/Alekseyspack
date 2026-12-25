@@ -74,12 +74,15 @@ public final class HotZoneFx {
     static float strength = 0.8f;
     static boolean bend = true;
     static Sun sun = Sun.AMBER;
-    /** How near their world looks inside a zone, 0..1, and how much of the normal sun it covers outside. */
-    static float near = 0.4f, bite;
-    private static float nearShown = near, biteShown;
+    /** How near their world looks inside a zone, 0..1. */
+    static float near = 0.4f;
+    /** How green the nights outside have become, 0..1, and whether it is a horde night (red). */
+    static float week;
+    static boolean hordeNight;
+    private static float nearShown = near, weekShown, hordeShown;
     static Eclipse eclipse = Eclipse.LOOMING;
     static Ripple ripple = Ripple.VIRUS;
-    /** Middle of the test zone, null = you are inside one everywhere. */
+    /** Middle of the test zone, null = you are inside one wherever you stand. */
     static Vec3 zone;
     static double zoneRadius;
     private static Vec3 rippleAt;
@@ -102,7 +105,8 @@ public final class HotZoneFx {
         zone = null;
         rippleAt = null;
         crossStart = 0;
-        bite = biteShown = 0;
+        week = weekShown = hordeShown = 0;
+        hordeNight = false;
     }
 
     /** Turns a part on or off; it fades over a second. The eclipse comes up in front of you. */
@@ -131,7 +135,8 @@ public final class HotZoneFx {
             if (t < 1) return Mth.clamp(t * t * (3 - 2 * t), 0.001f, 0.999f);
             crossStart = 0;
         }
-        return zone == null ? 1 : (float) Mth.clamp((depthInZone(cam) + SLIDE) / (2 * SLIDE), 0, 1);
+        if (zone == null) return anyPart() ? 1 : 0;
+        return (float) Mth.clamp((depthInZone(cam) + SLIDE) / (2 * SLIDE), 0, 1);
     }
 
     private static double depthInZone(Vec3 cam) { return zoneRadius - Math.hypot(cam.x - zone.x, cam.z - zone.z); }
@@ -146,7 +151,11 @@ public final class HotZoneFx {
 
     private static boolean anything() {
         if (shader == null || strength <= 0) return false;
-        if (rippleAt != null || biteShown > 0) return true;
+        if (rippleAt != null || weekShown > 0 || hordeShown > 0) return true;
+        return anyPart();
+    }
+
+    private static boolean anyPart() {
         for (float f : shown.values()) if (f > 0) return true;
         return false;
     }
@@ -162,7 +171,8 @@ public final class HotZoneFx {
         lastFrame = now;
         for (Part p : Part.values()) shown.put(p, Mth.clamp(shown.get(p) + (on.get(p) ? dt : -dt), 0f, 1f));
         nearShown = Mth.approach(nearShown, near, dt * 0.25f);
-        biteShown = Mth.approach(biteShown, bite, dt * 0.25f);
+        weekShown = Mth.approach(weekShown, week, dt * 0.5f);
+        hordeShown = Mth.approach(hordeShown, hordeNight ? 1 : 0, dt * 0.5f);
         if (rippleAt != null && seconds(rippleStart) > RIPPLE_SECONDS) rippleAt = null;
     }
 
@@ -183,9 +193,9 @@ public final class HotZoneFx {
         shader.safeGetUniform("Cross").set(crossing(cam));
         shader.safeGetUniform("Planet").set(Math.min(Mth.lerp(nearShown, 0.35f, 1.0f) * eclipse.size, 1.2f));
         shader.safeGetUniform("Hang").set(eclipse.right, eclipse.up);
-        shader.safeGetUniform("Bite").set(biteShown);
-        float day = Minecraft.getInstance().level.getTimeOfDay(event.getPartialTick().getGameTimeDeltaPartialTick(false)) * Mth.TWO_PI;
-        shader.safeGetUniform("DaySun").set(-Mth.sin(day), Mth.cos(day), 0f);
+        shader.safeGetUniform("Week").set(weekShown);
+        shader.safeGetUniform("Horde").set(hordeShown);
+        shader.safeGetUniform("Night").set(night(event.getPartialTick().getGameTimeDeltaPartialTick(false)));
         Vec3 s = Vec3.directionFromRotation(-eclipse.sunHeight, sunYaw);
         shader.safeGetUniform("SunDir").set((float) s.x, (float) s.y, (float) s.z);
         shader.safeGetUniform("SunColor").set(sun.color.x, sun.color.y, sun.color.z);
@@ -193,6 +203,12 @@ public final class HotZoneFx {
         shader.safeGetUniform("RippleAt").set((float) r.x, (float) r.y, (float) r.z);
         shader.safeGetUniform("RippleAge").set(rippleAt == null ? -1f : seconds(rippleStart));
         shader.safeGetUniform("RippleLook").set(ripple.ordinal());
+    }
+
+    /** 0 = day, 1 = night. */
+    private static float night(float partialTick) {
+        float sunHeight = Mth.cos(Minecraft.getInstance().level.getTimeOfDay(partialTick) * Mth.TWO_PI);
+        return Mth.clamp((0.12f - sunHeight) / 0.30f, 0, 1);
     }
 
     /** A copy of the picture so far, with its depth if asked. */
@@ -252,7 +268,7 @@ public final class HotZoneFx {
                 step();
                 if (!anything() || !clearView(event.getCamera())) return;
                 float cross = crossing(event.getCamera().getPosition());
-                if (biteShown > 0) {
+                if (weekShown > 0 || hordeShown > 0) {
                     uniforms(event, 2);
                     draw(true);
                 }
@@ -272,15 +288,21 @@ public final class HotZoneFx {
             }
         }
 
-        /** The far edge of the land fades into this color, so it has to match the zone's fog. */
+        /** The far edge of the land fades into this color, so it has to match the zone's fog and the sick nights. */
         @SubscribeEvent
         public static void fogColor(ViewportEvent.ComputeFogColor event) {
+            if (shader == null || !clearView(event.getCamera())) return;
+            float dark = Math.max(weekShown, hordeShown) * 0.85f * strength;
+            if (dark > 0) tint(event, dark * night((float) event.getPartialTick()),
+                    Mth.lerp(hordeShown, 0.05f, 0.30f), Mth.lerp(hordeShown, 0.17f, 0.025f), Mth.lerp(hordeShown, 0.05f, 0.02f));
             float a = Math.max(shown(Part.SKY), shown(Part.FOG)) * strength;
-            if (a <= 0 || !clearView(event.getCamera())) return;
-            a *= crossing(event.getCamera().getPosition());
-            event.setRed(Mth.lerp(a, event.getRed(), 0.208f));
-            event.setGreen(Mth.lerp(a, event.getGreen(), 0.336f));
-            event.setBlue(Mth.lerp(a, event.getBlue(), 0.112f));
+            if (a > 0) tint(event, a * crossing(event.getCamera().getPosition()), 0.208f, 0.336f, 0.112f);
+        }
+
+        private static void tint(ViewportEvent.ComputeFogColor event, float a, float red, float green, float blue) {
+            event.setRed(Mth.lerp(a, event.getRed(), red));
+            event.setGreen(Mth.lerp(a, event.getGreen(), green));
+            event.setBlue(Mth.lerp(a, event.getBlue(), blue));
         }
 
         @SubscribeEvent

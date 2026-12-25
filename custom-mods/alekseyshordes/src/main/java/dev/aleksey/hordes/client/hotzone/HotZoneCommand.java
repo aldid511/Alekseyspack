@@ -18,9 +18,10 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 
 /**
  * /hotzone: look at each hot zone effect on its own (HotZoneFx). Runs on your own game only, works in any world.
- * sky, fog, light, colors switch on and off; ripple virus | red | shifting plays once; border puts an invisible border
- * ahead of you; cross plays the crossing where you stand; eclipse looming | ring | overhead; sun amber | red | violet; planet 0-100 is how near their world looks
- * inside a zone; week 0-7 lets it bite into the normal sun; strength 0-100; bending on | off.
+ * sky, fog, light, colors switch on and off; all, off; border puts an invisible border ahead of you; cross plays the
+ * crossing where you stand; ripple virus | red | shifting plays once; eclipse looming | ring | overhead;
+ * sun amber | red | violet; planet 0-100 is how near their world looks; strength 0-100; bending on | off.
+ * Outside the zones, at night: week 0-7 turns the nights greener, hordenight turns them red.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID, value = Dist.CLIENT)
 public final class HotZoneCommand {
@@ -92,9 +93,13 @@ public final class HotZoneCommand {
         })));
         root.then(Commands.literal("week").then(Commands.argument("week", IntegerArgumentType.integer(0, 7)).executes(c -> {
             int week = IntegerArgumentType.getInteger(c, "week");
-            HotZoneFx.bite = week / 7f;
-            return say(c.getSource(), week == 0 ? "The normal sun is whole again." : "The normal sun as in week " + week + ". Look at it by day.");
+            HotZoneFx.week = week / 7f;
+            return say(c.getSource(), week == 0 ? "Normal nights." : "Nights as in week " + week + ". Look after dark, outside a hot zone.");
         })));
+        root.then(Commands.literal("hordenight").executes(c -> {
+            HotZoneFx.hordeNight = !HotZoneFx.hordeNight;
+            return say(c.getSource(), HotZoneFx.hordeNight ? "Horde night: red. Look after dark, outside a hot zone." : "No horde night.");
+        }));
         root.then(Commands.literal("strength").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(c -> {
             int percent = IntegerArgumentType.getInteger(c, "percent");
             HotZoneFx.strength = percent / 100f;

@@ -26,11 +26,11 @@ wait 100
 /summon alekseyshordes:blighted_walker -15 64 -20 {NoAI:1b,Rotation:[190f,0f]}
 /summon alekseyshordes:blighted_walker -20 64 0 {NoAI:1b,Rotation:[180f,0f]}
 /hotzone strength 100
-/tp @s 45 66 -70 20 -20
+/tp @s 45 66 -70 -15 -20
 wait 200
-wait 50
-shot open-0-normal
+shot open-x
 /hotzone all
+/tp @s 45 66 -70 5 -20
 wait 50
 shot eclipse-looming
 /hotzone eclipse ring
@@ -109,29 +109,25 @@ shot border-2
 wait 15
 shot border-3
 /hotzone off
-/time set 2500
-/tp @s 45 66 -18.5 -90 -38
-wait 60
-/hotzone week 0
-wait 100
-shot week-0
-/hotzone week 1
-wait 100
-shot week-1
-/hotzone week 3
-wait 100
-shot week-3
-/hotzone week 5
-wait 100
-shot week-5
-/hotzone week 7
-wait 100
-shot week-7
 /time set 18000
-wait 20
-/hotzone off
+/tp @s 45 66 -70 5 -20
+wait 100
+shot night-0
+/hotzone week 2
+wait 60
+shot night-week-2
+/hotzone week 4
+wait 60
+shot night-week-4
+/hotzone week 7
+wait 60
+shot night-week-7
+/hotzone hordenight
+wait 70
+shot night-horde
 /tp @s -18.5 64 -62 0 -9
 wait 60
-/hotzone all
-wait 50
-shot night-all
+shot night-horde-street
+/hotzone hordenight
+wait 70
+shot night-week-7-street
