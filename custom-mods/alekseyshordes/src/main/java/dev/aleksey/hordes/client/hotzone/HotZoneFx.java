@@ -47,6 +47,19 @@ public final class HotZoneFx {
         Sun(float r, float g, float b) { color = new Vector3f(r, g, b); }
     }
 
+    /** How their world covers the sun: rising in front of it, a full ring of light, or hanging over your head. */
+    enum Eclipse {
+        LOOMING(0.44f, -0.74f, 30, 1), RING(0, 0, 38, 0.6f), OVERHEAD(0.15f, 0.82f, 13, 1.35f);
+
+        final float right, up, sunHeight, size;
+        Eclipse(float right, float up, float sunHeight, float size) {
+            this.right = right;
+            this.up = up;
+            this.sunHeight = sunHeight;
+            this.size = size;
+        }
+    }
+
     enum Ripple { VIRUS, RED, SHIFTING }
 
     /** Blocks on each side of the border over which the two worlds slide past each other. */
@@ -61,6 +74,10 @@ public final class HotZoneFx {
     static float strength = 0.8f;
     static boolean bend = true;
     static Sun sun = Sun.AMBER;
+    /** How near their world looks inside a zone, 0..1, and how much of the normal sun it covers outside. */
+    static float near = 0.4f, bite;
+    private static float nearShown = near, biteShown;
+    static Eclipse eclipse = Eclipse.LOOMING;
     static Ripple ripple = Ripple.VIRUS;
     /** Middle of the test zone, null = you are inside one everywhere. */
     static Vec3 zone;
@@ -85,6 +102,7 @@ public final class HotZoneFx {
         zone = null;
         rippleAt = null;
         crossStart = 0;
+        bite = biteShown = 0;
     }
 
     /** Turns a part on or off; it fades over a second. The eclipse comes up in front of you. */
@@ -128,7 +146,7 @@ public final class HotZoneFx {
 
     private static boolean anything() {
         if (shader == null || strength <= 0) return false;
-        if (rippleAt != null) return true;
+        if (rippleAt != null || biteShown > 0) return true;
         for (float f : shown.values()) if (f > 0) return true;
         return false;
     }
@@ -143,16 +161,18 @@ public final class HotZoneFx {
         float dt = Math.min((now - lastFrame) / 1e9f, 0.1f);
         lastFrame = now;
         for (Part p : Part.values()) shown.put(p, Mth.clamp(shown.get(p) + (on.get(p) ? dt : -dt), 0f, 1f));
+        nearShown = Mth.approach(nearShown, near, dt * 0.25f);
+        biteShown = Mth.approach(biteShown, bite, dt * 0.25f);
         if (rippleAt != null && seconds(rippleStart) > RIPPLE_SECONDS) rippleAt = null;
     }
 
-    private static void uniforms(RenderLevelStageEvent event, boolean skyPass) {
+    private static void uniforms(RenderLevelStageEvent event, int skyPass) {
         Vec3 cam = event.getCamera().getPosition();
         Matrix4f toWorld = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()).invert();
         shader.safeGetUniform("ToWorld").set(toWorld);
         shader.safeGetUniform("Cam").set((float) (cam.x % 4096), (float) cam.y, (float) (cam.z % 4096));
         shader.safeGetUniform("Time").set((System.currentTimeMillis() % 3_600_000L) / 1000f);
-        shader.safeGetUniform("SkyPass").set(skyPass ? 1 : 0);
+        shader.safeGetUniform("SkyPass").set(skyPass);
         shader.safeGetUniform("Strength").set(strength);
         shader.safeGetUniform("Bend").set(bend ? 1f : 0f);
         shader.safeGetUniform("Sky").set(shown(Part.SKY));
@@ -161,7 +181,12 @@ public final class HotZoneFx {
         shader.safeGetUniform("Colors").set(shown(Part.COLORS));
         shader.safeGetUniform("Edge").set(zone == null ? 0f : (float) Mth.clamp(1 + depthInZone(cam) / EDGE, 0, 1));
         shader.safeGetUniform("Cross").set(crossing(cam));
-        Vec3 s = Vec3.directionFromRotation(-30, sunYaw);
+        shader.safeGetUniform("Planet").set(Math.min(Mth.lerp(nearShown, 0.35f, 1.0f) * eclipse.size, 1.2f));
+        shader.safeGetUniform("Hang").set(eclipse.right, eclipse.up);
+        shader.safeGetUniform("Bite").set(biteShown);
+        float day = Minecraft.getInstance().level.getTimeOfDay(event.getPartialTick().getGameTimeDeltaPartialTick(false)) * Mth.TWO_PI;
+        shader.safeGetUniform("DaySun").set(-Mth.sin(day), Mth.cos(day), 0f);
+        Vec3 s = Vec3.directionFromRotation(-eclipse.sunHeight, sunYaw);
         shader.safeGetUniform("SunDir").set((float) s.x, (float) s.y, (float) s.z);
         shader.safeGetUniform("SunColor").set(sun.color.x, sun.color.y, sun.color.z);
         Vec3 r = rippleAt == null ? Vec3.ZERO : rippleAt.subtract(cam);
@@ -225,12 +250,16 @@ public final class HotZoneFx {
         public static void render(RenderLevelStageEvent event) {
             if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
                 step();
-                if (!anything() || shown(Part.SKY) <= 0 || !clearView(event.getCamera())) return;
+                if (!anything() || !clearView(event.getCamera())) return;
                 float cross = crossing(event.getCamera().getPosition());
-                if (cross <= 0) return;
+                if (biteShown > 0) {
+                    uniforms(event, 2);
+                    draw(true);
+                }
+                if (cross <= 0 || shown(Part.SKY) <= 0) return;
                 RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
                 if (cross < 1) normalSky = copy(normalSky, main, false);
-                uniforms(event, true);
+                uniforms(event, 1);
                 draw(true);
             } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL && anything()) {
                 RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
@@ -238,7 +267,7 @@ public final class HotZoneFx {
                 RenderSystem.setShaderTexture(0, picture.getColorTextureId());
                 RenderSystem.setShaderTexture(1, picture.getDepthTextureId());
                 RenderSystem.setShaderTexture(2, (normalSky == null ? picture : normalSky).getColorTextureId());
-                uniforms(event, false);
+                uniforms(event, 0);
                 draw(false);
             }
         }

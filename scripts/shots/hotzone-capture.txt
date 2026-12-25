@@ -1,4 +1,4 @@
-# Plain views of a city street, to try the hot zone shader on outside the game, and a first look at the effects in it.
+# Plain views of a city street with depth, to try the hot zone shader on outside the game.
 gui off
 /gamemode spectator
 /difficulty normal
@@ -39,20 +39,3 @@ wait 100
 dump roof
 /tp @s -18.5 64 -62 0 -9
 wait 60
-/hotzone strength 100
-/hotzone sky
-wait 40
-shot game-sky
-/hotzone all
-wait 40
-shot game-all
-/hotzone ripple red
-wait 14
-shot game-ripple
-/hotzone border
-/tp @s -18.5 64 -51 0 -9
-wait 20
-shot game-border
-/hotzone off
-wait 60
-shot game-off
