@@ -13,11 +13,11 @@ if [ -n "$WANT" ]; then
   if [ "$WANT" = all ]; then cp -r "$ROOT"/{mods,config,kubejs,defaultconfigs,tacz} "$PACK/"
   else for m in $WANT; do cp "$ROOT/mods/$m.pw.toml" "$PACK/mods/"; done; fi
   rm -f "$PACK"/mods/{aleksey-s-hordes,geckolib}.pw.toml # both come from the project itself
-  (cd "$PACK" && packwiz refresh && exec packwiz serve --port 8123 > serve.log 2>&1) & SERVE=$!
+  (cd "$PACK" && packwiz refresh && exec packwiz serve --port 8123 > ../shots-serve.log 2>&1) & SERVE=$!
   trap 'kill $SERVE 2>/dev/null || true' EXIT
   for _ in $(seq 1 30); do curl -fs http://localhost:8123/pack.toml > /dev/null && break; sleep 1; done
-  curl -fsSL -o "$PACK/bootstrap.jar" https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest/download/packwiz-installer-bootstrap.jar
-  (cd "$RUN" && java -jar "$PACK/bootstrap.jar" -g -s client http://localhost:8123/pack.toml)
+  curl -fsSL -o "$PACK-bootstrap.jar" https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest/download/packwiz-installer-bootstrap.jar
+  (cd "$RUN" && java -jar "$PACK-bootstrap.jar" -g -s client http://localhost:8123/pack.toml)
 fi
 cd "$MOD"
 SHOTS_SCRIPT="$STEPS" timeout 1500 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runShots --console=plain > "$RUN/game.log" 2>&1 || true
