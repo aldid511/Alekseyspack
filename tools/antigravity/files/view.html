@@ -1,0 +1,19 @@
+<!doctype html><html><head><style>html,body{margin:0;background:#3a2f2b;color:#eee;font:16px sans-serif}canvas{display:inline-block!important}</style></head><body>
+<!-- Shows one model from the front, side, back and in three-quarter view. view.html?mob=regular_walker  Add &rig=1 for the neutral pose the game uses. -->
+<script type="module">
+import { stage, THREE, setRig } from './lib.js';
+import './regular.js';
+import { MOBS } from './mobs.js';
+const q = new URLSearchParams(location.search), mobs = (q.get('mob') || 'regular_walker').split(',');
+setRig(q.get('rig') === '1');
+for (const mob of mobs) {
+  for (const yaw of [0, 90, 180, 32]) {
+    const st = stage({ w: 300, h: 420, view: +(q.get('view') || 46), yaw, pitch: 8, ground: 48 });
+    const g = new THREE.Group(); st.scene.add(g);
+    if (!MOBS[mob]) { document.body.append('No model called ' + mob); break; }
+    MOBS[mob](g); st.render();
+  }
+  document.body.append(document.createElement('br'));
+}
+window.DONE = true;
+</script></body></html>

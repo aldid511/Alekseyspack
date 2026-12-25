@@ -37,6 +37,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 | Shape of the overworld (sea, flatness, rivers), vanilla village spacing, surface lava lakes: `data/minecraft/worldgen/{density_function/overworld,structure_set/villages,placed_feature}`, `data/alekseyshordes/worldgen/density_function/**` | `tools/worldgen/gen_terrain.py`; level ground under cities: `landmark/CityGround.java` | `python3 tools/worldgen/gen_terrain.py`, then look at the "World map" workflow (`scripts/worldmap`) |
 | Loot containers: `models/block/loot/**`, `textures/block/loot/**`, their block states and item models, `supply_crate*_open`; loot pools `data/alekseyshordes/scavenge/**` | `scripts/gen-loot-containers.py`; `scripts/gen-loot-tables.py`; where loot can stand: `tools/minecraft-builder/packs/horde/spots.py` (runs in every structure generator) | run the script; `tools/loot/report.sh` prints what the pools are worth |
 | Medicine crop assets, `data/alekseyshordes/agricraft/**`; medicine and crate item art | `scripts/gen-med-crops.py`; `scripts/gen-gritty-art.py` | run the script |
+| Antigravity art bank (`horde-art-bank` on Aleksey's PC): instructions and item lists for images and models | `tools/antigravity/build_bank.py` | `python3 tools/antigravity/build_bank.py <folder>` (keeps results) |
 | `index.toml` & `pack.toml` `[index] hash` | `.packwizignore` + tracked pack files | `packwiz refresh` + `preserve.py` |
 
 ## 4. Multi-Agent Orchestration & `/swarm` Partitioning
