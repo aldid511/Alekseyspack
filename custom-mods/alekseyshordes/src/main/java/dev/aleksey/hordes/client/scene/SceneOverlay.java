@@ -168,20 +168,22 @@ public final class SceneOverlay {
         // his voice is an energy transmission, so the box gives off the virus
         gas(g, main, fog * form * (scene.fading ? 0.6f : 1));
 
-        int top = (int) (232 - 558 + breathe);
         boolean typing = leaving < 0 && time >= INTRO && lineTime * LETTERS_PER_SECOND < scene.lines.get(line).length();
-        float mouth = typing ? Mth.clamp(0.5f + Mth.sin(time * 14) * 0.7f + Mth.sin(time * 9) * 0.3f, 0, 1) : 0;
+        Scene.Face face = scene.face(line);
+        // the mouth opens and shuts while the line types out; a laugh shakes him instead
+        boolean mouth = typing && Mth.sin(time * 14) + Mth.sin(time * 9) * 0.5f > 0;
+        float shake = typing && face == Scene.Face.LAUGHING ? Math.abs(Mth.sin(time * 16)) * 7 : 0;
+        int top = (int) (232 - 558 + breathe - shake);
+        String picture = mouth ? face.open : face.shut;
         if (scene.fading) {
             float drift = 34 + time * 6;
             tint(g, 0x80FF80, 0.4f * out * form);
-            blit(g, scene.face.file, (int) (-190 - drift), top, 510, 558);
+            blit(g, picture, (int) (-190 - drift), top, 510, 558);
             tint(g, 0xFFFFFF, 0.35f * out * form);
-            blit(g, scene.face.file, (int) (-190 + drift), top - 6, 510, 558);
+            blit(g, picture, (int) (-190 + drift), top - 6, 510, 558);
         }
         tint(g, 0xFFFFFF, solid);
-        blit(g, scene.face.file, -190, top, 510, 558);
-        tint(g, 0xFFFFFF, solid * mouth);
-        blit(g, scene.face.file + "_talk", -190, top, 510, 558);
+        blit(g, picture, -190, top, 510, 558);
         reset(g);
 
         // fog in front of the chest

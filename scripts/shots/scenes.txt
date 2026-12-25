@@ -1,4 +1,4 @@
-# The boss scenes (/scene) in a ruined street, with the hand and HUD shown.
+# The boss scenes (/scene) and his portraits, in a ruined street, with the hand and HUD shown.
 /difficulty normal
 /gamerule doMobSpawning false
 /gamerule doDaylightCycle false
