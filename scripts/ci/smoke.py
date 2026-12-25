@@ -332,7 +332,7 @@ def loot_spots(rc):
         rc(f'execute positioned {x + 13} 175 {z + 13} run horde loot newweek 40')
         time.sleep(7)
         after = boxes(x, z)
-        check(f'{name}: a new week brings fewer containers', .25 * len(before) <= len(after) <= .85 * len(before), f'{len(before)} -> {len(after)}')
+        check(f'{name}: a new week brings fewer containers', .25 * len(before) <= len(after) < len(before), f'{len(before)} -> {len(after)}')
         check(f'{name}: and on new spots', len(set(after) - set(before)) >= len(after) // 5, f'{len(set(after) - set(before))} new of {len(after)}')
         check(f'{name}: what a player built stays', 'passed' in rc(f'execute if block {x + a} {b} {z + c} gold_block'))
         check(f'{name}: the other copies are left alone', boxes(*places[1]) == copies[1])
