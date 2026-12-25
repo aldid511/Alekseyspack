@@ -839,6 +839,10 @@ def melee(rc):
             ('a stone shovel from behind leaves 3', '0 200 -2', 'stone_shovel', 3)):
         rc(f'horde testplayer move {at}')
         rc('summon alekseyshordes:blighted_walker 0 200 0 {NoAI:1b,Rotation:[0f,0f],Tags:["victim"]}')
+        time.sleep(0.5)
+        for slot in ('head', 'chest', 'legs', 'feet'):   # some walkers join in a military piece
+            rc(f'item replace entity @e[tag=victim,limit=1] armor.{slot} with air')
+        time.sleep(0.5)
         out = rc(f'horde testplayer hit @e[tag=victim,limit=1] minecraft:{item}')
         got = re.search(r'-> ([\d.]+)', out)
         check(name, bool(got) and abs(float(got[1]) - want) < 0.1, out)
