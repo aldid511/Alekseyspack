@@ -13,7 +13,7 @@ PALETTE = dict(COLORS, **{
     'hay_block': (190, 158, 32), 'gold_block': (246, 208, 62), 'barrel': (128, 94, 54), 'chest': (164, 116, 42),
     'ladder': (140, 110, 64), 'lantern': (250, 180, 80), 'torch': (255, 205, 90), 'sea_lantern': (190, 220, 212),
     'glass_pane': (175, 210, 225), 'razor_wire': (176, 178, 182), 'spikes': (150, 150, 155), 'oak_fence': (162, 130, 78),
-    'cotton_crop': (232, 232, 220), 'aloe_crop': (96, 160, 90), 'yarrow_crop': (214, 200, 120), 'garlic_crop': (190, 200, 160),
+    'cotton_crop': (232, 232, 220), 'aloe_crop': (96, 160, 90), 'yarrow_crop': (214, 200, 120), 'garlic_crop': (190, 200, 160), 'sage_crop': (124, 140, 108),
     'medicinal_poppy_crop': (200, 60, 60), 'tobacco_crop': (120, 150, 60), 'carrots': (226, 130, 40), 'potatoes': (110, 160, 60),
     'wheat': (210, 184, 86), 'red_bed': (170, 40, 40), 'white_bed': (230, 230, 230), 'blue_bed': (50, 60, 160),
     'solar_generator': (40, 60, 120), 'water_wheel': (120, 86, 50), 'brass_casing': (206, 160, 76), 'bell': (240, 200, 70),

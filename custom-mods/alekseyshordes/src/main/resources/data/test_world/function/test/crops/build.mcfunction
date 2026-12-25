@@ -6,72 +6,83 @@ horde clear
 kill @e[type=item,distance=..160]
 fill ~-17 ~ ~-1 ~17 ~11 ~27 air
 fill ~-17 ~-1 ~-1 ~17 ~-1 ~27 grass_block
-fill ~-10 ~-1 ~4 ~-10 ~-1 ~11 farmland[moisture=7]
-fill ~-9 ~-1 ~4 ~-9 ~-1 ~11 water
-setblock ~-10 ~ ~4 alekseyshordes:cotton_crop[age=0]
-setblock ~-10 ~ ~5 alekseyshordes:cotton_crop[age=1]
-setblock ~-10 ~ ~6 alekseyshordes:cotton_crop[age=2]
-setblock ~-10 ~ ~7 alekseyshordes:cotton_crop[age=3]
-setblock ~-10 ~ ~8 alekseyshordes:cotton_crop[age=4]
-setblock ~-10 ~ ~9 alekseyshordes:cotton_crop[age=5]
-setblock ~-10 ~ ~10 alekseyshordes:cotton_crop[age=6]
-setblock ~-10 ~ ~11 alekseyshordes:cotton_crop[age=7]
-setblock ~-10 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cotton"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
-fill ~-6 ~-1 ~4 ~-6 ~-1 ~11 farmland[moisture=7]
-fill ~-5 ~-1 ~4 ~-5 ~-1 ~11 water
-setblock ~-6 ~ ~4 alekseyshordes:aloe_crop[age=0]
-setblock ~-6 ~ ~5 alekseyshordes:aloe_crop[age=1]
-setblock ~-6 ~ ~6 alekseyshordes:aloe_crop[age=2]
-setblock ~-6 ~ ~7 alekseyshordes:aloe_crop[age=3]
-setblock ~-6 ~ ~8 alekseyshordes:aloe_crop[age=4]
-setblock ~-6 ~ ~9 alekseyshordes:aloe_crop[age=5]
-setblock ~-6 ~ ~10 alekseyshordes:aloe_crop[age=6]
-setblock ~-6 ~ ~11 alekseyshordes:aloe_crop[age=7]
-setblock ~-6 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Aloe"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
-fill ~-2 ~-1 ~4 ~-2 ~-1 ~11 farmland[moisture=7]
-fill ~-1 ~-1 ~4 ~-1 ~-1 ~11 water
-setblock ~-2 ~ ~4 alekseyshordes:yarrow_crop[age=0]
-setblock ~-2 ~ ~5 alekseyshordes:yarrow_crop[age=1]
-setblock ~-2 ~ ~6 alekseyshordes:yarrow_crop[age=2]
-setblock ~-2 ~ ~7 alekseyshordes:yarrow_crop[age=3]
-setblock ~-2 ~ ~8 alekseyshordes:yarrow_crop[age=4]
-setblock ~-2 ~ ~9 alekseyshordes:yarrow_crop[age=5]
-setblock ~-2 ~ ~10 alekseyshordes:yarrow_crop[age=6]
-setblock ~-2 ~ ~11 alekseyshordes:yarrow_crop[age=7]
-setblock ~-2 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Yarrow"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
-fill ~2 ~-1 ~4 ~2 ~-1 ~11 farmland[moisture=7]
-fill ~3 ~-1 ~4 ~3 ~-1 ~11 water
-setblock ~2 ~ ~4 alekseyshordes:garlic_crop[age=0]
-setblock ~2 ~ ~5 alekseyshordes:garlic_crop[age=1]
-setblock ~2 ~ ~6 alekseyshordes:garlic_crop[age=2]
-setblock ~2 ~ ~7 alekseyshordes:garlic_crop[age=3]
-setblock ~2 ~ ~8 alekseyshordes:garlic_crop[age=4]
-setblock ~2 ~ ~9 alekseyshordes:garlic_crop[age=5]
-setblock ~2 ~ ~10 alekseyshordes:garlic_crop[age=6]
-setblock ~2 ~ ~11 alekseyshordes:garlic_crop[age=7]
-setblock ~2 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Garlic"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
-fill ~6 ~-1 ~4 ~6 ~-1 ~11 farmland[moisture=7]
-fill ~7 ~-1 ~4 ~7 ~-1 ~11 water
-setblock ~6 ~ ~4 alekseyshordes:medicinal_poppy_crop[age=0]
-setblock ~6 ~ ~5 alekseyshordes:medicinal_poppy_crop[age=1]
-setblock ~6 ~ ~6 alekseyshordes:medicinal_poppy_crop[age=2]
-setblock ~6 ~ ~7 alekseyshordes:medicinal_poppy_crop[age=3]
-setblock ~6 ~ ~8 alekseyshordes:medicinal_poppy_crop[age=4]
-setblock ~6 ~ ~9 alekseyshordes:medicinal_poppy_crop[age=5]
-setblock ~6 ~ ~10 alekseyshordes:medicinal_poppy_crop[age=6]
-setblock ~6 ~ ~11 alekseyshordes:medicinal_poppy_crop[age=7]
-setblock ~6 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Poppy"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
-fill ~10 ~-1 ~4 ~10 ~-1 ~11 farmland[moisture=7]
-fill ~11 ~-1 ~4 ~11 ~-1 ~11 water
-setblock ~10 ~ ~4 alekseyshordes:tobacco_crop[age=0]
-setblock ~10 ~ ~5 alekseyshordes:tobacco_crop[age=1]
-setblock ~10 ~ ~6 alekseyshordes:tobacco_crop[age=2]
-setblock ~10 ~ ~7 alekseyshordes:tobacco_crop[age=3]
-setblock ~10 ~ ~8 alekseyshordes:tobacco_crop[age=4]
-setblock ~10 ~ ~9 alekseyshordes:tobacco_crop[age=5]
-setblock ~10 ~ ~10 alekseyshordes:tobacco_crop[age=6]
-setblock ~10 ~ ~11 alekseyshordes:tobacco_crop[age=7]
-setblock ~10 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Tobacco"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
+fill ~-12 ~-1 ~4 ~-12 ~-1 ~11 farmland[moisture=7]
+fill ~-11 ~-1 ~4 ~-11 ~-1 ~11 water
+setblock ~-12 ~ ~4 alekseyshordes:cotton_crop[age=0]
+setblock ~-12 ~ ~5 alekseyshordes:cotton_crop[age=1]
+setblock ~-12 ~ ~6 alekseyshordes:cotton_crop[age=2]
+setblock ~-12 ~ ~7 alekseyshordes:cotton_crop[age=3]
+setblock ~-12 ~ ~8 alekseyshordes:cotton_crop[age=4]
+setblock ~-12 ~ ~9 alekseyshordes:cotton_crop[age=5]
+setblock ~-12 ~ ~10 alekseyshordes:cotton_crop[age=6]
+setblock ~-12 ~ ~11 alekseyshordes:cotton_crop[age=7]
+setblock ~-12 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cotton"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
+fill ~-8 ~-1 ~4 ~-8 ~-1 ~11 farmland[moisture=7]
+fill ~-7 ~-1 ~4 ~-7 ~-1 ~11 water
+setblock ~-8 ~ ~4 alekseyshordes:aloe_crop[age=0]
+setblock ~-8 ~ ~5 alekseyshordes:aloe_crop[age=1]
+setblock ~-8 ~ ~6 alekseyshordes:aloe_crop[age=2]
+setblock ~-8 ~ ~7 alekseyshordes:aloe_crop[age=3]
+setblock ~-8 ~ ~8 alekseyshordes:aloe_crop[age=4]
+setblock ~-8 ~ ~9 alekseyshordes:aloe_crop[age=5]
+setblock ~-8 ~ ~10 alekseyshordes:aloe_crop[age=6]
+setblock ~-8 ~ ~11 alekseyshordes:aloe_crop[age=7]
+setblock ~-8 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Aloe"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
+fill ~-4 ~-1 ~4 ~-4 ~-1 ~11 farmland[moisture=7]
+fill ~-3 ~-1 ~4 ~-3 ~-1 ~11 water
+setblock ~-4 ~ ~4 alekseyshordes:yarrow_crop[age=0]
+setblock ~-4 ~ ~5 alekseyshordes:yarrow_crop[age=1]
+setblock ~-4 ~ ~6 alekseyshordes:yarrow_crop[age=2]
+setblock ~-4 ~ ~7 alekseyshordes:yarrow_crop[age=3]
+setblock ~-4 ~ ~8 alekseyshordes:yarrow_crop[age=4]
+setblock ~-4 ~ ~9 alekseyshordes:yarrow_crop[age=5]
+setblock ~-4 ~ ~10 alekseyshordes:yarrow_crop[age=6]
+setblock ~-4 ~ ~11 alekseyshordes:yarrow_crop[age=7]
+setblock ~-4 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Yarrow"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
+fill ~ ~-1 ~4 ~ ~-1 ~11 farmland[moisture=7]
+fill ~1 ~-1 ~4 ~1 ~-1 ~11 water
+setblock ~ ~ ~4 alekseyshordes:garlic_crop[age=0]
+setblock ~ ~ ~5 alekseyshordes:garlic_crop[age=1]
+setblock ~ ~ ~6 alekseyshordes:garlic_crop[age=2]
+setblock ~ ~ ~7 alekseyshordes:garlic_crop[age=3]
+setblock ~ ~ ~8 alekseyshordes:garlic_crop[age=4]
+setblock ~ ~ ~9 alekseyshordes:garlic_crop[age=5]
+setblock ~ ~ ~10 alekseyshordes:garlic_crop[age=6]
+setblock ~ ~ ~11 alekseyshordes:garlic_crop[age=7]
+setblock ~ ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Garlic"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
+fill ~4 ~-1 ~4 ~4 ~-1 ~11 farmland[moisture=7]
+fill ~5 ~-1 ~4 ~5 ~-1 ~11 water
+setblock ~4 ~ ~4 alekseyshordes:medicinal_poppy_crop[age=0]
+setblock ~4 ~ ~5 alekseyshordes:medicinal_poppy_crop[age=1]
+setblock ~4 ~ ~6 alekseyshordes:medicinal_poppy_crop[age=2]
+setblock ~4 ~ ~7 alekseyshordes:medicinal_poppy_crop[age=3]
+setblock ~4 ~ ~8 alekseyshordes:medicinal_poppy_crop[age=4]
+setblock ~4 ~ ~9 alekseyshordes:medicinal_poppy_crop[age=5]
+setblock ~4 ~ ~10 alekseyshordes:medicinal_poppy_crop[age=6]
+setblock ~4 ~ ~11 alekseyshordes:medicinal_poppy_crop[age=7]
+setblock ~4 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Poppy"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
+fill ~8 ~-1 ~4 ~8 ~-1 ~11 farmland[moisture=7]
+fill ~9 ~-1 ~4 ~9 ~-1 ~11 water
+setblock ~8 ~ ~4 alekseyshordes:tobacco_crop[age=0]
+setblock ~8 ~ ~5 alekseyshordes:tobacco_crop[age=1]
+setblock ~8 ~ ~6 alekseyshordes:tobacco_crop[age=2]
+setblock ~8 ~ ~7 alekseyshordes:tobacco_crop[age=3]
+setblock ~8 ~ ~8 alekseyshordes:tobacco_crop[age=4]
+setblock ~8 ~ ~9 alekseyshordes:tobacco_crop[age=5]
+setblock ~8 ~ ~10 alekseyshordes:tobacco_crop[age=6]
+setblock ~8 ~ ~11 alekseyshordes:tobacco_crop[age=7]
+setblock ~8 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Tobacco"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
+fill ~12 ~-1 ~4 ~12 ~-1 ~11 farmland[moisture=7]
+fill ~13 ~-1 ~4 ~13 ~-1 ~11 water
+setblock ~12 ~ ~4 alekseyshordes:sage_crop[age=0]
+setblock ~12 ~ ~5 alekseyshordes:sage_crop[age=1]
+setblock ~12 ~ ~6 alekseyshordes:sage_crop[age=2]
+setblock ~12 ~ ~7 alekseyshordes:sage_crop[age=3]
+setblock ~12 ~ ~8 alekseyshordes:sage_crop[age=4]
+setblock ~12 ~ ~9 alekseyshordes:sage_crop[age=5]
+setblock ~12 ~ ~10 alekseyshordes:sage_crop[age=6]
+setblock ~12 ~ ~11 alekseyshordes:sage_crop[age=7]
+setblock ~12 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Sage"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~-13 ~ ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Stage 0"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~-13 ~ ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Stage 1"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~-13 ~ ~6 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Stage 2"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
@@ -82,14 +93,14 @@ setblock ~-13 ~ ~10 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"te
 setblock ~-13 ~ ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Stage 7"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 fill ~-10 ~-1 ~15 ~10 ~-1 ~22 farmland[moisture=7]
 fill ~-10 ~-1 ~18 ~10 ~-1 ~18 water
-setblock ~12 ~ ~3 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyshordes:cotton_seeds",count:32},{Slot:1b,id:"alekseyshordes:aloe_seeds",count:32},{Slot:2b,id:"alekseyshordes:yarrow_seeds",count:32},{Slot:3b,id:"alekseyshordes:garlic_seeds",count:32},{Slot:4b,id:"alekseyshordes:medicinal_poppy_seeds",count:32},{Slot:5b,id:"alekseyshordes:tobacco_seeds",count:32},{Slot:6b,id:"minecraft:wheat_seeds",count:32},{Slot:7b,id:"minecraft:sweet_berries",count:32},{Slot:8b,id:"agricraft:wooden_crop_sticks",count:64},{Slot:9b,id:"minecraft:bone_meal",count:64},{Slot:10b,id:"minecraft:iron_hoe",count:1}]}
-setblock ~12 ~1 ~3 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Seeds, sticks"}','{"text": "bone meal"}','{"text": ""}','{"text": ""}']}}
-setblock ~14 ~ ~3 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyshordes:cotton",count:16},{Slot:1b,id:"alekseyshordes:aloe",count:16},{Slot:2b,id:"alekseyshordes:yarrow",count:16},{Slot:3b,id:"alekseyshordes:garlic",count:16},{Slot:4b,id:"alekseyshordes:medicinal_poppy",count:16},{Slot:5b,id:"alekseyshordes:tobacco",count:16},{Slot:6b,id:"alekseyshordes:long_staple_cotton",count:16},{Slot:7b,id:"alekseyshordes:surgical_cotton",count:16},{Slot:8b,id:"alekseyshordes:healing_yarrow",count:16},{Slot:9b,id:"alekseyshordes:regenerative_aloe",count:16},{Slot:10b,id:"alekseyshordes:black_garlic",count:16},{Slot:11b,id:"alekseyshordes:antiseptic_garlic",count:16},{Slot:12b,id:"alekseyshordes:opiate_poppy",count:16},{Slot:13b,id:"alekseyshordes:cured_tobacco",count:16}]}
-setblock ~14 ~1 ~3 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "All produce"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
+setblock ~15 ~ ~4 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyshordes:cotton_seeds",count:32},{Slot:1b,id:"alekseyshordes:aloe_seeds",count:32},{Slot:2b,id:"alekseyshordes:yarrow_seeds",count:32},{Slot:3b,id:"alekseyshordes:garlic_seeds",count:32},{Slot:4b,id:"alekseyshordes:medicinal_poppy_seeds",count:32},{Slot:5b,id:"alekseyshordes:tobacco_seeds",count:32},{Slot:6b,id:"alekseyshordes:sage_seeds",count:32},{Slot:7b,id:"minecraft:wheat_seeds",count:32},{Slot:8b,id:"minecraft:sweet_berries",count:32},{Slot:9b,id:"agricraft:wooden_crop_sticks",count:64},{Slot:10b,id:"minecraft:bone_meal",count:64},{Slot:11b,id:"minecraft:iron_hoe",count:1}]}
+setblock ~15 ~1 ~4 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Seeds, sticks"}','{"text": "bone meal"}','{"text": ""}','{"text": ""}']}}
+setblock ~15 ~ ~8 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyshordes:cotton",count:16},{Slot:1b,id:"alekseyshordes:aloe",count:16},{Slot:2b,id:"alekseyshordes:yarrow",count:16},{Slot:3b,id:"alekseyshordes:garlic",count:16},{Slot:4b,id:"alekseyshordes:medicinal_poppy",count:16},{Slot:5b,id:"alekseyshordes:tobacco",count:16},{Slot:6b,id:"alekseyshordes:sage",count:16},{Slot:7b,id:"alekseyshordes:long_staple_cotton",count:16},{Slot:8b,id:"alekseyshordes:surgical_cotton",count:16},{Slot:9b,id:"alekseyshordes:healing_yarrow",count:16},{Slot:10b,id:"alekseyshordes:regenerative_aloe",count:16},{Slot:11b,id:"alekseyshordes:wolfsbane",count:16},{Slot:12b,id:"alekseyshordes:valerian",count:16},{Slot:13b,id:"alekseyshordes:opiate_poppy",count:16},{Slot:14b,id:"alekseyshordes:cured_tobacco",count:16}]}
+setblock ~15 ~1 ~8 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "All produce"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 kill @e[type=item,distance=..160]
 tellraw @s {"text": "== Medicine crops ==", "color": "gold", "bold": true}
-tellraw @s {"text": "Six crops in columns, growth stage 0 (front) to 7 (back). Break a stage 7 plant: produce and seeds.", "color": "gray"}
+tellraw @s {"text": "Seven crops in columns, growth stage 0 (front) to 7 (back). Break a stage 7 plant: produce and seeds.", "color": "gray"}
 tellraw @s {"text": "Breeding (AgriCraft sticks, right barrel): cotton+wheat, then +aloe; yarrow+aloe, then +berries;", "color": "gray"}
-tellraw @s {"text": "garlic+berries, then +aloe; poppy+tobacco; tobacco+wheat.", "color": "gray"}
+tellraw @s {"text": "sage+poppy; yarrow+sage; poppy+tobacco; tobacco+wheat.", "color": "gray"}
 tellraw @s ["", {"text": "[Reset] ", "color": "green", "clickEvent": {"action": "run_command", "value": "/function test_world:test/crops"}}, {"text": "[Remove area] ", "color": "red", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_crops,limit=1,sort=nearest] align xyz run function test_world:test/crops/remove"}}, {"text": "[All tests]", "color": "aqua", "clickEvent": {"action": "run_command", "value": "/function test_world:tests"}}]
 tp @s ~0.5 ~ ~0.5 0 0

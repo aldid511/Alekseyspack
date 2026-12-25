@@ -10,7 +10,8 @@ D = os.path.join(ROOT, "data", "alekseyshordes")
 # id, leaf colour, produce colour
 CROPS = [("cotton", (70, 140, 60), (245, 245, 245)), ("yarrow", (80, 150, 70), (240, 230, 130)),
          ("aloe", (60, 150, 100), (110, 200, 120)), ("garlic", (90, 160, 70), (235, 225, 205)),
-         ("medicinal_poppy", (80, 140, 80), (200, 40, 50)), ("tobacco", (70, 130, 50), (150, 110, 50))]
+         ("medicinal_poppy", (80, 140, 80), (200, 40, 50)), ("tobacco", (70, 130, 50), (150, 110, 50)),
+         ("sage", (120, 140, 110), (130, 110, 170))]
 MAP = [0, 0, 1, 1, 2, 2, 2, 3]  # age -> stage texture
 
 
@@ -63,11 +64,11 @@ STRAINS = [("long_staple_cotton", "alekseyshordes:cotton", "minecraft:wheat", "c
            ("surgical_cotton", "alekseyshordes:long_staple_cotton", "alekseyshordes:aloe", "cotton"),
            ("healing_yarrow", "alekseyshordes:yarrow", "alekseyshordes:aloe", "yarrow"),
            ("regenerative_aloe", "alekseyshordes:healing_yarrow", "minecraft:sweet_berries", "aloe"),
-           ("black_garlic", "alekseyshordes:garlic", "minecraft:sweet_berries", "garlic"),
-           ("antiseptic_garlic", "alekseyshordes:black_garlic", "alekseyshordes:aloe", "garlic"),
+           ("wolfsbane", "alekseyshordes:sage", "alekseyshordes:medicinal_poppy", "sage"),
+           ("valerian", "alekseyshordes:yarrow", "alekseyshordes:sage", "yarrow"),
            ("opiate_poppy", "alekseyshordes:medicinal_poppy", "alekseyshordes:tobacco", "medicinal_poppy"),
            ("cured_tobacco", "alekseyshordes:tobacco", "minecraft:wheat", "tobacco")]
-TIER3 = {"surgical_cotton", "regenerative_aloe", "antiseptic_garlic", "opiate_poppy"}
+TIER3 = {"surgical_cotton", "regenerative_aloe", "opiate_poppy"}
 
 
 def plant(cid, seeds, growth):

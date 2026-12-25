@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * /survival, for tests (op level 2): status | heal | injure &lt;kind&gt; [part] | stress &lt;0-120&gt; | infection &lt;0-100&gt; |
- * down | passout | nowait | selftest. Each has its entry in config/commandmenu/survival.json.
+ * down | passout | nowait | selftest. Each has its entry in commandmenu.json (the Command Menu mod's Survival tab).
  */
 @EventBusSubscriber(modid = AlekseysSurvival.MODID)
 public final class SurvivalCommand {

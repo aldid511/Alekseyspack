@@ -7,12 +7,12 @@
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
-    "item": "alekseyshordes:auto_injector"
+    "item": "alekseyssurvival:auto_injector"
   },
   "loops": 1,
   "results": [
     {
-      "id": "alekseyshordes:bone_knit_serum",
+      "id": "alekseyssurvival:bone_knit_serum",
       "count": 1
     }
   ],
@@ -21,15 +21,15 @@
       "type": "create:deploying",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
-          "item": "alekseyshordes:bone_compound"
+          "item": "alekseyssurvival:bone_compound"
         }
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -37,7 +37,7 @@
       "type": "create:deploying",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
           "item": "alekseyshordes:regenerative_aloe"
@@ -45,7 +45,7 @@
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -53,15 +53,15 @@
       "type": "create:deploying",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
-          "item": "alekseyshordes:medical_alcohol"
+          "item": "alekseyssurvival:medical_alcohol"
         }
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -69,17 +69,17 @@
       "type": "create:pressing",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         }
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "alekseyshordes:unfinished_med"
+    "id": "alekseyssurvival:unfinished_med"
   }
 }

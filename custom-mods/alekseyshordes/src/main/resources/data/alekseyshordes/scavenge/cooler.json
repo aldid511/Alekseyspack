@@ -4,7 +4,7 @@
   {"id": "#food", "w": 20},
   {"id": "minecraft:melon_slice", "w": 8, "n": "2-5"},
   {"id": "minecraft:sweet_berries", "w": 7, "n": "2-6"},
-  {"id": "alekseyshordes:vodka", "w": 3, "r": 1},
+  {"id": "alekseyssurvival:vodka", "w": 3, "r": 1},
   {"id": "minecraft:cooked_cod", "w": 6, "n": "1-3"}
  ]
 }

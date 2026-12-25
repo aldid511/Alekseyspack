@@ -29,7 +29,7 @@ public class Chart {
         if (k.startsWith("ammo:")) return "Ammo";
         if (k.startsWith("part:") || id.equals("gun_repair_kit") || id.equals("bandoleer")) return "Gun parts & kit";
         if (id.matches("(military_h\\d|leather|iron)_(helmet|chestplate|leggings|boots)")) return "Armor";
-        if (k.startsWith("triage:") || id.matches("herbal_.*|sterile_gauze|wound_gel|plaster_cast|hemostatic_dressing|.*_injector|bone_knit_serum|combat_stim|cigarette|vodka")) return "Medicine & stress";
+        if (k.startsWith("alekseyssurvival:") || id.equals("panacea_injector")) return "Medicine & stress";
         if (id.matches("bread|baked_potato|carrot|apple|poisonous_potato|.*_soup|.*_stew|cooked_.*|golden_carrot|golden_apple|.*_rations|.*_meal|siege_feast|melon_slice|sweet_berries|honey_bottle|milk_bucket|egg|rotten_flesh|sugar")) return "Food";
         if (id.matches(".*_ingot|coal|gunpowder|redstone|diamond|netherite_scrap|andesite_alloy|precision_mechanism|component_steel|alloy_.*|.*_control_circuit|tnt|fire_charge")) return "Materials";
         return "Tools & junk";

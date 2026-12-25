@@ -15,7 +15,7 @@
     "item": "minecraft:bone_block"
   },
   "output": {
-    "id": "alekseyshordes:bone_compound",
+    "id": "alekseyssurvival:bone_compound",
     "count": 1
   },
   "per_tick_usage": false

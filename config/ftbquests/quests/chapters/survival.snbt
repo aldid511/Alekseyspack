@@ -211,7 +211,7 @@
 					type: "item"
 					item: {
 						count: 1
-						id: "triage:bandage"
+						id: "alekseyssurvival:bandage"
 					}
 					count: 4L
 				}
@@ -243,6 +243,15 @@
 						id: "alekseyshordes:yarrow_seeds"
 					}
 					count: 2
+				}
+				{
+					id: "2F43698B55F77AAA"
+					type: "item"
+					item: {
+						count: 1
+						id: "alekseyshordes:sage_seeds"
+					}
+					count: 4
 				}
 			]
 		}

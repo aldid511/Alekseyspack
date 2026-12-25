@@ -37,7 +37,7 @@ public class Report {
                     String a = d.spec().replaceAll(".*AmmoId:\"tacz:", "").replaceAll("\".*", "");
                     if (!a.equals("40mm") && !a.equals("rpg_rocket")) rounds += d.count();
                     iron += d.count() * ROUND.getOrDefault(a, tier < 2 ? .03 : .06);
-                } else if (id.startsWith("triage:") || id.matches("herbal_.*|sterile_gauze|wound_gel|plaster_cast|hemostatic_dressing|.*_injector|bone_knit_serum|combat_stim")) meds += d.count();
+                } else if (id.startsWith("alekseyssurvival:") || id.endsWith("panacea_injector")) meds += d.count();
                 else if (id.matches("bread|baked_potato|carrot|apple|.*_soup|.*_stew|cooked_.*|golden_carrot|golden_apple|.*_rations|.*_meal|siege_feast|melon_slice|sweet_berries")) food += d.count();
                 else for (var p : ITEM.entrySet()) if (id.equals(p.getKey()) || (p.getKey().startsWith("military") || p.getKey().endsWith("_")) && id.startsWith(p.getKey())) { iron += p.getValue() * d.count(); break; }
             }

@@ -4,6 +4,6 @@
   {"id": "#meds", "w": 10}
  ],
  "chances": [
-  {"id": "triage:medkit", "tier": "1-6", "r": 1, "p": 0.1}
+  {"id": "alekseyssurvival:medkit", "tier": "1-6", "r": 1, "p": 0.1}
  ]
 }

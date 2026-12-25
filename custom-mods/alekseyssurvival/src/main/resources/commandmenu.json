@@ -1,0 +1,11 @@
+{"roots": ["survival"], "entries": [
+  {"code": "sv-status", "name": "My body, in numbers", "desc": "Hearts, every part, both bars, whether stress is rising, and which medicines you have to wait for.", "run": "survival status"},
+  {"code": "sv-heal", "name": "Heal everything", "desc": "Full hearts and food, no injuries, both bars empty, every medicine ready again.", "run": "survival heal"},
+  {"code": "sv-injure", "name": "Give an injury", "desc": "Survival mode only. broken only matters on a leg; hurt damages every part.", "run": "survival injure {kind=light_bleed|heavy_bleed|broken|lost|hurt} {part=left_leg|right_leg|head|chest|stomach|left_arm|right_arm}"},
+  {"code": "sv-stress", "name": "Set stress", "desc": "0 to 120. 75 wears you out, 100 punishes, 110 is mortal, at 120 you pass out.", "run": "survival stress {points=90}"},
+  {"code": "sv-infection", "name": "Set infection", "desc": "0 to 100. 50 and 75 take hearts, at 100 you turn within 5 minutes.", "run": "survival infection {points=60}"},
+  {"code": "sv-down", "name": "Knock me down", "desc": "As if you had just lost your last heart.", "run": "survival down"},
+  {"code": "sv-passout", "name": "Pass out", "desc": "Black screen, then you wake up beside the nearest horde. In a hardcore world this can end it.", "run": "survival passout", "confirm": true},
+  {"code": "sv-nowait", "name": "Skip medicine waits", "desc": "Every medicine can be taken again at once.", "run": "survival nowait"},
+  {"code": "sv-selftest", "name": "Self test", "desc": "Runs a pretend player through hits, medicine, bars and passing out, and says what failed. Can leave a few zombies near you.", "run": "survival selftest"}
+]}

@@ -1,0 +1,6 @@
+{
+  "chance": 0.5,
+  "child": "alekseyshordes:valerian",
+  "parent1": "alekseyshordes:yarrow",
+  "parent2": "alekseyshordes:sage"
+}

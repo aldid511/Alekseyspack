@@ -13,7 +13,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "alekseyshordes:syringe"
+      "item": "alekseyssurvival:syringe"
     },
     {
       "tag": "c:plates/steel"
@@ -26,7 +26,7 @@
     }
   ],
   "result": {
-    "id": "alekseyshordes:auto_injector",
+    "id": "alekseyssurvival:auto_injector",
     "count": 1
   }
 }

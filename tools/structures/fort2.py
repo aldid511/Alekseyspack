@@ -60,35 +60,35 @@ TIERS = {
                gun='glock_17', gun2='glock_17', guns=['glock_17', 'db_short'], armor='minecraft:iron_{}',
                kit='basic', refractory=[], attach=[],
                food=[('minecraft:bread', 32), ('minecraft:baked_potato', 32)],
-               meds=[('triage:bandage', 8), ('triage:painkillers', 4), ('triage:splint', 4),
-                     ('triage:antiseptic', 4)]),
+               meds=[('alekseyssurvival:bandage', 8), ('alekseyssurvival:painkillers', 4), ('alekseyssurvival:splint', 4),
+                     ('alekseyssurvival:antiseptic', 4)]),
     'h1': tier(n=1, label='H1', outer='cobblestone', inner='stone_bricks', trim='oak_log', room='oak_planks',
                door='iron_door', floor='coarse_dirt', yard='gravel', light='lantern', turret='SCRAP', count=4,
                gun='m9a4', gun2='m870', guns=['m9a4', 'm870', 'deagle'], armor='alekseyshordes:military_h1_{}',
                kit='reinforced', refractory=[1], attach=[],
                food=[('minecraft:cooked_beef', 64), ('minecraft:bread', 32)],
-               meds=[('triage:bandage', 12), ('triage:painkillers', 4), ('triage:splint', 6),
-                     ('triage:antiseptic', 6), ('triage:tourniquet', 4), ('alekseyshordes:herbal_salve', 4),
-                     ('alekseyshordes:herbal_antibiotics', 2), ('alekseyshordes:poppy_tea', 2), ('alekseyshordes:cigarette', 4)]),
+               meds=[('alekseyssurvival:bandage', 12), ('alekseyssurvival:painkillers', 4), ('alekseyssurvival:splint', 6),
+                     ('alekseyssurvival:antiseptic', 6), ('alekseyssurvival:tourniquet', 4), ('alekseyssurvival:herbal_salve', 4),
+                     ('alekseyssurvival:herbal_antibiotics', 2), ('alekseyssurvival:poppy_tea', 2), ('alekseyssurvival:cigarette', 4)]),
     'h2': tier(n=2, label='H2', outer='stone_bricks', inner='deepslate_bricks', trim='spruce_log', room='spruce_planks',
                door='iron_door', floor='gravel', yard='stone', light='lantern', turret='BRASS', count=6,
                gun='ump45', gun2='m1014', guns=['ump45', 'uzi', 'p90'], armor='alekseyshordes:military_h2_{}',
                kit='reinforced', refractory=[1, 2], attach=['SCOPE=sight_t2'],
                food=[('minecraft:cooked_beef', 64), ('minecraft:cooked_porkchop', 64)],
-               meds=[('alekseyshordes:sterile_gauze', 12), ('triage:bandage', 8), ('triage:painkillers', 8),
-                     ('triage:splint', 6), ('triage:tourniquet', 6), ('alekseyshordes:wound_gel', 4),
-                     ('triage:antibiotics', 2), ('triage:morphine', 2), ('triage:saline', 2),
-                     ('alekseyshordes:cigarette', 4)]),
+               meds=[('alekseyssurvival:sterile_gauze', 12), ('alekseyssurvival:bandage', 8), ('alekseyssurvival:painkillers', 8),
+                     ('alekseyssurvival:splint', 6), ('alekseyssurvival:tourniquet', 6), ('alekseyssurvival:wound_gel', 4),
+                     ('alekseyssurvival:antibiotics', 2), ('alekseyssurvival:morphine', 2), ('alekseyssurvival:saline', 2),
+                     ('alekseyssurvival:cigarette', 4)]),
     'h3': tier(n=3, label='H3', outer='deepslate_bricks', inner='gray_concrete', trim='polished_deepslate',
                room='light_gray_concrete', door='iron_door', floor='gravel', yard='smooth_stone', light='sea_lantern',
                turret='STEEL', count=8, gun='ak47', gun2='fn_fal', guns=['ak47', 'm4a1', 'fn_fal'],
                armor='alekseyshordes:military_h3_{}', kit='reinforced', refractory=[1, 2, 3],
                attach=['SCOPE=sight_t2', 'MUZZLE=muzzle_brake_cyclone_d2'],
                food=[('minecraft:golden_carrot', 64), ('minecraft:cooked_beef', 64)],
-               meds=[('alekseyshordes:sterile_gauze', 20), ('triage:painkillers', 8), ('alekseyshordes:plaster_cast', 4),
-                     ('triage:tourniquet', 8), ('alekseyshordes:wound_gel', 6), ('triage:antibiotics', 4),
-                     ('triage:morphine', 4), ('triage:saline', 4), ('triage:medkit', 2),
-                     ('triage:surgical_kit', 1), ('alekseyshordes:vodka', 2), ('alekseyshordes:bandage_crate', 2),
+               meds=[('alekseyssurvival:sterile_gauze', 20), ('alekseyssurvival:painkillers', 8), ('alekseyssurvival:plaster_cast', 4),
+                     ('alekseyssurvival:tourniquet', 8), ('alekseyssurvival:wound_gel', 6), ('alekseyssurvival:antibiotics', 4),
+                     ('alekseyssurvival:morphine', 4), ('alekseyssurvival:saline', 4), ('alekseyssurvival:medkit', 2),
+                     ('alekseyssurvival:surgical_kit', 1), ('alekseyssurvival:calming_drops', 2), ('alekseyssurvival:vodka', 2), ('alekseyshordes:bandage_crate', 2),
                      ('alekseyshordes:antibiotic_crate', 2), ('alekseyshordes:trauma_crate', 2)]),
     'h4': tier(n=4, label='H4', outer='gray_concrete', inner='immersiveengineering:sheetmetal_iron', trim='polished_andesite',
                room='white_concrete', door='iron_door', floor='andesite', yard='smooth_stone', light='sea_lantern',
@@ -96,10 +96,10 @@ TIERS = {
                armor='alekseyshordes:military_h4_{}', kit='heavy', refractory=[1, 2, 3, 4],
                attach=['SCOPE=scope_acog_ta31', 'EXTENDED_MAG=extended_mag_1'],
                food=[('minecraft:golden_carrot', 64), ('minecraft:golden_carrot', 64)],
-               meds=[('alekseyshordes:hemostatic_dressing', 16), ('alekseyshordes:sterile_gauze', 12), ('triage:painkillers', 12),
-                     ('alekseyshordes:bone_knit_serum', 4), ('alekseyshordes:antiviral_injector', 4), ('triage:morphine', 6),
-                     ('triage:saline', 6), ('triage:medkit', 4), ('triage:surgical_kit', 2),
-                     ('alekseyshordes:vodka', 2), ('alekseyshordes:bandage_crate', 4), ('alekseyshordes:antibiotic_crate', 4),
+               meds=[('alekseyssurvival:hemostatic_dressing', 16), ('alekseyssurvival:sterile_gauze', 12), ('alekseyssurvival:painkillers', 12),
+                     ('alekseyssurvival:bone_knit_serum', 4), ('alekseyssurvival:antiviral_injector', 4), ('alekseyssurvival:morphine', 6),
+                     ('alekseyssurvival:saline', 6), ('alekseyssurvival:medkit', 4), ('alekseyssurvival:surgical_kit', 2),
+                     ('alekseyssurvival:calming_drops', 4), ('alekseyssurvival:vodka', 2), ('alekseyshordes:bandage_crate', 4), ('alekseyshordes:antibiotic_crate', 4),
                      ('alekseyshordes:trauma_crate', 4)]),
     'h5': tier(n=5, label='H5', outer='immersiveengineering:sheetmetal_iron', inner='immersiveengineering:sheetmetal_steel', trim='polished_blackstone',
                room='white_concrete', door='iron_door', floor='andesite', yard='polished_andesite', light='sea_lantern',
@@ -107,9 +107,9 @@ TIERS = {
                armor='alekseyshordes:military_h5_{}', kit='heavy', refractory=[1, 2, 3, 4, 5],
                attach=['SCOPE=scope_standard_8x'],
                food=[('minecraft:golden_carrot', 64), ('minecraft:golden_apple', 16)],
-               meds=[('alekseyshordes:hemostatic_dressing', 24), ('triage:painkillers', 16), ('alekseyshordes:bone_knit_serum', 6),
-                     ('alekseyshordes:antiviral_injector', 6), ('triage:morphine', 8), ('triage:saline', 8),
-                     ('triage:medkit', 4), ('triage:surgical_kit', 2), ('alekseyshordes:combat_stim', 4),
+               meds=[('alekseyssurvival:hemostatic_dressing', 24), ('alekseyssurvival:painkillers', 16), ('alekseyssurvival:bone_knit_serum', 6),
+                     ('alekseyssurvival:antiviral_injector', 6), ('alekseyssurvival:morphine', 8), ('alekseyssurvival:saline', 8),
+                     ('alekseyssurvival:medkit', 4), ('alekseyssurvival:surgical_kit', 2), ('alekseyssurvival:combat_stim', 4),
                      ('alekseyshordes:panacea_injector', 2), ('alekseyshordes:trauma_crate', 4), ('alekseyshordes:stim_crate', 2),
                      ('alekseyshordes:full_cure_crate', 2)]),
     'endless': tier(n=6, label='Endless', outer='immersiveengineering:sheetmetal_steel', inner='immersiveengineering:sheetmetal_steel', thick=True, trim='polished_blackstone',
@@ -118,9 +118,9 @@ TIERS = {
                     guns=['fn_evolys', 'hm50b', 'm107', 'rpg7'], armor='alekseyshordes:military_h5_{}', kit='military',
                     refractory=[1, 2, 3, 4, 5, 6, 7], attach=['SCOPE=scope_standard_8x'],
                     food=[('minecraft:golden_carrot', 64), ('minecraft:golden_apple', 32)],
-                    meds=[('alekseyshordes:hemostatic_dressing', 36), ('triage:painkillers', 24), ('alekseyshordes:bone_knit_serum', 9),
-                     ('alekseyshordes:antiviral_injector', 9), ('triage:morphine', 12), ('triage:saline', 12),
-                     ('triage:medkit', 6), ('triage:surgical_kit', 3), ('alekseyshordes:combat_stim', 6),
+                    meds=[('alekseyssurvival:hemostatic_dressing', 36), ('alekseyssurvival:painkillers', 24), ('alekseyssurvival:bone_knit_serum', 9),
+                     ('alekseyssurvival:antiviral_injector', 9), ('alekseyssurvival:morphine', 12), ('alekseyssurvival:saline', 12),
+                     ('alekseyssurvival:medkit', 6), ('alekseyssurvival:surgical_kit', 3), ('alekseyssurvival:combat_stim', 6),
                      ('alekseyshordes:panacea_injector', 6), ('alekseyshordes:trauma_crate', 8), ('alekseyshordes:stim_crate', 4),
                      ('alekseyshordes:full_cure_crate', 4)]),
 }
@@ -139,13 +139,13 @@ MAX_AMMO = 14                                               # stacks of main amm
 CARRY = [('bandage', [4, 6, 8, 10, 12, 16, 16]), ('painkiller', [2, 2, 4, 4, 6, 8, 8]), ('cure', [0, 1, 1, 2, 2, 2, 2]),
          ('medkit', [0, 0, 0, 1, 2, 2, 2]), ('bone', [2] * 7), ('tourniquet', [0, 2, 2, 2, 2, 2, 2]),
          ('panacea', [0, 0, 0, 0, 0, 1, 3]), ('stim', [0, 0, 0, 0, 0, 2, 2])]
-MEDS = {'bandage': ['triage:bandage'] * 2 + ['alekseyshordes:sterile_gauze'] * 2 + ['alekseyshordes:hemostatic_dressing'] * 3,
-        'painkiller': ['triage:painkillers'] * 7,
-        'cure': ['alekseyshordes:herbal_antibiotics'] * 2 + ['triage:antibiotics'] * 2 + ['alekseyshordes:antiviral_injector'] * 3,
-        'medkit': ['triage:medkit'] * 7,
-        'bone': ['triage:splint'] * 3 + ['alekseyshordes:plaster_cast'] + ['alekseyshordes:bone_knit_serum'] * 3,
-        'tourniquet': ['triage:tourniquet'] * 7, 'panacea': ['alekseyshordes:panacea_injector'] * 7,
-        'stim': ['alekseyshordes:combat_stim'] * 7}
+MEDS = {'bandage': ['alekseyssurvival:bandage'] * 2 + ['alekseyssurvival:sterile_gauze'] * 2 + ['alekseyssurvival:hemostatic_dressing'] * 3,
+        'painkiller': ['alekseyssurvival:painkillers'] * 7,
+        'cure': ['alekseyssurvival:herbal_antibiotics'] * 2 + ['alekseyssurvival:antibiotics'] * 2 + ['alekseyssurvival:antiviral_injector'] * 3,
+        'medkit': ['alekseyssurvival:medkit'] * 7,
+        'bone': ['alekseyssurvival:splint'] * 3 + ['alekseyssurvival:plaster_cast'] + ['alekseyssurvival:bone_knit_serum'] * 3,
+        'tourniquet': ['alekseyssurvival:tourniquet'] * 7, 'panacea': ['alekseyshordes:panacea_injector'] * 7,
+        'stim': ['alekseyssurvival:combat_stim'] * 7}
 
 
 # ---------------------------------------------------------------- items
@@ -358,7 +358,7 @@ def farm(f, t):
     f.fill(-21, 0, -10, -15, 0, 10, 'spruce_fence'); f.fill(-20, 0, -9, -16, 0, 9, 'air')
     f.fill(-20, -1, -9, -16, -1, 9, 'farmland[moisture=7]'); f.fill(-18, -1, -9, -18, -1, 9, 'water')
     f.put(-15, 0, 0, 'spruce_fence_gate[facing=east]')
-    crops = ['alekseyshordes:%s_crop[age=7]' % c for c in ('cotton', 'aloe', 'yarrow', 'garlic', 'medicinal_poppy', 'tobacco')]
+    crops = ['alekseyshordes:%s_crop[age=7]' % c for c in ('cotton', 'aloe', 'yarrow', 'garlic', 'medicinal_poppy', 'tobacco', 'sage')]
     crops += ['carrots[age=7]', 'potatoes[age=7]', 'wheat[age=7]']
     for i, c in enumerate(crops):
         z = -9 + 2 * i
@@ -442,7 +442,7 @@ def medbay(f, t):
     f.fill(x, -1, -3, -8, -1, 3, 'white_concrete')
     for z in (-3, 3):
         f.put(x, 0, z, 'white_bed[facing=east,part=foot]'); f.put(x + 1, 0, z, 'white_bed[facing=east,part=head]')
-    f.put(x, 0, -1, 'triage:medical_table')
+    f.put(x, 0, -1, 'alekseyshordes:field_hospital')
     f.put(x, 0, 1, 'chest[facing=east]', container(t['meds']))
     f.put(-8, 0, -2, 'brewing_stand')
     if t['n'] >= 3:

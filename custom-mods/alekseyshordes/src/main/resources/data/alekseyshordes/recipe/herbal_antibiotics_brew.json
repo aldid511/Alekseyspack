@@ -9,17 +9,17 @@
       "item": "alekseyshordes:garlic"
     },
     {
-      "item": "alekseyshordes:garlic"
+      "item": "alekseyshordes:sage"
     },
     {
-      "item": "alekseyshordes:yarrow"
+      "item": "alekseyshordes:sage"
     },
     {
       "item": "minecraft:glass_bottle"
     }
   ],
   "result": {
-    "id": "alekseyshordes:herbal_antibiotics",
+    "id": "alekseyssurvival:herbal_antibiotics",
     "count": 1
   }
 }
