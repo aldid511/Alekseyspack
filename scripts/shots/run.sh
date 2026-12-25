@@ -17,7 +17,10 @@ if [ -n "$WANT" ]; then
   trap 'kill $SERVE 2>/dev/null || true' EXIT
   for _ in $(seq 1 30); do curl -fs http://localhost:8123/pack.toml > /dev/null && break; sleep 1; done
   curl -fsSL -o "$PACK-bootstrap.jar" https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest/download/packwiz-installer-bootstrap.jar
-  (cd "$RUN" && java -jar "$PACK-bootstrap.jar" -g -s client http://localhost:8123/pack.toml)
+  for try in 1 2 3 4; do # GitHub limits how often the installer may be fetched
+    (cd "$RUN" && java -jar "$PACK-bootstrap.jar" -g -s client http://localhost:8123/pack.toml) && break
+    [ "$try" = 4 ] && exit 1; sleep $((try*30))
+  done
 fi
 cd "$MOD"
 SHOTS_SCRIPT="$STEPS" timeout 1500 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runShots --console=plain > "$RUN/game.log" 2>&1 || true
