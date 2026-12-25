@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 /**
  * The boss speaks to a player twice before the first horde night: the Nomad call from the evening a week before it, only
  * without a Home Block, and the taunt on the evening before it, for everybody. Always at night and only in a safe place:
- * a roof overhead, no zombie near, standing still or going to bed. Until then red text sends them inside, and a night
+ * a roof overhead, no zombie near that sees them, standing still or going to bed. Until then red text sends them inside, and a night
  * that passes without it is made up for on the next one. First the groans with their flashes, then the scene.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
@@ -111,8 +111,10 @@ public final class BossCalls {
         } else if (second > GROANS * GROAN_EVERY + LISTEN) WATCHED.remove(p.getUUID());
     }
 
+    /** No zombie near that can see them. One behind a wall does not count, or a walker outside could cost them the only evening for the taunt. */
     private static boolean quiet(ServerLevel level, ServerPlayer p) {
-        return level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(QUIET_RADIUS), m -> m instanceof Enemy && m.isAlive() && !Sleepers.isInactive(m)).isEmpty();
+        return level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(QUIET_RADIUS),
+                m -> m instanceof Enemy && m.isAlive() && !Sleepers.isInactive(m) && m.hasLineOfSight(p)).isEmpty();
     }
 
     /** Sleeping would skip the night and the call with it. Lying down counts as standing still, so it comes right away. */
