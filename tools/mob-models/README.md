@@ -33,3 +33,10 @@ python3 gen_blighted.py exp
 
 Animations: idle, walk (runner also run), two attacks each, alert, and one sleep pose per den `SleepPose`.
 Attack hit frames must match `BlightedKind.java`. `vsheet.js` renders many verify.html frames in one browser.
+
+## Regular zombies (walker, runner, brute, screamer)
+
+`regular.js` holds the plain, non-blighted versions, made in Antigravity from the approved drawings. `export.html` loads it, so
+`node export.js regular_walker exp` works like for the others. All four export with the same bones as the blighted ones and no glow.
+They have no animations yet: `gen_blighted.py` only writes the blighted walker, runner and brute. The screamer's skirt hangs on the
+torso, so check that her legs don't poke through it when she walks.

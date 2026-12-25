@@ -90,6 +90,9 @@ def icon(cell, it):
     w, h = max(1, round(im.width * k)), max(1, round(im.height * k))
     pre = Image.new("RGBa", im.size); pre = im.convert("RGBa").resize((w, h), Image.BOX).convert("RGBA")
     a = pre.getchannel("A").point(lambda v: 255 if v > 110 else 0)
+    if it["id"] in CFG.get("brighten", {}):        # dark items would vanish in a dark inventory slot
+        lift = CFG["brighten"][it["id"]]; pa = pre.getchannel("A")
+        pre = pre.convert("RGB").point(lambda v: min(255, int(255 * (v / 255) ** (1 / lift)))).convert("RGBA"); pre.putalpha(pa)
     rgb = pre.convert("RGB").filter(ImageFilter.UnsharpMask(1, 60, 0)).quantize(CFG.get("colors", 20), method=CFG.get("quantize", 0), dither=Image.Dither.NONE).convert("RGB")
     out = Image.new("RGBA", (SIZE, SIZE)); pos = ((SIZE - w) // 2, (SIZE - h) // 2)
     small = rgb.convert("RGBA"); small.putalpha(a); out.paste(small, pos)

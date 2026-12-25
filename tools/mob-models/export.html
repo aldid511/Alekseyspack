@@ -1,7 +1,7 @@
 <!doctype html><html><body><script type="module">
 import { THREE, setRig } from './lib.js';
 setRig(true);
-import { MOBS } from './mobs.js';
+import './regular.js'; import { MOBS } from './mobs.js';
 const q = new URLSearchParams(location.search);
 const name = q.get('mob');
 const scene = new THREE.Group();
