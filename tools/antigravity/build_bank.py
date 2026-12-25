@@ -319,7 +319,7 @@ step("06-regular-zombie-concepts", "Step 6: Regular zombie concepts", "Our zombi
      " `reference/blighted-zombies.png` shows the elites: use the same blocky build, but no glowing eyes, no orange or green growths, no spikes and no exposed ribs.",
      "\n- All four clearly belong together, and none could be mistaken for a blighted.", style="- Blocky, square pixel textures, like the reference.\n- Greys, tans and faded clothes. Dull milky eyes. Blood is dark and dry.\n- Serious and scary, never goofy: heavy brow, deep sockets, no big square eyes.")
 step("08-street-clues", "Step 8: Posters, graffiti and clues", "Things on the walls that tell the story without words: the evacuation downtown, the beacon, the planet.",
-     rows(STREET, 16), dict(mode="icon", grid=4, size=64, colors=28, outline=False),
+     rows(STREET, 16), dict(mode="icon", grid=4, size=64, colors=48, quantize=1, outline=False, keep_rim=["blight_growth"]),
      ICON_FRAME.format(k=16, g=4).replace("game item icons", "flat wall decals, posters and paper sheets seen straight from the front").replace("thick dark brown outlines, light from the top left, ", "").replace("Same scale, angle and lighting for all items.", "Where writing would be, use scribbled lines that can't be read."),
      [], "", "\n- No real letters or words are readable.", style="- Faded paper, spray paint with drips, dried blood. Muted colors.\n- Flat, seen straight from the front, bold enough to read at 64 pixels.")
 step("09-boss-portraits", "Step 9: The Gatekeeper's portraits (later)", "The boss speaks to the player from a dialogue box with his portrait. The game already has a first face. This step is for a possible full redesign, so run it only when the person asks.",

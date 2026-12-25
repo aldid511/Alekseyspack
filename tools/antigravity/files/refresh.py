@@ -4,7 +4,7 @@
 Hands approved pictures on to the steps that need them, moves steps between ACTIVE and INACTIVE, and lists what's where.
 Never deletes anything.
 """
-import glob, os, shutil
+import csv, glob, os, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 P = lambda *a: os.path.join(HERE, *a)
@@ -28,6 +28,19 @@ def given(step, name):
     return next(iter(sorted(glob.glob(P("INPUT", step, "**", name), recursive=True))), None)
 
 
+def complete(step):
+    """True once every item of the step has its finished file in INPUT/<step>/out."""
+    d = find(step)
+    if not d: return False
+    if os.path.exists(os.path.join(d, "items.csv")):
+        need = [i["id"] + ".png" for i in csv.DictReader(open(os.path.join(d, "items.csv"), encoding="utf-8"))]
+    else: need = ["preview.png"]                                      # step 7, models in code
+    have = {os.path.basename(f) for f in glob.glob(P("INPUT", step, "**", "out", "*.png"), recursive=True)}
+    missing = [n for n in need if n not in have]
+    if have and missing: print(f"{step}: {len(missing)} of {len(need)} files missing in INPUT, so it stays where it is")
+    return not missing
+
+
 def hand_on(files, steps):
     for s in steps:
         d = find(s)
@@ -46,6 +59,8 @@ if __name__ == "__main__":
         hand_on(zombies, ["07-regular-zombie-models"])
         move("06-regular-zombie-concepts", PLACES[2])
         if find("07-regular-zombie-models") == P(PLACES[1], "07-regular-zombie-models"): move("07-regular-zombie-models", "ACTIVE")
+    for step in sorted(os.listdir(P("INPUT"))):
+        if step not in ("01-style-test", "06-regular-zombie-concepts") and complete(step): move(step, PLACES[2])
     for place in PLACES:
         print("\n" + place)
         for s in sorted(os.listdir(P(place))) if os.path.isdir(P(place)) else []:

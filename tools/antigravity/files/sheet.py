@@ -8,7 +8,7 @@ Needs Pillow (pip install pillow). Settings: step.json. Items: items.csv (sheet,
 Cells are counted from the top left, row by row, starting at 1. raw/sheet1.png holds the items of sheet 1.
 """
 import csv, json, os, sys
-from PIL import Image, ImageDraw, ImageChops, ImageFilter
+from PIL import Image, ImageDraw, ImageChops, ImageFilter, ImageMath
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = json.load(open(os.path.join(HERE, "step.json"), encoding="utf-8"))
@@ -28,14 +28,28 @@ def cut_out(cell):
     cell = cell.convert("RGB")
     r, g, b = cell.split()
     key = ImageChops.subtract(ImageChops.darker(r, b), g)
-    alpha = key.point(lambda v: 255 if v < 50 else 0 if v > 130 else int(255 * (130 - v) / 80))
-    lim = ImageChops.add(g, Image.new("L", g.size, 26))          # despill: red and blue at most a little above green,
-    pink = key.point(lambda v: 255 if v > 34 else 0)             # but only where the pixel really is pinkish
-    near = alpha.point(lambda v: 255 if v < 250 else 0).filter(ImageFilter.MaxFilter(7))
-    m = ImageChops.multiply(pink, near)
-    r = Image.composite(ImageChops.darker(r, lim), r, m); b = Image.composite(ImageChops.darker(b, lim), b, m)
+    alpha = key.point(lambda v: 255 if v < 40 else 0 if v > 170 else int(255 * (170 - v) / 130))
+    near = alpha.point(lambda v: 255 if v < 250 else 0).filter(ImageFilter.MaxFilter(9))
+    spill = ImageChops.multiply(key, near).point(lambda v: min(v, 200))
+    # take the pink out again: what is left once that much background is removed from the mix
+    left = ImageChops.invert(spill)
+    r, g, b = (ImageMath.lambda_eval(lambda e: e["convert"](e["min"](e["c"] * 255 / e["k"], 255), "L"), c=c, k=left)
+               for c in (ImageChops.subtract(r, spill), g, ImageChops.subtract(b, spill)))
     out = Image.merge("RGBA", (r, g, b, alpha))
     return drop_strays(out)
+
+
+def clean_rim(im):
+    """Without a dark outline a pink rim would show, so the rim takes the color of the item just inside it."""
+    a = im.getchannel("A"); core = a.point(lambda v: 255 if v > 250 else 0).filter(ImageFilter.MinFilter(9))
+    inner = im.convert("RGB").convert("RGBA"); inner.putalpha(core)
+    rgb = im.convert("RGB")
+    for reach in (24, 5):                          # thin drips find their color farther away, everything else close by
+        soft = inner.convert("RGBa").filter(ImageFilter.GaussianBlur(reach)).convert("RGBA")
+        near = soft.getchannel("A").point(lambda v: 255 if v > 6 else 0)
+        rgb = Image.composite(soft.convert("RGB"), rgb, ImageChops.multiply(ImageChops.invert(core), near))
+    out = rgb.convert("RGBA"); out.putalpha(a)
+    return out
 
 
 def drop_strays(im):
@@ -64,7 +78,9 @@ def drop_strays(im):
 
 
 def icon(cell, it):
-    im = cut_out(cell); box = im.getchannel("A").point(lambda v: 255 if v > 60 else 0).getbbox()
+    im = cut_out(cell)
+    if not CFG.get("outline", True) and it["id"] not in CFG.get("keep_rim", []): im = clean_rim(im)
+    box = im.getchannel("A").point(lambda v: 255 if v > 60 else 0).getbbox()
     if not box: return None
     im = im.crop(box); room = SIZE - 2; k = room / max(im.size)
     os.makedirs(P("out", "big"), exist_ok=True)
@@ -72,7 +88,7 @@ def icon(cell, it):
     w, h = max(1, round(im.width * k)), max(1, round(im.height * k))
     pre = Image.new("RGBa", im.size); pre = im.convert("RGBa").resize((w, h), Image.BOX).convert("RGBA")
     a = pre.getchannel("A").point(lambda v: 255 if v > 110 else 0)
-    rgb = pre.convert("RGB").filter(ImageFilter.UnsharpMask(1, 60, 0)).quantize(CFG.get("colors", 20), dither=Image.Dither.NONE).convert("RGB")
+    rgb = pre.convert("RGB").filter(ImageFilter.UnsharpMask(1, 60, 0)).quantize(CFG.get("colors", 20), method=CFG.get("quantize", 0), dither=Image.Dither.NONE).convert("RGB")
     out = Image.new("RGBA", (SIZE, SIZE)); pos = ((SIZE - w) // 2, (SIZE - h) // 2)
     small = rgb.convert("RGBA"); small.putalpha(a); out.paste(small, pos)
     if not CFG.get("outline", True): return out
