@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hand-drawn-by-code 16x16 art in the pack's gritty look (desaturated, dark outlines, grime) for:
-Bandoleer, Gun Repair Kit, vodka, cigarette, Field Hospital, Medicine Crate and crate shell, the six medicine crops (4 growth stages, produce, seeds),
-the pack's own medicines, their parts and crates, the bred crop strains,
+Bandoleer, Gun Repair Kit, Field Hospital, Medicine Crate and crate shell, the medicine crops (4 growth stages, produce, seeds),
+the medicine crates, the bred crop strains,
 the four supply crates (by kind), the Home Block and the refractories R1-R7.
 Run from the repo root: python3 scripts/gen-gritty-art.py   (idempotent, fixed seeds)
 scripts/gen-med-crops.py and gen-placeholder-textures.py still make models/blockstates/placeholders but must not
@@ -72,22 +72,6 @@ def gun_repair_kit():
     g.rect(2, 8, 12, 1, "#8a2a1e") if False else None
     return g.outline().grime(7)
 
-def vodka():
-    g = Img(3); glass = ["#9fb4b0", "#a9bdb9", "#93a8a4"]
-    g.rect(6, 1, 4, 2, "#8a1e1e"); g.rect(7, 3, 2, 3, glass)                               # cap, neck
-    g.rect(5, 6, 6, 9, glass); g.rect(5, 6, 1, 9, shade("#a9bdb9", 1.2)); g.rect(10, 6, 1, 9, shade("#93a8a4", .75))
-    g.rect(5, 9, 6, 4, ["#d8d0b0", "#cfc7a6"]); g.rect(5, 10, 6, 1, "#7a1818"); g.rect(7, 11, 2, 1, "#2a2420")  # label
-    g.rect(6, 14, 4, 1, shade("#9fb4b0", .6))
-    return g.outline().grime(3)
-
-def cigarette():
-    g = Img(4)
-    g.line(3, 12, 12, 4, ["#e4dcc4", "#d8d0b6"]); g.line(3, 13, 12, 5, ["#cfc7ac", "#c4bca2"])
-    g.line(3, 12, 5, 10, ["#b07a2e", "#a06a24"]); g.line(3, 13, 5, 11, "#8a5a1e")        # filter
-    g.set(12, 4, "#e8641e"); g.set(13, 3, "#ff9a3a"); g.set(11, 5, "#5a4a3a")             # ember
-    g.set(14, 1, "#6a6a68"); g.set(15, 0, "#4a4a48"); g.set(14, 2, "#555552")             # smoke
-    return g.outline().grime(2)
-
 # ------------------------------------------------------------------ crops
 CROPS = {
     "cotton":          dict(leaf=["#4a6a32", "#527238", "#425f2c"], dry="#6a5a3a", tone="#f0eee6"),
@@ -96,6 +80,7 @@ CROPS = {
     "garlic":          dict(leaf=["#58703a", "#617a40", "#4f6634"], dry="#8a7a3a", tone="#e8e0d0"),
     "medicinal_poppy": dict(leaf=["#4a6a58", "#527462", "#425f4e"], dry="#6a5a3a", tone="#b0262e"),
     "tobacco":         dict(leaf=["#4a6428", "#526e2e", "#425a22"], dry="#8a6a2e", tone="#8a6a34"),
+    "sage":            dict(leaf=["#7c8c6c", "#8a9a7a", "#6c7c5e"], dry="#6a5a3a", tone="#8a74b8"),
 }
 
 def stamp(g, x, y, rows, pal, k=1.0):
@@ -221,7 +206,18 @@ def tobacco(g, stage, L):
         if stage == 3:
             for x, y in ((5, 0), (9, 0), (7, 1)): stamp(g, x, y, ["ab", ".c"], {"a": "#ee96b0", "b": "#d06888", "c": "#9c4664"})
 
-PLANTS = {"cotton": cotton, "yarrow": yarrow, "aloe": aloe, "garlic": garlic, "medicinal_poppy": poppy, "tobacco": tobacco}
+# sage: a low bush of grey-green leaves, violet flower spikes when ripe
+def sage(g, stage, L):
+    hs = ((3, 2, 3), (5, 6, 5), (7, 9, 7), (9, 12, 10))[stage]
+    for x, h, k in ((3, hs[0], .85), (12, hs[2], .85), (8, hs[1], 1.0)):
+        top = 15 - h; stem(g, x, x, top, "#5e6a4c", k)
+        for y in range(14, max(top, 15 - hs[1] * 2 // 3), -2):
+            for s in (-1, 1): g.set(x + s, y, shade(L[0], k)); g.set(x + 2 * s, y - 1, shade(L[1], k)); g.set(x + s, y - 1, shade(L[2], k))
+        if stage == 3:
+            for n, y in enumerate(range(top, top + 6)): g.set(x, y, shade("#8a74b8", k)); g.set(x + (1 if n % 2 else -1), y, shade("#6e5a9c", k))
+        elif stage == 2: g.set(x, top, shade("#8a74b8", k))
+
+PLANTS = {"cotton": cotton, "yarrow": yarrow, "aloe": aloe, "garlic": garlic, "medicinal_poppy": poppy, "tobacco": tobacco, "sage": sage}
 
 def crop(name, stage, seed):
     g = Img(seed * 7 + stage)
@@ -245,6 +241,10 @@ def produce(name, seed):
         g.ellipse(8, 9, 3.2, 3.6, ["#7a8a5a", "#6a7a4e", "#86966a"]); g.rect(5, 4, 6, 2, ["#5a6a3e", "#6a7a4e"]); g.line(8, 13, 8, 15, "#4a6a3a"); g.set(7, 8, "#a8b888"); g.set(10, 11, "#3a4a2a")
     elif name == "tobacco":
         g.ellipse(8, 8, 3, 6, ["#8a6a34", "#7e5e2c", "#946f38"]); g.line(8, 2, 8, 14, "#5a4220"); g.line(8, 6, 5, 4, "#5a4220"); g.line(8, 9, 11, 7, "#5a4220"); g.line(8, 11, 5, 9, "#5a4220")
+    elif name == "sage":
+        for i in range(3): g.line(7 + i, 14, 5 + i * 3, 4, "#5e6a4c")
+        for x, y in ((4, 8), (10, 8), (5, 5), (9, 4), (7, 10)): g.ellipse(x + 1, y + 1, 1.8, 1.4, ["#7c8c6c", "#8a9a7a", "#6c7c5e"])
+        for x, y in ((5, 3), (8, 2), (11, 3)): g.rect(x, y, 1, 3, ["#8a74b8", "#6e5a9c"])
     return g.outline().grime(3)
 
 def seeds(name, seed):
@@ -359,46 +359,6 @@ def medicine_crate():
 # ------------------------------------------------------------------ medicines, their parts and crates (med.HordeMed, field.MedCrate)
 STEEL, PLASTIC, GLASS = ["#8a8f92", "#7c8184", "#989da0"], ["#c9d2d4", "#bcc6c8", "#d4dcde"], ["#9fb4b0", "#a9bdb9", "#93a8a4"]
 
-def jar(fill, lid, seed):
-    g = Img(seed); g.rect(4, 5, 8, 9, GLASS); g.rect(5, 7, 6, 6, fill); g.rect(4, 3, 8, 2, lid); g.rect(4, 5, 1, 9, shade("#a9bdb9", 1.2))
-    return g.outline().grime(4)
-
-def bowl(fill, seed):
-    g = Img(seed); g.ellipse(8, 8, 5.5, 2.6, fill); g.rect(3, 9, 10, 2, ["#5a4028", "#644830"]); g.rect(4, 11, 8, 2, ["#4e3722", "#5a4028"]); g.rect(6, 13, 4, 1, "#3e2b1a")
-    return g.outline().grime(4)
-
-def bottle(fill, label, seed):
-    g = Img(seed); g.rect(6, 1, 4, 2, ["#6a4a2a", "#5e4124"]); g.rect(7, 3, 2, 2, GLASS); g.rect(5, 5, 6, 9, GLASS); g.rect(6, 6, 4, 8, fill)
-    g.rect(5, 8, 6, 3, ["#d8d0b0", "#cfc7a6"]); g.rect(6, 9, 4, 1, label)
-    return g.outline().grime(4)
-
-def gauze(wrap, mark, seed):
-    g = Img(seed); g.rect(3, 4, 10, 9, wrap); g.rect(3, 4, 10, 1, shade(wrap[0], 1.15)); g.rect(3, 12, 10, 1, shade(wrap[0], .7))
-    g.rect(2, 4, 1, 9, shade(wrap[0], .85)); g.rect(13, 4, 1, 9, shade(wrap[0], .85)); g.rect(7, 6, 2, 5, mark); g.rect(6, 7, 4, 3, mark)
-    return g.outline().grime(5)
-
-def cast():
-    g = Img(608); g.rect(5, 2, 6, 10, ["#dcd8cc", "#d0ccc0", "#e4e0d6"]); g.rect(4, 11, 9, 3, ["#dcd8cc", "#d0ccc0"])
-    for y in (4, 7, 10): g.line(5, y, 10, y - 1, "#b4b0a4")
-    return g.outline().grime(6)
-
-def injector(body, fluid, seed):
-    """Drawn corner to corner: needle bottom left, plunger top right."""
-    g = Img(seed); g.line(1, 14, 4, 11, "#b8bcbe")
-    for o in (0, 1): g.line(4 + o, 10, 10 + o, 4, body); g.line(4, 10 + o, 10, 4 + o, body)
-    g.line(6, 9, 9, 6, fluid); g.line(6, 10, 9, 7, fluid); g.line(11, 3, 13, 1, STEEL); g.line(12, 0, 15, 3, STEEL)
-    return g.outline().grime(3)
-
-def powder(pal, seed):
-    g = Img(seed)
-    for r, y in ((5.5, 12), (4, 10), (2.4, 8)): g.ellipse(8, y, r, 2, pal)
-    return g.outline().grime(4)
-
-def cig_pack():
-    g = Img(620); g.rect(4, 5, 8, 9, ["#8a2a24", "#7e241f"]); g.rect(4, 8, 8, 3, ["#d8d0b0", "#cfc7a6"])
-    for x in (5, 7, 9): g.rect(x, 2, 2, 3, ["#e4dcc4", "#d8d0b6"]); g.set(x, 2, "#b07a2e")
-    return g.outline().grime(4)
-
 def med_crate(sheet, mark, seed):
     g = Img(seed); g.rect(1, 4, 14, 10, sheet); g.rect(1, 4, 14, 1, shade(sheet[0], 1.3)); g.rect(1, 13, 14, 1, shade(sheet[0], .6)); g.rect(1, 7, 14, 1, shade(sheet[0], .5))
     g.rect(5, 8, 6, 5, "#d8d2c0"); g.rect(7, 8, 2, 5, mark); g.rect(6, 9, 4, 3, mark); g.rect(7, 6, 2, 2, "#9a9a96")
@@ -411,20 +371,15 @@ def alloy_shell():
     return g.outline().grime(5)
 
 WOOD, OLIVE, ALLOY = ["#6a5030", "#745838", "#5e4628"], ["#555c3e", "#5d6444", "#4b5238"], ["#5c4a72", "#66527e", "#524266"]
+# The medicines themselves are in custom-mods/alekseyssurvival, with pictures from the art bank.
 MEDS = {
-    "herbal_salve": lambda: bowl(["#7a9a50", "#86a65a", "#6c8a46"], 601), "herbal_antibiotics": lambda: jar(["#c89a3a", "#d4a848", "#b88a2e"], ["#6a4a2a", "#5e4124"], 602),
-    "poppy_tea": lambda: bottle(["#8a4a30", "#7e4028"], "#b0262e", 603), "sterile_gauze": lambda: gauze(["#e4e2d8", "#d8d6cc"], "#a02626", 604),
-    "wound_gel": lambda: jar(["#5aa088", "#66ac94"], ["#c9d2d4", "#bcc6c8"], 605), "plaster_cast": cast, "hemostatic_dressing": lambda: gauze(["#7e9aa4", "#8aa6b0"], "#a02626", 606),
-    "antiviral_injector": lambda: injector(STEEL, "#6aa83a", 607), "bone_knit_serum": lambda: injector(STEEL, "#e4dcc4", 609), "combat_stim": lambda: injector(ALLOY, "#e8641e", 610),
-    "syringe": lambda: injector(GLASS, "#d4dcde", 611), "auto_injector": lambda: injector(STEEL, "#3a3e40", 612), "unfinished_med": lambda: injector(["#6a665e", "#5e5a52"], "#4a463e", 613),
-    "medical_alcohol": lambda: bottle(["#b8d0d8", "#c4dce4"], "#2a5a8a", 614), "antiviral_compound": lambda: powder(["#6aa83a", "#5c9432", "#78b648"], 615),
-    "bone_compound": lambda: powder(["#e4dcc4", "#d4ccb4", "#c4bca4"], 616), "packaged_cigarette": cig_pack, "alloy_crate_shell": alloy_shell,
+    "alloy_crate_shell": alloy_shell,
     "bandage_crate": lambda: med_crate(WOOD, "#a02626", 631), "antibiotic_crate": lambda: med_crate(OLIVE, "#4a8a2a", 632), "trauma_crate": lambda: med_crate(OLIVE, "#c8641e", 633),
     "stim_crate": lambda: med_crate(ALLOY, "#e8641e", 634), "full_cure_crate": lambda: med_crate(ALLOY, "#c8a02a", 635)}
 
 # Bred strains look like the wild crop they come from, tinted: name -> (wild crop, red, green, blue multipliers)
 STRAINS = {"long_staple_cotton": ("cotton", 1.0, .97, .85), "surgical_cotton": ("cotton", .82, .96, 1.08), "healing_yarrow": ("yarrow", 1.0, .72, .85),
-           "regenerative_aloe": ("aloe", .7, 1.05, 1.25), "black_garlic": ("garlic", .42, .36, .4), "antiseptic_garlic": ("garlic", .75, 1.02, .95),
+           "regenerative_aloe": ("aloe", .7, 1.05, 1.25), "wolfsbane": ("sage", .62, .6, 1.05), "valerian": ("yarrow", .98, .84, 1.2),
            "opiate_poppy": ("medicinal_poppy", .8, .75, 1.6), "cured_tobacco": ("tobacco", 1.35, .9, .6)}
 
 def tint(g, mul):
@@ -444,7 +399,7 @@ def main():
         i = list(CROPS).index(base) + 1
         for s in range(4): tint(crop(base, s, i), mul).save("textures", "block", f"{name}_s{s}.png")
         tint(produce(base, i), mul).save("textures", "item", f"{name}.png"); tint(seeds(base, i), mul).save("textures", "item", f"{name}_seeds.png")
-    for n, fn in (("bandoleer", bandoleer), ("gun_repair_kit", gun_repair_kit), ("vodka", vodka), ("cigarette", cigarette)):
+    for n, fn in (("bandoleer", bandoleer), ("gun_repair_kit", gun_repair_kit)):
         fn().save("textures", "item", n + ".png")
     for i, name in enumerate(CROPS):
         for s in range(4): crop(name, s, i + 1).save("textures", "block", f"{name}_s{s}.png")

@@ -11,7 +11,7 @@
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
-    "item": "alekseyshordes:combat_stim"
+    "item": "alekseyssurvival:combat_stim"
   },
   "loops": 1,
   "results": [
@@ -25,15 +25,15 @@
       "type": "create:deploying",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
-          "item": "alekseyshordes:antiviral_injector"
+          "item": "alekseyssurvival:antiviral_injector"
         }
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -41,15 +41,15 @@
       "type": "create:deploying",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
-          "item": "alekseyshordes:bone_knit_serum"
+          "item": "alekseyssurvival:bone_knit_serum"
         }
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -57,15 +57,15 @@
       "type": "create:deploying",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
-          "item": "alekseyshordes:hemostatic_dressing"
+          "item": "alekseyssurvival:hemostatic_dressing"
         }
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -73,7 +73,7 @@
       "type": "create:deploying",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
           "item": "mekanism:alloy_atomic"
@@ -81,7 +81,7 @@
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -89,17 +89,17 @@
       "type": "create:pressing",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         }
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "alekseyshordes:unfinished_med"
+    "id": "alekseyssurvival:unfinished_med"
   }
 }

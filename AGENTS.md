@@ -5,7 +5,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 > **Balance:** read [`balancing.md`](balancing.md) before touching any recipe, loot, mob stat, block HP, armor, gun, turret or medicine number. It says what a player should have at each tier (H0-H5, endless); the pack is balanced to it, not the other way round.
 
 ## 1. Stack & Pinned Versions
-- **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — TaCZ & TaCZ Turrets, Create + Create Big Cannons, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, EnhancedAI, Triage — are anchored on `1.21.1` NeoForge).
+- **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — TaCZ & TaCZ Turrets, Create + Create Big Cannons, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, EnhancedAI — are anchored on `1.21.1` NeoForge).
 - **Mod Loader:** NeoForge `21.1.268` (pinned in `pack.toml` and `custom-mods/alekseyshordes/gradle.properties`).
 - **Java / Build:** Java `21`, Gradle `8.14.3`, `net.neoforged.moddev` `2.0.150`, GeckoLib `4.9.6`.
 - **Pack Manager:** `packwiz` (`pack.toml` and `index.toml` live at the **repository root**).
@@ -16,10 +16,11 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 - **`breach/`:** Custom block HP (`BlockHealth`, `BlockDamage`), budgeted breach A* (`BreachPathfinder`, `RouteCache`), and `BreachGoal`.
 - **`sleep/` (`Sleepers`, `DenRoamGoal`, `DenCombat`):** Skyscraper den zombie lifecycle (`ASLEEP` → `WAKING` → `ROAMING` / `SHUFFLING` → `HUNTING` ↔ `DORMANT`, capped at 40 active mobs). `Sleepers.isInactive` keeps non-hunting den mobs out of `Swarm`; `Sleepers.spot` hands spotted players to `SwarmMob.ah$setSeen`, and `Swarm.loseTrack` calls `Sleepers.lostTrack` to return lost hunters to corner-lurking (`ROAMING`).
 - **`mob/` (`BlightedZombie` + `BlightedKind`: GeckoLib walker/runner/brute zombies with telegraphed attacks and den sleep-pose animations; `GravewardenEntity`, `CementPalletEntity`, `ArenaBounds`):** Animated GeckoLib skyscraper boss (weak-point TaCZ bullet hits, pallet throws, dust fog, charge, wall-unstuck smash, 40% HP rage scream that tags den mobs `den_alert`).
-- **`med/` (`TriageBridge`, `TimedMedicine`):** Reflection bridge to `com.claudemods.triage` (compiles and runs even without Triage on the compile classpath) + Tarkov-style timed medical animations. `HordeMed` lists the pack's own meds, their tier and what each treats; `TriageBody` applies them. Recipes come from `scripts/gen-med-recipes.py`.
+- **`survival/BodyHooks`:** what this mod tells the Survival mod (light, armor and zombie tiers, the nearest horde).
 - **`defense/` + `repair/` + `hud/` + `kit/`:** Home Block & Refractory tiers R1–R7, defense HUD panel, repair kits, and T1–T5 combat dev kits (`/hordekit`).
 
-- **`custom-mods/commandmenu/`:** separate standalone mod, the in-game command GUI (`/menu`, F6). The pack's tabs are `config/commandmenu/*.json`; **add every new test or admin command there**, with a codeword and description. Format: its `README.md`.
+- **`custom-mods/alekseyssurvival/` (`dev.aleksey.survival`):** the player's body: hearts, seven parts, bleeding, medicine (`med/Med` is the table), stress, infection, knocked down, passing out. Knows nothing about Hordes; Hordes depends on it and its Gradle build builds both jars. Numbers: `SurvivalConfig`. Check with `/survival selftest` (the smoke test runs it). Medicine recipes: `scripts/gen-med-recipes.py`.
+- **`custom-mods/commandmenu/`:** separate standalone mod, the in-game command GUI (`/menu`, F6). The pack's tabs are `config/commandmenu/*.json`; **add every new test or admin command there**, or in the `commandmenu.json` of the mod it belongs to, with a codeword and description. Format: its `README.md`.
 
 ## 3. Generated Files — NEVER Edit by Hand
 
@@ -33,7 +34,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 | `custom-mods/alekseyshordes/src/main/resources/data/test_world/function/fort2_*.mcfunction` | `tools/structures/fort2.py` (its `TIERS` follow `balancing.md`) | `python3 tools/structures/fort2.py` |
 | `custom-mods/alekseyshordes/src/main/resources/data/test_world/function/{tests.mcfunction,test/**}`, `scripts/ci/testlab.json` | `tools/structures/testlab.py` (uses `fort2.py` loadouts) | `python3 tools/structures/testlab.py` |
 | `kubejs/server_scripts/balance.js`; `custom-mods/alekseyshordes/.../recipe/{military_h*,*_repair_kit,refractory_*,field_hospital}.json` (not `gun_repair_kit`) | `scripts/gen-balance-recipes.py` (prices and gates follow `balancing.md`) | `python3 scripts/gen-balance-recipes.py` |
-| `custom-mods/alekseyshordes/.../recipe/*` for medicine, `kubejs/server_scripts/meds.js` | `scripts/gen-med-recipes.py` | `python3 scripts/gen-med-recipes.py` |
+| `custom-mods/alekseyshordes/.../recipe/*` for medicine | `scripts/gen-med-recipes.py` | `python3 scripts/gen-med-recipes.py` |
 | Rusted ruin blocks: their block states, `loot_table/blocks/`, block tags and names | `scripts/gen-scrap-blocks.py` | `python3 scripts/gen-scrap-blocks.py` |
 | `custom-mods/alekseyshordes/.../structure/city/*.nbt`, `worldgen/template_pool/city/**`, `worldgen/structure/city.json`, `worldgen/structure_set/cities.json` | `tools/minecraft-builder/packs/horde/designs/city/*.py` (designs), `tools/structures/gen_city.py` (pools, zones) | `python3 tools/structures/gen_city.py` |
 | Shape of the overworld (sea, flatness, rivers), vanilla village spacing, surface lava lakes: `data/minecraft/worldgen/{density_function/overworld,structure_set/villages,placed_feature}`, `data/alekseyshordes/worldgen/density_function/**` | `tools/worldgen/gen_terrain.py`; level ground under cities: `landmark/CityGround.java` | `python3 tools/worldgen/gen_terrain.py`, then look at the "World map" workflow (`scripts/worldmap`) |
@@ -49,7 +50,7 @@ When splitting tasks across parallel workers (`/swarm`, `/teamwork`, or backgrou
 | `@swarm-breach` | `custom-mods/alekseyshordes/.../{swarm,breach,mixin}/**`, `docs/SWARM.md` | `gradle.properties` (`mod_version`), `index.toml`, `pack.toml` |
 | `@den-sleepers` | `custom-mods/alekseyshordes/.../sleep/**`, `client/SleepRender.java` | `gradle.properties`, `index.toml`, `pack.toml` |
 | `@boss-models` | `custom-mods/alekseyshordes/.../mob/**`, `tools/mob-models/**` | `gradle.properties`, `index.toml`, `pack.toml` |
-| `@kits-meds-defense` | `custom-mods/alekseyshordes/.../{kit,med,defense,repair,hud}/**` | `gradle.properties`, `index.toml`, `pack.toml` |
+| `@kits-meds-defense` | `custom-mods/alekseyshordes/.../{kit,defense,repair,hud,survival}/**`, `custom-mods/alekseyssurvival/**` | `gradle.properties`, `index.toml`, `pack.toml` |
 | `@structures-worlds` | `tools/structures/**`, `saves/*/datapacks/**`, `docs/TESTWORLDS.md` | `index.toml`, `pack.toml` |
 | `@configs-kubejs` | `kubejs/**`, `defaultconfigs/**`, `mods.txt` | `index.toml`, `pack.toml` |
 | `@verifier` | Compiles Gradle mod, runs structure/model generators, runs `packwiz refresh` + `preserve.py`, bumps `mod_version` once | Feature logic unless fixing a reported build/index failure |
@@ -57,7 +58,7 @@ When splitting tasks across parallel workers (`/swarm`, `/teamwork`, or backgrou
 ### Conflict-Free Versioning Rules
 1. **Always compile locally before committing/PRing:** Never push uncompiled Java changes. Run `(cd custom-mods/alekseyshordes && ./gradlew build)` locally.
 2. **Defer `packwiz refresh` and `mod_version` bumps to the final integration/verifier step:** Parallel workers touching `index.toml`, `pack.toml`, or `mod_version` will collide. Let `@verifier` (or the final commit before PR) run generators + `packwiz refresh` once.
-3. **Triage config and test-world flags:** `config/triage-server.toml` and `config/tacz_turrets-server.toml` are the only copies. NeoForge reads server configs from `config/` for every world unless the world has its own file in `serverconfig/`, so never add them to `defaultconfigs/` or a shipped save. After `packwiz refresh`, enforce `preserve = true` on both test worlds:
+3. **Server config and test-world flags:** `config/tacz_turrets-server.toml` is the only copy. NeoForge reads server configs from `config/` for every world unless the world has its own file in `serverconfig/`, so never add it to `defaultconfigs/` or a shipped save. After `packwiz refresh`, enforce `preserve = true` on both test worlds:
    ```bash
    packwiz refresh
    python3 scripts/test-worlds/preserve.py index.toml "saves/HordeTest/"

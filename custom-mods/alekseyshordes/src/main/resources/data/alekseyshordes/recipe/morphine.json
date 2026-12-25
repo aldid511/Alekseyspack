@@ -7,12 +7,12 @@
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
-    "item": "alekseyshordes:syringe"
+    "item": "alekseyssurvival:syringe"
   },
   "loops": 1,
   "results": [
     {
-      "id": "triage:morphine",
+      "id": "alekseyssurvival:morphine",
       "count": 1
     }
   ],
@@ -21,7 +21,7 @@
       "type": "create:deploying",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
           "item": "alekseyshordes:medicinal_poppy"
@@ -29,7 +29,7 @@
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -37,7 +37,7 @@
       "type": "create:deploying",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
           "item": "alekseyshordes:medicinal_poppy"
@@ -45,7 +45,7 @@
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -53,7 +53,7 @@
       "type": "create:filling",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
           "type": "neoforge:single",
@@ -63,7 +63,7 @@
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -71,17 +71,17 @@
       "type": "create:pressing",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         }
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "alekseyshordes:unfinished_med"
+    "id": "alekseyssurvival:unfinished_med"
   }
 }

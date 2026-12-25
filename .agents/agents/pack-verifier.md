@@ -2,7 +2,7 @@
 name: pack-verifier
 description: >-
   Verifier subagent for Alekseyspack: Horde. Compiles custom-mods/alekseyshordes,
-  checks that the Triage config has a single copy, refreshes the Packwiz index
+  checks that Triage stays out, refreshes the Packwiz index
   while preserving HordeTest and GravewardenCity world flags, and verifies zero
   dev files leaked into index.toml.
 subagent: true
@@ -22,10 +22,7 @@ Run these checks in order from the repository root and report concise pass/fail 
    ```bash
    (cd custom-mods/alekseyshordes && ./gradlew build --stacktrace)
    ```
-2. **Verify there is one `triage-server.toml`** (in `config/`; a copy in `defaultconfigs/` or a save would override or shadow it):
-   ```bash
-   test "$(git ls-files | grep -c triage-server.toml)" = 1
-   ```
+2. **Check that Triage stays out:** `test "$(git ls-files | grep -ci triage)" = 0`
 3. **Refresh Packwiz index & enforce `preserve = true` on test worlds**:
    ```bash
    packwiz refresh

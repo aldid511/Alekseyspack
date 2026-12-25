@@ -1,6 +1,7 @@
 package dev.aleksey.shots;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
@@ -9,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -32,7 +34,8 @@ import org.lwjgl.opengl.GL11;
 
 /**
  * Plays a list of steps in a fresh flat world and saves pictures, so looks can be checked without a player.
- * Steps, one per line, in the file named by -Dshots.script: "/command", "wait TICKS", "shot NAME", "gui on|off", "use" (right click the block looked at), and
+ * Steps, one per line, in the file named by -Dshots.script: "/command", "wait TICKS", "shot NAME", "gui on|off", "use" (right click the block
+ * looked at), "key x" (press it; a screen it opens stays for the next shot), and
  * "dump NAME" (picture, normal sky, depth and camera, to try shaders on outside the game). It quits at the end.
  */
 @Mod("hordeshots")
@@ -64,7 +67,7 @@ public final class Shots {
             return;
         }
         if (mc.player == null || mc.level == null || dump != null || --wait > 0) return;
-        if (mc.screen != null) mc.setScreen(null);
+        if (mc.screen != null && (steps.isEmpty() || !steps.peek().startsWith("shot "))) mc.setScreen(null);
         if (steps.isEmpty()) {
             System.out.println("SHOTS done");
             mc.stop();
@@ -74,6 +77,7 @@ public final class Shots {
         System.out.println("SHOTS " + step + " (" + mc.getFps() + " fps)");
         wait = 2;
         if (step.startsWith("/")) mc.player.connection.sendCommand(step.substring(1));
+        else if (step.startsWith("key ")) KeyMapping.click(InputConstants.getKey("key.keyboard." + step.substring(4)));
         else if (step.startsWith("wait ")) wait = Integer.parseInt(step.substring(5));
         else if (step.equals("use")) {
             if (mc.hitResult instanceof BlockHitResult hit) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);

@@ -9,13 +9,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "triage:medkit"
+      "item": "alekseyssurvival:medkit"
     },
     {
-      "item": "alekseyshordes:medical_alcohol"
+      "item": "alekseyssurvival:medical_alcohol"
     },
     {
-      "item": "alekseyshordes:sterile_gauze"
+      "item": "alekseyssurvival:sterile_gauze"
     },
     {
       "item": "minecraft:shears"
@@ -25,7 +25,7 @@
     }
   ],
   "result": {
-    "id": "triage:surgical_kit",
+    "id": "alekseyssurvival:surgical_kit",
     "count": 1
   }
 }

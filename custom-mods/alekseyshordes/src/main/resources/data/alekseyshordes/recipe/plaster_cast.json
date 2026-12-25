@@ -8,10 +8,10 @@
   "type": "create:mixing",
   "ingredients": [
     {
-      "item": "alekseyshordes:sterile_gauze"
+      "item": "alekseyssurvival:sterile_gauze"
     },
     {
-      "item": "alekseyshordes:sterile_gauze"
+      "item": "alekseyssurvival:sterile_gauze"
     },
     {
       "item": "minecraft:calcite"
@@ -27,7 +27,7 @@
   ],
   "results": [
     {
-      "id": "alekseyshordes:plaster_cast",
+      "id": "alekseyssurvival:plaster_cast",
       "count": 2
     }
   ]

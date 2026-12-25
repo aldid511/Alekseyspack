@@ -15,6 +15,5 @@
   {"code": "airdrop", "name": "Call an airdrop", "desc": "Drops a supply crate nearby.", "run": "horde loot airdrop"},
   {"code": "loot-check", "name": "Check loot pools", "desc": "Reports broken loot pools.", "run": "horde loot check"},
   {"code": "map-land", "name": "Map of the land", "desc": "Writes a picture to the game folder. The game pauses while it works.", "run": "hordemap land {radius=3000}"},
-  {"code": "map-built", "name": "Map of real blocks", "desc": "Top view, generates chunks if needed.", "run": "hordemap built {radius=200}"},
-  {"code": "ailment", "name": "Give an ailment", "desc": "Survival only. heal removes everything.", "run": "hordetest ailment {kind=heal|light_bleed|heavy_bleed|fracture|blacked|infected_wound|infection|pain|blood_loss|stress|damage}"}
+  {"code": "map-built", "name": "Map of real blocks", "desc": "Top view, generates chunks if needed.", "run": "hordemap built {radius=200}"}
 ]}

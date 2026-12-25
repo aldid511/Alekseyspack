@@ -80,7 +80,7 @@ def main():
             print(jar, ids)
     print('== item models of the mods the quest book names')
     for jar in sorted(glob.glob('mods/*.jar')):
-        if re.search(r'ballistix|tacz-?turrets|turrets-?fences|iron-?jetpacks|triage', jar.lower()):
+        if re.search(r'ballistix|tacz-?turrets|turrets-?fences|iron-?jetpacks', jar.lower()):
             with zipfile.ZipFile(jar) as z:
                 print(jar, sorted({m[1] for n in z.namelist() if (m := re.fullmatch(r'assets/[^/]+/models/item/(.*)\.json', n))})[:250])
     prepare_horde()
@@ -120,9 +120,9 @@ def main():
             check('the server stops within 10 minutes', False)
             os.killpg(srv.pid, signal.SIGKILL)   # run.sh and its java child
     text = open('console.log', errors='replace').read()
-    bad = [l for l in text.splitlines() if 'alekseyshordes' in l.lower() and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
+    bad = [l for l in text.splitlines() if re.search('alekseys(hordes|survival)', l.lower()) and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
     print('\n'.join(bad[:40]))
-    check('no errors that name our mod in the log', not bad, f'{len(bad)} lines')
+    check('no errors that name our mods in the log', not bad, f'{len(bad)} lines')
     sys.exit(1 if FAILED else 0)
 
 
@@ -208,15 +208,15 @@ def showcase_world():
             srv.wait(90)
         except subprocess.TimeoutExpired:
             srv.kill()
-    bad = [l for l in read().splitlines() if 'alekseyshordes' in l.lower() and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
+    bad = [l for l in read().splitlines() if re.search('alekseys(hordes|survival)', l.lower()) and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
     print('\n'.join(bad[:40]))
-    check('no errors that name our mod in the showcase log', not bad, f'{len(bad)} lines')
+    check('no errors that name our mods in the showcase log', not bad, f'{len(bad)} lines')
     return 1 if FAILED else 0
 
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (quests, loot, loot_spots, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (quests, body, loot, loot_spots, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -236,6 +236,14 @@ def quests(rc):
     m = re.search(r'Loaded \d+ chapter groups, (\d+) chapters, (\d+) quests', open('console.log', errors='replace').read())
     quests = text.count('\t\t\tx: ')
     check('quest book loads', bool(m) and int(m[1]) == len(files) and int(m[2]) == quests, f'{m and m[0]}, expected {len(files)} and {quests}')
+
+
+def body(rc):
+    """The Survival mod: a pretend player goes through hits, medicine, both bars, the ground and passing out."""
+    out = rc('execute positioned 8 200 8 positioned over motion_blocking_no_leaves run survival selftest')
+    print(out)
+    check('survival self test', re.search(r'(\d+) of \1 passed', out) is not None, out[:3000])
+    check('Triage is gone', not glob.glob('mods/*riage*.jar'))
 
 
 def loot(rc):
@@ -974,8 +982,8 @@ def garden(rc):
     rc('fill 3000 199 3000 3005 199 3000 minecraft:farmland')
     rc('fill 3000 200 3000 3005 200 3000 alekseyshordes:garden_crop')
     time.sleep(3)
-    crops = ('cotton yarrow aloe garlic medicinal_poppy tobacco long_staple_cotton surgical_cotton healing_yarrow '
-             'regenerative_aloe black_garlic antiseptic_garlic opiate_poppy cured_tobacco').split()
+    crops = ('cotton yarrow aloe garlic medicinal_poppy tobacco sage long_staple_cotton surgical_cotton healing_yarrow '
+             'regenerative_aloe wolfsbane valerian opiate_poppy cured_tobacco').split()
     found = [c for c in crops if all('passed' in rc(f'execute if block {x} 200 3000 alekseyshordes:{c}_crop') for x in (3000, 3005))]
     check('a garden bed picks one crop', len(found) == 1, str(found))
     rc('fill 3000 199 3000 3005 200 3000 air')

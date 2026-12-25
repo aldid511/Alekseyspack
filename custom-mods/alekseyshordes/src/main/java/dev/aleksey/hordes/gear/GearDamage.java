@@ -25,7 +25,7 @@ public final class GearDamage {
     /** Same key HordeDirector stores a horde zombie's week under. */
     private static final String WEEK_KEY = "ah_week";
     /** Endgame power armor (MekaSuit) that stops zombie hits like a military set. */
-    private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> POWER_ARMOR = net.minecraft.tags.TagKey.create(
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> POWER_ARMOR = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.ITEM, dev.aleksey.hordes.AlekseysHordes.id("power_armor"));
 
     @SubscribeEvent

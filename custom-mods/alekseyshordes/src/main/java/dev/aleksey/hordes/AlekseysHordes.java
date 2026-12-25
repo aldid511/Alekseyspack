@@ -16,6 +16,7 @@ public class AlekseysHordes {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, WorldConfig.SPEC, "alekseyshordes-world-walkers.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, dev.aleksey.hordes.director.DirectorConfig.SPEC, "alekseyshordes-director.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, dev.aleksey.hordes.loot.LootConfig.SPEC, "alekseyshordes-loot.toml");
+        dev.aleksey.survival.SurvivalHooks.set(new dev.aleksey.hordes.survival.BodyHooks());
         ModRegistry.register(modBus);
         ModEntities.register(modBus);
         dev.aleksey.hordes.den.DenSites.register(modBus);

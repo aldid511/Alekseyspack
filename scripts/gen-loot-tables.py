@@ -32,13 +32,13 @@ def find(id, p, n="1", tier="0", r=0):
 FOOD = [item("bread", 14, "1-3"), item("baked_potato", 12, "1-4"), item("carrot", 9, "2-4"), item("apple", 9, "1-3"), item("beetroot_soup", 4), item("mushroom_stew", 4),
         item("cooked_chicken", 7, "1-3", "1"), item("cooked_porkchop", 6, "1-3", "1"), item("cooked_beef", 6, "1-3", "1"), item("farmersdelight:beef_stew", 3, "1", "1", 1),
         item("honey_bottle", 3, "1", "0", 1), item("golden_carrot", 6, "2-5", "3", 1), item("golden_apple", 2, "1", "5", 2)]
-MEDS_BASIC = [item("triage:bandage", 26, "1-3"), item("triage:painkillers", 12, "1-2"), item("triage:antiseptic", 9), item(AH + "herbal_salve", 9), item("triage:splint", 6),
-              item(AH + "cigarette", 5, "1-3"), item(AH + "herbal_antibiotics", 4, "1", "0", 1), item("triage:tourniquet", 6, "1", "0", 1), item(AH + "sterile_gauze", 10, "1-2", "2"),
-              item("triage:antibiotics", 4, "1", "1", 1)]
-MEDS = MEDS_BASIC + [item(AH + "sterile_gauze", 8, "1-3", "1-1"), item(AH + "wound_gel", 9, "1-2", "1"), item("triage:morphine", 5, "1", "2", 1), item("triage:saline", 5, "1", "2", 1),
-                     item("triage:medkit", 5, "1", "2", 1), item(AH + "plaster_cast", 4, "1", "2", 1), item("triage:surgical_kit", 3, "1", "2", 2),
-                     item(AH + "hemostatic_dressing", 7, "1-2", "4", 1), item(AH + "antiviral_injector", 3, "1", "3", 2), item(AH + "bone_knit_serum", 3, "1", "3", 2),
-                     item(AH + "combat_stim", 3, "1", "4", 2), item(AH + "panacea_injector", 1, "1", "5", 3)]
+MEDS_BASIC = [item("alekseyssurvival:bandage", 26, "1-3"), item("alekseyssurvival:painkillers", 12, "1-2"), item("alekseyssurvival:antiseptic", 9), item("alekseyssurvival:herbal_salve", 9), item("alekseyssurvival:splint", 6),
+              item("alekseyssurvival:cigarette", 5, "1-3"), item("alekseyssurvival:herbal_antibiotics", 4, "1", "0", 1), item("alekseyssurvival:tourniquet", 6, "1", "0", 1), item("alekseyssurvival:sterile_gauze", 10, "1-2", "2"),
+              item("alekseyssurvival:antibiotics", 4, "1", "1", 1)]
+MEDS = MEDS_BASIC + [item("alekseyssurvival:sterile_gauze", 8, "1-3", "1-1"), item("alekseyssurvival:wound_gel", 9, "1-2", "1"), item("alekseyssurvival:morphine", 5, "1", "2", 1), item("alekseyssurvival:calming_drops", 5, "1", "2", 1), item("alekseyssurvival:saline", 5, "1", "2", 1),
+                     item("alekseyssurvival:medkit", 5, "1", "2", 1), item("alekseyssurvival:plaster_cast", 4, "1", "2", 1), item("alekseyssurvival:surgical_kit", 3, "1", "2", 2),
+                     item("alekseyssurvival:hemostatic_dressing", 7, "1-2", "4", 1), item("alekseyssurvival:antiviral_injector", 3, "1", "3", 2), item("alekseyssurvival:bone_knit_serum", 3, "1", "3", 2),
+                     item("alekseyssurvival:combat_stim", 3, "1", "4", 2), item(AH + "panacea_injector", 1, "1", "5", 3)]
 # Boxes hold made things from the mods, never raw resources: those come from mining and machines (balancing.md section 12).
 # Create's basic parts are common. Later machine parts are rare and come only from their H tier on.
 PARTS = [item("create:shaft", 18, "3-8"), item("create:cogwheel", 16, "2-6"), item("create:large_cogwheel", 9, "1-4"), item("create:belt_connector", 9, "1-3"), item("create:fluid_pipe", 8, "3-8"),
@@ -78,33 +78,33 @@ table("airdrop_crate", "5-7", [item("@ammo", 40), item("#meds", 22), item("#part
       [find("@gun", 1), find("@armor", 1), find("@gun", .30), find("@sight", .60, tier="2"), find("@magazine", .50, tier="1"), find(AH + "bandoleer", .15, r=2)])
 
 # supplies
-table("medical_chest", "3-5", [item("#meds", 10)], [find("triage:medkit", .10, tier="1", r=1)])
+table("medical_chest", "3-5", [item("#meds", 10)], [find("alekseyssurvival:medkit", .10, tier="1", r=1)])
 table("ration_crate", "3-4", [item("bread", 10, "3-7"), item("baked_potato", 10, "4-8"), item("cooked_beef", 9, "3-6"), item("golden_carrot", 8, "4-9", "3"), item(AH + "sentry_rations", 4, "1", "1", 1),
                               item(AH + "field_kit_meal", 4, "1", "2", 1), item(AH + "siege_feast", 2, "1", "5", 2)])
 table("parts_crate", "4-6", [item("#parts", 40), item("#tools", 6)], [find("create:precision_mechanism", .06, tier="2", r=2)])
 table("tool_chest", "3-5", [item("#parts", 30), item("#tools", 14)], [find(AH + "gun_repair_kit", .08, r=1)])
-table("cooler", "1-3", [item("#food", 20), item("melon_slice", 8, "2-5"), item("sweet_berries", 7, "2-6"), item(AH + "vodka", 3, r=1), item("cooked_cod", 6, "1-3")])
+table("cooler", "1-3", [item("#food", 20), item("melon_slice", 8, "2-5"), item("sweet_berries", 7, "2-6"), item("alekseyssurvival:vodka", 3, r=1), item("cooked_cod", 6, "1-3")])
 
 # homes and offices
 table("kitchen_cabinet", "2-4", [item("#food", 34), item("bowl", 5, "1-2"), item("glass_bottle", 8, "1-2"), item("farmersdelight:iron_knife", 2, r=1)],
       [find("#meds_basic", .06), find("flint_and_steel", .04)])
 table("fridge", "2-3", [item("rotten_flesh", 14, "1-4"), item("#food", 26), item("milk_bucket", 4), item("sweet_berries", 5, "2-5"), item("poisonous_potato", 4), item("egg", 5, "1-4")])
 table("medicine_cabinet", "1-2", [item("#meds_basic", 30), item("glass_bottle", 5)])
-table("dresser", "1-3", [item(AH + "cigarette", 10, "1-3"), item("leather_chestplate", 5), item("leather_boots", 5), item("leather_helmet", 4), item("leather_leggings", 4), item("book", 3),
+table("dresser", "1-3", [item("alekseyssurvival:cigarette", 10, "1-3"), item("leather_chestplate", 5), item("leather_boots", 5), item("leather_helmet", 4), item("leather_leggings", 4), item("book", 3),
                          item("torch", 4, "2-5"), item("#meds_basic", 12), item("@ammo", 8)],
       [find("@pistol", .05), find("clock", .02, r=1)])
-table("filing_cabinet", "1-3", [item("book", 8), item(AH + "cigarette", 10, "1-2"), item("#meds_basic", 7), item("#parts", 8), item("experience_bottle", 5, "1-2", r=1), item("compass", 2, r=1)],
+table("filing_cabinet", "1-3", [item("book", 8), item("alekseyssurvival:cigarette", 10, "1-2"), item("#meds_basic", 7), item("#parts", 8), item("experience_bottle", 5, "1-2", r=1), item("compass", 2, r=1)],
       [find("@ammo", .12), find("@pistol", .02)])
 table("duffel_bag", "3-4", [item("#food", 24), item("@ammo", 22), item("#meds_basic", 22), item("#tools", 14), item("#parts", 8)], [find("@pistol", .10), find("@gun", .05), find(AH + "bandoleer", .02, r=2)])
-table("trash_pile", "1-2", [item("rotten_flesh", 14, "1-2"), item("glass_bottle", 12), item(AH + "cigarette", 8, "1-2"), item("#parts", 8), item("torch", 6, "1-3"), item("triage:bandage", 5)],
+table("trash_pile", "1-2", [item("rotten_flesh", 14, "1-2"), item("glass_bottle", 12), item("alekseyssurvival:cigarette", 8, "1-2"), item("#parts", 8), item("torch", 6, "1-3"), item("alekseyssurvival:bandage", 5)],
       [find("@ammo", .08), find("#meds_basic", .04)])
 
 # the many ordinary boxes of a building (LootSpots.java): a little, never gear
-table("scraps", "1-2", [item(AH + "cigarette", 12, "1-2"), item("torch", 10, "1-3"), item("glass_bottle", 9), item("triage:bandage", 8), item("book", 3), item("create:shaft", 9, "1-3"),
+table("scraps", "1-2", [item("alekseyssurvival:cigarette", 12, "1-2"), item("torch", 10, "1-3"), item("glass_bottle", 9), item("alekseyssurvival:bandage", 8), item("book", 3), item("create:shaft", 9, "1-3"),
                         item("create:cogwheel", 8, "1-2")], [find("@ammo", .10), find("#food", .15)])
 table("scraps_food", "1-2", [item("bread", 9), item("baked_potato", 9, "1-2"), item("carrot", 8, "1-2"), item("apple", 8), item("glass_bottle", 10), item("bowl", 6), item("rotten_flesh", 10, "1-2"),
                              item("sweet_berries", 7, "1-3"), item("melon_slice", 6, "1-2")])
-table("scraps_meds", "1", [item("glass_bottle", 12), item("triage:bandage", 18, "1-2"), item("triage:painkillers", 7), item("triage:antiseptic", 5), item(AH + "cigarette", 6)])
+table("scraps_meds", "1", [item("glass_bottle", 12), item("alekseyssurvival:bandage", 18, "1-2"), item("alekseyssurvival:painkillers", 7), item("alekseyssurvival:antiseptic", 5), item("alekseyssurvival:cigarette", 6)])
 table("scraps_tools", "1-2", [item("create:shaft", 14, "2-4"), item("create:cogwheel", 12, "1-3"), item("torch", 10, "1-3"), item("create:fluid_pipe", 6, "1-3"), item("flint_and_steel", 2)],
       [find("@ammo", .10)])
 

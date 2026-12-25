@@ -12,10 +12,10 @@
   },
   "item_input": {
     "count": 1,
-    "item": "alekseyshordes:antiseptic_garlic"
+    "item": "alekseyshordes:wolfsbane"
   },
   "output": {
-    "id": "alekseyshordes:antiviral_compound",
+    "id": "alekseyssurvival:antiviral_compound",
     "count": 1
   },
   "per_tick_usage": false

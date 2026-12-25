@@ -185,15 +185,15 @@ SecurityCraft's reinforced blocks can't be mined by players, but the horde break
 
 The list by tier is owned by the medicine work. The tier is when a player should be able to *make* it.
 
-| Tier | Medicine (`alekseyshordes:` unless marked) |
+| Tier | Medicine (`alekseyssurvival:`; crates, field hospital and panacea are `alekseyshordes:`) |
 |---|---|
-| H0, H1 (by hand, from crops) | `herbal_salve`, `herbal_antibiotics`, `poppy_tea`, `cigarette`, `triage:bandage`, `triage:splint`, `triage:tourniquet`, `triage:antiseptic`, `triage:painkillers` |
-| H2 (Create) | `sterile_gauze`, `wound_gel`, `triage:antibiotics`, `triage:morphine`, `triage:saline` |
-| H3 (Create, medical alcohol, IE steel) | `plaster_cast`, `vodka`, `packaged_cigarette`, `triage:medkit`, `triage:surgical_kit`; `field_hospital` with `bandage_crate`, `antibiotic_crate`, `trauma_crate` |
+| H0, H1 (by hand, from crops) | `herbal_salve`, `herbal_antibiotics`, `poppy_tea`, `cigarette`, `bandage`, `splint`, `tourniquet`, `antiseptic`, `painkillers` |
+| H2 (Create) | `sterile_gauze`, `wound_gel`, `antibiotics`, `calming_drops`, `morphine`, `saline` |
+| H3 (Create, medical alcohol, IE steel) | `plaster_cast`, `vodka`, `packaged_cigarette`, `medkit`, `surgical_kit`; `field_hospital` with `bandage_crate`, `antibiotic_crate`, `trauma_crate` |
 | H4 (Mekanism) | `hemostatic_dressing`, `antiviral_injector`, `bone_knit_serum`; `stim_crate` shell |
 | H5 | `combat_stim`, `panacea_injector`; `full_cure_crate` |
 
-Recipes come from `scripts/gen-med-recipes.py`.
+Recipes come from `scripts/gen-med-recipes.py`. What each medicine does is in `Med.java` of the Survival mod, and every number can be changed in `config/alekseyssurvival.toml`. Infection herbs: garlic and sage early, wolfsbane from H2. Stress: tobacco early, valerian from H2.
 
 **Carry per player for one night (target):** bandages 4, 6, 8, 10, 12, 16 for H0 to H5; painkillers 2, 2, 4, 4, 6, 8; one infection cure from H1, two from H3; one medkit from H3, two from H4; one full-cure injector at H5, three in endless.
 

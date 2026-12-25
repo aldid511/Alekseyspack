@@ -8,8 +8,7 @@
     "ChunkMapMixin",
     "MobMixin",
     "RandomStateMixin",
-    "TaczHitboxMixin",
-    "TriageBodyMixin"
+    "TaczHitboxMixin"
   ],
   "client": [
     "OptionsMixin"

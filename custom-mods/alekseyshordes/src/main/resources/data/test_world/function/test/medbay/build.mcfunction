@@ -6,65 +6,66 @@ horde clear
 kill @e[type=item,distance=..160]
 fill ~-23 ~ ~-1 ~23 ~11 ~17 air
 fill ~-23 ~-1 ~-1 ~23 ~-1 ~17 white_concrete
-setblock ~-17 ~ ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give_light_bleed"}}','{"text": "Light bleed", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-setblock ~-15 ~ ~5 barrel[facing=up]{Items:[{Slot:0b,id:"triage:bandage",count:8},{Slot:1b,id:"alekseyshordes:herbal_salve",count:4},{Slot:2b,id:"alekseyshordes:wound_gel",count:4}]}
+setblock ~-17 ~ ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give0"}}','{"text": "Light bleed", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~-15 ~ ~5 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyssurvival:bandage",count:8},{Slot:1b,id:"alekseyssurvival:herbal_salve",count:4},{Slot:2b,id:"alekseyssurvival:wound_gel",count:4}]}
 setblock ~-15 ~1 ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cures"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~-16 ~-1 ~6 sea_lantern
-setblock ~-9 ~ ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give_heavy_bleed"}}','{"text": "Heavy bleed", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-setblock ~-7 ~ ~5 barrel[facing=up]{Items:[{Slot:0b,id:"triage:tourniquet",count:4},{Slot:1b,id:"alekseyshordes:sterile_gauze",count:4},{Slot:2b,id:"alekseyshordes:hemostatic_dressing",count:4}]}
+setblock ~-9 ~ ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give1"}}','{"text": "Heavy bleed", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~-7 ~ ~5 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyssurvival:tourniquet",count:4},{Slot:1b,id:"alekseyssurvival:bandage",count:4},{Slot:2b,id:"alekseyssurvival:sterile_gauze",count:4},{Slot:3b,id:"alekseyssurvival:hemostatic_dressing",count:4}]}
 setblock ~-7 ~1 ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cures"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~-8 ~-1 ~6 sea_lantern
-setblock ~-1 ~ ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give_fracture"}}','{"text": "Broken bone", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-setblock ~1 ~ ~5 barrel[facing=up]{Items:[{Slot:0b,id:"triage:splint",count:4},{Slot:1b,id:"alekseyshordes:plaster_cast",count:4},{Slot:2b,id:"alekseyshordes:bone_knit_serum",count:4}]}
+setblock ~-1 ~ ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give2"}}','{"text": "Broken leg", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~1 ~ ~5 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyssurvival:splint",count:4},{Slot:1b,id:"alekseyssurvival:plaster_cast",count:4},{Slot:2b,id:"alekseyssurvival:bone_knit_serum",count:4},{Slot:3b,id:"alekseyssurvival:painkillers",count:4},{Slot:4b,id:"alekseyssurvival:morphine",count:4},{Slot:5b,id:"alekseyssurvival:poppy_tea",count:4}]}
 setblock ~1 ~1 ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cures"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~ ~-1 ~6 sea_lantern
-setblock ~7 ~ ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give_blacked"}}','{"text": "Blacked limb", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-setblock ~9 ~ ~5 barrel[facing=up]{Items:[{Slot:0b,id:"triage:surgical_kit",count:2},{Slot:1b,id:"triage:medkit",count:2}]}
+setblock ~7 ~ ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give3"}}','{"text": "Lost arm", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~9 ~ ~5 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyssurvival:surgical_kit",count:2},{Slot:1b,id:"alekseyssurvival:medkit",count:2}]}
 setblock ~9 ~1 ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cures"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~8 ~-1 ~6 sea_lantern
-setblock ~15 ~ ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give_infected_wound"}}','{"text": "Infected", "color": "dark_green"}','{"text": "wound", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-setblock ~17 ~ ~5 barrel[facing=up]{Items:[{Slot:0b,id:"triage:antiseptic",count:4},{Slot:1b,id:"triage:antibiotics",count:4},{Slot:2b,id:"alekseyshordes:herbal_antibiotics",count:4},{Slot:3b,id:"alekseyshordes:sterile_gauze",count:4}]}
+setblock ~15 ~ ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give4"}}','{"text": "Badly hurt", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~17 ~ ~5 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyssurvival:medkit",count:4},{Slot:1b,id:"alekseyssurvival:combat_stim",count:4},{Slot:2b,id:"alekseyshordes:panacea_injector",count:2}]}
 setblock ~17 ~1 ~5 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cures"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~16 ~-1 ~6 sea_lantern
-setblock ~-17 ~ ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give_infection"}}','{"text": "Zombie", "color": "dark_green"}','{"text": "infection", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-setblock ~-15 ~ ~11 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyshordes:herbal_antibiotics",count:4},{Slot:1b,id:"triage:antibiotics",count:4},{Slot:2b,id:"alekseyshordes:antiviral_injector",count:4},{Slot:3b,id:"minecraft:golden_apple",count:4}]}
+setblock ~-17 ~ ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give5"}}','{"text": "Infection 80", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~-15 ~ ~11 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyssurvival:antiseptic",count:4},{Slot:1b,id:"alekseyssurvival:herbal_antibiotics",count:4},{Slot:2b,id:"alekseyssurvival:antibiotics",count:4},{Slot:3b,id:"alekseyssurvival:antiviral_injector",count:4}]}
 setblock ~-15 ~1 ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cures"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~-16 ~-1 ~12 sea_lantern
-setblock ~-9 ~ ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give_pain"}}','{"text": "Pain", "color": "dark_green"}','{"text": "(broken leg)", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-setblock ~-7 ~ ~11 barrel[facing=up]{Items:[{Slot:0b,id:"triage:painkillers",count:8},{Slot:1b,id:"triage:morphine",count:4},{Slot:2b,id:"alekseyshordes:poppy_tea",count:4}]}
+setblock ~-9 ~ ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give6"}}','{"text": "Turning", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~-7 ~ ~11 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyssurvival:herbal_antibiotics",count:4},{Slot:1b,id:"alekseyssurvival:antibiotics",count:4}]}
 setblock ~-7 ~1 ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cures"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~-8 ~-1 ~12 sea_lantern
-setblock ~-1 ~ ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give_blood_loss"}}','{"text": "Blood loss", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-setblock ~1 ~ ~11 barrel[facing=up]{Items:[{Slot:0b,id:"triage:saline",count:4},{Slot:1b,id:"alekseyshordes:hemostatic_dressing",count:4}]}
+setblock ~-1 ~ ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give7"}}','{"text": "Stress 90", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~1 ~ ~11 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyssurvival:calming_drops",count:4},{Slot:1b,id:"alekseyssurvival:poppy_tea",count:4},{Slot:2b,id:"alekseyssurvival:cigarette",count:8},{Slot:3b,id:"alekseyssurvival:packaged_cigarette",count:4},{Slot:4b,id:"alekseyssurvival:vodka",count:4}]}
 setblock ~1 ~1 ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cures"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~ ~-1 ~12 sea_lantern
-setblock ~7 ~ ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give_stress"}}','{"text": "Stress", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-setblock ~9 ~ ~11 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyshordes:cigarette",count:8},{Slot:1b,id:"alekseyshordes:packaged_cigarette",count:4},{Slot:2b,id:"alekseyshordes:vodka",count:4},{Slot:3b,id:"alekseyshordes:poppy_tea",count:4}]}
+setblock ~7 ~ ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give8"}}','{"text": "Stress 118", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~9 ~ ~11 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyssurvival:calming_drops",count:4},{Slot:1b,id:"alekseyssurvival:poppy_tea",count:4}]}
 setblock ~9 ~1 ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cures"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~8 ~-1 ~12 sea_lantern
-setblock ~15 ~ ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give_damage"}}','{"text": "Badly hurt", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-setblock ~17 ~ ~11 barrel[facing=up]{Items:[{Slot:0b,id:"triage:medkit",count:4},{Slot:1b,id:"alekseyshordes:combat_stim",count:4},{Slot:2b,id:"alekseyshordes:panacea_injector",count:2}]}
+setblock ~15 ~ ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Give me:", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/give9"}}','{"text": "Knocked", "color": "dark_green"}','{"text": "down", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
+setblock ~17 ~ ~11 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyssurvival:combat_stim",count:4}]}
 setblock ~17 ~1 ~11 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Cures"}','{"text": ""}','{"text": ""}','{"text": ""}']}}
 setblock ~16 ~-1 ~12 sea_lantern
 setblock ~-2 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Heal me fully", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/heal"}}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~ ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Survival mode", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/survival"}}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
 setblock ~2 ~ ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Creative mode", "color": "dark_green", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/creative"}}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}','{"text": "", "color": "dark_green"}']}}
-setblock ~-20 ~ ~2 triage:medical_table
+setblock ~-20 ~ ~2 campfire
+setblock ~-20 ~ ~4 oak_stairs[facing=south]
 setblock ~20 ~ ~2 alekseyshordes:field_hospital
 setblock ~18 ~ ~2 barrel[facing=up]{Items:[{Slot:0b,id:"alekseyshordes:bandage_crate",count:4},{Slot:1b,id:"alekseyshordes:antibiotic_crate",count:4},{Slot:2b,id:"alekseyshordes:trauma_crate",count:4},{Slot:3b,id:"alekseyshordes:stim_crate",count:2},{Slot:4b,id:"alekseyshordes:full_cure_crate",count:2}]}
 setblock ~18 ~1 ~2 oak_sign[rotation=8]{is_waxed:1b,front_text:{messages:['{"text": "Field hospital"}','{"text": "crates"}','{"text": ""}','{"text": ""}']}}
 kill @e[type=item,distance=..160]
 tellraw @s {"text": "== Medical bay ==", "color": "gold", "bold": true}
-tellraw @s {"text": "Switch to survival, press a station's button to get that ailment, then use the cures in its barrel.", "color": "gray"}
-tellraw @s {"text": "Light bleed: bandage, herbal salve, wound gel stop it.", "color": "white"}
-tellraw @s {"text": "Heavy bleed: tourniquet, sterile gauze, hemostatic stop it; a plain salve does not.", "color": "white"}
-tellraw @s {"text": "Broken bone: splint (arms, legs), plaster cast, bone knit serum.", "color": "white"}
-tellraw @s {"text": "Blacked limb: only a surgical kit brings it back.", "color": "white"}
-tellraw @s {"text": "Infected wound: antiseptic, antibiotics, herbal antibiotics, gauze.", "color": "white"}
-tellraw @s {"text": "Zombie infection: herbal antibiotics in the first half; antibiotics, antiviral or golden apple any time.", "color": "white"}
-tellraw @s {"text": "Pain (broken leg): painkillers, morphine, poppy tea: the limp eases.", "color": "white"}
-tellraw @s {"text": "Blood loss: saline and hemostatic dressing give blood back.", "color": "white"}
-tellraw @s {"text": "Stress: cigarette, vodka, poppy tea, combat stim lower it.", "color": "white"}
-tellraw @s {"text": "Badly hurt: medkit, combat stim, panacea heal it.", "color": "white"}
+tellraw @s {"text": "Switch to survival, press a station's button to get that injury, then use the medicine in its barrel. K shows your body.", "color": "gray"}
+tellraw @s {"text": "Light bleed: bandage, herbal salve or wound gel stops it.", "color": "white"}
+tellraw @s {"text": "Heavy bleed: tourniquet makes it a light one; sterile gauze or a hemostatic dressing stops it.", "color": "white"}
+tellraw @s {"text": "Broken leg: splint, plaster cast or bone knit serum mends it; painkillers, morphine and poppy tea only stop the limp.", "color": "white"}
+tellraw @s {"text": "Lost arm: only a surgical kit brings it back, or the field hospital in the corner.", "color": "white"}
+tellraw @s {"text": "Badly hurt: medkit, combat stim and panacea heal the parts.", "color": "white"}
+tellraw @s {"text": "Infection 80: each medicine takes off a fixed amount, then has its own wait.", "color": "white"}
+tellraw @s {"text": "Turning: you have 5 minutes: any infection medicine pulls you back.", "color": "white"}
+tellraw @s {"text": "Stress 90: sit by the fire (X); drops take 25 off at once; tea, a smoke and vodka lower it slowly.", "color": "white"}
+tellraw @s {"text": "Stress 118: two points from passing out: jump around, or take the drops.", "color": "white"}
+tellraw @s {"text": "Knocked down: a combat stim in your hand gets you up; alone you get up after 30 seconds, once in 10 minutes.", "color": "white"}
 tellraw @s ["", {"text": "[Reset] ", "color": "green", "clickEvent": {"action": "run_command", "value": "/function test_world:test/medbay"}}, {"text": "[Remove area] ", "color": "red", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/remove"}}, {"text": "[All tests]", "color": "aqua", "clickEvent": {"action": "run_command", "value": "/function test_world:tests"}}]
 tp @s ~0.5 ~ ~0.5 0 0

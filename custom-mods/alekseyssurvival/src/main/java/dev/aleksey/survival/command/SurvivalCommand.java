@@ -1,0 +1,124 @@
+package dev.aleksey.survival.command;
+
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.aleksey.survival.AlekseysSurvival;
+import dev.aleksey.survival.bars.Infection;
+import dev.aleksey.survival.bars.PassOut;
+import dev.aleksey.survival.bars.Stress;
+import dev.aleksey.survival.body.Body;
+import dev.aleksey.survival.body.BodyPart;
+import dev.aleksey.survival.body.Down;
+import dev.aleksey.survival.med.MedItems;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+/**
+ * /survival, for tests (op level 2): status | heal | injure &lt;kind&gt; [part] | stress &lt;0-120&gt; | infection &lt;0-100&gt; |
+ * down | passout | nowait | selftest. Each has its entry in commandmenu.json (the Command Menu mod's Survival tab).
+ */
+@EventBusSubscriber(modid = AlekseysSurvival.MODID)
+public final class SurvivalCommand {
+    private static final List<String> KINDS = List.of("light_bleed", "heavy_bleed", "broken", "lost", "hurt");
+    private static final List<String> PARTS = Arrays.stream(BodyPart.values()).map(p -> p.id).toList();
+
+    private SurvivalCommand() {}
+
+    private interface Act { String run(ServerPlayer p, Body body) throws CommandSyntaxException; }
+
+    private static int act(CommandSourceStack src, Act act) throws CommandSyntaxException {
+        ServerPlayer p = src.getPlayerOrException();
+        if (!Body.tracks(p)) {
+            src.sendFailure(Component.literal("Switch to survival first: in creative nothing happens to your body."));
+            return 0;
+        }
+        String said = act.run(p, Body.of(p));
+        src.sendSuccess(() -> Component.literal(said), false);
+        return 1;
+    }
+
+    @SubscribeEvent
+    public static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(literal("survival").requires(s -> s.hasPermission(2))
+                .then(literal("status").executes(c -> act(c.getSource(), SurvivalCommand::status)))
+                .then(literal("heal").executes(c -> act(c.getSource(), (p, b) -> {
+                    if (b.down()) Down.standUp(p, b, p.getMaxHealth());
+                    b.reset();
+                    p.setForcedPose(null);
+                    p.setHealth(p.getMaxHealth());
+                    p.getFoodData().setFoodLevel(20);
+                    MedItems.MEDS.values().forEach(i -> p.getCooldowns().removeCooldown(i.get()));
+                    return "Healed. Both bars are empty and every medicine can be taken again.";
+                })))
+                .then(literal("injure").then(argument("kind", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(KINDS, b))
+                        .executes(c -> injure(c.getSource(), StringArgumentType.getString(c, "kind"), BodyPart.LEFT_LEG.id))
+                        .then(argument("part", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(PARTS, b))
+                                .executes(c -> injure(c.getSource(), StringArgumentType.getString(c, "kind"), StringArgumentType.getString(c, "part"))))))
+                .then(literal("stress").then(argument("points", IntegerArgumentType.integer(0, Stress.MAX)).executes(c -> act(c.getSource(), (p, b) -> {
+                    Stress.add(p, IntegerArgumentType.getInteger(c, "points") - b.stress);
+                    return "Stress is " + (int) b.stress + ".";
+                }))))
+                .then(literal("infection").then(argument("points", IntegerArgumentType.integer(0, Infection.FULL)).executes(c -> act(c.getSource(), (p, b) -> {
+                    Infection.cure(p, Infection.FULL);
+                    Infection.add(p, IntegerArgumentType.getInteger(c, "points"), Infection.FULL);
+                    return "Infection is " + (int) b.infection + ".";
+                }))))
+                .then(literal("down").executes(c -> act(c.getSource(), (p, b) -> {
+                    if (!b.down()) Down.knockDown(p, b);
+                    return "Knocked down.";
+                })))
+                .then(literal("passout").executes(c -> act(c.getSource(), (p, b) -> {
+                    PassOut.start(p, b);
+                    return "Passing out.";
+                })))
+                .then(literal("nowait").executes(c -> act(c.getSource(), (p, b) -> {
+                    b.waits.clear();
+                    b.soloWait = 0;
+                    MedItems.MEDS.values().forEach(i -> p.getCooldowns().removeCooldown(i.get()));
+                    return "Every medicine can be taken again.";
+                })))
+                .then(literal("selftest").executes(c -> SelfTest.run(c.getSource()))));
+    }
+
+    private static int injure(CommandSourceStack src, String kind, String partId) throws CommandSyntaxException {
+        if (!KINDS.contains(kind) || !PARTS.contains(partId)) {
+            src.sendFailure(Component.literal("Injuries: " + String.join(", ", KINDS) + ". Parts: " + String.join(", ", PARTS)));
+            return 0;
+        }
+        BodyPart part = BodyPart.values()[PARTS.indexOf(partId)];
+        return act(src, (p, b) -> {
+            switch (kind) {
+                case "light_bleed" -> b.bleed(part, Body.LIGHT);
+                case "heavy_bleed" -> b.bleed(part, Body.HEAVY);
+                case "broken" -> b.breakBone(part);
+                case "lost" -> b.damage(part, part.max());
+                default -> { for (BodyPart each : BodyPart.values()) b.damage(each, b.part(each).health() * 0.6f); }
+            }
+            return kind.equals("hurt") ? "Every part is badly hurt." : "You now have: " + kind.replace('_', ' ') + ", " + partId.replace('_', ' ') + ".";
+        });
+    }
+
+    private static String status(ServerPlayer p, Body b) {
+        StringBuilder s = new StringBuilder(String.format(Locale.ROOT, "Hearts %.1f of %.0f. Stress %.1f (%+.1f a minute). Infection %.1f.",
+                p.getHealth() / 2, p.getMaxHealth() / 2, b.stress, Stress.trend(p, b), b.infection));
+        for (BodyPart part : BodyPart.values()) {
+            Body.State st = b.part(part);
+            s.append(String.format(Locale.ROOT, " %s %.1f/%.0f%s%s.", part.id, st.health(), part.max(),
+                    st.bleed() == Body.HEAVY ? " heavy bleed" : st.bleed() == Body.LIGHT ? " light bleed" : "", st.broken() ? " broken" : ""));
+        }
+        b.waits.forEach((med, left) -> s.append(" Next ").append(med).append(" in ").append(left / 20).append(" s."));
+        return s.toString();
+    }
+}

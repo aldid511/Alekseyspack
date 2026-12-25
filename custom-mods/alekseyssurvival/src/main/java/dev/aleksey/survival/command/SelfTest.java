@@ -1,0 +1,357 @@
+package dev.aleksey.survival.command;
+
+import com.mojang.authlib.GameProfile;
+import dev.aleksey.survival.AlekseysSurvival;
+import dev.aleksey.survival.SurvivalConfig;
+import dev.aleksey.survival.bars.Infection;
+import dev.aleksey.survival.bars.PassOut;
+import dev.aleksey.survival.bars.Stress;
+import dev.aleksey.survival.body.Body;
+import dev.aleksey.survival.body.BodyPart;
+import dev.aleksey.survival.body.Down;
+import dev.aleksey.survival.body.Hits;
+import dev.aleksey.survival.med.Med;
+import dev.aleksey.survival.med.MedItems;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * /survival selftest: runs a pretend survival player through hits, medicine, both bars, the ground and passing out, with
+ * every mod of the pack in place. The server smoke test calls it, because nobody is online there.
+ */
+final class SelfTest {
+    private final List<String> failed = new ArrayList<>();
+    private int count;
+    private final ServerLevel level;
+    private final Vec3 at;
+    private final Set<Mob> before;
+
+    private SelfTest(ServerLevel level, Vec3 at) {
+        this.level = level;
+        this.at = at;
+        this.before = new HashSet<>(mobs());
+    }
+
+    static int run(CommandSourceStack src) {
+        SelfTest t = new SelfTest(src.getLevel(), src.getPosition());
+        try {
+            t.all();
+        } catch (RuntimeException e) {
+            com.mojang.logging.LogUtils.getLogger().error("[alekseyssurvival] self test", e);
+            Throwable cause = e;
+            while (cause.getCause() != null) cause = cause.getCause();
+            StackTraceElement[] trace = cause.getStackTrace();
+            t.count++;
+            t.failed.add("stopped by " + cause + " at " + java.util.Arrays.toString(java.util.Arrays.copyOf(trace, Math.min(6, trace.length))));
+        }
+        String said = "Self test: " + (t.count - t.failed.size()) + " of " + t.count + " passed." + (t.failed.isEmpty() ? "" : " FAILED: " + String.join("; ", t.failed));
+        src.sendSuccess(() -> Component.literal(said), false);
+        return t.failed.isEmpty() ? 1 : 0;
+    }
+
+    private void check(String what, boolean ok, Object... seen) {
+        count++;
+        if (!ok) failed.add(what + (seen.length == 0 ? "" : " (" + java.util.Arrays.toString(seen) + ")"));
+    }
+
+    /** A real survival player with no one behind it: nothing it is sent goes anywhere. */
+    private ServerPlayer player() {
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "SurvivalTest");
+        ServerPlayer p = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());
+        Connection nobody = new Connection(PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(nobody); // other mods ask the channel what the client can receive
+        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(nobody);
+        p.connection = new ServerGamePacketListenerImpl(level.getServer(), nobody, p, CommonListenerCookie.createInitial(profile, false)) {
+            @Override public void send(Packet<?> packet) {}
+            @Override public void send(Packet<?> packet, PacketSendListener listener) {}
+            @Override public void teleport(double x, double y, double z, float yaw, float pitch) { p.absMoveTo(x, y, z, yaw, pitch); }
+        };
+        p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        p.setPos(at);
+        p.setNoGravity(true);
+        ticks(p, 70); // a new player can't be hurt for 3 seconds
+        return p;
+    }
+
+    private static void ticks(ServerPlayer p, int n) {
+        for (int i = 0; i < n && p.isAlive(); i++) {
+            p.tickCount++; // the level counts, not the player
+            p.tick();
+            p.doTick();
+        }
+    }
+
+    private static void hit(ServerPlayer p, LivingEntity by, float damage) {
+        p.invulnerableTime = 0;
+        p.hurt(p.damageSources().mobAttack(by), damage);
+    }
+
+    private static boolean take(ServerPlayer p, Med med) {
+        if (med.refusal(p) != null) return false;
+        ItemStack stack = new ItemStack(MedItems.MEDS.get(med).get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        stack.finishUsingItem(p.level(), p);
+        return stack.isEmpty();
+    }
+
+    private static float partsLost(Body b) {
+        float sum = 0;
+        for (BodyPart part : BodyPart.values()) sum += part.max() - b.part(part).health();
+        return sum;
+    }
+
+    private void all() {
+        LivingEntity zombie = EntityType.ZOMBIE.create(level);
+        zombie.setPos(at.add(1, 0, 0));
+        hits(zombie);
+        falls();
+        medicine();
+        hearts();
+        bars();
+        clear(); // whoever rose in the last test keeps you from getting up alone
+        ground(zombie);
+        passingOut();
+        saving();
+        zombie.discard();
+        clear();
+    }
+
+    /** Removes what this test brought here: the herd that gathered, and what rose. */
+    private void clear() {
+        for (Mob m : mobs()) if (!before.contains(m)) m.discard();
+    }
+
+    private List<Mob> mobs() {
+        return level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(80), m -> m.getType().is(Hits.INFECTS) || m.getType().is(Hits.INFECTS_A_LITTLE));
+    }
+
+    private void hits(LivingEntity zombie) {
+        ServerPlayer p = player();
+        Body b = Body.of(p);
+        int limb = 0, middle = 0, bled = 0;
+        float softest = 1, hardest = 0;
+        for (int i = 0; i < 200; i++) {
+            b.reset();
+            p.setHealth(20);
+            hit(p, zombie, 4);
+            float hearts = 20 - p.getHealth(), parts = partsLost(b);
+            if (parts <= 0) continue;
+            boolean onLimb = false;
+            for (BodyPart part : BodyPart.values()) if (part.limb() && b.part(part).health() < part.max()) onLimb = true;
+            if (onLimb) limb++; else middle++;
+            softest = Math.min(softest, hearts / parts);
+            hardest = Math.max(hardest, hearts / parts);
+            if (b.bleeding()) bled++;
+        }
+        check("every hit lands on a part", limb + middle == 200, limb, middle);
+        check("limbs are hit about 4 in 10", limb > 50 && limb < 120, limb);
+        check("a limb softens a hit, the chest does not", Math.abs(softest - SurvivalConfig.LIMB_SHARE.get()) < 0.05 && Math.abs(hardest - 1) < 0.05, softest, hardest);
+        check("some hits bleed on bare skin", bled > 40 && bled < 110, bled);
+        p.hurt(p.damageSources().starve(), 1);
+        b.reset();
+        p.setHealth(20);
+        p.invulnerableTime = 0;
+        p.hurt(p.damageSources().magic(), 3);
+        check("poison and magic only cost hearts", partsLost(b) == 0 && p.getHealth() < 20, partsLost(b), p.getHealth());
+        p.discard();
+    }
+
+    private void falls() {
+        ServerPlayer p = player();
+        Body b = Body.of(p);
+        int broken = 0, low = 0;
+        for (int i = 0; i < 60; i++) {
+            b.reset();
+            p.setHealth(20);
+            p.invulnerableTime = 0;
+            p.fallDistance = 4.5f;
+            p.causeFallDamage(4.5f, 1f, p.damageSources().fall());
+            if (b.broken()) low++;
+            b.reset();
+            p.setHealth(20);
+            p.invulnerableTime = 0;
+            p.fallDistance = 10f;
+            p.causeFallDamage(10f, 1f, p.damageSources().fall());
+            if (b.broken()) broken++;
+        }
+        check("a short fall breaks nothing, a long one often does", low == 0 && broken > 25, low, broken);
+        b.reset();
+        p.setHealth(20);
+        double speed = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        b.breakBone(BodyPart.LEFT_LEG);
+        ticks(p, 1);
+        double limp = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        check("a broken leg only slows you", limp < speed && limp > speed * 0.7, speed, limp);
+        p.discard();
+    }
+
+    private void medicine() {
+        ServerPlayer p = player();
+        Body b = Body.of(p);
+        p.setHealth(20);
+        check("a bandage has nothing to do on a healthy body", !take(p, Med.BANDAGE));
+        b.bleed(BodyPart.CHEST, Body.LIGHT);
+        check("a bandage stops a light bleed", take(p, Med.BANDAGE) && !b.bleeding());
+        b.bleed(BodyPart.LEFT_ARM, Body.HEAVY);
+        check("a tourniquet turns a heavy bleed into a light one", take(p, Med.TOURNIQUET) && b.worstBleed() == Body.LIGHT);
+        b.bleed(BodyPart.LEFT_ARM, Body.HEAVY);
+        b.bleed(BodyPart.HEAD, Body.LIGHT);
+        check("a hemostatic dressing stops everything", take(p, Med.HEMOSTATIC_DRESSING) && !b.bleeding());
+        b.breakBone(BodyPart.RIGHT_LEG);
+        check("a splint mends a leg", take(p, Med.SPLINT) && !b.broken());
+        b.damage(BodyPart.STOMACH, 100);
+        check("a medkit does not bring back a lost part", !take(p, Med.MEDKIT) && b.lost(BodyPart.STOMACH));
+        check("a surgical kit does", take(p, Med.SURGICAL_KIT) && !b.lost() && Math.abs(b.part(BodyPart.STOMACH).health() - 8.75) < 0.1, b.part(BodyPart.STOMACH).health());
+        Infection.add(p, 60, 100);
+        check("herbal antibiotics take off 25", take(p, Med.HERBAL_ANTIBIOTICS) && Math.abs(b.infection - 35) < 1, b.infection);
+        check("and not twice in a row", !take(p, Med.HERBAL_ANTIBIOTICS));
+        check("but another kind works", take(p, Med.ANTIBIOTICS) && b.infection < 1, b.infection);
+        Infection.add(p, 60, 100);
+        ticks(p, 5 * 1200 + 5);
+        check("after the wait it can be taken again", take(p, Med.HERBAL_ANTIBIOTICS));
+        p.discard();
+    }
+
+    private void hearts() {
+        ServerPlayer p = player();
+        Body b = Body.of(p);
+        b.reset();
+        p.setHealth(10);
+        b.sinceHit = 0;
+        ticks(p, 190);
+        check("no hearts come back right after a hit", p.getHealth() == 10, p.getHealth());
+        ticks(p, 420);
+        float back = p.getHealth() - 10;
+        check("then they do", back > 7, back);
+        p.setHealth(10);
+        b.bleed(BodyPart.CHEST, Body.LIGHT);
+        ticks(p, 400);
+        check("not while you bleed", p.getHealth() == 10, p.getHealth());
+        b.bleed(BodyPart.CHEST, Body.HEAVY);
+        ticks(p, 400);
+        check("a heavy bleed drains them", p.getHealth() < 7 && p.getHealth() > 4, p.getHealth());
+        b.reset();
+        b.damage(BodyPart.CHEST, 100);
+        p.setHealth(10);
+        ticks(p, 400);
+        check("a lost chest stops them", p.getHealth() == 10, p.getHealth());
+        p.discard();
+    }
+
+    private void bars() {
+        ServerPlayer p = player();
+        Body b = Body.of(p);
+        b.reset();
+        p.setHealth(20);
+        b.infection = 80;
+        ticks(p, 40);
+        check("a high infection takes 4 hearts", p.getHealth() == 12, p.getHealth());
+        b.reset();
+        b.infection = 50;
+        ticks(p, 1200);
+        check("the immune system takes off half a point a minute", b.infection < 49.8 && b.infection > 48.7, b.infection);
+        b.stress = 60;
+        b.sinceFight = 100000;
+        Stress.relax(p, 1300);
+        ticks(p, 1200);
+        check("Relaxed lowers stress", b.stress < 58, b.stress);
+        b.stress = 90;
+        p.setSprinting(true);
+        ticks(p, 20 * SurvivalConfig.SPRINT_SECONDS.get() + 5);
+        check("from 75 a sprint ends", !p.isSprinting());
+        b.stress = 112;
+        ticks(p, 40);
+        check("at 110 three hearts are gone", p.getHealth() <= 14, p.getHealth());
+        b.reset();
+        Infection.add(p, 100, 100);
+        ticks(p, 1200 * SurvivalConfig.TURN_MINUTES.get() + 5);
+        check("a full infection kills", !p.isAlive(), p.getHealth());
+        check("and you rise", p.getPersistentData().getBoolean(Down.RISES));
+        p.discard();
+    }
+
+    private void ground(LivingEntity zombie) {
+        ServerPlayer p = player();
+        Body b = Body.of(p);
+        hit(p, zombie, 100);
+        check("at 0 hearts you go down instead of dying", p.isAlive() && b.down(), p.getHealth(), b.down);
+        ticks(p, 5);
+        hit(p, zombie, 100);
+        check("the first second on the ground is safe", p.isAlive());
+        check("a combat stim gets you up", take(p, Med.COMBAT_STIM) && !b.down() && p.isAlive());
+        p.setHealth(1);
+        hit(p, zombie, 100);
+        ticks(p, 20 * SurvivalConfig.DOWN_SECONDS.get() + 2);
+        check("alone you get up by yourself", p.isAlive() && !b.down() && p.getHealth() == SurvivalConfig.UP_HP.get().floatValue(), p.getHealth(), b.down);
+        hit(p, zombie, 100);
+        ticks(p, 20 * SurvivalConfig.DOWN_SECONDS.get() + 2);
+        check("but not twice", !p.isAlive());
+        p.discard();
+        p = player();
+        hit(p, zombie, 100);
+        ticks(p, 30);
+        hit(p, zombie, 100);
+        check("zombies can finish you", !p.isAlive() && p.getPersistentData().getBoolean(Down.RISES));
+        p.discard();
+        p = player();
+        p.kill();
+        check("/kill still kills", !p.isAlive());
+        p.discard();
+    }
+
+    private void passingOut() {
+        ServerPlayer p = player();
+        Body b = Body.of(p);
+        Vec3 before = p.position();
+        b.stress = 119.99f;
+        Stress.add(p, 5);
+        ticks(p, 2);
+        check("at 120 you pass out", b.passingOut > 0, b.stress, b.passingOut);
+        ticks(p, 101);
+        check("you wake up with stress 100 and half your hearts", b.passingOut == 0 && Math.abs(b.stress - 100) < 1 && p.getHealth() == 10, b.stress, p.getHealth());
+        int horde = level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(24),
+                e -> e.getType().is(Hits.INFECTS) || e.getType().is(Hits.INFECTS_A_LITTLE)).size();
+        boolean hooked = net.neoforged.fml.ModList.get().isLoaded("alekseyshordes");
+        check("beside a horde", !hooked || horde >= 4 && p.position().distanceTo(before) > 1, horde, p.position());
+        p.discard();
+    }
+
+    private void saving() {
+        ServerPlayer p = player();
+        Body b = Body.of(p);
+        b.damage(BodyPart.HEAD, 5);
+        b.bleed(BodyPart.LEFT_LEG, Body.HEAVY);
+        b.stress = 42;
+        b.waits.put("bandage", 77);
+        CompoundTag saved = p.saveWithoutId(new CompoundTag());
+        ServerPlayer q = player();
+        q.load(saved);
+        Body c = Body.of(q);
+        check("the body is saved with the player", c.serializeNBT(level.registryAccess()).equals(b.serializeNBT(level.registryAccess())));
+        p.discard();
+        q.discard();
+    }
+}

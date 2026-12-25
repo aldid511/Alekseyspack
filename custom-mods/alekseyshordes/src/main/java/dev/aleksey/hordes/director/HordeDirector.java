@@ -78,7 +78,6 @@ public final class HordeDirector {
         if (st.loadedAt < 0) { st.loadedAt = gt; burnUntil = -1; holdAnnounced = false; LAST_SENT.clear(); }
         if (burnUntil > gt && gt % PASS_EVERY == 0) burnLeftovers(level);
         if (gt % PASS_EVERY != 0) return;
-        dev.aleksey.hordes.hud.HudState.setHordeServerActive(st.night);
         sendHud(level, st);
         updateAiInfo(level);
         HordeUnits.removeStrayMounts(level);

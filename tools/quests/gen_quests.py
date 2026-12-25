@@ -63,7 +63,7 @@ BOOK = [
             'Craft one at a gun workbench, or find one in a supply crate in a ruined house.',
             'Basic ammunition can always be made by hand.'], [gun(1)], [xp(80), crate()], ['walls0']),
         ('meds0', 6, 1.5, 'Patch yourself up', [
-            'Cotton makes bandages. From day 4 a zombie bite can infect you, so carry a cure when you go looting: garlic, yarrow and a glass bottle make herbal antibiotics, which work in the first five minutes.'], [item('triage:bandage', 4)], [give(MOD + 'cotton_seeds', 4), give(MOD + 'garlic_seeds', 4), give(MOD + 'yarrow_seeds', 2)], ['walls0']),
+            'Cotton makes bandages. From day 4 a zombie bite can infect you, so carry a cure when you go looting: garlic, sage and honey, or two of each and a glass bottle, make herbal antibiotics. Each dose takes 25 off your infection.'], [item('alekseyssurvival:bandage', 4)], [give(MOD + 'cotton_seeds', 4), give(MOD + 'garlic_seeds', 4), give(MOD + 'yarrow_seeds', 2), give(MOD + 'sage_seeds', 4)], ['walls0']),
         ('night1', 8, 0, 'The first night', [
             'About 40 mobs come for each base. The night does not end until they are all dead, and nobody can sleep through it.'], [night(1)], [xp(200), crate(2), kit('basic', 4)], ['gun1'], 'minecraft:zombie_head'),
     ]),
