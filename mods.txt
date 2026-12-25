@@ -62,3 +62,5 @@ mr lithium
 mr entityculling
 mr immediatelyfast
 mr clumps
+# Middle click sorts an inventory (Aleksey 2026-12-24). Apache-2.0, client only, needs cloth-config.
+mr clientsort
