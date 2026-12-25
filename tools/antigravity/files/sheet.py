@@ -82,7 +82,9 @@ def icon(cell, it):
     if not CFG.get("outline", True) and it["id"] not in CFG.get("keep_rim", []): im = clean_rim(im)
     box = im.getchannel("A").point(lambda v: 255 if v > 60 else 0).getbbox()
     if not box: return None
-    im = im.crop(box); room = SIZE - 2; k = room / max(im.size)
+    im = im.crop(box)
+    os.makedirs(P("out", "full"), exist_ok=True); im.save(P("out", "full", it["id"] + ".png"))      # full size, no background: keep these
+    room = SIZE - 2; k = room / max(im.size)
     os.makedirs(P("out", "big"), exist_ok=True)
     big = im.copy(); big.thumbnail((256, 256), Image.LANCZOS); big.save(P("out", "big", it["id"] + ".png"))
     w, h = max(1, round(im.width * k)), max(1, round(im.height * k))
