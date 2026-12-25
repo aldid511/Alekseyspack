@@ -45,7 +45,7 @@ public record Library(Map<String, List<Library.Entry>> tabs, List<String> proble
             }
             String line = run.getFirst().strip();
             return (line.startsWith("/") ? "" : "/") + BLANK.matcher(line).replaceAll(found -> Matcher.quoteReplacement(
-                    "<" + (found.group(2).contains("|") ? found.group(2) : found.group(1)) + ">"));
+                    "<" + (found.group(2).contains("|") && found.group(2).length() <= 40 ? found.group(2) : found.group(1)) + ">"));
         }
 
         public List<Blank> blanks() {
