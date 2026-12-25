@@ -832,7 +832,7 @@ def melee(rc):
     rc('horde testplayer 0 200 3 18 200 18')
     rc('setblock 18 200 18 air')
     for name, at, item, want in (
-            ('a stone sword to the face takes 9', '0 200 2', 'stone_sword', 15),
+            ('a stone sword to the face takes 9, less a little armor', '0 200 2', 'stone_sword', 15.14),
             ('a netherite axe to the face takes 25', '0 200 2', 'netherite_axe', 0),
             ('a stone sword from behind kills', '0 200 -2', 'stone_sword', 0),
             ('an iron pickaxe from behind kills', '0 200 -2', 'iron_pickaxe', 0),
