@@ -7,14 +7,14 @@ package dev.aleksey.hordes.mob;
 public final class WorldPlan {
     private WorldPlan() {}
 
-    /** Walkers around one player at the start of week 1..7 and from week 8 on. In between it slides day by day. */
-    private static final int[] DAY_CAP = {3, 5, 7, 9, 11, 13, 15, 16};
-    private static final int[] NIGHT_CAP = {8, 14, 20, 25, 30, 35, 40, 40};
+    /** Walkers around one player at the start of week 1..9 and from week 10 on. In between it slides day by day. */
+    private static final int[] DAY_CAP = {3, 4, 4, 5, 7, 9, 11, 13, 15, 16};
+    private static final int[] NIGHT_CAP = {8, 10, 12, 14, 20, 25, 30, 35, 40, 40};
     /** Never more walkers than this around one player, however crowded the district: they are all awake and cost server time. */
     private static final int CROWD_LIMIT = 70;
-    /** Average real minutes between two herds, and mobs per herd, in weeks 1..7. */
-    private static final int[] HERD_MINUTES = {15, 10, 8, 7, 6, 5, 5};
-    private static final int[] HERD_SIZE = {4, 6, 7, 8, 10, 12, 14};
+    /** Average real minutes between two herds, and mobs per herd, in weeks 1..9. */
+    private static final int[] HERD_MINUTES = {15, 15, 15, 10, 8, 7, 6, 5, 5};
+    private static final int[] HERD_SIZE = {4, 4, 4, 6, 7, 8, 10, 12, 14};
     /** Percent of spawns of a tier (H0..H5) that are not plain walkers. */
     private static final int[] SPECIAL = {0, 8, 12, 16, 20, 25};
     /** New walkers per player in one day or one night: this many times the cap. After that the area stays quiet. */
@@ -62,7 +62,7 @@ public final class WorldPlan {
 
     /** Prints the week table for balancing.md. */
     public static void main(String[] args) {
-        for (int w = 1; w <= 8; w++) {
+        for (int w = 1; w <= 10; w++) {
             StringBuilder s = new StringBuilder("week " + w + ":");
             for (int left = 6; left >= 0; left--) {
                 double p = progress(left);

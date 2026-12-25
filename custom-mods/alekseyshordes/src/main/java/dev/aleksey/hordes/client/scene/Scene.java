@@ -74,6 +74,9 @@ enum Scene {
 
     String command() { return name().toLowerCase(Locale.ROOT); }
 
+    /** Heard at home, at night: he groans between the lines, and each groan comes with a flash. */
+    boolean isCall() { return this == NOMAD || this == TAUNT || this == STILLRUNNING; }
+
     SoundEvent sound() {
         if (this == PARTING) return SoundEvents.WITCH_CELEBRATE;
         return red ? SoundEvents.ELDER_GUARDIAN_CURSE : SoundEvents.WARDEN_AGITATED;

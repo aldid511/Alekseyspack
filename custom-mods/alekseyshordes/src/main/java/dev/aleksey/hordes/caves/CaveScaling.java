@@ -18,8 +18,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 
 /**
- * Caves get harder with depth AND week: hostile mobs that spawn underground (no sky, below y 48) in the overworld get
- * extra health and damage. Factor = 1 + (week - 1) * 0.15 * (0.4 + depth), depth 0 at y 48 to 1 at y -60. Damage
+ * Caves get harder with depth AND horde night: hostile mobs that spawn underground (no sky, below y 48) in the overworld get
+ * extra health and damage. Factor = 1 + (night - 1) * 0.15 * (0.4 + depth), depth 0 at y 48 to 1 at y -60. Damage
  * share is half of the health bonus and capped at +60%. Skips spawners and spawn eggs (mob farms) and horde mobs.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
@@ -50,10 +50,10 @@ public final class CaveScaling {
         int y = (int) Math.floor(event.getY());
         int below = blocksBelowSurface(level, mob.blockPosition());
         if (below < MIN_BELOW || level.canSeeSky(mob.blockPosition())) return;
-        int week = HordeState.get(level.getServer()).week;
-        if (week <= 1) return;
+        int night = dev.aleksey.hordes.director.NightPlan.nightNumber(HordeState.get(level.getServer()).week);
+        if (night <= 1) return;
         double depth = Math.min(1.0, below / 100.0);
-        double bonus = (week - 1) * 0.15 * (0.4 + depth);
+        double bonus = (night - 1) * 0.15 * (0.4 + depth);
         add(mob.getAttribute(Attributes.MAX_HEALTH), HP, bonus);
         add(mob.getAttribute(Attributes.ATTACK_DAMAGE), DMG, Math.min(0.6, bonus * 0.5));
         mob.setHealth(mob.getMaxHealth());

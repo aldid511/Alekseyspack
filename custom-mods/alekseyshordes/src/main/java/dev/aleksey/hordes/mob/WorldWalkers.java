@@ -35,7 +35,7 @@ public final class WorldWalkers {
         return TagKey.create(Registries.BIOME, ResourceLocation.parse(id));
     }
 
-    static EntityType<BlightedZombie> typeFor(Holder<Biome> biome) {
+    public static EntityType<BlightedZombie> typeFor(Holder<Biome> biome) {
         if (biome.is(DRY) || biome.is(BADLANDS) || biome.is(SAVANNA)) return ModEntities.PARCHED_WALKER.get();
         if (biome.is(COLD) || biome.is(SNOWY)) return ModEntities.FROSTBITTEN_WALKER.get();
         if (biome.is(SWAMP) || biome.is(JUNGLE)) return ModEntities.SODDEN_WALKER.get();

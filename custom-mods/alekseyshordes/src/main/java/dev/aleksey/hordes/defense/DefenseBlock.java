@@ -3,6 +3,8 @@ package dev.aleksey.hordes.defense;
 import com.mojang.serialization.MapCodec;
 import dev.aleksey.hordes.ModRegistry;
 import dev.aleksey.hordes.director.HordeState;
+import dev.aleksey.hordes.story.HomePrompt;
+import dev.aleksey.hordes.story.Opening;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -77,6 +79,7 @@ public class DefenseBlock extends Block implements EntityBlock {
                 sp.displayClientMessage(Component.translatable("message.alekseyshordes.too_deep", MAX_DEPTH).withStyle(ChatFormatting.RED), true);
                 return null;
             }
+            if (kind.isHome() && HomePrompt.askToPlace(sp, ctx)) return null; // placed once they answer
         }
         return defaultBlockState();
     }
@@ -95,6 +98,7 @@ public class DefenseBlock extends Block implements EntityBlock {
             be.setOwner(player.getUUID());
             be.setHealth(DefenseItemData.health(stack, kind.maxHealth()));
             DefenseRegistry.get(serverLevel.getServer()).add(level, pos, player.getUUID(), kind);
+            if (player instanceof ServerPlayer sp) Opening.onPlaced(serverLevel, sp, kind, pos);
         }
     }
 
@@ -123,17 +127,21 @@ public class DefenseBlock extends Block implements EntityBlock {
                 player.displayClientMessage(Component.translatable("message.alekseyshordes.no_move_night").withStyle(ChatFormatting.RED), true);
                 return InteractionResult.CONSUME;
             }
-            // Pick up and move. Health is kept on the item so moving can't be used to heal.
-            ItemStack drop = new ItemStack(ModRegistry.DEFENSE_ITEMS.get(kind).get());
-            DefenseItemData.setHealth(drop, be.health());
-            DefenseRegistry.get(serverLevel.getServer()).remove(level, pos);
-            level.removeBlock(pos, false);
-            if (kind.isHome()) HomeRules.give((ServerPlayer) player, drop);
-            else if (!player.addItem(drop)) player.drop(drop, false);
+            if (!kind.isHome() || !HomePrompt.askToPickUp((ServerPlayer) player, pos)) pickUp(serverLevel, pos, (ServerPlayer) player, be);
             return InteractionResult.CONSUME;
         }
         player.displayClientMessage(status(be), true);
         return InteractionResult.CONSUME;
+    }
+
+    /** Pick up and move. Health is kept on the item so moving can't be used to heal. */
+    public void pickUp(ServerLevel level, BlockPos pos, ServerPlayer player, DefenseBlockEntity be) {
+        ItemStack drop = new ItemStack(ModRegistry.DEFENSE_ITEMS.get(kind).get());
+        DefenseItemData.setHealth(drop, be.health());
+        DefenseRegistry.get(level.getServer()).remove(level, pos);
+        level.removeBlock(pos, false);
+        if (kind.isHome()) HomeRules.give(player, drop);
+        else if (!player.addItem(drop)) player.drop(drop, false);
     }
 
     @Override

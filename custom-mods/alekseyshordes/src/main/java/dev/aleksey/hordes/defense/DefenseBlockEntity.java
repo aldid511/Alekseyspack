@@ -53,6 +53,7 @@ public class DefenseBlockEntity extends BlockEntity {
     public boolean damage(int amount) {
         if (!(level instanceof ServerLevel serverLevel) || amount <= 0) return false;
         amount = (int) Math.round(amount * dev.aleksey.hordes.director.DirectorConfig.defenseDamage());
+        if (kind().isHome()) amount = dev.aleksey.hordes.story.Opening.limitDamage(serverLevel.getServer(), owner, health(), amount);
         if (amount <= 0) return false;
         setHealth(health() - amount);
         dev.aleksey.hordes.director.HordeDirector.recordDefenseDamage(serverLevel.getServer(), owner, kind(), amount);

@@ -5,6 +5,7 @@ import dev.aleksey.hordes.defense.DefenseKind;
 import dev.aleksey.hordes.defense.DefenseRegistry;
 import dev.aleksey.hordes.hud.HordeStatusPayload;
 import dev.aleksey.hordes.mob.BlightedZombie;
+import dev.aleksey.hordes.story.Hardcore;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -37,7 +38,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The horde night director (design: docs/HORDE-NIGHT.md). Every 7th day evening a night starts: warning the evening
+ * The horde night director (design: docs/HORDE-NIGHT.md). The first night comes on day 21, then every 7 days: warning the evening
  * before, queue of Blighted mobs per team spawned around the team's Home Block (live cap per team), leftovers burn at
  * dawn, survivors get a congratulation. Week, tier and class shares come from {@link NightPlan}.
  * Which mob a class sends (campaign mix and endless ladders) is in {@link HordeUnits}.
@@ -75,7 +76,7 @@ public final class HordeDirector {
         long gt = level.getGameTime();
         MinecraftServer server = level.getServer();
         HordeState st = HordeState.get(server);
-        if (st.loadedAt < 0) { st.loadedAt = gt; burnUntil = -1; holdAnnounced = false; LAST_SENT.clear(); }
+        if (st.loadedAt < 0) { st.loadedAt = gt; burnUntil = -1; holdAnnounced = false; LAST_SENT.clear(); st.touch(); }
         if (burnUntil > gt && gt % PASS_EVERY == 0) burnLeftovers(level);
         if (gt % PASS_EVERY != 0) return;
         sendHud(level, st);
@@ -95,7 +96,7 @@ public final class HordeDirector {
             }
             // Safety: stop holding after 20 minutes in which the horde did not shrink (e.g. a squad that cannot find
             // ground to spawn on). A big horde may take much longer than that in total.
-            boolean pending = DirectorConfig.holdNight() && tod >= DAWN_TOD - 200 && day == st.nightDay
+            boolean pending = DirectorConfig.holdNight() && !teams(level).isEmpty() && tod >= DAWN_TOD - 200 && day == st.nightDay
                     && (!holdAnnounced || gt - holdProgressGt < HOLD_STALL) && hordePending(level, st);
             if (pending) {
                 // The night holds until the horde is dead: keep the clock just before dawn.
@@ -117,12 +118,22 @@ public final class HordeDirector {
                 if (gt % 100 == 0) rescueStranded(level);
                 if (gt % SPAWN_EVERY == 0) spawnPass(level, st);
                 if (gt % 20 == 0) march(level);
+                if (gt % 100 == 0) hunt(level);
             }
             return;
         }
         if (day > st.nightDay) { st.nightDay = day; st.touch(); } // slept or time-set past the night
+        // The quiet weeks have no horde night to count them, so the days left do.
+        if (NightPlan.isQuiet(st.week)) {
+            int week = (int) Math.max(1, NightPlan.FIRST_WEEK - (st.nightDay - day) / HordeState.DAYS_PER_WEEK);
+            if (week != st.week) { st.week = week; st.touch(); }
+        }
         if (day == st.nightDay - 1 && tod >= DUSK_TOD && st.warnedFor != st.nightDay) warn(server, st);
-        if (day == st.nightDay && tod >= NIGHT_TOD && tod < DAWN_TOD) startNight(level, st);
+        if (day == st.nightDay && tod >= NIGHT_TOD && tod < DAWN_TOD) {
+            Hardcore.begin(st);
+            startNight(level, st);
+            Hardcore.warnHomeless(server, st);
+        }
     }
 
     // ---- phases -------------------------------------------------------------------------------------------
@@ -162,7 +173,7 @@ public final class HordeDirector {
             p.sendSystemMessage(Component.literal("Dawn breaks. Week " + survived + " survived, well done!")
                     .withStyle(ChatFormatting.GREEN));
             report(p, st);
-            if (st.spawned) Milestones.grant(p, "night_" + survived);
+            if (st.spawned) Milestones.grant(p, "night_" + NightPlan.nightNumber(survived));
         }
         if (!any) broadcast(server, Component.literal("Dawn breaks. Nobody is left standing.").withStyle(ChatFormatting.GRAY));
         st.resetNight();
@@ -266,6 +277,21 @@ public final class HordeDirector {
             if (level.getChunkSource().getChunkNow(wx >> 4, wz >> 4) == null) continue;
             int wy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz);
             z.getNavigation().moveTo(wx + 0.5, wy, wz + 0.5, 1.0);
+        }
+    }
+
+    /** How near a mob has to be to a player without a base to be told where they are. */
+    private static final int HUNT_RANGE = 48;
+
+    /** Without a Home Block the horde comes for the player: mobs that got close know where they are, and break in. */
+    private static void hunt(ServerLevel level) {
+        DefenseRegistry reg = DefenseRegistry.get(level.getServer());
+        for (ServerPlayer p : level.players()) {
+            if (p.isCreative() || p.isSpectator() || reg.hasLost(p.getUUID()) || !reg.ownedBy(p.getUUID()).isEmpty()) continue;
+            String team = TEAM_PREFIX + p.getUUID();
+            for (BlightedZombie z : level.getEntitiesOfClass(BlightedZombie.class, p.getBoundingBox().inflate(HUNT_RANGE), m -> isHorde(m) && m.getTags().contains(team))) {
+                ((dev.aleksey.hordes.swarm.SwarmMob) z).ah$setSeen(level.getGameTime(), p.blockPosition());
+            }
         }
     }
 
@@ -399,7 +425,7 @@ public final class HordeDirector {
 
     // ---- spawning -----------------------------------------------------------------------------------------
 
-    /** Team key to anchor position: each team's Home Block, or each online player when nobody placed one. */
+    /** Team key to anchor position: each team's Home Block, and each online player who has none (before hardcore: only when nobody placed one). */
     private static Map<UUID, BlockPos> teams(ServerLevel level) {
         MinecraftServer server = level.getServer();
         DefenseRegistry reg = DefenseRegistry.get(server);
@@ -411,10 +437,11 @@ public final class HordeDirector {
             else fallback.putIfAbsent(e.owner(), e.pos());
         }
         for (Map.Entry<UUID, BlockPos> f : fallback.entrySet()) out.putIfAbsent(f.getKey(), f.getValue());
-        if (out.isEmpty()) {
+        boolean nobody = out.isEmpty(), hardcore = HordeState.get(server).hardcore;
+        if (nobody || hardcore) {
             for (ServerPlayer p : level.players()) {
-                if (p.isSpectator() || reg.hasLost(p.getUUID())) continue;
-                out.put(p.getUUID(), p.blockPosition());
+                if (p.isSpectator() || reg.hasLost(p.getUUID()) || !nobody && Hardcore.sheltered(p)) continue;
+                out.putIfAbsent(p.getUUID(), p.blockPosition());
             }
         }
         return out;
@@ -431,6 +458,40 @@ public final class HordeDirector {
     /** One den raiding party (see DenRaids), from the given side of the base. Returns the number of mobs spawned. */
     public static int spawnRaid(ServerLevel level, HordeState st, UUID team, BlockPos home, double angle, int size) {
         return spawnSquad(level, st, team, home, defenses(level), size, level.getRandom(), angle);
+    }
+
+    /** Marks the blighted scout that leads a scouting party. */
+    public static final String SCOUT = "ah_scout";
+
+    /**
+     * A scouting party: one outlined blighted scout and some regular zombies, all at the week's tier. It marches and
+     * breaches like a den raid and does not count for a horde night. The extra tag goes on every member. Returns the
+     * number of mobs spawned, 0 when there is no ground for them right now.
+     */
+    public static int spawnScouts(ServerLevel level, HordeState st, UUID team, BlockPos home, double angle, int size, String tag) {
+        RandomSource rnd = level.getRandom();
+        BlockPos center = findSpawn(level, home, defenses(level), rnd, angle);
+        if (center == null) center = findSpawn(level, home, defenses(level), rnd, Double.NaN);
+        if (center == null) return 0;
+        int tier = NightPlan.tier(st.week), spawned = 0;
+        for (int i = 0; i < size; i++) {
+            BlockPos pos = i == 0 ? center : ground(level, center.getX() + rnd.nextInt(7) - 3, center.getZ() + rnd.nextInt(7) - 3);
+            if (pos == null) pos = center;
+            var type = i == 0 ? dev.aleksey.hordes.ModEntities.BLIGHTED_WALKER.get() : dev.aleksey.hordes.mob.WorldWalkers.typeFor(level.getBiome(pos));
+            BlightedZombie mob = type.create(level);
+            if (mob == null) continue;
+            joinHorde(level, mob, team, pos, rnd, st.week);
+            mob.addTag(dev.aleksey.hordes.den.DenRaids.TAG);
+            mob.addTag(tag);
+            mob.setWorldTier(tier);
+            if (i == 0) {
+                mob.addTag(SCOUT);
+                mob.setGlowingTag(true);
+                mob.setCustomName(Component.translatable("entity.alekseyshordes.blighted_scout"));
+            }
+            if (level.addFreshEntity(mob)) spawned++;
+        }
+        return spawned;
     }
 
     private static boolean isHorde(BlightedZombie z) { return z.isAlive() && z.getTags().contains(TAG); }
@@ -517,27 +578,30 @@ public final class HordeDirector {
         NightPlan.HordeClass cls = NightPlan.pick(st.week, NightPlan.theme(st.week, level.getSeed()), rnd.nextInt(100));
         HordeUnits.Unit unit = HordeUnits.pick(cls, st.week, rnd);
         if (!(unit.type().create(level) instanceof BlightedZombie mob)) return false;
-        mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
-        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
-        mob.setPersistenceRequired();
-        mob.addTag(TAG);
-        var follow = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
-        if (follow != null && follow.getValue() < 110) {
-            follow.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                    AlekseysHordes.id("horde_follow"), 110 - follow.getValue(),
-                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
-        }
+        joinHorde(level, mob, team, pos, rnd, st.week);
         if (raid) mob.addTag(dev.aleksey.hordes.den.DenRaids.TAG);
         if (DirectorConfig.glow()) mob.setGlowingTag(true);
-        mob.addTag(TEAM_PREFIX + team);
         if (squad != null) mob.addTag(squad);
-        mob.getPersistentData().putInt(WEEK_KEY, st.week);
         applyDrift(mob, st.week);
         HordeUnits.applyRank(mob, unit);
         if (unit.mount() == HordeUnits.Mount.NONE) level.addFreshEntity(mob);
         else HordeUnits.addMounted(level, mob, unit.mount());
         if (!raid) st.spawned = true;
         return true;
+    }
+
+    /** Puts a new mob in its place and makes it one that goes for this team's base. It is not in the world yet. */
+    private static void joinHorde(ServerLevel level, BlightedZombie mob, UUID team, BlockPos pos, RandomSource rnd, int week) {
+        mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
+        mob.setPersistenceRequired();
+        mob.addTag(TAG);
+        mob.addTag(TEAM_PREFIX + team);
+        mob.getPersistentData().putInt(WEEK_KEY, week);
+        var follow = mob.getAttribute(Attributes.FOLLOW_RANGE);
+        if (follow != null && follow.getValue() < 110) {
+            follow.addPermanentModifier(new AttributeModifier(AlekseysHordes.id("horde_follow"), 110 - follow.getValue(), AttributeModifier.Operation.ADD_VALUE));
+        }
     }
 
     private static Map<UUID, Integer> liveByTeam(ServerLevel level) {
@@ -555,7 +619,7 @@ public final class HordeDirector {
     /** Sends each player their team's "THE HORDE" counter (alive, still to spawn); inactive when no night runs. */
     private static void sendHud(ServerLevel level, HordeState st) {
         Map<UUID, Integer> live = st.night ? liveByTeam(level) : Map.of();
-        String next = "Week " + st.week + "  H" + NightPlan.tier(st.week) + "  " + NightPlan.theme(st.week, level.getSeed());
+        String next = "Week " + Math.max(st.week, NightPlan.FIRST_WEEK) + "  H" + NightPlan.tier(st.week) + "  " + NightPlan.theme(st.week, level.getSeed());
         int days = st.enabled ? (int) Math.max(0, st.nightDay - level.getDayTime() / 24000L) : -1;
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
             UUID id = p.getUUID();

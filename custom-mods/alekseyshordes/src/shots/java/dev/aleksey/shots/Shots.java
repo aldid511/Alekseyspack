@@ -13,17 +13,20 @@ import java.util.Deque;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -34,8 +37,8 @@ import org.lwjgl.opengl.GL11;
 
 /**
  * Plays a list of steps in a fresh flat world and saves pictures, so looks can be checked without a player.
- * Steps, one per line, in the file named by -Dshots.script: "/command", "wait TICKS", "shot NAME", "gui on|off", "use" (right click the block
- * looked at), "key x" (press it; a screen it opens stays for the next shot), and
+ * Steps, one per line, in the file named by -Dshots.script: "/command", "wait TICKS", "shot NAME", "gui on|off", "key x" (press it),
+ * "slot 1-9", "use" (right-click), "click TEXT" (press the button with that text; a screen stays open for a "shot" or "click"), and
  * "dump NAME" (picture, normal sky, depth and camera, to try shaders on outside the game). It quits at the end.
  */
 @Mod("hordeshots")
@@ -67,7 +70,10 @@ public final class Shots {
             return;
         }
         if (mc.player == null || mc.level == null || dump != null || --wait > 0) return;
-        if (mc.screen != null && (steps.isEmpty() || !steps.peek().startsWith("shot "))) mc.setScreen(null);
+        // Closed before a command or a right-click; a wait leaves it open, or a screen that opens quickly is gone before its "shot".
+        boolean onScreen = !steps.isEmpty() && (steps.peek().startsWith("shot ") || steps.peek().startsWith("click ")
+                || steps.peek().startsWith("wait ") && !(mc.screen instanceof PauseScreen));
+        if (mc.screen != null && !onScreen) mc.setScreen(null);
         if (steps.isEmpty()) {
             System.out.println("SHOTS done");
             mc.stop();
@@ -79,10 +85,10 @@ public final class Shots {
         if (step.startsWith("/")) mc.player.connection.sendCommand(step.substring(1));
         else if (step.startsWith("key ")) KeyMapping.click(InputConstants.getKey("key.keyboard." + step.substring(4)));
         else if (step.startsWith("wait ")) wait = Integer.parseInt(step.substring(5));
-        else if (step.equals("use")) {
-            if (mc.hitResult instanceof BlockHitResult hit) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
-        }
         else if (step.startsWith("gui ")) mc.options.hideGui = step.endsWith("off");
+        else if (step.startsWith("slot ")) mc.player.getInventory().selected = Integer.parseInt(step.substring(5)) - 1;
+        else if (step.equals("use")) use(mc);
+        else if (step.startsWith("click ")) click(mc, step.substring(6));
         else if (step.startsWith("dump ")) dump = step.substring(5);
         else if (step.startsWith("shot ")) {
             try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
@@ -91,6 +97,21 @@ public final class Shots {
                 throw new IllegalStateException(e);
             }
         } else throw new IllegalArgumentException(step);
+    }
+
+    private static void use(Minecraft mc) {
+        if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+        else mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+    }
+
+    private static void click(Minecraft mc, String text) {
+        if (mc.screen != null) for (var child : mc.screen.children()) {
+            if (child instanceof AbstractButton b && b.getMessage().getString().equals(text)) {
+                b.onPress();
+                return;
+            }
+        }
+        System.out.println("SHOTS no button " + text + " on " + mc.screen);
     }
 
     private void render(RenderLevelStageEvent event) {

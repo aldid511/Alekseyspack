@@ -26,7 +26,7 @@ BLOCKS = {
     'spent_coal_block': ('coal_block', 'Spent Coal Block', 'minecraft:coal', 1, 3, 1, None, []),
     'tarnished_gold_block': ('gold_block', 'Tarnished Gold Block', GOLD, 1, 3, 1, 'iron', []),
     'tarnished_raw_gold_block': ('raw_gold_block', 'Tarnished Raw Gold Block', GOLD, 1, 3, 1, 'iron', []),
-    # redstone is week 1's gate material: ruins give none
+    # redstone is H1's gate material: ruins give none
     'dead_redstone_lamp': ('redstone_lamp', 'Dead Redstone Lamp', None, 0, 0, 0, None, []),
     'dead_wire': ('redstone_wire', 'Dead Wire', None, 0, 0, 0, None, []),
 }

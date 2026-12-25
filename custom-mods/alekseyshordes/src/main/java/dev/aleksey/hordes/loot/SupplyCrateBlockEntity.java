@@ -338,7 +338,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         spot = tag.getBoolean("Spot");
         kept = tag.getBoolean("Kept");
         restocked = tag.getBoolean("Restocked");
-        searchedWeek = tag.getInt("SearchedWeek");
+        searchedWeek = tag.getInt("SearchedWeek") + HordeState.weekShift(tag);
         lock = tag.contains("Lock") ? tag.getInt("Lock") : -1;
         hidden.clear();
         for (Tag t : tag.getList("Hidden", Tag.TAG_COMPOUND)) {
@@ -359,6 +359,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         if (kept) tag.putBoolean("Kept", true);
         if (restocked) tag.putBoolean("Restocked", true);
         if (rolled) tag.putInt("SearchedWeek", searchedWeek);
+        tag.putInt(HordeState.CALENDAR_KEY, HordeState.CALENDAR);
         if (lock >= 0) tag.putInt("Lock", lock);
         if (hidden.isEmpty()) return;
         ListTag list = new ListTag();

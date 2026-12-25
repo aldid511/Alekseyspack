@@ -27,7 +27,7 @@ public final class Milestones {
 
     /** A tower fell: counts towers in this world, and notes one cleared at full strength. */
     public static void towerCleared(MinecraftServer server, int cleared) {
-        boolean late = HordeState.get(server).week >= 7;
+        boolean late = HordeState.get(server).week >= NightPlan.CAMPAIGN_WEEKS;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (cleared >= 3) grant(p, "den_3");
             if (late) grant(p, "den_h5");

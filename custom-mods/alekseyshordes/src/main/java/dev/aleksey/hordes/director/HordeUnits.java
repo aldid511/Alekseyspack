@@ -89,10 +89,11 @@ public final class HordeUnits {
         };
     }
 
-    /** Runners until week 3, half riders in week 4, riders in week 5, then steeds with the first lancers. */
+    /** Runners until night 3, half riders on night 4, riders on night 5, then steeds with the first lancers. */
     private static Unit cavalry(int week, int tier, int rungs, RandomSource rnd) {
-        if (week <= 3 || (week == 4 && rnd.nextBoolean())) return foot(ModEntities.BLIGHTED_RUNNER);
-        if (week <= 5) return new Unit(ModEntities.BLIGHTED_WALKER.get(), Rank.BASE, Mount.PLAIN);
+        int night = NightPlan.nightNumber(week);
+        if (night <= 3 || (night == 4 && rnd.nextBoolean())) return foot(ModEntities.BLIGHTED_RUNNER);
+        if (night <= 5) return new Unit(ModEntities.BLIGHTED_WALKER.get(), Rank.BASE, Mount.PLAIN);
         int roll = rnd.nextInt(100);
         if (roll < Math.min(100, 20 + 25 * rungs)) return foot(ModEntities.BLIGHTED_STEED, Rank.LANCER);
         if (roll >= 80) return new Unit(ModEntities.BLIGHTED_ARMORED.get(), Rank.ARMORED_RIDER, Mount.ARMORED);
