@@ -127,7 +127,7 @@ public final class SceneOverlay {
         float bottom = height - Math.max(158 * s, 62); // stay above hearts and armour
         float c = corner * corner * (3 - 2 * corner);
         float scale = s * Mth.lerp(c, 1, 0.6f);
-        float x = Mth.lerp(c, width / 2f - 560 * s, 190 * s);
+        float x = Mth.lerp(c, width / 2f - 560 * s, 500 * s); // in the corner, right of the minimap
         float y = Mth.lerp(c, bottom - 232 * s, 215 * s);
 
         g.pose().pushPose();
