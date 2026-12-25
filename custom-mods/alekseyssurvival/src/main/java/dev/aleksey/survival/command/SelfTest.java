@@ -47,10 +47,12 @@ final class SelfTest {
     private int count;
     private final ServerLevel level;
     private final Vec3 at;
+    private final Set<Mob> before;
 
     private SelfTest(ServerLevel level, Vec3 at) {
         this.level = level;
         this.at = at;
+        this.before = new HashSet<>(mobs());
     }
 
     static int run(CommandSourceStack src) {
@@ -122,7 +124,6 @@ final class SelfTest {
     }
 
     private void all() {
-        Set<Mob> before = new HashSet<>(mobs());
         LivingEntity zombie = EntityType.ZOMBIE.create(level);
         zombie.setPos(at.add(1, 0, 0));
         hits(zombie);
@@ -130,11 +131,17 @@ final class SelfTest {
         medicine();
         hearts();
         bars();
+        clear(); // whoever rose in the last test keeps you from getting up alone
         ground(zombie);
         passingOut();
         saving();
         zombie.discard();
-        for (Mob m : mobs()) if (!before.contains(m)) m.discard(); // the herd that gathered, and what rose
+        clear();
+    }
+
+    /** Removes what this test brought here: the herd that gathered, and what rose. */
+    private void clear() {
+        for (Mob m : mobs()) if (!before.contains(m)) m.discard();
     }
 
     private List<Mob> mobs() {
