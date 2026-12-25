@@ -434,9 +434,13 @@ def hunt(rc):
         out = rc('hordeswarm')
         if ' 0 searching' in out:
             break
+        rc('horde walkers orders')
+        rc('execute as @e[tag=hunter,limit=3] run data get entity @s NeoForgeData')
     check('they give up in the end', ' 0 searching' in out, out)
-    time.sleep(20)
-    rc('execute as @e[tag=hunter] run data get entity @s Pos')
+    for _ in range(4):
+        rc('horde walkers orders')
+        rc('execute as @e[tag=hunter] run data get entity @s Pos')
+        time.sleep(5)
     back = count(rc, '@e[tag=hunter,x=-20,y=198,z=16,dx=40,dy=6,dz=20]')
     check('they go back to where they came from', back >= 6, f'{back} of 10')
     rc('tick rate 20')

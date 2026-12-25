@@ -148,6 +148,16 @@ public final class Lure {
         if (event.getLevel() instanceof ServerLevel level) noise(level, event.getExplosion().center(), WorldConfig.GUN_NOISE.get() * 1.5);
     }
 
+    /** Who is on the way where, for /horde walkers orders. */
+    public static java.util.List<String> describe(ServerLevel level) {
+        java.util.List<String> all = new java.util.ArrayList<>();
+        ORDERS.forEach((id, o) -> {
+            if (level.getEntity(id) instanceof BlightedZombie z) all.add(z.blockPosition().toShortString() + " -> " + o.to().toShortString() + " " + o.why()
+                    + ", " + (o.until() - level.getGameTime()) / 20 + " s left" + (z.getNavigation().isDone() ? ", standing" : ", walking to " + z.getNavigation().getTargetPos()));
+        });
+        return all;
+    }
+
     @SubscribeEvent
     public static void onTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 11 || ORDERS.isEmpty()) return;

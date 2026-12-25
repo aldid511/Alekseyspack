@@ -116,6 +116,12 @@ public final class HordeCommand {
                             c.getSource().sendSuccess(() -> Component.literal("Spawned a herd of " + n + "."), true);
                             return n;
                         })))
+                        .then(Commands.literal("orders").executes(c -> {
+                            var all = dev.aleksey.hordes.mob.Lure.describe(c.getSource().getLevel());
+                            c.getSource().sendSuccess(() -> Component.literal(all.size() + " zombies on their way somewhere\n"
+                                    + String.join("\n", all.subList(0, Math.min(15, all.size())))), false);
+                            return all.size();
+                        }))
                         .then(Commands.literal("noise").executes(c -> {
                             int n = dev.aleksey.hordes.mob.Lure.noise(c.getSource().getLevel(), c.getSource().getPosition(),
                                     dev.aleksey.hordes.WorldConfig.GUN_NOISE.get());
