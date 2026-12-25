@@ -1,0 +1,17 @@
+# The body's bars and signs together with the boss box and the horde panel.
+/difficulty normal
+/gamerule doMobSpawning false
+/gamerule doWeatherCycle false
+/gamerule doDaylightCycle false
+/time set 13800
+/tp @s 0.5 -60 0.5 0 5
+/gamemode survival
+/survival stress 70
+/survival infection 50
+/survival injure heavy_bleed chest
+/survival injure broken left_leg
+wait 60
+shot body-only
+/scene nomad
+wait 120
+shot body-and-scene
