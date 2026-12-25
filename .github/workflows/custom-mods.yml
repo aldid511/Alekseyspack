@@ -73,8 +73,9 @@ jobs:
           git push origin HEAD:main
 
   release:
-    needs: survival
-    if: github.ref == 'refs/heads/main'
+    needs: [build, survival]
+    # main is protected, so the survival job's last push fails after it has published its jar: go on anyway
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
