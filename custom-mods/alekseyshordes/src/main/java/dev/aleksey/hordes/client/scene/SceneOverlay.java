@@ -51,6 +51,8 @@ public final class SceneOverlay {
     private static float time, lineTime, held, leaving, corner, cornerUntil;
     private static int line;
     private static long lastFrame;
+    /** Where he is on the screen this frame: left, top, right, bottom in GUI units. */
+    private static final float[] faceAt = new float[4];
 
     private SceneOverlay() {}
 
@@ -75,6 +77,15 @@ public final class SceneOverlay {
     }
 
     static void stop() { scene = null; }
+
+    /**
+     * Should another HUD panel in this rectangle (GUI units) stand aside? Always while he fills the middle of the
+     * screen; with the box small in the corner only if the panel would lie over his face.
+     */
+    public static boolean coversFace(int left, int top, int right, int bottom) {
+        if (scene == null) return false;
+        return corner < 1 || left < faceAt[2] && right > faceAt[0] && top < faceAt[3] && bottom > faceAt[1];
+    }
 
     /** Moves the scene on. Stands still while the game is paused. */
     private static void step(Minecraft mc) {
@@ -129,6 +140,12 @@ public final class SceneOverlay {
         float scale = s * Mth.lerp(c, 1, 0.6f);
         float x = Mth.lerp(c, width / 2f - 560 * s, 500 * s); // in the corner, right of the minimap
         float y = Mth.lerp(c, bottom - 232 * s, 215 * s);
+
+        // the figure inside the 510 x 558 portrait, which stands on the box's bottom edge
+        faceAt[0] = x - 147 * scale;
+        faceAt[1] = y - 333 * scale;
+        faceAt[2] = x + 277 * scale;
+        faceAt[3] = y + 232 * scale;
 
         g.pose().pushPose();
         g.pose().translate(x, y, 0);

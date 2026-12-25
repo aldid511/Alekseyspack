@@ -1,4 +1,4 @@
-# The boss scenes (/scene) and his portraits, in a ruined street, with the hand and HUD shown.
+# The boss scenes (/scene), his portraits and the horde countdown standing aside, in a ruined street.
 /difficulty normal
 /gamerule doMobSpawning false
 /gamerule doDaylightCycle false
