@@ -1,0 +1,19 @@
+# Plain views of a city street, to try the hot zone shader on outside the game.
+gui off
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/time set 5000
+/tp @s 0 -55 0
+wait 40
+/hordecity
+wait 500
+/tp @s 0 -40 -40 0 8
+wait 200
+dump high
+/tp @s 40 -58 0 -90 -8
+wait 200
+dump a
+/tp @s 0 -58 40 180 -8
+wait 200
+dump b

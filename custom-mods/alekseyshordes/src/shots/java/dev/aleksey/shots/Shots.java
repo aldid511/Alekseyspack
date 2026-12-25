@@ -1,0 +1,125 @@
+package dev.aleksey.shots;
+
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import java.io.IOException;
+import java.nio.FloatBuffer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Matrix4f;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
+
+/**
+ * Plays a list of steps in a fresh flat world and saves pictures, so looks can be checked without a player.
+ * Steps, one per line, in the file named by -Dshots.script: "/command", "wait TICKS", "shot NAME", "gui on|off", and
+ * "dump NAME" (picture, normal sky, depth and camera, to try shaders on outside the game). It quits at the end.
+ */
+@Mod("hordeshots")
+public final class Shots {
+    private final Deque<String> steps = new ArrayDeque<>();
+    private final Path out = Path.of("shots");
+    private boolean started;
+    private int wait = 100;
+    private String dump;
+    private Matrix4f view;
+
+    public Shots() throws IOException {
+        Files.createDirectories(out);
+        for (String line : Files.readAllLines(Path.of(System.getProperty("shots.script"))))
+            if (!line.isBlank() && !line.startsWith("#")) steps.add(line.strip());
+        NeoForge.EVENT_BUS.addListener(this::tick);
+        NeoForge.EVENT_BUS.addListener(this::render);
+    }
+
+    private void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!started) {
+            if (!(mc.screen instanceof TitleScreen) || mc.getOverlay() != null) return;
+            started = true;
+            mc.createWorldOpenFlows().createFreshLevel("shots",
+                    new LevelSettings("shots", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT),
+                    new WorldOptions(4242, false, false),
+                    reg -> reg.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
+            return;
+        }
+        if (mc.player == null || mc.level == null || dump != null || --wait > 0) return;
+        if (mc.screen != null) mc.setScreen(null);
+        if (steps.isEmpty()) {
+            System.out.println("SHOTS done");
+            mc.stop();
+            return;
+        }
+        String step = steps.poll();
+        System.out.println("SHOTS " + step + " (" + mc.getFps() + " fps)");
+        wait = 2;
+        if (step.startsWith("/")) mc.player.connection.sendCommand(step.substring(1));
+        else if (step.startsWith("wait ")) wait = Integer.parseInt(step.substring(5));
+        else if (step.startsWith("gui ")) mc.options.hideGui = step.endsWith("off");
+        else if (step.startsWith("dump ")) dump = step.substring(5);
+        else if (step.startsWith("shot ")) {
+            try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+                image.writeToFile(out.resolve(step.substring(5) + ".png"));
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+        } else throw new IllegalArgumentException(step);
+    }
+
+    private void render(RenderLevelStageEvent event) {
+        if (dump == null) return;
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        try {
+            if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
+                view = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()).invert();
+                save(main, "-sky.png");
+            } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL && view != null) {
+                save(main, "-color.png");
+                FloatBuffer depth = BufferUtils.createFloatBuffer(main.width * main.height);
+                RenderSystem.bindTexture(main.getDepthTextureId());
+                GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 4);
+                GL11.glGetTexImage(GL11.GL_TEXTURE_2D, 0, GL11.GL_DEPTH_COMPONENT, GL11.GL_FLOAT, depth);
+                try (NativeImage image = new NativeImage(main.width, main.height, false)) {
+                    for (int y = 0; y < main.height; y++) for (int x = 0; x < main.width; x++) {
+                        int v = (int) (depth.get((main.height - 1 - y) * main.width + x) * 16777215.0);
+                        image.setPixelRGBA(x, y, 0xFF000000 | v); // red = low, green = middle, blue = high byte
+                    }
+                    image.writeToFile(out.resolve(dump + "-depth.png"));
+                }
+                var cam = event.getCamera().getPosition();
+                StringBuilder s = new StringBuilder("{\"cam\":[" + cam.x + "," + cam.y + "," + cam.z + "],\"yaw\":" + event.getCamera().getYRot() + ",\"toWorld\":[");
+                float[] m = view.get(new float[16]);
+                for (int i = 0; i < 16; i++) s.append(i == 0 ? "" : ",").append(m[i]);
+                Files.writeString(out.resolve(dump + ".json"), s + "]}");
+                view = null;
+                dump = null;
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private void save(RenderTarget main, String end) throws IOException {
+        try (NativeImage image = Screenshot.takeScreenshot(main)) {
+            image.writeToFile(out.resolve(dump + end));
+        }
+    }
+}

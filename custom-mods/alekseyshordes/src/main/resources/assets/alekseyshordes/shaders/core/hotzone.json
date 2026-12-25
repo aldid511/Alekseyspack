@@ -1,0 +1,28 @@
+{
+  "vertex": "alekseyshordes:hotzone",
+  "fragment": "alekseyshordes:hotzone",
+  "samplers": [
+    { "name": "Sampler0" },
+    { "name": "Sampler1" },
+    { "name": "Sampler2" }
+  ],
+  "uniforms": [
+    { "name": "ToWorld", "type": "matrix4x4", "count": 16, "values": [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1] },
+    { "name": "Cam", "type": "float", "count": 3, "values": [0, 0, 0] },
+    { "name": "Time", "type": "float", "count": 1, "values": [0] },
+    { "name": "SkyPass", "type": "int", "count": 1, "values": [0] },
+    { "name": "Strength", "type": "float", "count": 1, "values": [1] },
+    { "name": "Bend", "type": "float", "count": 1, "values": [1] },
+    { "name": "Sky", "type": "float", "count": 1, "values": [0] },
+    { "name": "Fog", "type": "float", "count": 1, "values": [0] },
+    { "name": "Light", "type": "float", "count": 1, "values": [0] },
+    { "name": "Colors", "type": "float", "count": 1, "values": [0] },
+    { "name": "Edge", "type": "float", "count": 1, "values": [0] },
+    { "name": "Cross", "type": "float", "count": 1, "values": [1] },
+    { "name": "SunDir", "type": "float", "count": 3, "values": [0, 0.5, 0.866] },
+    { "name": "SunColor", "type": "float", "count": 3, "values": [1, 0.5, 0.1] },
+    { "name": "RippleAt", "type": "float", "count": 3, "values": [0, 0, 0] },
+    { "name": "RippleAge", "type": "float", "count": 1, "values": [-1] },
+    { "name": "RippleLook", "type": "int", "count": 1, "values": [0] }
+  ]
+}

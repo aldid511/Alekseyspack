@@ -22,6 +22,18 @@ repositories {
     }
 }
 
+// The picture taker (scripts/shots): a small second mod that is never shipped.
+sourceSets {
+    shots {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    shotsImplementation.extendsFrom implementation
+    shotsRuntimeOnly.extendsFrom runtimeOnly
+}
+
 dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     compileOnly "maven.modrinth:jade:${jade_version_id}"
@@ -29,6 +41,7 @@ dependencies {
 
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo(sourceSets.shots)
     runs {
         server {
             server()
@@ -37,12 +50,23 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
         }
+        shots {
+            client()
+            sourceSet = sourceSets.shots
+            gameDirectory = file('run-shots')
+            systemProperty 'shots.script', System.getenv('SHOTS_SCRIPT') ?: 'shots.txt'
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
     }
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
         }
+        hordeshots {
+            sourceSet sourceSets.shots
+        }
     }
+    runs.configureEach { run -> run.loadedMods = run.name == 'shots' ? mods : [mods."${mod_id}"] }
 }
 
 tasks.withType(JavaCompile).configureEach {
