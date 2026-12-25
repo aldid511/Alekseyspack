@@ -1,4 +1,4 @@
-{"tab": "Build and loot", "order": 40, "entries": [
+{"mod": "alekseyshordes", "tab": "Build and loot", "order": 40, "entries": [
   {"code": "fort", "name": "Build the test fort", "desc": "Concentric fort for a tier, around you.", "run": "function test_world:fort2_here_{tier=h1|h2|h3|h4|h5|endless|h0}"},
   {"code": "fort-turrets", "name": "Fort turrets", "desc": "Turrets for that tier's fort.", "run": "function test_world:fort2_turrets_{tier=h1|h2|h3|h4|h5|endless|h0}"},
   {"code": "areas", "name": "Test area list", "desc": "Clickable list of the test areas, in chat.", "run": "function test_world:tests"},

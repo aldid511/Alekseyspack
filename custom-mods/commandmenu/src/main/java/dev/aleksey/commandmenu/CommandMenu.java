@@ -66,7 +66,8 @@ public final class CommandMenu {
         boolean filled = !blanks.isEmpty() && values.size() == blanks.size();
         Minecraft mc = Minecraft.getInstance();
         // queued: the chat screen closes itself after this returns and would close ours with it
-        if (entry.needsDetail() && !(filled && entry.world() == null && !entry.confirm())) {
+        boolean empty = values.size() < blanks.size() && blanks.subList(values.size(), blanks.size()).stream().anyMatch(b -> b.first().isBlank());
+        if (empty || entry.needsDetail() && !(filled && entry.world() == null && !entry.confirm())) {
             mc.tell(() -> mc.setScreen(new DetailScreen(entry, null)));
         } else {
             for (Library.Blank blank : blanks) if (values.size() < blanks.size()) values.add(blank.first());

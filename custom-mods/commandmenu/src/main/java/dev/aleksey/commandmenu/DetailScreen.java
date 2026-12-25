@@ -16,6 +16,7 @@ public final class DetailScreen extends Screen {
     private final Screen parent;
     private final List<String> values = new ArrayList<>();
     private int textTop, blanksTop;
+    private final List<Button> runButtons = new ArrayList<>();
 
     public DetailScreen(Library.Entry entry, Screen parent) {
         super(Component.literal(entry.name()));
@@ -31,6 +32,8 @@ public final class DetailScreen extends Screen {
     private List<FormattedCharSequence> body() {
         List<FormattedCharSequence> lines = new ArrayList<>(font.split(Component.literal(entry.desc()), boxWidth()));
         if (!entry.check().isEmpty()) lines.addAll(font.split(Component.literal("\nWhat to look for: " + entry.check()), boxWidth()));
+        lines.add(FormattedCharSequence.EMPTY);
+        lines.addAll(font.split(Component.literal("Usage: " + entry.usage()), boxWidth()));
         lines.add(FormattedCharSequence.EMPTY);
         for (String step : entry.filled(values)) lines.addAll(font.split(Component.literal(step), boxWidth()));
         // long playtests: keep room for the buttons
@@ -60,27 +63,49 @@ public final class DetailScreen extends Screen {
                 EditBox box = new EditBox(font, left + 90, y, boxWidth() - 90, 18, Component.literal(blank.name()));
                 box.setMaxLength(200);
                 box.setValue(values.get(i));
-                box.setResponder(v -> values.set(index, v));
+                box.setResponder(v -> {
+                    values.set(index, v);
+                    checkFilled();
+                });
                 addRenderableWidget(box);
             }
             y += 22;
         }
 
         List<Button.Builder> buttons = new ArrayList<>();
-        if (entry.world() != null)
-            buttons.add(Button.builder(Component.literal("New world + run"), b -> Runner.runInNewWorld(entry, values)));
+        int runs = 0;
+        if (entry.world() != null) {
+            buttons.add(Button.builder(Component.literal("New world + run"), press -> Runner.runInNewWorld(entry, values)));
+            runs++;
+        }
         if (minecraft.player != null) {
-            buttons.add(Button.builder(Component.literal(entry.world() == null ? "Run" : "Run here"), b -> {
+            buttons.add(Button.builder(Component.literal(entry.world() == null ? "Run" : "Run here"), press -> {
                 Runner.run(entry, values);
                 minecraft.setScreen(null);
             }));
+            runs++;
             if (entry.run().size() == 1)
-                buttons.add(Button.builder(Component.literal("Edit in chat"), b -> MenuScreen.editInChat(entry.filled(values).getFirst())));
+                buttons.add(Button.builder(Component.literal("Edit in chat"), press -> MenuScreen.editInChat(entry.filled(values).getFirst())));
         }
-        buttons.add(Button.builder(Component.literal("Back"), b -> onClose()));
+        buttons.add(Button.builder(Component.literal("Copy name"), press -> {
+            minecraft.keyboardHandler.setClipboard(entry.code());
+            press.setMessage(Component.literal("Copied"));
+        }));
+        buttons.add(Button.builder(Component.literal("Back"), press -> onClose()));
         int w = (boxWidth() - 4 * (buttons.size() - 1)) / buttons.size();
         int by = Math.min(height - 26, y + 6);
-        for (int i = 0; i < buttons.size(); i++) addRenderableWidget(buttons.get(i).bounds(left + i * (w + 4), by, w, 20).build());
+        runButtons.clear();
+        for (int i = 0; i < buttons.size(); i++) {
+            Button button = addRenderableWidget(buttons.get(i).bounds(left + i * (w + 4), by, w, 20).build());
+            if (i < runs) runButtons.add(button);
+        }
+        checkFilled();
+    }
+
+    /** Nothing runs while a field is empty. */
+    private void checkFilled() {
+        boolean filled = values.stream().noneMatch(String::isBlank);
+        runButtons.forEach(button -> button.active = filled);
     }
 
     @Override

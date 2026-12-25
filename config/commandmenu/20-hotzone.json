@@ -1,4 +1,4 @@
-{"tab": "Hot zone", "order": 20, "entries": [
+{"mod": "alekseyshordes", "tab": "Hot zone", "order": 20, "entries": [
   {"code": "hz-all", "name": "Everything on", "desc": "All hot zone effects, eclipse in front of you.", "run": "hotzone all"},
   {"code": "hz-off", "name": "Everything off", "desc": "Back to the normal look.", "run": "hotzone off"},
   {"code": "hz-sky", "name": "Sky", "desc": "Only the sky. Run again to turn off.", "run": "hotzone sky"},

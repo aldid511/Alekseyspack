@@ -10,9 +10,19 @@ Open it with **F6**, `/menu`, or the button on the title screen.
 
 `/menu <codeword>` runs one entry; extra words fill its blanks (`/menu week 3`).
 
+## Using it with your own mod
+
+Put a `commandmenu.json` at the root of the mod's jar (`src/main/resources/commandmenu.json`). The mod then gets its own tab in **every pack**, named after the mod.
+
+```json
+{"roots": ["mycommand"], "entries": [{"code": "heal", "name": "Heal", "desc": "Full health.", "run": "mycommand heal"}]}
+```
+
+`roots` are the mod's command names. Every form of them that no entry describes is listed automatically (read from the game, so only in a world), with its usage and a field for each value.
+
 ## Using it in a pack
 
-Add the jar, then put one `.json` file per tab in `config/commandmenu/`. Files are read every time the menu opens.
+Add the jar, then put `.json` files in `config/commandmenu/`. A file is its own tab, or with `"mod": "modid"` a section of that mod's tab. Files are read every time the menu opens.
 
 ```json
 {"tab": "Admin", "order": 60, "entries": [

@@ -1,4 +1,4 @@
-{"tab": "Boss scenes", "order": 25, "entries": [
+{"mod": "alekseyshordes", "tab": "Boss scenes", "order": 25, "entries": [
   {"code": "scene-nomad", "name": "Nomad's first call", "desc": "Green, name hidden.", "run": "scene nomad"},
   {"code": "scene-taunt", "name": "Taunt before the first horde night", "desc": "Red.", "run": "scene taunt"},
   {"code": "scene-stillrunning", "name": "Taunt with no Home Block", "desc": "Red.", "run": "scene stillrunning"},

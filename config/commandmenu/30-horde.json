@@ -1,4 +1,4 @@
-{"tab": "Horde", "order": 30, "entries": [
+{"mod": "alekseyshordes", "tab": "Horde", "order": 30, "entries": [
   {"code": "status", "name": "Horde status", "desc": "Week, next night and state.", "run": "horde status"},
   {"code": "week", "name": "Set the horde week", "desc": "The next night is this week.", "run": "horde week {week=1}"},
   {"code": "night", "name": "Start a horde night", "desc": "Jumps to dusk and starts it now.", "run": "horde night start"},
