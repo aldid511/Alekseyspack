@@ -3,6 +3,10 @@
     "alekseyshordes:parched_walker",
     "alekseyshordes:tattered_walker",
     "alekseyshordes:frostbitten_walker",
-    "alekseyshordes:sodden_walker"
+    "alekseyshordes:sodden_walker",
+    "alekseyshordes:regular_walker",
+    "alekseyshordes:regular_runner",
+    "alekseyshordes:regular_brute",
+    "alekseyshordes:regular_screamer"
   ]
 }

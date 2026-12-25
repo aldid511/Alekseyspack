@@ -33,9 +33,10 @@ public final class DenBuilder {
     private static final String[][] MIX = new String[20][];
     static {
         int n = 0;
-        String[] kinds = {"walker", "walker", "armored", "walker", "runner", "walker", "brute", "walker", "spitter", "walker",
-                "armored", "walker", "runner", "walker", "miner", "walker", "brute", "armored", "screamer", "steed"};
-        for (String k : kinds) MIX[n++] = new String[] {"alekseyshordes:blighted_" + k, "{" + P + "}"};
+        String[] kinds = {"regular_walker", "regular_walker", "blighted_armored", "regular_walker", "regular_runner", "regular_walker", "regular_brute",
+                "regular_walker", "blighted_spitter", "regular_walker", "blighted_walker", "regular_walker", "blighted_runner", "regular_walker",
+                "blighted_miner", "regular_walker", "blighted_brute", "regular_runner", "blighted_screamer", "blighted_steed"};
+        for (String k : kinds) MIX[n++] = new String[] {"alekseyshordes:" + k, "{" + P + "}"};
     }
 
     private static boolean free(ServerLevel l, BlockPos p) {

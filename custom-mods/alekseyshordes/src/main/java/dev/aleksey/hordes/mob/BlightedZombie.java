@@ -68,7 +68,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         this.kind = kind;
         this.idle = RawAnimation.begin().thenLoop(anim("idle"));
         this.walk = RawAnimation.begin().thenLoop(anim("walk"));
-        this.run = RawAnimation.begin().thenLoop(anim(kind == BlightedKind.RUNNER || kind == BlightedKind.STEED ? "run" : "walk"));
+        this.run = RawAnimation.begin().thenLoop(anim(kind == BlightedKind.RUNNER || kind == BlightedKind.REGULAR_RUNNER || kind == BlightedKind.STEED ? "run" : "walk"));
         for (int i = 0; i < SLEEP_ANIMS.length; i++) sleepAnims[i] = RawAnimation.begin().thenLoop(anim(SLEEP_ANIMS[i]));
     }
 
@@ -166,8 +166,8 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         attackTicks = 0;
         attackEnd = kind.world() ? Math.round(attack.length() * dev.aleksey.hordes.WorldConfig.ATTACK_RECOVERY_MULT.get().floatValue()) : attack.length();
         // Brutes recover slowly, runners and screamers quickly (never before their hit lands).
-        if (kind == BlightedKind.BRUTE) attackEnd = Math.round(attackEnd * 1.5f);
-        else if (kind == BlightedKind.RUNNER || kind == BlightedKind.SCREAMER) attackEnd = Math.max(attack.hitTick() + 2, Math.round(attackEnd * 0.7f));
+        if (kind.brute()) attackEnd = Math.round(attackEnd * 1.5f);
+        else if (kind.quick()) attackEnd = Math.max(attack.hitTick() + 2, Math.round(attackEnd * 0.7f));
         triggerAnim("actions", attack.anim());
         return true;
     }
@@ -182,7 +182,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         attackTicks++;
         LivingEntity t = attackTarget;
         if (t != null && t.isAlive()) getLookControl().setLookAt(t, 30f, 30f);
-        if (kind == BlightedKind.BRUTE && attackTicks < attack.hitTick()) getNavigation().stop();
+        if (kind.brute() && attackTicks < attack.hitTick()) getNavigation().stop();
         if (attackTicks == attack.hitTick() && t != null && t.isAlive() && inReach(t)) {
             if (super.doHurtTarget(t) && attack.extraKnockback() > 0) {
                 Vec3 away = t.position().subtract(position()).multiply(1, 0, 1).normalize().scale(attack.extraKnockback());
@@ -268,10 +268,10 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         return false;
     }
 
-    private static final net.minecraft.resources.ResourceLocation WEEK_HEALTH = dev.aleksey.hordes.AlekseysHordes.id("week_health");
+    public static final net.minecraft.resources.ResourceLocation WEEK_HEALTH = dev.aleksey.hordes.AlekseysHordes.id("week_health");
     private static final net.minecraft.resources.ResourceLocation WEEK_DAMAGE = dev.aleksey.hordes.AlekseysHordes.id("week_damage");
 
-    /** World walkers grow with the H tier during the campaign (setWorldTier), then like the horde: per endless week +10% health, +4% damage (cap +60%). */
+    /** Regular infected and biome walkers grow with the H tier during the campaign (setWorldTier), then like the horde: per endless week +10% health, +4% damage (cap +60%). */
     @Override
     public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
             DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType type,
@@ -304,8 +304,9 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     @Override
     public float getVoicePitch() {
         float base = switch (kind) {
-            case BRUTE -> 0.65f;
-            case RUNNER -> 1.2f;
+            case BRUTE, REGULAR_BRUTE -> 0.65f;
+            case RUNNER, REGULAR_RUNNER -> 1.2f;
+            case REGULAR_SCREAMER -> 1.35f;
             case STEED -> 0.7f;
             default -> 0.9f;
         };
@@ -315,7 +316,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
     @Override
     protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
         if (kind == BlightedKind.STEED) playSound(net.minecraft.sounds.SoundEvents.HORSE_STEP, 0.5f, 0.8f);
-        else if (kind == BlightedKind.BRUTE) playSound(net.minecraft.sounds.SoundEvents.RAVAGER_STEP, 0.35f, 1.2f);
+        else if (kind.brute()) playSound(net.minecraft.sounds.SoundEvents.RAVAGER_STEP, 0.35f, 1.2f);
         else super.playStepSound(pos, state);
     }
 

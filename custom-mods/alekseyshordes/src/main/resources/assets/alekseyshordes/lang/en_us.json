@@ -313,5 +313,13 @@
   "block.alekseyshordes.valerian_crop": "Wild Valerian",
   "plant.agricraft.alekseyshordes.valerian": "Valerian",
   "seed.agricraft.alekseyshordes.valerian": "Valerian Seeds",
-  "description.agricraft.alekseyshordes.valerian": "Bred from yarrow and sage. Makes calming drops."
+  "description.agricraft.alekseyshordes.valerian": "Bred from yarrow and sage. Makes calming drops.",
+  "entity.alekseyshordes.regular_walker": "Walker",
+  "item.alekseyshordes.regular_walker_spawn_egg": "Walker Spawn Egg",
+  "entity.alekseyshordes.regular_runner": "Runner",
+  "item.alekseyshordes.regular_runner_spawn_egg": "Runner Spawn Egg",
+  "entity.alekseyshordes.regular_brute": "Brute",
+  "item.alekseyshordes.regular_brute_spawn_egg": "Brute Spawn Egg",
+  "entity.alekseyshordes.regular_screamer": "Screamer",
+  "item.alekseyshordes.regular_screamer_spawn_egg": "Screamer Spawn Egg"
 }

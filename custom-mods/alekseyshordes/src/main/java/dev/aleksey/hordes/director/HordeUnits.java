@@ -16,7 +16,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.entity.EntityTypeTest;
 
 /**
- * Which mob each horde class sends (docs: night-loop-design.md drafts 11-14). Campaign weeks use fixed mixes; in
+ * Which Blighted each horde class sends. They are the elite of a horde; most of it is regular infected
+ * ({@link dev.aleksey.hordes.mob.RegularMix}, shares in the config). Signature powers for these kinds hook in at mob.Abilities (docs: night-loop-design.md drafts 11-14). Campaign weeks use fixed mixes; in
  * endless every class climbs its own ladder, one rung per two weeks ({@link NightPlan#rungs}):
  * Soldier walker, armored, heavy soldier. Cavalry runner, rider, armored rider, steed, warband lancer. Tank brute to
  * juggernaut. Commander screamer or captain, captains gain rank. Ranged spitter on foot, then on horseback. Breacher
@@ -68,7 +69,7 @@ public final class HordeUnits {
     static Unit pick(NightPlan.HordeClass cls, int week, RandomSource rnd) {
         int tier = NightPlan.tier(week), rungs = NightPlan.rungs(week);
         return switch (cls) {
-            case SOLDIER -> switch (Math.min(2, (tier >= 1 && rnd.nextInt(100) < 40 ? 1 : 0) + rungs)) {
+            case SOLDIER -> switch (Math.min(2, (tier >= 2 && rnd.nextInt(100) < 40 ? 1 : 0) + rungs)) {
                 case 0 -> foot(ModEntities.BLIGHTED_WALKER);
                 case 1 -> foot(ModEntities.BLIGHTED_ARMORED);
                 default -> foot(ModEntities.BLIGHTED_ARMORED, Rank.HEAVY_SOLDIER);

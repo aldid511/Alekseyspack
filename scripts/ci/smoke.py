@@ -367,6 +367,14 @@ def mobs(rc):
     for week in (1, 3, 6, 7, 9, 12, 16, 22):
         out = rc(f'execute positioned 0 300 0 run horde squad {week}')
         check(f'week {week} squad', 'Spawned 10' in out, out)
+    # the regular infected are most of a horde; the Blighted lead it and ride
+    rc('horde clear')
+    out = rc('execute positioned 0 300 0 run horde squad 9 regular')
+    kinds = {k: count(rc, f'@e[type=alekseyshordes:regular_{k}]') for k in ('walker', 'runner', 'brute', 'screamer')}
+    check('a regular squad has only regular infected', sum(kinds.values()) == 10, f'{out.strip()} {kinds}')
+    for week in (7, 8, 9, 12):
+        out = rc(f'execute positioned 0 300 0 run horde squad {week} blighted')
+        check(f'week {week} blighted squad', 'Spawned 10' in out, out)
     check('riders sit on horses', count(rc, '@e[type=minecraft:zombie_horse,tag=ah_mount]') > 0)
     rc('horde clear')
 
@@ -386,6 +394,8 @@ def walkers(rc):
     rc('tag @e[tag=day_walker] add herd_test')
     rc('tag @e[tag=day_walker] remove day_walker')   # nobody is online, so the clean-up would take them
     check('a herd spawns on grass', number(out.split('herd of')[-1]) >= 8, out)
+    herd, blighted = count(rc, '@e[tag=herd_test]'), sum(count(rc, f'@e[tag=herd_test,type=alekseyshordes:blighted_{k}]') for k in ('walker', 'runner', 'armored', 'brute'))
+    check('above ground they are regular infected', count(rc, '@e[tag=herd_test,type=alekseyshordes:regular_walker]') > 0 and blighted == 0, f'{herd} in the herd, {blighted} blighted')
     rc('execute as @e[tag=herd_test,limit=3] run attribute @s minecraft:generic.max_health get')
     out = rc('execute positioned 0 251 24 run horde walkers noise')
     time.sleep(40)
@@ -676,6 +686,8 @@ def horde(rc):
     rc('horde night start')
     time.sleep(12)
     live, queued = state()
+    regular = sum(count(rc, f'@e[tag=horde_night,type=alekseyshordes:regular_{k}]') for k in ('walker', 'runner', 'brute', 'screamer'))
+    check('most of a horde is regular', .55 * live <= regular < live, f'{regular} of {live}')
     check('the live cap holds', 50 <= live <= 60 and 985 <= live + queued <= 1000, f'{live} alive, {queued} queued')
     rc('kill @e[tag=horde_night,limit=40]')
     time.sleep(6)

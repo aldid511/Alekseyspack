@@ -15,6 +15,16 @@ public final class WorldConfig {
     public static final ModConfigSpec.DoubleValue HEALTH_MULT, DAMAGE_MULT, SPEED_MULT, ATTACK_RECOVERY_MULT;
     public static final ModConfigSpec.DoubleValue WEEK_HEALTH, WEEK_DAMAGE, DAMAGE_CAP;
 
+    public static final ModConfigSpec.BooleanValue BIOME_WALKERS;
+    public static final ModConfigSpec.IntValue WORLD_BLIGHTED;
+    public static final ModConfigSpec.DoubleValue SCREAM_RANGE;
+    /** Percent per H tier, H0 to H5. */
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> RUNNERS, BRUTES, SCREAMERS, HORDE_BLIGHTED;
+
+    private static ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> percents(ModConfigSpec.Builder b, String name, Integer... values) {
+        return b.defineList(name, java.util.List.of(values), () -> 0, o -> o instanceof Integer i && i >= 0 && i <= 100);
+    }
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("World walkers: biome zombies that replace natural zombie spawns").push("world_walkers");
@@ -32,6 +42,17 @@ public final class WorldConfig {
         WEEK_HEALTH = b.comment("Extra health per endless week (from week 10), as a fraction (0.10 = +10% per week), uncapped").defineInRange("weeklyHealthBonus", 0.10, 0.0, 2.0);
         WEEK_DAMAGE = b.comment("Extra damage per endless week, as a fraction").defineInRange("weeklyDamageBonus", 0.04, 0.0, 2.0);
         DAMAGE_CAP = b.comment("Cap on the weekly damage bonus, as a fraction").defineInRange("weeklyDamageCap", 0.60, 0.0, 10.0);
+        BIOME_WALKERS = b.comment("Walkers above ground look like their biome (parched, tattered, frostbitten, sodden), as before the regular infected")
+                .define("biomeWalkers", false);
+        SCREAM_RANGE = b.comment("Blocks from which zombies come to a regular screamer").defineInRange("screamRange", 64.0, 0.0, 128.0);
+        b.pop();
+        b.comment("Who is who, in percent per tier H0 to H5. The rest are regular walkers").push("zombie_mix");
+        RUNNERS = percents(b.comment("Runners among the regular infected of a horde. Above ground half as many"), "runners", 0, 20, 24, 22, 22, 24);
+        BRUTES = percents(b.comment("Brutes, the same way"), "brutes", 0, 0, 2, 10, 20, 20);
+        SCREAMERS = percents(b.comment("Screamers, the same way"), "screamers", 0, 2, 2, 3, 4, 4);
+        HORDE_BLIGHTED = percents(b.comment("Blighted on a horde night; they lead the squads. The first horde night has one scout on top"), "hordeBlighted", 0, 8, 12, 16, 20, 25);
+        WORLD_BLIGHTED = b.comment("Blighted among the zombies above ground and in caves. They belong to horde nights and hot zones, so 0")
+                .defineInRange("worldBlighted", 0, 0, 100);
         b.pop();
         SPEC = b.build();
     }

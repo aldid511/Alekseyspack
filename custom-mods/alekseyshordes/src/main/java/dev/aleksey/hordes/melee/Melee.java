@@ -120,7 +120,7 @@ public final class Melee {
         int zombieClass = ZombieMatrix.zombieClass(z);
 
         if (!z.getTags().contains(HordeDirector.TAG) && Swarm.unaware(z) && Sleepers.behind(z, player)) {
-            boolean tough = zombieClass == ZombieMatrix.BRUTE || z instanceof BlightedZombie b && b.kind() == BlightedKind.CAPTAIN;
+            boolean tough = zombieClass == ZombieMatrix.BRUTE || z instanceof BlightedZombie b && (b.kind() == BlightedKind.CAPTAIN || b.kind().brute());
             boolean outright = family == Family.KNIFE && !tough && (zombieClass == ZombieMatrix.UNARMORED || tier >= GearDamage.mobTier(z));
             amount = outright ? Math.max(amount, (z.getHealth() + z.getAbsorptionAmount()) * 5) : amount * QUIET_MULT;
             // a stab from behind goes in between the plates

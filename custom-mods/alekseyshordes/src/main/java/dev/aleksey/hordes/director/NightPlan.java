@@ -24,10 +24,10 @@ public final class NightPlan {
     /** Tier H0..H5 per campaign night. */
     private static final int[] TIER = {0, 1, 2, 2, 3, 4, 5};
     private static final String[] THEME = {"Shamblers", "Rush", "Acid rain", "Bloat night", "Heavies", "Warband", "Juggernaut"};
-    /** Class shares in percent: Soldier, Cavalry, Tank, Commander, Ranged, Breacher. Each row sums to 100. */
+    /** Class shares of the Blighted, who lead the squads, in percent (the rest of a horde is regular, see RegularMix): Soldier, Cavalry, Tank, Commander, Ranged, Breacher. Each row sums to 100. */
     private static final int[][] SHARES = {
             {100, 0, 0, 0, 0, 0},
-            {65, 25, 0, 0, 0, 10},
+            {65, 35, 0, 0, 0, 0},
             {50, 20, 0, 0, 20, 10},
             {45, 15, 0, 0, 15, 25},
             {35, 10, 25, 10, 12, 8},

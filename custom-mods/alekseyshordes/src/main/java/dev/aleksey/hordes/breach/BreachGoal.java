@@ -132,9 +132,9 @@ public class BreachGoal extends Goal {
     private int wallInterval() {
         if (mob instanceof dev.aleksey.hordes.mob.BlightedZombie bz) {
             switch (bz.kind()) {
-                case BRUTE: return 32;
+                case BRUTE: case REGULAR_BRUTE: return 32;
                 case STEED: return 50;
-                case RUNNER: case SCREAMER: return 12;
+                case RUNNER: case SCREAMER: case REGULAR_RUNNER: case REGULAR_SCREAMER: return 12;
                 default: break;
             }
         }

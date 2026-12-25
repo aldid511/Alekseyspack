@@ -35,6 +35,7 @@ public final class Abilities {
         switch (z.kind()) {
             case SPITTER -> spitter(z, level, d, t, cd);
             case BLOATER -> bloater(z, level, d, t);
+            case REGULAR_SCREAMER -> scream(z, level, d, t, cd);
             case SCREAMER -> buffer(z, level, d, t, cd, "scream", 10, 400, 24, 160, 0);
             case CAPTAIN -> { buffer(z, level, d, t, cd, "rally", 12, 300, 16, 200, 1); squad(z, level); }
             case MINER -> miner(z, level);
@@ -324,6 +325,28 @@ public final class Abilities {
                 ally.getNavigation().moveTo(captain, 1.0);
             }
         }
+    }
+
+    // ---- regular screamer: only noise. Everything in earshot comes to look; no buff, no harm by itself ----------
+    private static final int SCREAM_AT = 19, SCREAM_TICKS = 60, SCREAM_COOLDOWN = 400;
+    private static final double SCREAM_SIGHT = 30, SCREAM_WAKES = 32;
+
+    private static void scream(BlightedZombie z, ServerLevel level, CompoundTag d, int t, int cd) {
+        if (t > 0) {
+            z.getNavigation().stop();
+            d.putInt(T, t + 1);
+            if (t == SCREAM_AT) {
+                level.playSound(null, z.blockPosition(), net.minecraft.sounds.SoundEvents.GHAST_SCREAM, net.minecraft.sounds.SoundSource.HOSTILE, 3.0f, 0.75f);
+                Lure.noise(level, z.position(), dev.aleksey.hordes.WorldConfig.SCREAM_RANGE.get());
+                dev.aleksey.hordes.sleep.Sleepers.noise(level, z.position(), SCREAM_WAKES, z);
+            }
+            if (t >= SCREAM_TICKS) { d.putInt(T, 0); d.putInt(CD, SCREAM_COOLDOWN); }
+            return;
+        }
+        LivingEntity target = z.getTarget();
+        if (cd > 0 || target == null || !target.isAlive() || z.distanceToSqr(target) > SCREAM_SIGHT * SCREAM_SIGHT || !z.hasLineOfSight(target)) return;
+        z.play("scream");
+        d.putInt(T, 1);
     }
 
     // ---- screamer / captain: periodic buff for allies near a hunt ----------------------------------------------

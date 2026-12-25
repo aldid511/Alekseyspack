@@ -1,7 +1,7 @@
 package dev.aleksey.hordes.mob;
 
 /**
- * Every number for zombies above ground between horde nights: how many, how often a herd passes, which kinds.
+ * Every number for zombies above ground between horde nights: how many, how often a herd passes (which kinds: RegularMix).
  * No Minecraft types, so it can be checked and tuned in one place. Targets: balancing.md, "Life between horde nights".
  */
 public final class WorldPlan {
@@ -15,8 +15,6 @@ public final class WorldPlan {
     /** Average real minutes between two herds, and mobs per herd, in weeks 1..9. */
     private static final int[] HERD_MINUTES = {15, 15, 15, 10, 8, 7, 6, 5, 5};
     private static final int[] HERD_SIZE = {4, 4, 4, 6, 7, 8, 10, 12, 14};
-    /** Percent of spawns of a tier (H0..H5) that are not plain walkers. */
-    private static final int[] SPECIAL = {0, 8, 12, 16, 20, 25};
     /** New walkers per player in one day or one night: this many times the cap. After that the area stays quiet. */
     private static final int BUDGET = 3;
     /** Week 1 has no herds before this many of its 7 days are over. */
@@ -53,8 +51,6 @@ public final class WorldPlan {
     }
 
     public static int herdSize(int week) { return HERD_SIZE[row(week)]; }
-
-    public static int specialPercent(int tier) { return SPECIAL[Math.min(Math.max(tier, 0), SPECIAL.length - 1)]; }
 
     private static int row(int week) { return Math.min(Math.max(week, 1), HERD_SIZE.length) - 1; }
 

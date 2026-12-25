@@ -32,7 +32,9 @@ public final class HitShape extends AABB {
     private static Reach reach(BlightedKind kind) {
         return switch (kind) {
             case RUNNER -> new Reach(0.5, 0.95, 0.3, 1.95);
-            case BRUTE -> new Reach(1.15, 0.9, 0.5, 2.2);
+            case BRUTE, REGULAR_BRUTE -> new Reach(1.15, 0.9, 0.5, 2.2);
+            case REGULAR_RUNNER -> new Reach(0.5, 0.95, 0.3, 1.95);
+            case REGULAR_SCREAMER -> new Reach(0.53, 0.55, 0.45, 2.05);
             case ARMORED -> new Reach(0.65, 0.7, 0.3, 2.12);
             case MINER -> new Reach(0.6, 0.8, 0.3, 2.05);
             case SPITTER -> new Reach(0.55, 0.98, 0.3, 1.9);
@@ -41,7 +43,7 @@ public final class HitShape extends AABB {
             case CAPTAIN -> new Reach(0.65, 0.7, 0.3, 2.12);
             case JUGGERNAUT -> new Reach(1.18, 0.95, 0.5, 2.24);
             case STEED -> new Reach(0.55, 1.7, 1.2, 3.2);
-            default -> new Reach(0.62, 0.75, 0.3, 2.05); // walker and the world walkers
+            default -> new Reach(0.62, 0.75, 0.3, 2.05); // all walkers
         };
     }
 

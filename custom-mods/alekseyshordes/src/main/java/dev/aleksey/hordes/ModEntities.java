@@ -64,6 +64,12 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> FROSTBITTEN_WALKER = blighted(BlightedKind.FROSTBITTEN, 0.6f, 1.95f, 1.7f);
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> SODDEN_WALKER = blighted(BlightedKind.SODDEN, 0.6f, 1.95f, 1.7f);
 
+    /** The regular infected: the normal zombies of the world and the bulk of a horde. */
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> REGULAR_WALKER = blighted(BlightedKind.REGULAR_WALKER, 0.6f, 1.95f, 1.7f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> REGULAR_RUNNER = blighted(BlightedKind.REGULAR_RUNNER, 0.6f, 1.95f, 1.6f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> REGULAR_BRUTE = blighted(BlightedKind.REGULAR_BRUTE, 1.4f, 2.2f, 1.85f);
+    public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> REGULAR_SCREAMER = blighted(BlightedKind.REGULAR_SCREAMER, 0.6f, 1.95f, 1.7f);
+
     // Collision boxes (w, h, eye). Keep human-sized mobs at 1.95 or less and well under 1.0 wide (the bloater at 0.95
     // jammed at the mouth of gaps), or they stop fitting 2-high, 1-wide gaps. What can be shot is larger: see mob.HitShape. Eye height sets TaCZ's headshot band.
     private static DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> blighted(BlightedKind kind, float w, float h, float eye) {
@@ -114,6 +120,15 @@ public final class ModEntities {
     public static final DeferredItem<DeferredSpawnEggItem> SODDEN_WALKER_SPAWN_EGG = ModRegistry.ITEMS.register("sodden_walker_spawn_egg",
             () -> new DeferredSpawnEggItem(SODDEN_WALKER, 0x5c6e52, 0x5affc8, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> REGULAR_WALKER_SPAWN_EGG = ModRegistry.ITEMS.register("regular_walker_spawn_egg",
+            () -> new DeferredSpawnEggItem(REGULAR_WALKER, 0x6f7a80, 0x4a2020, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> REGULAR_RUNNER_SPAWN_EGG = ModRegistry.ITEMS.register("regular_runner_spawn_egg",
+            () -> new DeferredSpawnEggItem(REGULAR_RUNNER, 0x5a6066, 0x8c1f1f, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> REGULAR_BRUTE_SPAWN_EGG = ModRegistry.ITEMS.register("regular_brute_spawn_egg",
+            () -> new DeferredSpawnEggItem(REGULAR_BRUTE, 0x596065, 0x3a2a1e, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> REGULAR_SCREAMER_SPAWN_EGG = ModRegistry.ITEMS.register("regular_screamer_spawn_egg",
+            () -> new DeferredSpawnEggItem(REGULAR_SCREAMER, 0x1f2c52, 0xb9c0c4, new Item.Properties()));
+
     /** Trophy dropped by the Gravewarden. */
     public static final DeferredItem<Item> GRAVEWARDEN_HEART = ModRegistry.ITEMS.registerSimpleItem("gravewarden_heart",
             new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant());
@@ -143,5 +158,9 @@ public final class ModEntities {
         event.put(TATTERED_WALKER.get(), BlightedKind.TATTERED.attributes().build());
         event.put(FROSTBITTEN_WALKER.get(), BlightedKind.FROSTBITTEN.attributes().build());
         event.put(SODDEN_WALKER.get(), BlightedKind.SODDEN.attributes().build());
+        event.put(REGULAR_WALKER.get(), BlightedKind.REGULAR_WALKER.attributes().build());
+        event.put(REGULAR_RUNNER.get(), BlightedKind.REGULAR_RUNNER.attributes().build());
+        event.put(REGULAR_BRUTE.get(), BlightedKind.REGULAR_BRUTE.attributes().build());
+        event.put(REGULAR_SCREAMER.get(), BlightedKind.REGULAR_SCREAMER.attributes().build());
     }
 }

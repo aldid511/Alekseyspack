@@ -68,7 +68,7 @@ public final class Revenant {
         z.setCustomName(Component.literal("Revenant of " + player.getGameProfile().getName()).withStyle(ChatFormatting.DARK_RED));
         z.setCustomNameVisible(true);
         var hp = z.getAttribute(Attributes.MAX_HEALTH);
-        if (hp != null) hp.addPermanentModifier(new AttributeModifier(TOUGH, 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (hp != null) hp.addPermanentModifier(new AttributeModifier(TOUGH, 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         z.setHealth(z.getMaxHealth());
         ListTag kept = new ListTag();
         for (Tag t : items) {
