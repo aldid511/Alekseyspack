@@ -1,0 +1,8 @@
+name = "Command Menu"
+filename = "commandmenu-1.0.0.jar"
+side = "both"
+
+[download]
+url = "https://github.com/aldid511/Alekseyspack/releases/download/commandmenu-v1.0.0/commandmenu-1.0.0.jar"
+hash-format = "sha256"
+hash = "2d434c45d61b62f1b4c8323c99e282462ceef721d6e9829e7676b69b3abe5845"
