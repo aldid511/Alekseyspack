@@ -1,5 +1,6 @@
 package dev.aleksey.hordes.client.scene;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.aleksey.hordes.AlekseysHordes;
@@ -163,6 +164,9 @@ public final class SceneOverlay {
         reset(g);
         g.pose().popPose();
 
+        // his voice is an energy transmission, so the box gives off the virus
+        gas(g, main, fog * form * (scene.fading ? 0.6f : 1));
+
         int top = (int) (232 - 558 + breathe);
         boolean typing = leaving < 0 && time >= INTRO && lineTime * LETTERS_PER_SECOND < scene.lines.get(line).length();
         float mouth = typing ? Mth.clamp(0.5f + Mth.sin(time * 14) * 0.7f + Mth.sin(time * 9) * 0.3f, 0, 1) : 0;
@@ -201,6 +205,26 @@ public final class SceneOverlay {
             if (held > 0) g.fill(145, 214, 145 + (int) (260 * Math.min(held / SKIP_HOLD, 1)), 218, argb(TEXT, alpha));
         }
         g.flush();
+    }
+
+    /** Wisps that keep leaving the box's edges, rising and thinning. They add light, so they glow. */
+    private static void gas(GuiGraphics g, int color, float alpha) {
+        for (int i = 0; i < 26; i++) {
+            // the same wisp every frame: where it starts and how fast it goes come from its number
+            float a = Mth.frac(i * 0.618034f), b = Mth.frac(i * 0.754877f);
+            float age = Mth.frac(time * (0.22f + 0.18f * b) + a);
+            boolean under = i % 5 == 4, side = i % 9 == 7;
+            float x = side ? 1120 : 180 + 940 * Mth.frac(i * 0.381966f + 0.05f);
+            float y = side ? 40 + 150 * b : under ? 232 : 4;
+            float rise = age * (under ? 34 : 70 + 40 * a);
+            float w = 56 + 60 * b + 50 * age, h = 70 + 70 * a + 60 * age;
+            float sway = Mth.sin(time * (1.1f + a) + i) * 16 * age + (side ? age * 46 : 0);
+            tint(g, color, alpha * Mth.sin(age * Mth.PI) * 0.6f);
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            blit(g, "smoke" + i % 4, (int) (x + sway - w / 2), (int) (y - rise - h * 0.75f), (int) w, (int) h);
+        }
+        RenderSystem.defaultBlendFunc();
+        reset(g);
     }
 
     private static void smoke(GuiGraphics g, int which, int x, int y, int w, int h, int color, float alpha, float phase) {
