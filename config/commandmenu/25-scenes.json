@@ -1,0 +1,9 @@
+{"tab": "Boss scenes", "order": 25, "entries": [
+  {"code": "scene-nomad", "name": "Nomad's first call", "desc": "Green, name hidden.", "run": "scene nomad"},
+  {"code": "scene-taunt", "name": "Taunt before the first horde night", "desc": "Red.", "run": "scene taunt"},
+  {"code": "scene-stillrunning", "name": "Taunt with no Home Block", "desc": "Red.", "run": "scene stillrunning"},
+  {"code": "scene-attacked", "name": "Under attack", "desc": "Small box in the top left.", "run": "scene attacked"},
+  {"code": "scene-lastwords", "name": "Last words", "desc": "With his name.", "run": "scene lastwords"},
+  {"code": "scene-parting", "name": "A parting gift", "desc": "See-through and fading.", "run": "scene parting"},
+  {"code": "scene-stop", "name": "Stop the scene", "desc": "Ends the scene.", "run": "scene stop"}
+]}
