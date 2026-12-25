@@ -200,8 +200,10 @@ SIGHTS = ['sight_rmr_dot', 'sight_t2', 'scope_acog_ta31', 'scope_elcan_4x', 'sco
           'light_extended_mag_3', 'shotgun_extended_mag_1', 'shotgun_extended_mag_2', 'shotgun_extended_mag_3',
           'sniper_extended_mag_1', 'sniper_extended_mag_2', 'sniper_extended_mag_3']
 AMMO_IDS = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(fort2.AMMO_INDEX, '*.json')))
-MOBS = [('blighted_walker', 'Walker', 24, 4, 3), ('blighted_runner', 'Runner', 18, 2, 4), ('blighted_armored', 'Armored', 28, 5, 4),
-        ('blighted_miner', 'Miner', 20, 5, 4), ('blighted_spitter', 'Spitter', 16, 3, 5), ('blighted_bloater', 'Bloater', 20, 6, 5),
+REGULARS = [('regular_walker', 'Walker', 20, 3, 3), ('regular_runner', 'Runner', 14, 2, 4), ('regular_screamer', 'Screamer', 18, 2, 4),
+            ('regular_brute', 'Brute', 50, 8, 5)]
+MOBS = [('blighted_walker', 'Scout', 40, 5, 3), ('blighted_runner', 'Stalker', 30, 3, 4), ('blighted_armored', 'Armored', 28, 5, 5),
+        ('blighted_miner', 'Miner', 20, 5, 5), ('blighted_spitter', 'Spitter', 16, 3, 5), ('blighted_bloater', 'Bloater', 20, 6, 5),
         ('blighted_brute', 'Brute', 60, 12, 7), ('blighted_screamer', 'Screamer', 30, 3, 7), ('blighted_captain', 'Captain', 80, 8, 8),
         ('blighted_steed', 'Steed', 70, 9, 8), ('blighted_juggernaut', 'Juggernaut', 400, 25, 9)]
 WALKERS = [('parched_walker', 'Parched (desert)'), ('tattered_walker', 'Tattered (plains)'),
@@ -234,8 +236,8 @@ def gun_range():
 
     def targets(dist):
         cmds = ['kill @e[tag=%s,type=!marker,distance=..160]' % a.mtag]
-        for i, (kind, label, hp, _, week) in enumerate(MOBS):
-            x = -20 + 4 * i
+        for i, (kind, label, hp, _, week) in enumerate(REGULARS + MOBS):
+            x = -21 + 3 * i
             cmds.append(a.mob(kind, x + .5, 0, 4 + dist + .5, week, 'NoAI:1b,Rotation:[180f,0f]', name='%s %d HP' % (label, hp)))
         return cmds
 
@@ -330,7 +332,7 @@ def walls_area():
         a.put(x - 2, -1, 6, 'sea_lantern')
         a.put(x - 2, -1, 15, 'sea_lantern')
         a.sign(x - 2, 0, 1, [label, '%d HP' % hp])
-        for dx, key, kind, n, btn in ((-1, 'w1', 'blighted_walker', 1, '1 walker'), (0, 'w5', 'blighted_walker', 5, '5 walkers'),
+        for dx, key, kind, n, btn in ((-1, 'w1', 'regular_walker', 1, '1 walker'), (0, 'w5', 'regular_walker', 5, '5 walkers'),
                                       (1, 'b', 'blighted_brute', 1, '1 brute'), (2, 'j', 'blighted_juggernaut', 1, 'Juggernaut')):
             cmds = [a.mob(kind, x - 1 + k % 3 + .5, 0, 14 + k // 3 + .5, 5, tags=('horde_night',)) for k in range(n)]
             a.action(x + dx, 1, ['Send', btn], '%s_%d' % (key, i), cmds)
@@ -359,7 +361,7 @@ def armor_area():
         a.action(x, 2, ['Wear ' + mat, 'armor'], 'wear_' + mat,
                  ['item replace entity @s armor.%s with minecraft:%s_%s' % (s, mat, p)
                   for s, p in (('head', 'helmet'), ('chest', 'chestplate'), ('legs', 'leggings'), ('feet', 'boots'))])
-    for i, (kind, label, week) in enumerate((('blighted_walker', 'H0 walker', 3), ('blighted_armored', 'H1 armored', 4),
+    for i, (kind, label, week) in enumerate((('regular_walker', 'H0 walker', 3), ('blighted_runner', 'H1 stalker', 4),
                                              ('blighted_spitter', 'H2 spitter', 5), ('blighted_brute', 'H3 brute', 7),
                                              ('blighted_captain', 'H4 captain', 8), ('blighted_juggernaut', 'H5 juggernaut', 9))):
         a.action(-8 + 3 * i, 5, ['Send', label], 'send%d' % i, [a.mob(kind, .5, 0, 22.5, week)])
@@ -483,7 +485,7 @@ def repair():
     a.action(-4, 2, ['Break them'], 'break', smash)
     a.action(-2, 2, ['New turrets'], 'place', place)
     a.action(2, 2, ['Zombies on the', 'gun turrets'], 'attack',
-             [a.mob('blighted_brute', x + .5, 0, 20.5, 5, tags=('horde_night',)) for x in (-6, 0, 6)])
+             [a.mob('regular_brute', x + .5, 0, 20.5, 5, tags=('horde_night',)) for x in (-6, 0, 6)])
     a.action(4, 2, ['Clear zombies'], 'clear', ['horde clear'])
     for x in (-6, 0, 6):
         a.put(x, 0, 16, 'barrel[facing=up]', container(ammo_stacks('9mm', 27)))
@@ -492,6 +494,36 @@ def repair():
     a.cmds.append('execute as @e[type=tacz_turrets:turret,tag=%s,distance=..160] run data modify entity @s Owner set from entity @p UUID' % a.mtag)
     a.chest(8, 0, 2, [('%s:%s_repair_kit' % (MOD, k), 1) for k in ('basic', 'reinforced', 'heavy', 'military') for _ in range(4)]
             + [('minecraft:iron_ingot', 64), ('%s:gun_repair_kit' % MOD, 8)], ['Repair kits', 'and iron'])
+    return a
+
+
+@area
+def zombies():
+    a = Area('zombies', 'Regular and blighted zombies', 26, 60)
+    a.begin()
+    a.note('Front row: the four regular infected. Behind them, on a gold line: the blighted that lead them.')
+    a.note('Press a button, then go to survival. The screamer only calls the others: kill her first and nobody comes.')
+    a.note('Week 3 is the first horde night: all regular. In later weeks a few blighted lead each squad.')
+    for i, (kind, label, hp, dmg, week) in enumerate(REGULARS):
+        x = -9 + 6 * i
+        a.put(x, -1, 10, 'sea_lantern')
+        a.cmds.append(a.mob(kind, x + .5, 0, 10.5, week, 'NoAI:1b,Rotation:[180f,0f]', name=label))
+        a.sign(x, 0, 8, [label, '%d HP' % hp, '%d damage' % dmg])
+    a.fill(-22, -1, 16, 22, -1, 16, 'gold_block')
+    for i, (kind, label, hp, dmg, week) in enumerate(MOBS):
+        x = -20 + 4 * i
+        a.cmds.append(a.mob(kind, x + .5, 0, 16.5, week, 'NoAI:1b,Rotation:[180f,0f]', name='Blighted ' + label))
+    far = 'execute positioned ~ ~ ~46 run '
+    for i, (kind, label, _, _, week) in enumerate(REGULARS):
+        a.action(-13 + 3 * i, 3, ['Send', 'one ' + label.lower()], 'one%d' % i, [a.mob(kind, .5, 0, 34.5, week)])
+    a.action(-1, 3, ['Screamer and', '12 walkers', 'behind a wall'], 'scream', a.cleanup() +
+             ['fill ~-10 ~ ~42 ~10 ~3 ~42 stone_bricks', a.mob('regular_screamer', .5, 0, 34.5, 4)]
+             + [a.mob('regular_walker', -5.5 + k, 0, 52.5, 4) for k in range(12)])
+    for i, week in enumerate((3, 5, 7, 9)):
+        a.action(2 + 3 * i, 3, ['10 zombies', 'of week %d' % week], 'week%d' % week, [far + 'horde squad %d' % week])
+    a.action(14, 3, ['10 blighted', 'of week 9'], 'elite', [far + 'horde squad 9 blighted'])
+    a.action(17, 3, ['Survival mode', 'and a kit'], 'survival', ['hordekit 2', 'gamemode survival @s'])
+    a.action(20, 3, ['Clear zombies'], 'clear', a.cleanup() + ['horde clear'])
     return a
 
 
@@ -525,8 +557,14 @@ def mobs():
         x = -20 + 4 * i
         a.put(x, -1, 8, 'sea_lantern')
         a.cmds.append(a.mob(kind, x + .5, 0, 8.5, week, 'NoAI:1b,Rotation:[180f,0f]', name=label))
-        a.sign(x, 0, 6, [label, '%d HP' % hp, '%d damage' % dmg])
-        a.action(x, 4, ['Wake a', 'copy'], 'live_%d' % i, [a.mob(kind, x + .5, 0, 14.5, week)])
+        a.sign(x, 0, 6, ['Blighted', label, '%d HP' % hp, '%d damage' % dmg])
+        a.action(x, 4, ['Wake a', 'copy'], 'live_%d' % i, [a.mob(kind, x + .5, 0, 10.5, week)])
+    for i, (kind, label, hp, dmg, week) in enumerate(REGULARS):
+        x = -9 + 6 * i
+        a.put(x, -1, 14, 'sea_lantern')
+        a.cmds.append(a.mob(kind, x + .5, 0, 14.5, week, 'NoAI:1b,Rotation:[180f,0f]', name=label))
+        a.sign(x, 0, 12, ['Regular', label, '%d HP' % hp, '%d damage' % dmg])
+        a.action(x + 2, 12, ['Wake a', 'copy'], 'regular_%d' % i, [a.mob(kind, x + .5, 0, 17.5, week)])
     for i, (kind, label) in enumerate(WALKERS):
         x = -9 + 6 * i
         a.put(x, -1, 20, 'sea_lantern')
@@ -549,7 +587,7 @@ def sleepers():
         a.put(x, 2, z - 1, 'soul_wall_torch[facing=north]')
     spots = [(-7, 10), (7, 11), (-2, 14), (3, 17), (-7, 19), (7, 22), (-3, 24), (0, 27), (5, 29), (-6, 30), (7, 30), (-8, 15)]
     kinds = ['walker', 'walker', 'runner', 'walker', 'armored', 'walker', 'runner', 'brute', 'walker', 'walker', 'armored', 'walker']
-    spawn = [a.mob('blighted_' + k, x + .5, 0, z + .5, 3, tags=('den_sleeper', 'den_asleep'))
+    spawn = [a.mob(('blighted_' if k == 'armored' else 'regular_') + k, x + .5, 0, z + .5, 3, tags=('den_sleeper', 'den_asleep'))
              for k, (x, z) in zip(kinds, spots)]
     a.cmds += spawn
     a.action(-6, 2, ['Wake all'], 'wake', ['hordesleep wake 48'])

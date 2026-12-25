@@ -17,7 +17,7 @@
 				{
 					id: "4299542116C76BB3"
 					type: "kill"
-					entity: "alekseyshordes:blighted_walker"
+					entity: "alekseyshordes:regular_walker"
 					value: 25L
 				}
 			]

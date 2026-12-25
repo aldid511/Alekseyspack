@@ -633,13 +633,15 @@ def exterior_scaffold(g, rng):
 # ---------------------------------------------------------------- mobs
 # The den roster, split by height: the easy part low in the tower, armoured units near the boss.
 ROSTER = {
-    # Only Blighted mobs (alekseyshordes:blighted_*). Harder units sit near the boss.
-    'low': [('alekseyshordes:blighted_walker', 60), ('alekseyshordes:blighted_armored', 6)],
-    'mid': [('alekseyshordes:blighted_walker', 25), ('alekseyshordes:blighted_runner', 25), ('alekseyshordes:blighted_armored', 12),
-            ('alekseyshordes:blighted_spitter', 6)],
-    'high': [('alekseyshordes:blighted_brute', 18), ('alekseyshordes:blighted_runner', 15), ('alekseyshordes:blighted_armored', 12),
-             ('alekseyshordes:blighted_spitter', 6), ('alekseyshordes:blighted_screamer', 3), ('alekseyshordes:blighted_captain', 1)],
-    'yard': [('alekseyshordes:blighted_walker', 25), ('alekseyshordes:blighted_runner', 8), ('alekseyshordes:blighted_steed', 2)],
+    # Regular infected fill the low floors, the Blighted hold the upper ones near the boss.
+    'low': [('alekseyshordes:regular_walker', 54), ('alekseyshordes:regular_runner', 6), ('alekseyshordes:blighted_armored', 3)],
+    'mid': [('alekseyshordes:regular_walker', 25), ('alekseyshordes:regular_runner', 18), ('alekseyshordes:regular_brute', 5),
+            ('alekseyshordes:regular_screamer', 2), ('alekseyshordes:blighted_runner', 6), ('alekseyshordes:blighted_armored', 8),
+            ('alekseyshordes:blighted_spitter', 5)],
+    'high': [('alekseyshordes:regular_walker', 8), ('alekseyshordes:regular_runner', 8), ('alekseyshordes:regular_brute', 6),
+             ('alekseyshordes:blighted_brute', 10), ('alekseyshordes:blighted_runner', 8), ('alekseyshordes:blighted_armored', 9),
+             ('alekseyshordes:blighted_spitter', 5), ('alekseyshordes:blighted_screamer', 3), ('alekseyshordes:blighted_captain', 1)],
+    'yard': [('alekseyshordes:regular_walker', 27), ('alekseyshordes:regular_runner', 6), ('alekseyshordes:blighted_steed', 1)],
 }
 FLOOR_BAND = {'lobby': 'low', 'shell': 'low', 'slab': 'mid', 'skel': 'high', 'chase': 'high', 'above': 'high'}
 NO_HELMET = {'spider', 'cave_spider', 'creeper', 'zombie_horse', 'skeleton_horse'}

@@ -1,0 +1,59 @@
+# The regular infected and the blighted in the game. Run with the "Game pictures" workflow, steps: zombies.txt
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 6000
+/weather clear
+/gamemode creative
+/tp @s 0.5 -60 0.5 0 0
+/function test_world:test/zombies
+wait 60
+gui off
+/gamemode spectator
+/tp @s 0.5 -60 5.5 0 2
+wait 30
+shot 01-regular
+/tp @s -8.5 -60.2 7.6 0 0
+wait 20
+shot 02-walker
+/tp @s -2.5 -60.2 7.6 0 0
+wait 20
+shot 03-runner
+/tp @s 3.5 -60.2 7.6 0 0
+wait 20
+shot 04-screamer
+/tp @s 9.5 -60.2 7 0 0
+wait 20
+shot 05-brute
+/tp @s 0.5 -58 11.5 0 10
+wait 20
+shot 06-blighted
+/kill @e[tag=lab_e_zombies]
+/time set 13500
+/tp @s 0.5 -60 0.5 0 5
+/execute positioned 0.5 -60 14.5 run horde squad 7
+/execute positioned 6.5 -60 18.5 run horde squad 7
+/execute positioned -6.5 -60 18.5 run horde squad 7
+wait 40
+shot 07-squads-week-7
+/horde clear
+/time set 6000
+/gamemode survival
+/effect give @s minecraft:resistance 1000 4 true
+/tp @s 0.5 -60 0.5 0 0
+/summon alekseyshordes:regular_screamer 0.5 -60 12.5 {Rotation:[180f,0f],PersistenceRequired:1b}
+wait 45
+shot 08-scream-a
+wait 15
+shot 09-scream-b
+wait 20
+shot 10-scream-c
+/kill @e[type=alekseyshordes:regular_screamer]
+/summon alekseyshordes:regular_walker 0.5 -60 6.5 {Rotation:[180f,0f],PersistenceRequired:1b}
+/summon alekseyshordes:regular_runner 2.5 -60 10.5 {Rotation:[180f,0f],PersistenceRequired:1b}
+/summon alekseyshordes:regular_brute -2.5 -60 8.5 {Rotation:[180f,0f],PersistenceRequired:1b}
+wait 35
+shot 11-coming
+wait 25
+shot 12-attack

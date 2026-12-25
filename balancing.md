@@ -23,7 +23,8 @@ Status tags: **live** = in the code. **target** = decided here, not enforced by 
 | Week (live) | 1 to 3 (night in week 3) | 4 | 5, 6 | 7 | 8 | 9 | 10+ |
 | Theme (live) | Shamblers | Rush | Acid rain, Bloat night | Heavies | Warband | Juggernaut | rotates |
 | Mobs per base (live) | 40 | 80 | 150, 250 | 400 | 650 | 1,000 | 1,000 |
-| Total mob HP (live) | 960 | 1,850 | 3,250, 5,420 | 12,900 | 29,700 | 51,200 | 51,200 x (1 + 0.10 per week) |
+| Blighted among them (live) | 1 scout | 8% | 12% | 16% | 20% | 25% | 25% |
+| Total mob HP (live, calculated) | 820 | 1,610 | 3,640, 6,040 | 12,900 | 27,100 | 48,100 | 48,100 x (1 + 0.10 per week) |
 | Gate material | iron | iron + redstone, gold | Create brass | IE steel | Mekanism alloys | netherite + elite circuits | ultimate circuits, atomic alloy, nether star |
 | Main gun | `glock_17`, `db_short` | `m9a4`, `m870`, `deagle` | `ump45`, `uzi`, `p90` | `ak47`, `m4a1`, `fn_fal` | `mk14`, `rpk`, `svd` | `pkm`, `m107`, `ai_awp` | `fn_evolys`, `minigun`, `m107`, `hm50b` |
 | Ammo | 9mm, 12g | 9mm, 12g | 45acp, 9mm | 762x39, 556x45, 308 | 308, 762x39 | 762x54, 50bmg | 308, 50bmg |
@@ -41,14 +42,27 @@ Status tags: **live** = in the code. **target** = decided here, not enforced by 
 All gun names are `tacz:` ids. Refractory blocks are `alekseyshordes:refractory_r1` to `_r7`.
 
 ### What you meet at each tier (live)
-| Tier | New mob | HP | Damage | What answers it |
+**Regular infected** are the normal zombies of the world and the bulk of a horde. They have no powers.
+
+| Regular | From | HP | Damage | Share of a horde's regulars, H0 to H5 | What answers it |
+|---|---|---|---|---|---|
+| Walker | H0 | 20 | 3 | the rest | anything |
+| Runner | H1 | 14 | 2 | 0, 20, 24, 22, 22, 24% | shotgun, or a blade |
+| Screamer | H1 | 18 | 2 | 0, 2, 2, 3, 4, 4% | kill her before her scream: it calls every zombie within 64 blocks and wakes sleepers within 32. On a horde night the rest are coming anyway |
+| Brute | H2 | 50 | 8 | 0, 0, 2, 10, 20, 20% | rifles: unlike the blighted one, bullets do 90% to it |
+
+They get +25% HP, +15% damage and 1 armor per tier. On a horde night that starts one tier later for walkers and runners (20 HP at H0 and H1, 40 at H5), because so many come at once; above ground it starts at H1 (section 10). In endless they grow like the rest.
+
+**The blighted** are the elite that leads each squad. They come on horde nights, as the scout of a scouting party, in den towers, and later in hot zones, not as ordinary world zombies. Which kinds they are follows the class shares in `director/NightPlan.java`. All shares are in the `zombie_mix` part of `config/alekseyshordes-world-walkers.toml`.
+
+| Tier | New blighted | HP | Damage | What answers it |
 |---|---|---|---|---|
-| H0 | Walker | 24 | 4 | anything |
-| H1 | Runner, Armored, Miner | 18, 28, 20 | 2, 5, 5 | shotgun at the wall; kill miners first |
-| H2 | Spitter, Bloater | 16, 20 | 3, 6 | range: shoot bloaters before they touch a wall |
+| H0 | Scout (blighted walker) | 40 | 5 | focus fire |
+| H1 | Stalker (blighted runner) | 30 | 3 | shotgun at the wall |
+| H2 | Armored, Miner, Spitter, Bloater | 28, 20, 16, 20 | 5, 5, 3, 6 | kill miners first; shoot bloaters before they touch a wall |
 | H3 | Brute, Screamer | 60, 30 | 12, 3 | rifles; brutes take only 30% from player bullets, so use explosives |
 | H4 | Steed, Captain | 70, 80 | 9, 8 | machine guns, thick outer wall |
-| H5 | Juggernaut (1 to 3) | 400 | 25 | .50 cal, RPG |
+| H5 | Juggernaut (about 4 a night) | 400 | 25 | .50 cal, RPG |
 | E | stats only | +10% per week, no cap | +4% per week, max +60% | resistance also +2% per week, max 60% |
 
 **Horde size (live):** the count is the whole night. At most 100 of them are alive at once per base (`liveCap` in `config/alekseyshordes-director.toml`, or `/horde cap <n>` in game); the rest wait and move in as these die. So weeks 1 and 2 come all at once, and from week 3 the horde stays at the cap until its queue is empty. The night does not end before the last one is dead. The safety that ends it anyway needs 20 minutes without a single kill.
@@ -205,42 +219,42 @@ Recipes come from `scripts/gen-med-recipes.py`. What each medicine does is in `M
 4. **The iron prices are estimates.** Check the weekly budget in section 3 after a real playthrough.
 5. **Mekanism laser turrets** are decoration (section 6).
 6. **The big hordes (40 to 1,000) are not balanced yet.** Turrets, walls, armor and prices were tuned for 15 to 140. Ammo for one night from H3 on, player and turrets together, now costs an estimated 550 to 1,000 iron even on a Create line, against a guns and ammo budget of 300 (H3), 600 (H4) and 1,250 (H5). Decide after playing: cheaper ammo, a bigger budget, or fewer mobs.
-7. **Horde mobs still drop iron and `military_h1` armor.** Each slot has a 25% chance of either, so a big night pays out a lot of armor. World zombies no longer do this.
+7. **Blighted horde mobs still drop iron and `military_h1` armor.** Each slot has a 25% chance of either. The regular ones, most of a horde, now carry as little as world zombies.
 8. **The live cap (100 per base) is provisional** until it is tested in game.
 
 ## 10. Life between horde nights
 
 The world follows the same tiers as the horde, one step behind the player's gear: each day should be survivable with what the row says, and going out should cost something. All numbers are **live** in `mob/WorldPlan.java`; the pace is **assumed** until it is played.
 
-| Week | Tier | What a player has (assumed) | Walkers around you, day / night | Herd | Walker HP, damage | Not plain walkers |
+| Week | Tier | What a player has (assumed) | Walkers around you, day / night | Herd | Walker HP, damage | Not plain walkers (all regular infected) |
 |---|---|---|---|---|---|---|
 | 1, days 1 to 3 | H0 | wood, then stone or iron melee, leather, torches, bread | 3 / 8 | none | 20, 3 | none |
 | 1, days 4 to 7 | H0 | first pistol or `db_short`, about 50 rounds, bandages, first cure | rising to 4 / 10 | 4 every 15 min | 20, 3 | none |
 | 2 | H0 | Home Block placed, scouting party beaten, first walls | 4 / 10 to 4 / 12 | 4 every 15 min | 20, 3 | none |
 | 3, horde on day 21 | H0 | walls, first turrets, about 160 rounds for the night | 4 / 12 to 5 / 14 | 4 every 15 min | 20, 3 | none |
-| 4 | H1 | `m9a4` or `m870`, `military_h1`, splints, salve | 5 / 14 to 7 / 20 | 6 every 10 min | 25, 3.5 | 8%: runner, armored |
-| 5 | H2 | `ump45` or `uzi`, `military_h2`, gauze | 7 / 20 to 9 / 25 | 7 every 8 min | 30, 3.9 | 12%: also spitter |
-| 6 | H2 | same, plus stock | 9 / 25 to 11 / 30 | 8 every 7 min | 30, 3.9 | 12% |
-| 7 | H3 | rifle, `military_h3`, medkit | 11 / 30 to 13 / 35 | 10 every 6 min | 35, 4.4 | 16%: also screamer, brute |
-| 8 | H4 | machine gun, `military_h4` | 13 / 35 to 15 / 40 | 12 every 5 min | 40, 4.8 | 20%: also steed |
-| 9 | H5 | `military_h5` | 15 / 40 to 16 / 40 | 14 every 5 min | 45, 5.3 | 25%: also captain |
-| 10+ | H5 | | 16 / 40 | 14 every 5 min | +10% and +4% per week | 25% |
+| 4 | H1 | `m9a4` or `m870`, `military_h1`, splints, salve | 5 / 14 to 7 / 20 | 6 every 10 min | 25, 3.5 | 11%: runner, screamer |
+| 5 | H2 | `ump45` or `uzi`, `military_h2`, gauze | 7 / 20 to 9 / 25 | 7 every 8 min | 30, 3.9 | 14%: also brute |
+| 6 | H2 | same, plus stock | 9 / 25 to 11 / 30 | 8 every 7 min | 30, 3.9 | 14% |
+| 7 | H3 | rifle, `military_h3`, medkit | 11 / 30 to 13 / 35 | 10 every 6 min | 35, 4.4 | 18% |
+| 8 | H4 | machine gun, `military_h4` | 13 / 35 to 15 / 40 | 12 every 5 min | 40, 4.8 | 23% |
+| 9 | H5 | `military_h5` | 15 / 40 to 16 / 40 | 14 every 5 min | 45, 5.3 | 24% |
+| 10+ | H5 | | 16 / 40 | 14 every 5 min | +10% and +4% per week | 24% |
 
-- HP and damage are for the common walker; the cold-biome one has 20% more HP, the swamp one 10%.
+- HP and damage are for the walker. No blighted walk the open world (`worldBlighted` in the config, 0%); caves have the full mix of a horde's regulars, one tier up from 36 blocks down and two from 71. `biomeWalkers` brings back the older biome looks.
 - **Where:** natural ground (block tag `walker_ground`) with block light under 5, 32 to 72 blocks from every player. Never on a roof; in open country never on a floor somebody built.
 - **Villages, towns and cities** (`mob/Districts.java`, **live**) are more crowded than open country, by day and night, and there zombies also walk the paved streets, out of your sight when they appear. Percent of the table's cap: roadside 130, trailer park 160, suburb 190, town and city outskirts 240, midtown 320, downtown 400, at most 70 around one player. Week 1 downtown is 12 to 16 by day and 32 to 40 by night. `townCrowdMultiplier` scales the extra.
 - **Sleepers at the loot** (`tools/minecraft-builder/packs/horde/guards.py`): nearly every container has a sleeping zombie in its room, weapons usually two, one of them right beside it. They wake at 7 blocks, 3.5 if you sneak, 10 if you sprint, and from gunfire within 48. Food and tools are guarded from 4 to 6 steps away, so sneaking can work; weapons and medicine cost a fight.
-- **Sleepers follow the week too:** they take the week's tier when they wake (one tier ahead at danger 3 places, section 12), with +25% HP and +15% damage per tier. Den towers keep their fixed tiers. They don't come back once killed.
+- **Sleepers follow the week too:** they take the week's tier when they wake (one tier ahead at danger 3 places, section 12), with +25% HP and +15% damage per tier. Den towers keep their fixed tiers: regular infected on the low floors, more and more blighted towards the boss. They don't come back once killed.
 - **Quiet after a fight:** each day and each night brings a player at most three times the cap in single walkers, so clearing an area pays off and turrets don't drain on an endless trickle.
 - **The mix of the week:** right after a horde night 1% are the new tier, on the third day half, from the fifth day 99%, and on the last two days all of them.
 - **Noise:** zombies within 64 blocks walk to a gunshot (96 for an explosion). About 90 shots in a row draw a herd, at most once in 6 minutes. This is the price of using guns outside.
 - **Horde night:** nothing spawns here while one runs.
-- **Infection:** 2% per hit, from day 4 on, 10 minutes to live. Herbal antibiotics (3 garlic, yarrow and a glass bottle, or 2 garlic and honey) work in the first five.
+- **Infection (live):** a bar that fills by 2 for a hit that gets through from a regular infected and by 5 from a blighted, from day 4 on (`regularHit`, `blightedHit` and `fromDay` in `config/alekseyssurvival.toml`; medicine in section 8).
 - **What they carry:** 12% of walkers a player kills drop one thing: 2 to 6 rounds of 9mm (40%), string, iron nuggets, a bandage, food, a cigarette or garlic seeds. That is about 0.2 rounds a kill, a find and not an ammo supply.
 - **Armor on them:** none until the first horde night, then 3% per slot and tier for iron and, from H2, military armor of the tier before. It drops at the vanilla rate, so it can't replace crafting.
 - **Armor and guns against them** use the walker's own tier, like on a horde night.
 - **Scouting parties** (`story/Opening.java`, **live**, **assumed**): the first Home Block and every refractory bring one: 6 to 8 regular zombies at H0 (refractories always 7), one more per tier, at the week's tier, about 66 to 84 blocks out. One of them is an outlined blighted scout. The first party can't take the Home Block below 25% health.
-- Horde walkers have 24 HP at every tier and come in hundreds; world walkers get tougher because there are few of them.
+- Horde walkers are one HP step behind world walkers of the same tier, because they come in hundreds.
 
 Try it with `/horde week <n>` and `/horde walkers` (today's numbers), `/horde walkers herd <size>` and `/horde walkers noise`. Everything scales with `countMultiplier` in `config/alekseyshordes-world-walkers.toml`.
 

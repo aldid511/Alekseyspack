@@ -440,6 +440,21 @@ def hunt(rc):
     rc('fill -2 200 4 2 203 4 air')
     rc('kill @e[tag=watcher]')
 
+    # a regular screamer sees the player: her scream calls the walkers behind a wall, who can't see anyone
+    rc('fill -20 200 -16 20 204 -16 stone')
+    for x in range(-6, 7, 3):
+        rc(f'summon alekseyshordes:regular_walker {x} 200 -26 {{Tags:["called"]}}')
+    rc('horde testplayer sneak false')
+    rc('horde testplayer move 0 200 20')
+    rc('summon alekseyshordes:regular_screamer 0 200 6 {Rotation:[0f,0f],Tags:["called"]}')
+    coming = 0
+    for _ in range(12):
+        time.sleep(1)
+        coming = max(coming, number(rc('horde walkers orders')))
+    check('a screamer calls the others', coming >= 4, f'{coming} of 5 on their way')
+    rc('kill @e[tag=called]')
+    rc('fill -20 200 -16 20 204 -16 air')
+
     # seen at the door, then inside in a corner with the door shut
     rc('fill -4 199 -4 4 204 4 oak_planks hollow')
     rc('fill 4 201 -1 4 201 1 glass_pane')

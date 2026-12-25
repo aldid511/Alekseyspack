@@ -105,7 +105,7 @@ BOOK = [
     ('towers', '5. Infested Towers', MOD + 'gravewarden_heart', 'Optional, except that a field hospital needs one cleared.', [
         ('findtower', 0, 0, 'A tower on the horizon', [
             'Half-built skyscrapers stand at least 1,500 blocks from the middle of the world. Every one is full of sleepers.',
-            'Gunfire wakes them, floor by floor. There are rest rooms on floors 2, 4 and 6.'], [kill(MOD + 'blighted_walker', 25)], [xp(100)], []),
+            'Gunfire wakes them, floor by floor. There are rest rooms on floors 2, 4 and 6.'], [kill(MOD + 'regular_walker', 25)], [xp(100)], []),
         ('warden', 2, 0, 'The Gravewarden', [
             'It waits near the top. Use the pillars, back away down the stairs, and shoot the glowing heart in its chest.'], [adv('den_cleared', 'Kill a Gravewarden')], [xp(600), crate(4)], ['findtower'], MOD + 'gravewarden_heart'),
         ('hospital', 4, 0, 'Field hospital', ['It treats everybody close to it, and runs on medicine crates.'], [item(MOD + 'field_hospital')], [xp(150)], ['warden']),
