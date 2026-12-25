@@ -1,19 +1,45 @@
-# Plain views of a city street, to try the hot zone shader on outside the game.
+# Plain views of a city street, to try the hot zone shader on outside the game, and a first look at the effects in it.
 gui off
+/gamemode spectator
+/difficulty normal
 /gamerule doMobSpawning false
 /gamerule doDaylightCycle false
 /gamerule doWeatherCycle false
 /time set 5000
-/tp @s 0 -55 0
+/tp @s 0 70 0
 wait 40
 /hordecity
-wait 500
-/tp @s 0 -40 -40 0 8
+wait 400
+/kill @e[type=!player]
+/summon alekseyshordes:blighted_walker -17 64 -50 {NoAI:1b,Rotation:[180f,0f]}
+/summon alekseyshordes:blighted_runner -21 64 -44 {NoAI:1b,Rotation:[170f,0f]}
+/summon alekseyshordes:blighted_brute -18 64 -30 {NoAI:1b,Rotation:[180f,0f]}
+/summon alekseyshordes:blighted_walker -15 64 -20 {NoAI:1b,Rotation:[190f,0f]}
+/summon alekseyshordes:blighted_walker -20 64 0 {NoAI:1b,Rotation:[180f,0f]}
+/tp @s -18.5 64 -62 0 -9
 wait 200
-dump high
-/tp @s 40 -58 0 -90 -8
-wait 200
-dump a
-/tp @s 0 -58 40 180 -8
-wait 200
-dump b
+dump street
+/tp @s -18.5 64 60 180 -9
+wait 100
+dump back
+/tp @s -65 64 -18.5 -90 -12
+wait 100
+dump cross
+/tp @s -80 98 -80 -45 6
+wait 100
+dump roof
+/tp @s -18.5 64 -62 0 -9
+wait 60
+/hotzone strength 100
+/hotzone sky
+wait 40
+shot game-sky
+/hotzone all
+wait 40
+shot game-all
+/hotzone ripple red
+wait 14
+shot game-ripple
+/hotzone off
+wait 60
+shot game-off

@@ -25,7 +25,7 @@ in vec2 uv;
 out vec4 fragColor;
 
 const float PLANET = 0.60;                      // half the planet's width as an angle, in radians
-const vec3 HAZE = vec3(0.30, 0.42, 0.13);       // the fog, and the sky at the horizon
+const vec3 HAZE = vec3(0.26, 0.42, 0.14);       // the fog, and the sky at the horizon
 const vec3 VIRUS = vec3(0.45, 1.0, 0.12);
 const vec3 LUM = vec3(0.299, 0.587, 0.114);
 
@@ -58,14 +58,14 @@ vec3 rainbow(float t) { return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.
 /** Fog color in this direction: brighter toward the hidden sun. */
 vec3 haze(vec3 d) {
     float glow = pow(max(dot(normalize(d.xz + 1e-5), normalize(SunDir.xz)), 0.0), 5.0);
-    return HAZE * 0.8 + (SunColor * 0.30 + HAZE * 0.25) * glow;
+    return HAZE * 0.8 + (SunColor * 0.22 + HAZE * 0.25) * glow;
 }
 
 vec3 zoneSky(vec3 d) {
     float up = d.y;
     // flat axes on the planet's face; it hangs so that the sun sits just behind its upper left edge
     vec3 right = normalize(cross(SunDir, vec3(0, 1, 0))), top = cross(right, SunDir);
-    vec3 mid = normalize(SunDir + right * 0.40 * PLANET - top * 0.62 * PLANET);
+    vec3 mid = normalize(SunDir + right * 0.44 * PLANET - top * 0.74 * PLANET);
     vec3 px = normalize(cross(mid, vec3(0, 1, 0))), py = cross(px, mid);
     // square pixels in the sky, the size of the ones on Minecraft's own sun
     vec2 q = vec2(9.0);
@@ -87,7 +87,9 @@ vec3 zoneSky(vec3 d) {
     vec3 sv = pd - SunDir;
     float ang = atan(dot(sv, top), dot(sv, right));
     float rays = 0.65 + 0.35 * noise(vec3(cos(ang) * 4.0, sin(ang) * 4.0, Time * 0.10));
-    float corona = exp(-sd * 5.5) * rays * 1.25 + exp(-sd * 22.0) * 2.2;
+    vec2 toSun = normalize(vec2(dot(SunDir, px), dot(SunDir, py)));
+    float side = max(dot(normalize(pq + 1e-5), toSun), 0.0);
+    float corona = exp(-sd * 3.6) * rays * 1.1 + exp(-sd * 16.0) * 1.6 + exp(-max(r - 1.0, 0.0) * 9.0) * pow(side, 3.0) * rays * 0.7;
     col += SunColor * corona;
     col = mix(col, vec3(0.10, 0.15, 0.06) + SunColor * exp(-sd * 3.0) * 0.55, cl * 0.55);
 
@@ -99,13 +101,11 @@ vec3 zoneSky(vec3 d) {
         float land = fbm(s * 1.3 + 0.6 * fbm(s * 2.0));
         float vein = 1.0 - abs(2.0 * fbm(s * 1.7 + 9.0) - 1.0);
         vein = pow(clamp(vein, 0.0, 1.0), 14.0) * smoothstep(0.42, 0.60, land);
-        vec2 toSun = normalize(vec2(dot(SunDir, px), dot(SunDir, py)));
-        float side = max(dot(normalize(pq + 1e-5), toSun), 0.0);
-        vec3 body = mix(vec3(0.020, 0.028, 0.030), vec3(0.075, 0.095, 0.070), smoothstep(0.35, 0.7, land));
-        body *= 0.6 + 0.9 * side * r;
+        vec3 body = mix(vec3(0.028, 0.040, 0.042), vec3(0.105, 0.130, 0.095), smoothstep(0.35, 0.7, land));
+        body *= 0.75 + 1.1 * side * r;
         body += VIRUS * vein * 0.55 * (0.8 + 0.2 * sin(Time * 0.6 + land * 20.0));
         body += HAZE * 0.25 * pow(1.0 - h, 2.0);                                      // its thin air
-        body += SunColor * pow(side, 5.0) * smoothstep(0.90, 1.0, r) * 1.6;            // lit rim
+        body += SunColor * (pow(side, 4.0) * smoothstep(0.90, 1.0, r) * 1.6 + pow(side, 24.0) * smoothstep(0.80, 1.0, r)); // lit rim
         body = mix(haze(d), body, smoothstep(-0.02, 0.22, up) * 0.92);                 // sinks into the fog
         col = body;
     }
