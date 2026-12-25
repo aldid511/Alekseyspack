@@ -95,7 +95,11 @@ final class SelfTest {
     }
 
     private static void ticks(ServerPlayer p, int n) {
-        for (int i = 0; i < n && p.isAlive(); i++) p.doTick();
+        for (int i = 0; i < n && p.isAlive(); i++) {
+            p.tickCount++; // the level counts, not the player
+            p.tick();
+            p.doTick();
+        }
     }
 
     private static void hit(ServerPlayer p, LivingEntity by, float damage) {
