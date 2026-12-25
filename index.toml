@@ -2,23 +2,27 @@ hash-format = "sha256"
 
 [[files]]
 file = "config/commandmenu/10-playtests.json"
-hash = "730431ed48b02754e7335f9d039807619fd4f94beb7d9de2a666400cfcae4c4a"
+hash = "3753325d353591f4bd55c326afef89faf119cda9bca7681e67e46510d9e5705a"
+
+[[files]]
+file = "config/commandmenu/15-opening.json"
+hash = "2188cdafff90a0ee9dff03ff928687148e3fcbd68320d47c049992b84b4f5b84"
 
 [[files]]
 file = "config/commandmenu/20-hotzone.json"
-hash = "c047e90fc63030f0bf9f305a0b308a33bdc169b6d1e1396b85175aa1bb24e0af"
+hash = "6d11e371eb518468874e4b5bcef63fe2abea7a72dc1b043037132fd931a305ca"
 
 [[files]]
 file = "config/commandmenu/25-scenes.json"
-hash = "ff58c638e23551d296b37963f9aa72a452379d8c9ebdf9371d74e20816b3d108"
+hash = "cbd38b3eab5c5e250abd7cab77643713a63ce5626d9d7b3e39e1707d7aef2fcd"
 
 [[files]]
 file = "config/commandmenu/30-horde.json"
-hash = "f23dd64d9f9d2d7f516b7182ae9a04ab49722d2cc81fe5f28c1d576810c65895"
+hash = "fd84fa1288bfc97ed0415a73e840372520e7ba4d0d622f808e208de8e7787e55"
 
 [[files]]
 file = "config/commandmenu/40-build.json"
-hash = "586150fd459b23955bf5faa0bcac215def46cecc009cf5f219793f6a0c8b491c"
+hash = "4a35fac3a9b33a9775cfae499127409f70a953b7b661e4888b37131846667850"
 
 [[files]]
 file = "config/commandmenu/60-admin.json"
@@ -54,7 +58,7 @@ hash = "b446e331a954e2023ccdd3390f5858c8dbdca9211001fcb859bf326db9be5cf5"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/survival.snbt"
-hash = "3dbdb2aa6aad80df035cd9457355fdaeaa3e8202d47822dfac30475fcf48262e"
+hash = "3afe054fb1df0404805b662656a11265f935b9e0ab4edec635fa1e608826713b"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/towers.snbt"
@@ -66,15 +70,11 @@ hash = "34750d641cbd052e52e7c9998d709cf17a77f884f3274629b64615ec156debe4"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "4eb12716eed0ee17e0e0e68db7ad4cbb6768d2dbd9518c53d7210a50d2193ad9"
+hash = "5d9361fd26bbb931853e45c9a6f11467fdeb9d6f0ed9445352acd1300bf2f035"
 
 [[files]]
 file = "config/tacz_turrets-server.toml"
 hash = "ded60071bc421f7c4e6145e6b202295124f3891a64d1bcda79b92b38751a8d11"
-
-[[files]]
-file = "config/triage-server.toml"
-hash = "f37c2106313870f10b54e0e02970dd2c75cd2add0e59e647544bda2c32bdbf6b"
 
 [[files]]
 file = "defaultconfigs/ftbchunks-world.snbt"
@@ -211,10 +211,6 @@ hash = "8108df983764bd8aedd2f15eb1ffd560fe6e5ba912e4fb607abb2739491841fd"
 [[files]]
 file = "kubejs/server_scripts/hordes.js"
 hash = "66b04ca2c20443f097ce11449609a541a07c3ab2d0645a422dc0f03756ae2c4a"
-
-[[files]]
-file = "kubejs/server_scripts/meds.js"
-hash = "7039594932b22929bccd9736a1064681d548bce689d6f4475217a57b000b1641"
 
 [[files]]
 file = "mods/ae2.pw.toml"
@@ -534,11 +530,6 @@ metafile = true
 [[files]]
 file = "mods/timeless-and-classics-zero.pw.toml"
 hash = "9cfd074b84fea269a5305160012a7ab8ddaae3bae4d8fb97719ee273edc7e1c2"
-metafile = true
-
-[[files]]
-file = "mods/triage-health-system.pw.toml"
-hash = "681f577bdd5c165bbc256b3a4937f913f1f5de5646a6ba192a07b3fb60805324"
 metafile = true
 
 [[files]]
