@@ -2,6 +2,7 @@ package dev.aleksey.hordes.defense;
 
 import com.mojang.serialization.MapCodec;
 import dev.aleksey.hordes.ModRegistry;
+import dev.aleksey.hordes.director.HordeState;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -118,12 +119,17 @@ public class DefenseBlock extends Block implements EntityBlock {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof DefenseBlockEntity be)) return InteractionResult.PASS;
         if (player.isShiftKeyDown() && player.getUUID().equals(be.owner()) && level instanceof ServerLevel serverLevel) {
+            if (kind.isHome() && !player.isCreative() && HordeState.get(serverLevel.getServer()).night) {
+                player.displayClientMessage(Component.translatable("message.alekseyshordes.no_move_night").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.CONSUME;
+            }
             // Pick up and move. Health is kept on the item so moving can't be used to heal.
             ItemStack drop = new ItemStack(ModRegistry.DEFENSE_ITEMS.get(kind).get());
             DefenseItemData.setHealth(drop, be.health());
             DefenseRegistry.get(serverLevel.getServer()).remove(level, pos);
             level.removeBlock(pos, false);
-            if (!player.addItem(drop)) player.drop(drop, false);
+            if (kind.isHome()) HomeRules.give((ServerPlayer) player, drop);
+            else if (!player.addItem(drop)) player.drop(drop, false);
             return InteractionResult.CONSUME;
         }
         player.displayClientMessage(status(be), true);

@@ -1,14 +1,18 @@
 package dev.aleksey.hordes.defense;
 
+import dev.aleksey.hordes.ModRegistry;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -42,6 +46,8 @@ public class DefenseRegistry extends SavedData {
     private final List<Entry> entries = new ArrayList<>();
     /** Owners who lost: their Home Block and every refractory was destroyed. */
     private final Set<UUID> lost = new HashSet<>();
+    /** Where each owner's spawn bed stands. */
+    private final Map<UUID, GlobalPos> beds = new HashMap<>();
 
     public static DefenseRegistry get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
@@ -66,7 +72,36 @@ public class DefenseRegistry extends SavedData {
     }
 
     public void remove(Level level, BlockPos pos) {
-        if (entries.removeIf(e -> e.dimension().equals(level.dimension()) && e.pos().equals(pos))) setDirty();
+        List<Entry> gone = entries.stream().filter(e -> e.dimension().equals(level.dimension()) && e.pos().equals(pos)).toList();
+        if (gone.isEmpty()) return;
+        entries.removeAll(gone);
+        setDirty();
+        // Removing the Home Block removes its spawn bed.
+        for (Entry e : gone) {
+            if (e.kind().isHome() && level.getServer() != null) removeBed(level.getServer(), e.owner());
+        }
+    }
+
+    @Nullable
+    public GlobalPos bed(UUID owner) { return beds.get(owner); }
+
+    public void setBed(UUID owner, GlobalPos at) {
+        beds.put(owner, at);
+        setDirty();
+    }
+
+    /** Forgets the bed without touching the world. */
+    public void forgetBed(UUID owner) {
+        if (beds.remove(owner) != null) setDirty();
+    }
+
+    /** Takes the owner's spawn bed out of the world. */
+    public void removeBed(MinecraftServer server, UUID owner) {
+        GlobalPos at = beds.remove(owner);
+        if (at == null) return;
+        setDirty();
+        ServerLevel level = server.getLevel(at.dimension());
+        if (level != null && level.getBlockState(at.pos()).is(ModRegistry.SPAWN_BED.get())) level.removeBlock(at.pos(), false);
     }
 
     /** The nearest standing Home Block or refractory in this dimension, for horde targeting. */
@@ -129,6 +164,15 @@ public class DefenseRegistry extends SavedData {
         ListTag lostList = new ListTag();
         for (UUID u : lost) lostList.add(NbtUtils.createUUID(u));
         tag.put("Lost", lostList);
+        ListTag bedList = new ListTag();
+        for (var bed : beds.entrySet()) {
+            CompoundTag t = new CompoundTag();
+            t.putUUID("Owner", bed.getKey());
+            t.putString("Dim", bed.getValue().dimension().location().toString());
+            t.put("Pos", NbtUtils.writeBlockPos(bed.getValue().pos()));
+            bedList.add(t);
+        }
+        tag.put("Beds", bedList);
         return tag;
     }
 
@@ -143,6 +187,13 @@ public class DefenseRegistry extends SavedData {
             r.entries.add(new Entry(ResourceKey.create(Registries.DIMENSION, dim), pos, t.getUUID("Owner"), kind));
         }
         for (Tag raw : tag.getList("Lost", Tag.TAG_INT_ARRAY)) r.lost.add(NbtUtils.loadUUID(raw));
+        for (Tag raw : tag.getList("Beds", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) raw;
+            @Nullable BlockPos pos = NbtUtils.readBlockPos(t, "Pos").orElse(null);
+            ResourceLocation dim = ResourceLocation.tryParse(t.getString("Dim"));
+            if (pos == null || dim == null || !t.hasUUID("Owner")) continue;
+            r.beds.put(t.getUUID("Owner"), GlobalPos.of(ResourceKey.create(Registries.DIMENSION, dim), pos));
+        }
         return r;
     }
 }

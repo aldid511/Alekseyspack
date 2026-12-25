@@ -1,8 +1,10 @@
 package dev.aleksey.hordes;
 
+import dev.aleksey.hordes.defense.BoundBlockItem;
 import dev.aleksey.hordes.defense.DefenseBlock;
 import dev.aleksey.hordes.defense.DefenseBlockEntity;
 import dev.aleksey.hordes.defense.DefenseKind;
+import dev.aleksey.hordes.defense.SpawnBedBlock;
 import dev.aleksey.hordes.kit.KitItem;
 import dev.aleksey.hordes.kit.Kits;
 import dev.aleksey.hordes.repair.RepairKitItem;
@@ -45,9 +47,22 @@ public final class ModRegistry {
                             .lightLevel(s -> 7)
                             .noLootTable()));
             DEFENSE_BLOCKS.put(kind, block);
-            DEFENSE_ITEMS.put(kind, ITEMS.registerSimpleBlockItem(kind.blockId(), block));
+            DEFENSE_ITEMS.put(kind, kind.isHome()
+                    ? ITEMS.register(kind.blockId(), () -> new BoundBlockItem(block.get(), new net.minecraft.world.item.Item.Properties().stacksTo(1)))
+                    : ITEMS.registerSimpleBlockItem(kind.blockId(), block));
         }
     }
+
+    /** The spawn point a placed Home Block gives its owner. */
+    public static final DeferredBlock<SpawnBedBlock> SPAWN_BED = BLOCKS.register("spawn_bed", () -> new SpawnBedBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(-1.0F, 3_600_000.0F)
+                    .sound(SoundType.WOOL)
+                    .noOcclusion()
+                    .noLootTable()));
+    public static final DeferredItem<BoundBlockItem> SPAWN_BED_ITEM = ITEMS.register("spawn_bed",
+            () -> new BoundBlockItem(SPAWN_BED.get(), new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 
     /** Repair kits, one per tier. */
     public static final Map<RepairTier, DeferredItem<RepairKitItem>> REPAIR_KITS = new EnumMap<>(RepairTier.class);
@@ -125,6 +140,7 @@ public final class ModRegistry {
                     .icon(() -> DEFENSE_ITEMS.get(DefenseKind.HOME).get().getDefaultInstance())
                     .displayItems((params, out) -> {
                         DEFENSE_ITEMS.values().forEach(i -> out.accept(i.get()));
+                        out.accept(SPAWN_BED_ITEM.get());
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
                         out.accept(SUPPLY_CRATE_ITEM.get());
                         dev.aleksey.hordes.loot.LootRegistry.ITEMS.values().forEach(i -> out.accept(i.get()));
