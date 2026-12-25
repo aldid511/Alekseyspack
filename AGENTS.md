@@ -19,6 +19,8 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 - **`med/` (`TriageBridge`, `TimedMedicine`):** Reflection bridge to `com.claudemods.triage` (compiles and runs even without Triage on the compile classpath) + Tarkov-style timed medical animations. `HordeMed` lists the pack's own meds, their tier and what each treats; `TriageBody` applies them. Recipes come from `scripts/gen-med-recipes.py`.
 - **`defense/` + `repair/` + `hud/` + `kit/`:** Home Block & Refractory tiers R1–R7, defense HUD panel, repair kits, and T1–T5 combat dev kits (`/hordekit`).
 
+- **`custom-mods/commandmenu/`:** separate standalone mod, the in-game command GUI (`/menu`, F6). The pack's tabs are `config/commandmenu/*.json`; **add every new test or admin command there**, with a codeword and description. Format: its `README.md`.
+
 ## 3. Generated Files — NEVER Edit by Hand
 
 | Generated Output (DO NOT HAND-EDIT) | Source of Truth to Edit | Regenerate Command |

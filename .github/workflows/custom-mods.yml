@@ -79,3 +79,49 @@ jobs:
           git commit -m "Add Aleksey's Hordes ${{ steps.v.outputs.tag }} to the pack"
           git pull --rebase origin main
           git push origin HEAD:main
+
+  # Command Menu (custom-mods/commandmenu), the standalone command GUI. Same rule: bump its mod_version to ship.
+  commandmenu:
+    needs: release
+    if: ${{ !cancelled() && needs.build.result != 'failure' }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }} # picks up the commit the release job just pushed
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: cd custom-mods/commandmenu && ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: commandmenu
+          path: custom-mods/commandmenu/build/libs/*.jar
+      - uses: actions/setup-go@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          go-version: stable
+      - name: Publish release and add to pack
+        if: github.ref == 'refs/heads/main'
+        run: |
+          ver=$(grep '^mod_version=' custom-mods/commandmenu/gradle.properties | cut -d= -f2)
+          tag="commandmenu-v$ver"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "$tag already exists; bump mod_version to publish."; exit 0; fi
+          jar=$(ls custom-mods/commandmenu/build/libs/*.jar | grep -v -- '-sources' | head -1)
+          gh release create "$tag" "$jar" --target "$GITHUB_SHA" --title "Command Menu $ver" --notes "Built from $GITHUB_SHA."
+          go install github.com/packwiz/packwiz@latest
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          packwiz -y url add "Command Menu" "https://github.com/${{ github.repository }}/releases/download/$tag/$(basename "$jar")" --force --meta-folder mods
+          packwiz refresh
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mods index.toml pack.toml
+          git diff --cached --quiet && exit 0
+          git commit -m "Add Command Menu $tag to the pack"
+          git pull --rebase origin main
+          git push origin HEAD:main

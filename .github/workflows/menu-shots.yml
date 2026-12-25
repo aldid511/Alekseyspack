@@ -1,0 +1,39 @@
+name: Menu pictures
+
+# Starts the real game on a virtual screen, opens the Command Menu, makes a playtest world from it and prints
+# pictures into the log (scripts/worldmap/fetch.py saves them). Fails if the playtest steps do not run.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['custom-mods/commandmenu/**', 'config/commandmenu/**', '.github/workflows/menu-shots.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the horde mod, so its commands can be checked
+        run: cd custom-mods/alekseyshordes && ./gradlew build --console=plain -q
+      - name: Play
+        run: |
+          cd custom-mods/commandmenu
+          mkdir -p run-shots/config run-shots/mods
+          cp "$(ls ../alekseyshordes/build/libs/*.jar | grep -v -- -sources | head -1)" run-shots/mods/
+          cp "$(find ~/.gradle -name 'geckolib-neoforge-*.jar' ! -name '*sources*' | head -1)" run-shots/mods/
+          cp -r ../../config/commandmenu run-shots/config/
+          printf 'onboardAccessibility:false\ntutorialStep:none\npauseOnLostFocus:false\nguiScale:2\nsoundCategory_master:0.0\nnarrator:0\n' > run-shots/options.txt
+          timeout 1200 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runShots --console=plain > game.log 2>&1 || true
+          grep -E 'SHOTS|\.java:[0-9]+: error' game.log || true
+          grep -q 'SHOTS done' game.log || { tail -150 game.log; exit 1; }
+          for f in run-shots/shots/*.png; do echo "PNG $(basename "$f" .png)"; base64 -w 8000 "$f"; echo "PNG end"; done

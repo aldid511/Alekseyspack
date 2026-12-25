@@ -1,0 +1,16 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="commandmenu"
+version="${mod_version}"
+displayName="Command Menu"
+authors="Aleksey"
+description='''A searchable, tabbed menu of commands. Each pack lists its own in config/commandmenu/*.json.'''
+
+[[dependencies.commandmenu]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+side="CLIENT"

@@ -1,0 +1,49 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = mod_version
+group = 'dev.aleksey.commandmenu'
+base { archivesName = 'commandmenu' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// The picture taker (.github/workflows/menu-shots.yml): a second tiny mod that is never shipped.
+sourceSets {
+    shots {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo(sourceSets.shots)
+    runs {
+        client { client() }
+        shots {
+            client()
+            sourceSet = sourceSets.shots
+            gameDirectory = file('run-shots')
+            systemProperty 'commandmenu.noCheck', 'true' // the pack's commands are not installed here
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
+    }
+    mods {
+        commandmenu { sourceSet sourceSets.main }
+        commandmenushots { sourceSet sourceSets.shots }
+    }
+    runs.configureEach { run -> run.loadedMods = run.name == 'shots' ? mods : [mods.commandmenu] }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('processResources', ProcessResources) {
+    inputs.property 'mod_version', mod_version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand mod_version: mod_version
+    }
+}

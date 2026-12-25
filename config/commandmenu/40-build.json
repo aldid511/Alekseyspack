@@ -1,0 +1,20 @@
+{"tab": "Build and loot", "order": 40, "entries": [
+  {"code": "fort", "name": "Build the test fort", "desc": "Concentric fort for a tier, around you.", "run": "function test_world:fort2_here_{tier=h1|h2|h3|h4|h5|endless|h0}"},
+  {"code": "fort-turrets", "name": "Fort turrets", "desc": "Turrets for that tier's fort.", "run": "function test_world:fort2_turrets_{tier=h1|h2|h3|h4|h5|endless|h0}"},
+  {"code": "areas", "name": "Test area list", "desc": "Clickable list of the test areas, in chat.", "run": "function test_world:tests"},
+  {"code": "kit", "name": "Combat kit", "desc": "Armor, guns and meds of a tier.", "run": "hordekit {tier=1|2|3|4|5} {part=all|armor}"},
+  {"code": "city", "name": "Build a city here", "desc": "Levels the ground and builds the middle of a city.", "run": "hordecity", "confirm": true},
+  {"code": "village", "name": "Build a village here", "desc": "Ruins around you.", "run": "hordevillage {kind=town|suburb|trailers|roadside}", "confirm": true},
+  {"code": "den", "name": "Build a den here", "desc": "Gravewarden den with boss and horde.", "run": "hordeden", "confirm": true},
+  {"code": "showcase", "name": "Showcase menu", "desc": "Teleports and loot for every structure.", "run": "hordeshowcase"},
+  {"code": "showcase-tier", "name": "Showcase loot tier", "desc": "Refills the showcase for a tier.", "run": "hordeshowcase tier {tier=1|2|3|4|5}"},
+  {"code": "loot-open", "name": "Fill loot near me", "desc": "Fills the loot containers around you now.", "run": "horde loot open {radius=16}"},
+  {"code": "loot-refill", "name": "Refill loot near me", "desc": "Rolls the loot again.", "run": "horde loot refill {radius=16}"},
+  {"code": "loot-where", "name": "Find loot near me", "desc": "Lists loot containers and positions.", "run": "horde loot where {radius=32}"},
+  {"code": "loot-row", "name": "Loot container row", "desc": "One of each container.", "run": "horde loot row"},
+  {"code": "airdrop", "name": "Call an airdrop", "desc": "Drops a supply crate nearby.", "run": "horde loot airdrop"},
+  {"code": "loot-check", "name": "Check loot pools", "desc": "Reports broken loot pools.", "run": "horde loot check"},
+  {"code": "map-land", "name": "Map of the land", "desc": "Writes a picture to the game folder. The game pauses while it works.", "run": "hordemap land {radius=3000}"},
+  {"code": "map-built", "name": "Map of real blocks", "desc": "Top view, generates chunks if needed.", "run": "hordemap built {radius=200}"},
+  {"code": "ailment", "name": "Give an ailment", "desc": "Survival only. heal removes everything.", "run": "hordetest ailment {kind=heal|light_bleed|heavy_bleed|fracture|blacked|infected_wound|infection|pain|blood_loss|stress|damage}"}
+]}

@@ -1,0 +1,19 @@
+{"tab": "Hot zone", "order": 20, "entries": [
+  {"code": "hz-all", "name": "Everything on", "desc": "All hot zone effects, eclipse in front of you.", "run": "hotzone all"},
+  {"code": "hz-off", "name": "Everything off", "desc": "Back to the normal look.", "run": "hotzone off"},
+  {"code": "hz-sky", "name": "Sky", "desc": "Only the sky. Run again to turn off.", "run": "hotzone sky"},
+  {"code": "hz-fog", "name": "Green fog", "desc": "Only the fog.", "run": "hotzone fog"},
+  {"code": "hz-light", "name": "Sick light", "desc": "Only the light.", "run": "hotzone light"},
+  {"code": "hz-colors", "name": "Shifting colors", "desc": "Only the color shift.", "run": "hotzone colors"},
+  {"code": "hz-eclipse", "name": "Eclipse", "desc": "looming rises in front of the sun, ring is a full ring of light, overhead hangs above you.", "run": "hotzone eclipse {look=looming|ring|overhead}"},
+  {"code": "hz-sun", "name": "Sun color", "desc": "Color of the sun.", "run": "hotzone sun {color=amber|red|violet}"},
+  {"code": "hz-planet", "name": "Planet nearness", "desc": "How near the planet is, 0 to 100.", "run": "hotzone planet {percent=40}"},
+  {"code": "hz-border", "name": "Border ahead", "desc": "An invisible border 12 blocks ahead. Walk through it.", "run": "hotzone border"},
+  {"code": "hz-cross", "name": "Play the crossing", "desc": "The border crossing without walking.", "run": "hotzone cross"},
+  {"code": "hz-ripple", "name": "Ripples", "desc": "Ripple look.", "run": "hotzone ripple {look=virus|red|shifting}"},
+  {"code": "hz-week", "name": "Greener nights", "desc": "Night tint for week 0 to 7. Seen outside a zone after dark.", "run": "hotzone week {week=4}"},
+  {"code": "hz-night", "name": "Red horde night", "desc": "On or off. Seen outside a zone after dark.", "run": "hotzone hordenight"},
+  {"code": "hz-strength", "name": "Strength", "desc": "How strong the effects are, 0 to 100.", "run": "hotzone strength {percent=80}"},
+  {"code": "hz-bending", "name": "Bending", "desc": "Screen bending, or colors only.", "run": "hotzone bending {state=on|off}"},
+  {"code": "hz-pulse", "name": "Pulse of normal world", "desc": "near is all around you; far is seen from outside (stand in the open).", "run": "hotzone pulse {from=near|far}"}
+]}

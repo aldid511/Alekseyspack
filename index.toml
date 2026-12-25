@@ -1,6 +1,30 @@
 hash-format = "sha256"
 
 [[files]]
+file = "config/commandmenu/10-playtests.json"
+hash = "730431ed48b02754e7335f9d039807619fd4f94beb7d9de2a666400cfcae4c4a"
+
+[[files]]
+file = "config/commandmenu/20-hotzone.json"
+hash = "c047e90fc63030f0bf9f305a0b308a33bdc169b6d1e1396b85175aa1bb24e0af"
+
+[[files]]
+file = "config/commandmenu/25-scenes.json"
+hash = "ff58c638e23551d296b37963f9aa72a452379d8c9ebdf9371d74e20816b3d108"
+
+[[files]]
+file = "config/commandmenu/30-horde.json"
+hash = "f23dd64d9f9d2d7f516b7182ae9a04ab49722d2cc81fe5f28c1d576810c65895"
+
+[[files]]
+file = "config/commandmenu/40-build.json"
+hash = "586150fd459b23955bf5faa0bcac215def46cecc009cf5f219793f6a0c8b491c"
+
+[[files]]
+file = "config/commandmenu/60-admin.json"
+hash = "287b33cd922c2f7e615b0b389634deb13711e0aae73858cd31a3ec8a09209e83"
+
+[[files]]
 file = "config/ftbquests/quests/chapter_groups.snbt"
 hash = "3899c2186cf6071e680d8d413ef2b07ff6f7973cb3522cd09260450b26fb07b1"
 
