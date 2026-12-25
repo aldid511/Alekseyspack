@@ -382,6 +382,9 @@ STRAINS = {"long_staple_cotton": ("cotton", 1.0, .97, .85), "surgical_cotton": (
            "regenerative_aloe": ("aloe", .7, 1.05, 1.25), "wolfsbane": ("sage", .62, .6, 1.05), "valerian": ("yarrow", .98, .84, 1.2),
            "opiate_poppy": ("medicinal_poppy", .8, .75, 1.6), "cured_tobacco": ("tobacco", 1.35, .9, .6)}
 
+# Harvests with a picture from the art bank (32x32): this script leaves those files alone.
+PAINTED = {"sage", "wolfsbane", "valerian", "regenerative_aloe", "opiate_poppy", "long_staple_cotton"}
+
 def tint(g, mul):
     for y in range(16):
         for x in range(16):
@@ -398,12 +401,14 @@ def main():
     for name, (base, *mul) in STRAINS.items():
         i = list(CROPS).index(base) + 1
         for s in range(4): tint(crop(base, s, i), mul).save("textures", "block", f"{name}_s{s}.png")
-        tint(produce(base, i), mul).save("textures", "item", f"{name}.png"); tint(seeds(base, i), mul).save("textures", "item", f"{name}_seeds.png")
+        if name not in PAINTED: tint(produce(base, i), mul).save("textures", "item", f"{name}.png")
+        tint(seeds(base, i), mul).save("textures", "item", f"{name}_seeds.png")
     for n, fn in (("bandoleer", bandoleer), ("gun_repair_kit", gun_repair_kit)):
         fn().save("textures", "item", n + ".png")
     for i, name in enumerate(CROPS):
         for s in range(4): crop(name, s, i + 1).save("textures", "block", f"{name}_s{s}.png")
-        produce(name, i + 1).save("textures", "item", f"{name}.png"); seeds(name, i + 1).save("textures", "item", f"{name}_seeds.png")
+        if name not in PAINTED: produce(name, i + 1).save("textures", "item", f"{name}.png")
+        seeds(name, i + 1).save("textures", "item", f"{name}_seeds.png")
     s, t = home(); s.save("textures", "block", "home_block_side.png"); t.save("textures", "block", "home_block_top.png")
     for tier in range(1, 8):
         s, t = refractory(tier); s.save("textures", "block", f"refractory_r{tier}_side.png"); t.save("textures", "block", f"refractory_r{tier}_top.png")
