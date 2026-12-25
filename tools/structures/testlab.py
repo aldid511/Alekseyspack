@@ -579,6 +579,9 @@ def stock():
     skip = ('_crop', 'spawn_egg', 'turret_wreck', 'unfinished_med', 'supply_crate', 'military_h', 'medicine_crate')
     ids = list(dict.fromkeys(k.split('.')[2] for k in lang
                              if re.fullmatch(r'(item|block)\.%s\.[a-z0-9_]+' % MOD, k)))
+    # the rusted ruin blocks have a name but no item, so no item model either
+    models = os.path.join(os.path.dirname(os.path.dirname(LANG)), 'models/item')
+    ids = [i for i in ids if os.path.exists(os.path.join(models, i + '.json'))]
     a.chests(spots, [('%s:%s' % (MOD, i), 1) for i in ids if not any(s in i for s in skip)], ['Pack items'])
     a.chests(spots, [('%s:military_h%d_%s' % (MOD, t, p), 1) for t in range(1, 6)
                      for p in ('helmet', 'chestplate', 'leggings', 'boots')], ['Armor'])

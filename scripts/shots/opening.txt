@@ -46,7 +46,7 @@ shot 08-groan
 wait 330
 shot 09-nomad-call
 wait 700
-/summon minecraft:zombie 3.5 -60 0.5 {NoAI:1b,PersistenceRequired:1b,Tags:["wall_test"]}
+/summon minecraft:skeleton 3.5 -60 0.5 {NoAI:1b,PersistenceRequired:1b,Tags:["wall_test"]}
 /horde story taunt
 wait 420
 wait 60

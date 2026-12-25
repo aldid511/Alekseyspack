@@ -690,11 +690,11 @@ def horde(rc):
     rc('fill 73 251 -2 77 255 2 air')
     rc('horde night end')
     rc('horde clear')
-    # the opening: a scouting party with one outlined scout, who drops the first clue
+    # the opening: a scouting party with one outlined scout, who drops the first clue. 6 to 8 at H0, 5 more at H5 (week 9)
     rc('execute positioned 0 251 0 run horde story opening')
     time.sleep(18)
     n, scouts = count(rc, '@e[tag=den_raid]'), count(rc, '@e[tag=ah_scout]')
-    check('a scouting party comes with one scout', scouts == 1 and 6 <= n <= 8, f'{n} zombies, {scouts} scouts')
+    check('a scouting party comes with one scout', scouts == 1 and 11 <= n <= 13, f'{n} zombies, {scouts} scouts')
     rc('kill @e[tag=ah_scout]')
     time.sleep(1)
     out = rc('data get entity @e[type=item,nbt={Item:{id:"minecraft:written_book"}},limit=1] Item.components')
@@ -704,7 +704,7 @@ def horde(rc):
     rc('execute positioned 0 251 0 run horde story scouts')
     time.sleep(12)
     n = count(rc, '@e[tag=den_raid]')
-    check('a refractory brings 7 scouts and one more per tier', 7 <= n <= 12 and count(rc, '@e[tag=ah_scout]') == 1, str(n))
+    check('a refractory brings 7 scouts and one more per tier', 11 <= n <= 12 and count(rc, '@e[tag=ah_scout]') == 1, str(n))
     rc('horde clear')
     # FORTS="h2:5" (tier:week, h2:5) measures how much of a night the turrets of that fort kill alone in two minutes.
     # One fort per run: building the next one removes the Home Block, and only a player can place a new one.
