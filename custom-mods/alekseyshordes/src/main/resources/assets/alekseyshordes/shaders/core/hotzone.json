@@ -28,6 +28,8 @@
     { "name": "SunColor", "type": "float", "count": 3, "values": [1, 0.5, 0.1] },
     { "name": "RippleAt", "type": "float", "count": 3, "values": [0, 0, 0] },
     { "name": "RippleAge", "type": "float", "count": 1, "values": [-1] },
-    { "name": "RippleLook", "type": "int", "count": 1, "values": [0] }
+    { "name": "RippleLook", "type": "int", "count": 1, "values": [0] },
+    { "name": "PulseAt", "type": "float", "count": 3, "values": [0, 0, 0] },
+    { "name": "PulseAge", "type": "float", "count": 1, "values": [-1] }
   ]
 }

@@ -26,6 +26,8 @@ uniform vec3 SunColor;
 uniform vec3 RippleAt;      // where the ripples start, seen from the camera
 uniform float RippleAge;    // seconds, below 0 = none
 uniform int RippleLook;     // 0 virus, 1 red inversion, 2 changing colors
+uniform vec3 PulseAt;       // middle of the pulse, seen from the camera
+uniform float PulseAge;     // seconds, below 0 = none
 
 in vec2 uv;
 out vec4 fragColor;
@@ -197,6 +199,34 @@ vec3 world(vec2 at, float zone) {
     return c;
 }
 
+const float PULSE = 75.0; // how far the pulse reaches, in blocks
+
+/** Lightning crawling over the pulse. n = direction from its middle. */
+float crackle(vec3 n) {
+    float step = floor(Time * 9.0), v = 0.0;
+    for (int i = 0; i < 2; i++) { // two sets of bolts that hand over to each other, so nothing blinks
+        float k = step + float(i);
+        float bolt = 1.0 - abs(2.0 * noise(n * 7.0 + 1.6 * vec3(noise(n * 19.0 + k), noise(n * 17.0 - k), 0.0) + k * 3.7) - 1.0);
+        v += pow(bolt, 26.0) * (i == 0 ? 1.0 - fract(Time * 9.0) : fract(Time * 9.0));
+    }
+    return v * smoothstep(0.42, 0.62, noise(n * 3.0 + floor(Time * 2.0) * 0.4 + 5.0));
+}
+
+/** The skin of the pulse where the view ray crosses it: x = brightness of its edge, y = lightning. */
+vec2 skin(vec3 ray, float radius, float dist) {
+    float b = dot(ray, PulseAt), h = b * b - dot(PulseAt, PulseAt) + radius * radius;
+    if (h <= 0.0) return vec2(0.0);
+    vec2 v = vec2(0.0);
+    h = sqrt(h);
+    for (int i = 0; i < 2; i++) {
+        float t = i == 0 ? b - h : b + h;
+        if (t <= 0.0 || t > dist) continue; // behind you, or behind a building
+        vec3 n = (ray * t - PulseAt) / radius;
+        v += vec2(0.05 + pow(1.0 - abs(dot(n, ray)), 3.0), crackle(n)) * smoothstep(0.0, 6.0, t);
+    }
+    return v;
+}
+
 void main() {
     vec3 ray = normalize(toWorld(uv, 1.0));
     if (SkyPass == 1) {
@@ -236,9 +266,26 @@ void main() {
         at += vec2(sin(uv.y * 14.0 + Time * 2.1), cos(uv.x * 11.0 + Time * 1.7)) * 0.004 * fade * away * smoothstep(0.35, 0.9, length(mid));
     }
 
+    // the pulse: a clear dome that lets the normal world through, stops at its reach, crackles and lets go
+    float normal = 0.0, line = 0.0;
+    vec2 shell = vec2(0.0);
+    if (PulseAge >= 0.0) {
+        float depth = texture(Sampler1, uv).r, grow = 1.0 - pow(1.0 - min(PulseAge / 1.2, 1.0), 3.0), radius = max(PULSE * grow, 0.1);
+        bool sky = depth >= 1.0;
+        vec3 p = toWorld(uv, depth);
+        float from = sky ? length(PulseAt) : distance(p, PulseAt); // the sky changes when the pulse reaches you
+        normal = smoothstep(0.0, 2.5, radius - from) * smoothstep(3.4, 2.4, PulseAge) * Strength;
+        float hold = smoothstep(3.0, 1.6, PulseAge) * Strength;
+        shell = skin(ray, radius, sky ? 1e6 : length(p)) * hold;
+        shell.y *= smoothstep(0.7, 1.2, PulseAge) * 1.6;
+        if (!sky) line = exp(-abs(from - radius) / 0.7) * hold;
+        at += normalize(mid + 1e-4) * shell.x * 0.02 * away;
+    }
+
     vec3 c;
     if (Cross <= 0.0 || Cross >= 1.0) {
         c = world(at, Cross);
+        if (normal > 0.0 && Cross >= 1.0) c = mix(c, world(at, 0.0), normal);
     } else {
         // both worlds at once, one sliding left and the other right, in torn bands that stay put as you look around
         float band = noise(vec3(ray.y * 17.0, ray.x * 1.3, ray.z * 1.3)) * 0.75 + noise(vec3(ray.y * 60.0, ray.x * 7.0, ray.z * 7.0)) * 0.25;
@@ -250,6 +297,12 @@ void main() {
         float ghost = 0.30 * exp(-abs(seam) * 9.0) * Strength;
         c = mix(mix(a, b, ghost), mix(b, a, ghost), side);
         c += mix(VIRUS, SunColor, side) * exp(-abs(seam) * 60.0) * 0.35 * Strength;
+    }
+
+    if (PulseAge >= 0.0) {
+        vec3 clear = vec3(0.80, 1.0, 0.93);
+        c = mix(c, clear, min(shell.x, 1.0) * 0.60);
+        c += clear * line * 0.45 + mix(VIRUS, vec3(0.85, 1.0, 0.95), min(shell.y, 1.0)) * min(shell.y, 1.0) * 0.9;
     }
 
     if (ring > 0.001) {

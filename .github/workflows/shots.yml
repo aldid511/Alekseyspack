@@ -10,7 +10,7 @@ on:
     inputs:
       steps:
         description: 'Step list in scripts/shots'
-        default: 'hotzone.txt'
+        default: 'hotzone-pulse.txt'
 
 permissions:
   contents: read
@@ -37,4 +37,4 @@ jobs:
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
           sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
       - uses: gradle/actions/setup-gradle@v4
-      - run: bash scripts/shots/run.sh scripts/shots/${{ inputs.steps || 'hotzone.txt' }} "${{ matrix.mods }}"
+      - run: bash scripts/shots/run.sh scripts/shots/${{ inputs.steps || 'hotzone-pulse.txt' }} "${{ matrix.mods }}"

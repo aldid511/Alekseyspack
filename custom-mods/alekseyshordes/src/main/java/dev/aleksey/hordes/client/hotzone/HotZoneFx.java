@@ -67,6 +67,7 @@ public final class HotZoneFx {
     /** Blocks outside the border where colors start to shift. */
     private static final double EDGE = 24;
     private static final float RIPPLE_SECONDS = 4.2f;
+    private static final float PULSE_SECONDS = 3.4f;
     private static final float CROSS_SECONDS = 3.5f;
 
     private static final Map<Part, Float> shown = new EnumMap<>(Part.class);
@@ -85,8 +86,8 @@ public final class HotZoneFx {
     /** Middle of the test zone, null = you are inside one wherever you stand. */
     static Vec3 zone;
     static double zoneRadius;
-    private static Vec3 rippleAt;
-    private static long rippleStart, crossStart;
+    private static Vec3 rippleAt, pulseAt;
+    private static long rippleStart, pulseStart, crossStart;
     private static float sunYaw;
 
     private static ShaderInstance shader;
@@ -103,7 +104,7 @@ public final class HotZoneFx {
             shown.put(p, 0f);
         }
         zone = null;
-        rippleAt = null;
+        rippleAt = pulseAt = null;
         crossStart = 0;
         week = weekShown = hordeShown = 0;
         hordeNight = false;
@@ -121,6 +122,12 @@ public final class HotZoneFx {
         ripple = look;
         rippleAt = at;
         rippleStart = System.nanoTime();
+    }
+
+    /** The boss's death: a pulse that shows the normal world for a moment. Only the look; it kills nothing. */
+    static void pulse(Vec3 at) {
+        pulseAt = at;
+        pulseStart = System.nanoTime();
     }
 
     /** Plays the crossing without walking. */
@@ -151,7 +158,7 @@ public final class HotZoneFx {
 
     private static boolean anything() {
         if (shader == null || strength <= 0) return false;
-        if (rippleAt != null || weekShown > 0 || hordeShown > 0) return true;
+        if (rippleAt != null || pulseAt != null || weekShown > 0 || hordeShown > 0) return true;
         return anyPart();
     }
 
@@ -174,6 +181,7 @@ public final class HotZoneFx {
         weekShown = Mth.approach(weekShown, week, dt * 0.5f);
         hordeShown = Mth.approach(hordeShown, hordeNight ? 1 : 0, dt * 0.5f);
         if (rippleAt != null && seconds(rippleStart) > RIPPLE_SECONDS) rippleAt = null;
+        if (pulseAt != null && seconds(pulseStart) > PULSE_SECONDS) pulseAt = null;
     }
 
     private static void uniforms(RenderLevelStageEvent event, int skyPass) {
@@ -203,6 +211,9 @@ public final class HotZoneFx {
         shader.safeGetUniform("RippleAt").set((float) r.x, (float) r.y, (float) r.z);
         shader.safeGetUniform("RippleAge").set(rippleAt == null ? -1f : seconds(rippleStart));
         shader.safeGetUniform("RippleLook").set(ripple.ordinal());
+        Vec3 u = pulseAt == null ? Vec3.ZERO : pulseAt.subtract(cam);
+        shader.safeGetUniform("PulseAt").set((float) u.x, (float) u.y, (float) u.z);
+        shader.safeGetUniform("PulseAge").set(pulseAt == null ? -1f : seconds(pulseStart));
     }
 
     /** 0 = day, 1 = night. */
@@ -274,7 +285,7 @@ public final class HotZoneFx {
                 }
                 if (cross <= 0 || shown(Part.SKY) <= 0) return;
                 RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
-                if (cross < 1) normalSky = copy(normalSky, main, false);
+                if (cross < 1 || pulseAt != null) normalSky = copy(normalSky, main, false);
                 uniforms(event, 1);
                 draw(true);
             } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL && anything()) {

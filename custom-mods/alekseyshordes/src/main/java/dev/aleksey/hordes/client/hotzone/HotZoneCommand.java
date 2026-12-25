@@ -19,13 +19,14 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 /**
  * /hotzone: look at each hot zone effect on its own (HotZoneFx). Runs on your own game only, works in any world.
  * sky, fog, light, colors switch on and off; all, off; border puts an invisible border ahead of you; cross plays the
- * crossing where you stand; ripple virus | red | shifting plays once; eclipse looming | ring | overhead;
+ * crossing where you stand; ripple virus | red | shifting plays once; pulse near | far
+ * is the burst of normal world when the boss dies, around you or seen from outside; eclipse looming | ring | overhead;
  * sun amber | red | violet; planet 0-100 is how near their world looks; strength 0-100; bending on | off.
  * Outside the zones, at night: week 0-7 turns the nights greener, hordenight turns them red.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID, value = Dist.CLIENT)
 public final class HotZoneCommand {
-    private static final double BORDER_AHEAD = 12, BORDER_RADIUS = 200, RIPPLE_AHEAD = 14;
+    private static final double BORDER_AHEAD = 12, BORDER_RADIUS = 200, RIPPLE_AHEAD = 14, PULSE_NEAR = 30, PULSE_FAR = 120;
 
     private HotZoneCommand() {}
 
@@ -69,6 +70,14 @@ public final class HotZoneCommand {
             }));
         }
         root.then(ripple);
+        var pulse = Commands.literal("pulse");
+        for (boolean far : new boolean[] {false, true}) {
+            pulse.then(Commands.literal(far ? "far" : "near").executes(c -> {
+                HotZoneFx.pulse(player().position().add(Vec3.directionFromRotation(0, player().getYRot()).scale(far ? PULSE_FAR : PULSE_NEAR)));
+                return 1;
+            }));
+        }
+        root.then(pulse);
         var sun = Commands.literal("sun");
         for (HotZoneFx.Sun color : HotZoneFx.Sun.values()) {
             sun.then(Commands.literal(name(color)).executes(c -> {
