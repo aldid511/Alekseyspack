@@ -224,7 +224,12 @@ metafile = true
 
 [[files]]
 file = "mods/aleksey-s-hordes.pw.toml"
-hash = "9be1c724338d6ea68a8d461eaba34bf2914d0fd933526a5625a3e1046ac4ecaa"
+hash = "84fbb93e9ab8891035d8892adfaa8b6ae9e63ed5cb7d1a5076ca723244de1e18"
+metafile = true
+
+[[files]]
+file = "mods/aleksey-s-survival.pw.toml"
+hash = "0e2a9f68ddf0b9368f49670f6b7c368a75f86eeeb26decb975f35044dc1fde1e"
 metafile = true
 
 [[files]]
@@ -274,7 +279,7 @@ metafile = true
 
 [[files]]
 file = "mods/command-menu.pw.toml"
-hash = "97950a5e24a1cbe35cd39765a2051a808988bc4bd4eb0b27e8f834f4c58cf4d6"
+hash = "5c7ad805e2fc3bdddf528c11dd5d0d89e30f74abca2114b3a657891d779224a3"
 metafile = true
 
 [[files]]
