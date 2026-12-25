@@ -5,3 +5,6 @@ dist/
 !custom-mods/*/gradle/wrapper/gradle-wrapper.jar
 __pycache__/
 .cache/
+custom-mods/commandmenu/run*/
+custom-mods/commandmenu/build/
+custom-mods/commandmenu/.gradle/

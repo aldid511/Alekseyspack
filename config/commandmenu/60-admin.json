@@ -1,0 +1,19 @@
+{"tab": "Admin", "order": 60, "entries": [
+  {"code": "gm", "name": "Game mode", "desc": "Switch your game mode.", "run": "gamemode {mode=creative|survival|spectator|adventure}"},
+  {"code": "time", "name": "Time of day", "desc": "day, noon, dusk (13000) or midnight.", "run": "time set {time=day|noon|13000|18000}"},
+  {"code": "weather", "name": "Weather", "desc": "Set the weather.", "run": "weather {kind=clear|rain|thunder}"},
+  {"code": "difficulty", "name": "Difficulty", "desc": "Set the difficulty.", "run": "difficulty {level=normal|hard|easy|peaceful}"},
+  {"code": "daylight", "name": "Daylight cycle", "desc": "Freeze or run the clock.", "run": "gamerule doDaylightCycle {on=false|true}"},
+  {"code": "spawning", "name": "Natural mob spawning", "desc": "Vanilla mob spawning.", "run": "gamerule doMobSpawning {on=false|true}"},
+  {"code": "keepinv", "name": "Keep inventory", "desc": "Keep items on death.", "run": "gamerule keepInventory {on=true|false}"},
+  {"code": "grief", "name": "Mob griefing", "desc": "Whether mobs change blocks.", "run": "gamerule mobGriefing {on=true|false}"},
+  {"code": "heal", "name": "Heal and feed", "desc": "Full health and food.", "run": ["effect give @s minecraft:instant_health 1 5", "effect give @s minecraft:saturation 1 5"]},
+  {"code": "noeffects", "name": "Clear effects", "desc": "Removes all potion effects.", "run": "effect clear @s"},
+  {"code": "nv", "name": "Night vision", "desc": "See in the dark for 10 minutes.", "run": "effect give @s minecraft:night_vision 600 0 true"},
+  {"code": "give", "name": "Give an item", "desc": "Item id, for example minecraft:bread.", "run": "give @s {item=minecraft:bread} {count=1}"},
+  {"code": "tp", "name": "Teleport", "desc": "Go to coordinates.", "run": "tp @s {x=0} {y=100} {z=0}"},
+  {"code": "spawn", "name": "Set spawn here", "desc": "Your respawn point.", "run": "spawnpoint @s"},
+  {"code": "find", "name": "Find a structure", "desc": "Nearest one of ours.", "run": "locate structure alekseyshordes:{name=city}"},
+  {"code": "seed", "name": "World seed", "desc": "Shows the seed.", "run": "seed"},
+  {"code": "killmobs", "name": "Remove all mobs", "desc": "Deletes every entity except players.", "run": "kill @e[type=!player]", "confirm": true}
+]}
