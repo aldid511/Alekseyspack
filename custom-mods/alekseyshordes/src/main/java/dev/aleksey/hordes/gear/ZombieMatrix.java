@@ -22,7 +22,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 public final class ZombieMatrix {
     private ZombieMatrix() {}
 
-    static final int UNARMORED = 0, ARMORED = 1, HEAVY = 2, BRUTE = 3;
+    public static final int UNARMORED = 0, ARMORED = 1, HEAVY = 2, BRUTE = 3;
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
