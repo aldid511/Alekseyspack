@@ -18,9 +18,9 @@ import net.neoforged.neoforge.registries.DeferredItem;
 public enum MedCrate {
     /** Bleeding and small wounds. */
     BANDAGE("bandage_crate", 16),
-    /** Zombie infection, infected wounds, fever, poison. */
+    /** Infection and poison. */
     ANTIBIOTIC("antibiotic_crate", 16),
-    /** Broken bones, blacked-out limbs, deep wounds. */
+    /** Broken bones, lost parts, deep wounds. */
     TRAUMA("trauma_crate", 16),
     /** Big instant heal for someone about to die. */
     STIM("stim_crate", 8),

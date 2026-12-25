@@ -12,7 +12,7 @@ if [ -n "$WANT" ]; then
   mkdir -p "$PACK/mods"; cp "$ROOT/pack.toml" "$PACK/"; : > "$PACK/index.toml"
   if [ "$WANT" = all ]; then cp -r "$ROOT"/{mods,config,kubejs,defaultconfigs,tacz} "$PACK/"
   else for m in $WANT; do cp "$ROOT/mods/$m.pw.toml" "$PACK/mods/"; done; fi
-  rm -f "$PACK"/mods/{aleksey-s-hordes,geckolib}.pw.toml # both come from the project itself
+  rm -f "$PACK"/mods/{aleksey-s-hordes,aleksey-s-survival,geckolib}.pw.toml # these come from the project itself
   (cd "$PACK" && packwiz refresh && exec packwiz serve --port 8123 > ../shots-serve.log 2>&1) & SERVE=$!
   trap 'kill $SERVE 2>/dev/null || true' EXIT
   for _ in $(seq 1 30); do curl -fs http://localhost:8123/pack.toml > /dev/null && break; sleep 1; done

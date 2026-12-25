@@ -78,8 +78,6 @@ public final class ModEntities {
 
     /** Cement dust: grey fog while it lasts. */
     public static final DeferredHolder<MobEffect, DustEffect> DUST = MOB_EFFECTS.register("dust", DustEffect::new);
-    /** Zombie infection (see infection.Infection). */
-    public static final DeferredHolder<MobEffect, dev.aleksey.hordes.infection.InfectionEffect> INFECTION = MOB_EFFECTS.register("infection", dev.aleksey.hordes.infection.InfectionEffect::new);
 
     public static final DeferredItem<DeferredSpawnEggItem> GRAVEWARDEN_SPAWN_EGG = ModRegistry.ITEMS.register("gravewarden_spawn_egg",
             () -> new DeferredSpawnEggItem(GRAVEWARDEN, 0x9c8c6a, 0xe8641e, new Item.Properties()));

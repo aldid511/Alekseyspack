@@ -1,5 +1,7 @@
 package dev.aleksey.hordes.kit;
 
+import dev.aleksey.survival.body.Body;
+import dev.aleksey.survival.body.Down;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -13,8 +15,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 /**
- * Panacea Injector: right-click heals every body part and cures everything (runs Triage's own
- * "/triage reset" for the user), then restores vanilla health and food. Works in creative.
+ * Panacea Injector: right-click heals every body part, cures everything and empties
+ * both bars, then restores health and food. Works in creative.
  */
 public class PanaceaItem extends Item {
     public PanaceaItem(Properties props) { super(props); }
@@ -23,12 +25,9 @@ public class PanaceaItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.success(stack);
-        try {
-            var src = sp.createCommandSourceStack().withPermission(4).withSuppressedOutput();
-            sp.server.getCommands().performPrefixedCommand(src, "triage reset");
-        } catch (Exception e) {
-            // Triage not installed: vanilla heal below still applies
-        }
+        Body body = Body.of(sp);
+        if (body.down()) Down.standUp(sp, body, sp.getMaxHealth());
+        body.reset();
         sp.setHealth(sp.getMaxHealth());
         sp.getFoodData().setFoodLevel(20);
         sp.getFoodData().setSaturation(20.0F);

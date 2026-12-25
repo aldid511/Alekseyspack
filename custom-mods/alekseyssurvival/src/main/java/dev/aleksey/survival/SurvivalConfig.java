@@ -38,7 +38,7 @@ public final class SurvivalConfig {
     public static final DoubleValue INFECT_REGULAR, INFECT_BLIGHTED, IMMUNE, IMMUNE_LIGHT;
 
     /** Per medicine; only the numbers it has are in the file. */
-    public record MedNumbers(DoubleValue seconds, DoubleValue parts, DoubleValue hearts, DoubleValue pain, DoubleValue infection, DoubleValue stress, DoubleValue wait) {}
+    public record MedNumbers(DoubleValue seconds, DoubleValue parts, DoubleValue hearts, DoubleValue pain, DoubleValue infection, DoubleValue stress, DoubleValue waitMinutes) {}
     public static final Map<Med, MedNumbers> MEDS = new EnumMap<>(Med.class);
     public static final DoubleValue SURGERY_SHARE;
 

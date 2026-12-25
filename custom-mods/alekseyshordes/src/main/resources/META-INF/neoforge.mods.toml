@@ -32,3 +32,10 @@ type="required"
 versionRange="[4.7,)"
 ordering="NONE"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="alekseyssurvival"
+type="required"
+versionRange="[0.1,)"
+ordering="AFTER"
+side="BOTH"

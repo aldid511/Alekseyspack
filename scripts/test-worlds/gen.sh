@@ -33,7 +33,7 @@ for try in 1 2 3 4; do
   java -jar packwiz-installer-bootstrap.jar -g -s server http://localhost:8123/pack.toml && break
   [ "$try" = 4 ] && exit 1; echo "installer failed, retry $try"; sleep $((try*45))
 done
-if [ -n "$JAR" ]; then rm -f mods/alekseyshordes-*.jar; cp "$JAR" mods/; fi
+if [ -n "$JAR" ]; then rm -f mods/aleksey{shordes,ssurvival}-*.jar; cp "$JAR" "$(dirname "$JAR")"/../../../alekseyssurvival/build/libs/*.jar mods/; fi
 
 echo "eula=true" > eula.txt
 cat > server.properties <<PROPS

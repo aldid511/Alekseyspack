@@ -102,7 +102,7 @@ public class MedItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("tooltip.alekseyssurvival.med." + med.id).withStyle(ChatFormatting.GRAY));
         SurvivalConfig.MedNumbers n = SurvivalConfig.MEDS.get(med);
-        int off = (int) Math.max(SurvivalConfig.get(n.infection()), SurvivalConfig.get(n.stress())), wait = (int) Math.ceil(SurvivalConfig.get(n.wait()));
+        int off = (int) Math.max(SurvivalConfig.get(n.infection()), SurvivalConfig.get(n.stress())), wait = (int) Math.ceil(SurvivalConfig.get(n.waitMinutes()));
         if (wait > 0) tip.add(Component.translatable("tooltip.alekseyssurvival.takes_off", off, wait).withStyle(ChatFormatting.GRAY));
         tip.add(Component.translatable("tooltip.alekseyssurvival.tier", med.tier).withStyle(ChatFormatting.DARK_GRAY));
     }

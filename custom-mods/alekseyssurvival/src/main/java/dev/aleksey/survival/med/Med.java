@@ -122,7 +122,7 @@ public enum Med {
         }
         float hearts = (float) SurvivalConfig.get(n.hearts());
         if (hearts > 0) p.heal(hearts);
-        int wait = (int) (SurvivalConfig.get(n.wait()) * 1200);
+        int wait = (int) (SurvivalConfig.get(n.waitMinutes()) * 1200);
         if (wait > 0) {
             b.waits.put(id, wait);
             p.getCooldowns().addCooldown(MedItems.MEDS.get(this).get(), wait);

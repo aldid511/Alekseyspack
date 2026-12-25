@@ -22,7 +22,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /**
- * A player killed by a Blighted zombie rises as a Revenant that carries everything they had (inventory, armor,
+ * A player killed by a Blighted zombie, or by the infection, rises as a Revenant that carries everything they had (inventory, armor,
  * offhand). Kill it and the items drop. It never despawns while it holds them. Items live in the entity's
  * persistent data ("revenant_items").
  */
@@ -38,7 +38,7 @@ public final class Revenant {
     public static void onDrops(LivingDropsEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && player.level() instanceof ServerLevel level
                 && (event.getSource().getEntity() instanceof BlightedZombie
-                    || player.getPersistentData().getBoolean(Infection.TURNED))) {
+                    || player.getPersistentData().getBoolean(dev.aleksey.survival.body.Down.RISES))) {
             ListTag items = new ListTag();
             for (ItemEntity ie : event.getDrops()) {
                 ItemStack s = ie.getItem();

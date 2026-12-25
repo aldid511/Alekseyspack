@@ -9,14 +9,6 @@ public final class HudState {
     private static volatile long alertUntil;
 
     private static volatile boolean hordeActive;
-    private static volatile int stress;
-    /** Server side only: whether a horde night is running (set by the director), read by the stress meter. */
-    private static volatile boolean hordeServer;
-
-    static void updateStress(StressPayload p) { stress = p.stress(); }
-    public static int stress() { return stress; }
-    public static boolean hordeServerActive() { return hordeServer; }
-    public static void setHordeServerActive(boolean on) { hordeServer = on; }
     private static volatile int hordeAlive, hordeLeft, hordeDays = -1;
     private static volatile String hordeNext = "";
 
