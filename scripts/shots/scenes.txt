@@ -42,3 +42,6 @@ shot parting
 /scene stop
 wait 20
 shot stopped
+/scene stillrunning
+wait 90
+shot stillrunning

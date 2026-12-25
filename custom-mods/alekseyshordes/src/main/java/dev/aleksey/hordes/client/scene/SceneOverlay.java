@@ -23,6 +23,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
@@ -189,20 +190,20 @@ public final class SceneOverlay {
 
         if (form < 1) return;
         float alpha = out * (scene.fading ? 0.8f : 1);
-        outlined(g, mc, scene.named ? "The Gatekeeper" : "???", NAME_FONT, NAME_SCALE, 145, -55, TEXT, alpha);
+        outlined(g, mc, scene.named ? "The Gatekeeper" : "???", NAME_FONT, NAME_SCALE, 335, -55, TEXT, alpha);
         if (time >= INTRO) {
             int letters = (int) (lineTime * LETTERS_PER_SECOND);
             int row = 0;
             for (String text : wrapped.get(line)) {
                 String shown = text.substring(0, Mth.clamp(letters, 0, text.length()));
                 letters -= text.length() + 1;
-                text(g, mc, shown, TEXT_FONT, TEXT_SCALE, 145, 47 + 55 * row++, TEXT, alpha);
+                text(g, mc, shown, TEXT_FONT, TEXT_SCALE, 335, 47 + 55 * row++, TEXT, alpha);
             }
         }
         if (corner < 0.5f && !scene.fading) {
             String hint = "Hold " + SKIP.getTranslatedKeyMessage().getString() + " to skip";
-            text(g, mc, hint, TEXT_FONT, HINT_SCALE, 145, 185, HINT, alpha);
-            if (held > 0) g.fill(145, 214, 145 + (int) (260 * Math.min(held / SKIP_HOLD, 1)), 218, argb(TEXT, alpha));
+            text(g, mc, hint, TEXT_FONT, HINT_SCALE, 335, 185, HINT, alpha);
+            if (held > 0) g.fill(335, 214, 335 + (int) (260 * Math.min(held / SKIP_HOLD, 1)), 218, argb(TEXT, alpha));
         }
         g.flush();
     }
@@ -286,7 +287,8 @@ public final class SceneOverlay {
     public static final class Mod {
         @SubscribeEvent
         public static void layers(RegisterGuiLayersEvent event) {
-            event.registerAboveAll(AlekseysHordes.id("scene"), SceneOverlay::render);
+            // under the crosshair, hearts and hotbar, so those stay bright over the mood
+            event.registerBelow(VanillaGuiLayers.CROSSHAIR, AlekseysHordes.id("scene"), SceneOverlay::render);
         }
 
         @SubscribeEvent
