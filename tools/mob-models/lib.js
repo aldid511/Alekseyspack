@@ -13,6 +13,7 @@ let SEED = 1;
 const FACES = ['right', 'left', 'top', 'bottom', 'front', 'back'];
 // slice = { h: full height, y0: first row, seed }: paint the box as if it were the full-height box
 // (same random decisions) and keep only rows y0..y0+h. Used to split limbs into two bones.
+// opts.tex = [w, h, d]: texture size of the box in pixels when it should differ from its size (finer faces).
 function makeFaceMats(w, h, d, paint, seed, slice) {
   const mats = [];
   FACES.forEach((f, i) => {
@@ -62,7 +63,7 @@ function makeFaceMats(w, h, d, paint, seed, slice) {
 export function box(parent, s, o, paint, opts = {}) {
   const [w, h, d] = s;
   const geo = new THREE.BoxGeometry(w, h, d);
-  const m = new THREE.Mesh(geo, makeFaceMats(w, h, d, paint, SEED++, opts.slice));
+  const m = new THREE.Mesh(geo, makeFaceMats(...(opts.tex || s), paint, SEED++, opts.slice));
   m.position.set(o[0] + w / 2, o[1] + h / 2, o[2] + d / 2);
   if (opts.rot) m.rotation.set(...opts.rot.map(a => a * Math.PI / 180));
   m.castShadow = true; m.receiveShadow = true;
@@ -305,6 +306,12 @@ export function stage(opts = {}) {
   const ty = opts.targetY ?? view / 2 - 6;
   cam.position.set(Math.sin(yaw) * 100 * Math.cos(pitch), ty + Math.sin(pitch) * 100, Math.cos(yaw) * 100 * Math.cos(pitch));
   cam.lookAt(0, ty, 0);
+  if (opts.neutral) { // plain daylight, close to how the game lights mobs
+    renderer.setClearColor('#7c7c7c', 1);
+    scene.add(new THREE.HemisphereLight('#ffffff', '#8a8a8a', 2.0));
+    const key = new THREE.DirectionalLight('#ffffff', 1.5); key.position.set(30, 80, 70); scene.add(key);
+    return { renderer, scene, cam, render() { renderer.render(scene, cam); } };
+  }
   scene.add(new THREE.HemisphereLight('#e0d0dc', '#5a463c', 1.6));
   const sun = new THREE.DirectionalLight('#ffd6c0', 2.2); sun.position.set(40, 80, 60); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -80; sc.right = 80; sc.top = 80; sc.bottom = -80;
