@@ -8,10 +8,10 @@
   "type": "create:mixing",
   "ingredients": [
     {
-      "item": "alekseyshordes:vodka"
+      "item": "alekseyssurvival:vodka"
     },
     {
-      "item": "alekseyshordes:vodka"
+      "item": "alekseyssurvival:vodka"
     },
     {
       "item": "minecraft:charcoal"
@@ -19,7 +19,7 @@
   ],
   "results": [
     {
-      "id": "alekseyshordes:medical_alcohol",
+      "id": "alekseyssurvival:medical_alcohol",
       "count": 1
     }
   ],

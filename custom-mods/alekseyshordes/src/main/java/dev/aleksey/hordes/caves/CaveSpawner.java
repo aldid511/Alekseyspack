@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * Custom cave spawns, replacing the blocked vanilla ones: every 10 s each survival player underground (below y 48, no
- * sky) may get one Blighted mob in a dark spot 20-36 blocks away. Cap 4 + week/2 (max 10) cave mobs within 64 blocks.
+ * sky) may get one Blighted mob in a dark spot 20-36 blocks away. Cap 4 + horde night number/2 (max 10) cave mobs within 64 blocks.
  * A killed one counts towards that cap for 10 minutes, so a cave you cleared stays quiet until you move on.
  * Deeper and later weeks give tougher kinds and more health. Tagged cave_blighted (not horde_night).
  */
@@ -83,7 +83,7 @@ public final class CaveSpawner {
             if (p.isSpectator()) continue;
             BlockPos pp = p.blockPosition();
             if (CaveScaling.blocksBelowSurface(level, pp) < CaveScaling.MIN_BELOW || level.canSeeSky(pp)) continue;
-            int cap = Math.min(10, 4 + week / 2);
+            int cap = Math.min(10, 4 + dev.aleksey.hordes.director.NightPlan.nightNumber(week) / 2);
             int near = level.getEntitiesOfClass(BlightedZombie.class, new AABB(pp).inflate(64), z -> z.getTags().contains(TAG)).size();
             long killed = KILLS.stream().filter(k -> k.at().closerThan(pp, QUIET_RANGE)).count();
             if (near + killed >= cap) continue;

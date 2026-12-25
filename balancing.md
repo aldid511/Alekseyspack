@@ -8,19 +8,19 @@ Status tags: **live** = in the code. **target** = decided here, not enforced by 
 
 ## 1. Rules that every number follows
 
-1. **Tier = horde tier.** H0 to H5, then endless (E). Gear for tier N is craftable during the week *before* night N, and is enough to win night N.
+1. **Tier = horde tier.** H0 to H5, then endless (E). Gear for tier N is craftable during the week *before* night N, and is enough to win night N. The first horde night is on day 21, at the end of week 3; weeks 1 to 3 are all H0.
 2. **One tier behind is survivable, two is not.** One tier low costs walls and medicine. Two tiers low loses refractories.
 3. **Turrets do about half the killing, players the other half.** A stocked fort with nobody in it should hold its outer wall for a while and then lose it. The turret settings in section 6 are tuned to this.
 4. **Inner wall = this tier's block. Outer wall = last tier's block.** You upgrade by building inward, so old walls stay useful.
 5. **Guns for hordes, melee for quiet looting.** Basic ammo can always be made by hand, so nobody is stuck without bullets. See "Melee" in section 2.
 6. **Each tier has one gate material** (section 3). Every defining item of the tier needs it, and nothing from a later gate.
-7. **Endless is limited by ammo automation**, not by raw resources. Mob count stops growing at week 7; HP does not.
+7. **Endless is limited by ammo automation**, not by raw resources. Mob count stops growing at week 9; HP does not.
 
 ## 2. The tier table
 
 | | H0 | H1 | H2 | H3 | H4 | H5 | Endless |
 |---|---|---|---|---|---|---|---|
-| Week (live) | 1 | 2 | 3, 4 | 5 | 6 | 7 | 8+ |
+| Week (live) | 1 to 3 (night in week 3) | 4 | 5, 6 | 7 | 8 | 9 | 10+ |
 | Theme (live) | Shamblers | Rush | Acid rain, Bloat night | Heavies | Warband | Juggernaut | rotates |
 | Mobs per base (live) | 40 | 80 | 150, 250 | 400 | 650 | 1,000 | 1,000 |
 | Total mob HP (live) | 960 | 1,850 | 3,250, 5,420 | 12,900 | 29,700 | 51,200 | 51,200 x (1 + 0.10 per week) |
@@ -89,7 +89,7 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
 ## 4. Weapons and ammo
 
 - **Gun tier bonus (live):** a player's gun does +25% damage for every tier it is above the mob. Turret shots do not get this bonus.
-- **Rounds one player fires on a night**, at 50% hits, doing half of the killing: H0 160, H1 250, H2 500 (week 4), H3 2,650, H4 2,700, H5 1,650 of .50 cal (or about 6,800 of `762x54`). Calculated from live mob HP, gun damage and bullet resistance, scaled up to the current counts; not measured with a player.
+- **Rounds one player fires on a night**, at 50% hits, doing half of the killing: H0 160, H1 250, H2 500 (week 6), H3 2,650, H4 2,700, H5 1,650 of .50 cal (or about 6,800 of `762x54`). Calculated from live mob HP, gun damage and bullet resistance, scaled up to the current counts; not measured with a player.
 - **Rounds all turrets fire together in 5 minutes with no player** (measured from turret inventories on 0.7.54, with the old hordes of 15 to 140; H0 to H2 can be higher because those turrets also refill from their barrel): H0 850, H1 870, H2 1,340, H3 1,880, H4 2,340, H5 1,630, E 2,170. Estimate for a whole night now: H0 1,100, H1 1,000, H2 2,600, H3 4,700, H4 6,900, H5 5,800, E 7,700, which fits inside the turrets from H3 on.
 - **Stock before a night (target): three times those numbers.** A miss-heavy player should not run dry.
 - **Ammo chain (live):** every caliber can be made by hand at the gun smith table, at every tier, so nobody runs dry. A Create line makes it for about half the price: put one round of the caliber on the line as a pattern, deploy a copper sheet, gunpowder and an iron nugget (steel for rifle calibers), then press. The pattern round comes back with the batch. Every caliber has the same steps, so the pattern is what tells Create which ammo to make. 40mm and rockets have no line.
@@ -134,7 +134,7 @@ MekaSuit pieces (item tag `alekseyshordes:power_armor`) count as `military_h5`.
 
 One horde night per tier on the section 11 forts, flat open world, **no player**, with the old hordes of 15 to 140 mobs (H0 to H3 on 0.7.54; H4, H5 and E with the sheetmetal walls):
 
-| | H0 | H1 | H2 | H3 | H4 | H5 | E (week 8) |
+| | H0 | H1 | H2 | H3 | H4 | H5 | E (week 10) |
 |---|---|---|---|---|---|---|---|
 | Horde killed after 2 minutes | 53% | 29% | 48% | 55% | 53% | 60% | 51% |
 | Horde killed after 5 minutes | 73% | 60% | 83% | 83% | 90% | 96% | 91% |
@@ -142,7 +142,7 @@ One horde night per tier on the section 11 forts, flat open world, **no player**
 
 Turrets alone against the big hordes (current settings, live cap 100, first 2 minutes, GitHub test server, single runs):
 
-| | H0 | H1 | H2 (week 3) | H3 | H4 | H5 |
+| | H0 | H1 | H2 (week 5) | H3 | H4 | H5 |
 |---|---|---|---|---|---|---|
 | Killed | 23 of 40 | 25 of 80 | 82 of 150 | 110 of 400 | 92 of 650 | 121 of 1,000 |
 | Old settings and horde, same 2 minutes | 8 of 15 | 10 of 35 | 26 of 55 | 44 of 80 | 58 of 110 | 84 of 140 |
@@ -152,7 +152,7 @@ Turrets alone against the big hordes (current settings, live cap 100, first 2 mi
 - These are single runs, so expect them to vary. Nights with a player in the fort are not measured yet.
 - Modern, Industrial, Basic and Tactical were not tested. They copy the tested turret of their tier.
 - **Player against turrets (calculated, not measured):** a player who fires half the time and hits half the time out-damaged a fort's turrets about 6 times at H0 and H1, 4 times at H2 and 2 times at H3. With 24% turret damage it is about 3, 2 and 1.5 times, and about even at H4 and H5. Turrets gain most at H0 to H2 because the gap is there.
-- **On-tier guns feel right (played 2026-12-23):** Aleksey tested the `ump45` in week 3 and called it more balanced; the `ak74m`, a tier ahead, was too strong. So mob HP stays, and the tier bonus went from +50% to +25%. Body shots on a walker: `ump45` 3, `ak74m` 3 (10 damage a shot each; the rifle still pierces armor and one more zombie).
+- **On-tier guns feel right (played 2026-12-23):** Aleksey tested the `ump45` in week 5 (then week 3) and called it more balanced; the `ak74m`, a tier ahead, was too strong. So mob HP stays, and the tier bonus went from +50% to +25%. Body shots on a walker: `ump45` 3, `ak74m` 3 (10 damage a shot each; the rifle still pierces armor and one more zombie).
 - A player's guns are not affected by these settings.
 - A turret takes ammo and power **from the one block it stands on**. On a barrel it reloads itself; on an energy cube it is powered and lives on the 10 ammo stacks inside it.
 - It uses 10 FE per shot and stores 10,000 FE. Powering a fort is cheap, so the cost belongs in the turret, not the generator.
@@ -185,15 +185,15 @@ SecurityCraft's reinforced blocks can't be mined by players, but the horde break
 
 The list by tier is owned by the medicine work. The tier is when a player should be able to *make* it.
 
-| Tier | Medicine (`alekseyshordes:` unless marked) |
+| Tier | Medicine (`alekseyssurvival:`; crates, field hospital and panacea are `alekseyshordes:`) |
 |---|---|
-| H0, H1 (by hand, from crops) | `herbal_salve`, `herbal_antibiotics`, `poppy_tea`, `cigarette`, `triage:bandage`, `triage:splint`, `triage:tourniquet`, `triage:antiseptic`, `triage:painkillers` |
-| H2 (Create) | `sterile_gauze`, `wound_gel`, `triage:antibiotics`, `triage:morphine`, `triage:saline` |
-| H3 (Create, medical alcohol, IE steel) | `plaster_cast`, `vodka`, `packaged_cigarette`, `triage:medkit`, `triage:surgical_kit`; `field_hospital` with `bandage_crate`, `antibiotic_crate`, `trauma_crate` |
+| H0, H1 (by hand, from crops) | `herbal_salve`, `herbal_antibiotics`, `poppy_tea`, `cigarette`, `bandage`, `splint`, `tourniquet`, `antiseptic`, `painkillers` |
+| H2 (Create) | `sterile_gauze`, `wound_gel`, `antibiotics`, `calming_drops`, `morphine`, `saline` |
+| H3 (Create, medical alcohol, IE steel) | `plaster_cast`, `vodka`, `packaged_cigarette`, `medkit`, `surgical_kit`; `field_hospital` with `bandage_crate`, `antibiotic_crate`, `trauma_crate` |
 | H4 (Mekanism) | `hemostatic_dressing`, `antiviral_injector`, `bone_knit_serum`; `stim_crate` shell |
 | H5 | `combat_stim`, `panacea_injector`; `full_cure_crate` |
 
-Recipes come from `scripts/gen-med-recipes.py`.
+Recipes come from `scripts/gen-med-recipes.py`. What each medicine does is in `Med.java` of the Survival mod, and every number can be changed in `config/alekseyssurvival.toml`. Infection herbs: garlic and sage early, wolfsbane from H2. Stress: tobacco early, valerian from H2.
 
 **Carry per player for one night (target):** bandages 4, 6, 8, 10, 12, 16 for H0 to H5; painkillers 2, 2, 4, 4, 6, 8; one infection cure from H1, two from H3; one medkit from H3, two from H4; one full-cure injector at H5, three in endless.
 
@@ -214,19 +214,21 @@ The world follows the same tiers as the horde, one step behind the player's gear
 
 | Week | Tier | What a player has (assumed) | Walkers around you, day / night | Herd | Walker HP, damage | Not plain walkers |
 |---|---|---|---|---|---|---|
-| 1, days 1 to 3 | H0 | wood, then stone or iron melee, leather, torches, bread | 3 / 8, rising to 4 / 11 | none | 20, 3 | none |
-| 1, days 4 to 7 | H0 | first pistol or `db_short`, about 50 rounds, bandages, first cure | up to 5 / 14 | 4 every 15 min | 20, 3 | none |
-| 2 | H1 | `m9a4` or `m870`, `military_h1`, splints, salve | 5 / 14 to 7 / 20 | 6 every 10 min | 25, 3.5 | 8%: runner, armored |
-| 3 | H2 | `ump45` or `uzi`, `military_h2`, gauze | 7 / 20 to 9 / 25 | 7 every 8 min | 30, 3.9 | 12%: also spitter |
-| 4 | H2 | same, plus stock | 9 / 25 to 11 / 30 | 8 every 7 min | 30, 3.9 | 12% |
-| 5 | H3 | rifle, `military_h3`, medkit | 11 / 30 to 13 / 35 | 10 every 6 min | 35, 4.4 | 16%: also screamer, brute |
-| 6 | H4 | machine gun, `military_h4` | 13 / 35 to 15 / 40 | 12 every 5 min | 40, 4.8 | 20%: also steed |
-| 7 | H5 | `military_h5` | 15 / 40 to 16 / 40 | 14 every 5 min | 45, 5.3 | 25%: also captain |
-| 8+ | H5 | | 16 / 40 | 14 every 5 min | +10% and +4% per week | 25% |
+| 1, days 1 to 3 | H0 | wood, then stone or iron melee, leather, torches, bread | 3 / 8 | none | 20, 3 | none |
+| 1, days 4 to 7 | H0 | first pistol or `db_short`, about 50 rounds, bandages, first cure | rising to 4 / 10 | 4 every 15 min | 20, 3 | none |
+| 2 | H0 | Home Block placed, scouting party beaten, first walls | 4 / 10 to 4 / 12 | 4 every 15 min | 20, 3 | none |
+| 3, horde on day 21 | H0 | walls, first turrets, about 160 rounds for the night | 4 / 12 to 5 / 14 | 4 every 15 min | 20, 3 | none |
+| 4 | H1 | `m9a4` or `m870`, `military_h1`, splints, salve | 5 / 14 to 7 / 20 | 6 every 10 min | 25, 3.5 | 8%: runner, armored |
+| 5 | H2 | `ump45` or `uzi`, `military_h2`, gauze | 7 / 20 to 9 / 25 | 7 every 8 min | 30, 3.9 | 12%: also spitter |
+| 6 | H2 | same, plus stock | 9 / 25 to 11 / 30 | 8 every 7 min | 30, 3.9 | 12% |
+| 7 | H3 | rifle, `military_h3`, medkit | 11 / 30 to 13 / 35 | 10 every 6 min | 35, 4.4 | 16%: also screamer, brute |
+| 8 | H4 | machine gun, `military_h4` | 13 / 35 to 15 / 40 | 12 every 5 min | 40, 4.8 | 20%: also steed |
+| 9 | H5 | `military_h5` | 15 / 40 to 16 / 40 | 14 every 5 min | 45, 5.3 | 25%: also captain |
+| 10+ | H5 | | 16 / 40 | 14 every 5 min | +10% and +4% per week | 25% |
 
 - HP and damage are for the common walker; the cold-biome one has 20% more HP, the swamp one 10%.
 - **Where:** natural ground (block tag `walker_ground`) with block light under 5, 32 to 72 blocks from every player. Never on a roof; in open country never on a floor somebody built.
-- **Villages, towns and cities** (`mob/Districts.java`, **live**) are more crowded than open country, by day and night, and there zombies also walk the paved streets, out of your sight when they appear. Percent of the table's cap: roadside 130, trailer park 160, suburb 190, town and city outskirts 240, midtown 320, downtown 400, at most 70 around one player. Week 1 downtown is 12 by day and 32 by night. `townCrowdMultiplier` scales the extra.
+- **Villages, towns and cities** (`mob/Districts.java`, **live**) are more crowded than open country, by day and night, and there zombies also walk the paved streets, out of your sight when they appear. Percent of the table's cap: roadside 130, trailer park 160, suburb 190, town and city outskirts 240, midtown 320, downtown 400, at most 70 around one player. Week 1 downtown is 12 to 16 by day and 32 to 40 by night. `townCrowdMultiplier` scales the extra.
 - **Sleepers at the loot** (`tools/minecraft-builder/packs/horde/guards.py`): nearly every container has a sleeping zombie in its room, weapons usually two, one of them right beside it. They wake at 7 blocks, 3.5 if you sneak, 10 if you sprint, and from gunfire within 48. Food and tools are guarded from 4 to 6 steps away, so sneaking can work; weapons and medicine cost a fight.
 - **Sleepers follow the week too:** they take the week's tier when they wake (one tier ahead at danger 3 places, section 12), with +25% HP and +15% damage per tier. Den towers keep their fixed tiers. They don't come back once killed.
 - **Quiet after a fight:** each day and each night brings a player at most three times the cap in single walkers, so clearing an area pays off and turrets don't drain on an endless trickle.
@@ -235,8 +237,9 @@ The world follows the same tiers as the horde, one step behind the player's gear
 - **Horde night:** nothing spawns here while one runs.
 - **Infection:** 2% per hit, from day 4 on, 10 minutes to live. Herbal antibiotics (3 garlic, yarrow and a glass bottle, or 2 garlic and honey) work in the first five.
 - **What they carry:** 12% of walkers a player kills drop one thing: 2 to 6 rounds of 9mm (40%), string, iron nuggets, a bandage, food, a cigarette or garlic seeds. That is about 0.2 rounds a kill, a find and not an ammo supply.
-- **Armor on them:** none in week 1, then 3% per slot and tier for iron and, from H2, military armor of the tier before. It drops at the vanilla rate, so it can't replace crafting.
+- **Armor on them:** none until the first horde night, then 3% per slot and tier for iron and, from H2, military armor of the tier before. It drops at the vanilla rate, so it can't replace crafting.
 - **Armor and guns against them** use the walker's own tier, like on a horde night.
+- **Scouting parties** (`story/Opening.java`, **live**, **assumed**): the first Home Block and every refractory bring one: 6 to 8 regular zombies at H0 (refractories always 7), one more per tier, at the week's tier, about 66 to 84 blocks out. One of them is an outlined blighted scout. The first party can't take the Home Block below 25% health.
 - Horde walkers have 24 HP at every tier and come in hundreds; world walkers get tougher because there are few of them.
 
 Try it with `/horde week <n>` and `/horde walkers` (today's numbers), `/horde walkers herd <size>` and `/horde walkers noise`. Everything scales with `countMultiplier` in `config/alekseyshordes-world-walkers.toml`.
@@ -285,6 +288,6 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 - **Restock:** containers outside buildings (caches), prizes of puzzles and those in the den tower fill again with 60% under the same limits. Containers players place never refill.
 - **Gun safe:** 6 seconds beside it, and zombies within 32 blocks come to the noise.
 - **In the wild:** one small cache in every 32 chunks of natural ground (camp 40%, picnic 20%, military load 20%, first aid 10%, cargo 10%).
-- **Airdrops:** two a week, 4 and 2 days before the horde night, in the morning, 150 to 300 blocks from a player. The place is announced, it smokes until searched, and a herd of the week's size waits there.
+- **Airdrops:** two a week from week 1 on, 4 and 2 days before the week ends (from week 3 on that is the horde night), in the morning, 150 to 300 blocks from a player. The place is announced, it smokes until searched, and a herd of the week's size waits there.
 
 `config/alekseyshordes-loot.toml` scales amount, restock, group bonus, search speed, safe noise and airdrops. In the game: `/horde loot list <container> [tier] [danger]`, `/horde loot row`, `/horde loot open <radius>`, `/horde loot refill <radius>`, `/horde loot where <radius>`, `/horde loot newweek <radius>`, `/horde loot theme <radius> [danger]`, `/horde loot airdrop`.

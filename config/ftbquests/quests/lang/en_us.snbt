@@ -1,6 +1,6 @@
 {
 	"chapter.04A46C02458195AF.chapter_subtitle": [
-		"The first horde comes on the evening of day 7."
+		"The first horde comes on the evening of day 21."
 	]
 	"chapter.04A46C02458195AF.title": "1. Survival (H0)"
 	"chapter.3D0426A7399DD147.chapter_subtitle": [
@@ -44,13 +44,13 @@
 	]
 	"quest.07F0C540D897CBF8.title": "A tower on the horizon"
 	"quest.0A9746D18E082A83.quest_desc": [
-		"A horde comes every seventh night and grows each week."
+		"The first horde comes on the evening of day 21, with or without a Home Block. After that one comes every seventh night, and each is bigger."
 		""
 		"It walks to your Home Block and breaks whatever is in the way. If the Home Block and every Refractory are lost, your team is out."
 		""
 		"The counter at the top of the screen shows how many days are left."
 	]
-	"quest.0A9746D18E082A83.title": "Seven days"
+	"quest.0A9746D18E082A83.title": "Twenty-one days"
 	"quest.0CB8D85903B82B06.quest_desc": [
 		"Shoot bloaters before they touch a wall, and keep turrets out of the spitters' sight."
 	]
@@ -78,7 +78,7 @@
 	"quest.1DC93C3517B6B7D5.quest_desc": [
 		"Create drills cannot break ore, and quarries do not run in the overworld."
 		""
-		"Until week 8, ore comes from your own pickaxe. Strip mining between Y 16 and Y 60 stays fairly safe; deep caves do not."
+		"Until week 10, ore comes from your own pickaxe. Strip mining between Y 16 and Y 60 stays fairly safe; deep caves do not."
 	]
 	"quest.1DC93C3517B6B7D5.title": "No free ore"
 	"quest.26E52AA98F901E7D.quest_desc": [
@@ -114,7 +114,7 @@
 	]
 	"quest.34E573B6C4880866.title": "Mixer"
 	"quest.36915E412387D3BC.quest_desc": [
-		"Cotton makes bandages. From day 4 a zombie bite can infect you, so carry a cure when you go looting: garlic, yarrow and a glass bottle make herbal antibiotics, which work in the first five minutes."
+		"Cotton makes bandages. From day 4 a zombie bite can infect you, so carry a cure when you go looting: garlic, sage and honey, or two of each and a glass bottle, make herbal antibiotics. Each dose takes 25 off your infection."
 	]
 	"quest.36915E412387D3BC.title": "Patch yourself up"
 	"quest.36A30E45EE5F73BA.quest_desc": [
@@ -145,6 +145,10 @@
 	"quest.3AD359A4389AF518.title": "Netherite"
 	"quest.3F9E11FA129BA245.quest_desc": [
 		"This is the heart of your base. Place it where you can build walls on all sides."
+		""
+		"The first time you place it, a scouting party comes for it, so have a weapon ready. Every Refractory you place brings one too."
+		""
+		"From the first horde night on, a death without a placed Home Block is final."
 		""
 		"Mobs on a horde night appear at least 64 blocks away from it."
 	]
@@ -194,7 +198,7 @@
 	]
 	"quest.58246DC7899EAC64.title": "Stored power"
 	"quest.597D8AD3D00E1238.quest_desc": [
-		"Tower mobs keep pace with the horde until week 7. Clear one when they are at their worst."
+		"Tower mobs keep pace with the horde until week 9. Clear one when they are at their worst."
 	]
 	"quest.597D8AD3D00E1238.title": "A tower at full strength"
 	"quest.598FCC7D7E65BE07.quest_desc": [
@@ -228,9 +232,9 @@
 	]
 	"quest.6D2AA0978F0DAC91.title": "Refractory III"
 	"quest.711E146608354398.quest_desc": [
-		"Health goes up 10% every week, with no end. How far can you get?"
+		"That is week 12. Health goes up 10% every week, with no end. How far can you get?"
 	]
-	"quest.711E146608354398.title": "Week 10"
+	"quest.711E146608354398.title": "Horde night 10"
 	"quest.71ABFF5A03A1973D.quest_desc": [
 		"Carry it, and the gun in your hand never runs dry. Ammunition is the last thing that still limits you."
 	]
@@ -256,7 +260,7 @@
 	"quest.7A39C1C775AB3DFD.quest_desc": [
 		"It leads to a mining world: solid stone and ore, with no caves and no monsters."
 		""
-		"It is the only place where a quarry runs. It opens once week 7 is over."
+		"It is the only place where a quarry runs. It opens once week 9 is over."
 	]
 	"quest.7A39C1C775AB3DFD.title": "Mine Lift"
 	"quest.7BEF677D9798B72D.quest_desc": [
@@ -291,7 +295,7 @@
 	"reward.7F7945216FB8675C.title": "4 more force-loaded chunks"
 	"task.070AE3811DFCA839.title": "Hold an H1 gun, or a better one"
 	"task.0E6BCCBC17F98BEE.title": "Survive horde night 10"
-	"task.0F2191EF0F5640D2.title": "Clear a tower in week 7 or later"
+	"task.0F2191EF0F5640D2.title": "Clear a tower in week 9 or later"
 	"task.10D26BB8943BD9C5.title": "Clear three towers"
 	"task.1FE811ED42E09145.title": "Survive horde night 6"
 	"task.208C412D7ED36DB4.title": "I have read this"

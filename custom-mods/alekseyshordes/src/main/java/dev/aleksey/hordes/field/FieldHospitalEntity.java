@@ -1,8 +1,10 @@
 package dev.aleksey.hordes.field;
 
 import dev.aleksey.hordes.ModRegistry;
-import dev.aleksey.hordes.infection.Infection;
-import dev.aleksey.hordes.med.TriageBody;
+import dev.aleksey.survival.bars.Infection;
+import dev.aleksey.survival.body.Body;
+import dev.aleksey.survival.body.Down;
+import dev.aleksey.survival.body.Hearts;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -24,6 +26,8 @@ import net.minecraft.world.phys.AABB;
 public class FieldHospitalEntity extends BlockEntity {
     private static final String LEGACY_DOSES = "doses";
     private static final String STOCK = "stock";
+    /** The hospital's own wait in Body.waits. */
+    private static final String WAIT = "field_hospital";
     private final int[] stock = new int[MedCrate.values().length];
 
     public FieldHospitalEntity(BlockPos pos, BlockState state) {
@@ -59,14 +63,14 @@ public class FieldHospitalEntity extends BlockEntity {
     }
 
     private void treat(ServerPlayer p) {
-        TriageBody body = TriageBody.of(p);
-        boolean sick = Infection.infected(p) || p.hasEffect(MobEffects.POISON) || body != null && body.woundInfected();
-        boolean bleeding = body != null && body.worstBleed() > 0;
-        boolean limbs = body != null && (body.broken() || body.blacked());
-        float health = body != null ? body.ratio() : p.getHealth() / p.getMaxHealth();
+        if (!Body.tracks(p)) return;
+        Body body = Body.of(p);
+        boolean sick = body.infection >= 5 && !body.waits.containsKey(WAIT) || p.hasEffect(MobEffects.POISON);
+        boolean bleeding = body.bleeding(), limbs = body.broken() || body.lost();
+        float health = Math.min(body.ratio(), p.getHealth() / Hearts.limit(p, body));
 
         MedCrate dose;
-        if (health < 0.35f && has(MedCrate.STIM)) dose = MedCrate.STIM;
+        if ((body.down() || health < 0.35f) && has(MedCrate.STIM)) dose = MedCrate.STIM;
         else if (bleeding) dose = pick(MedCrate.BANDAGE, MedCrate.TRAUMA);
         else if (sick) dose = pick(MedCrate.ANTIBIOTIC, null);
         else if (limbs) dose = pick(MedCrate.TRAUMA, null);
@@ -76,44 +80,46 @@ public class FieldHospitalEntity extends BlockEntity {
         if (dose == null) return;
 
         addDoses(dose, -1);
-        if (dose == MedCrate.ANTIBIOTIC || dose == MedCrate.FULL_CURE) {
-            Infection.cure(p);
-            p.removeEffect(MobEffects.POISON);
-        }
-        if (body == null) {
-            p.heal(dose == MedCrate.BANDAGE ? 4f : 8f);
-            return;
-        }
         switch (dose) {
             case BANDAGE -> {
-                body.stopBleeds(Integer.MAX_VALUE, 1);
+                body.stopBleeds(Body.HEAVY, 1);
                 body.healWorst(8f);
+                p.heal(2f);
             }
             case ANTIBIOTIC -> {
-                body.cleanWounds();
-                body.cureFever();
+                cure(p, body, 50, 10);
+                p.removeEffect(MobEffects.POISON);
             }
             case TRAUMA -> {
-                body.stopBleeds(Integer.MAX_VALUE, 1);
-                if (body.blacked()) body.restoreBlacked(1, 0.5f);
+                body.stopBleeds(Body.HEAVY, 1);
+                if (body.lost()) body.restore(1, 0.5f);
                 else body.mendBones(1);
                 body.healWorst(20f);
+                p.heal(4f);
             }
             case STIM -> {
-                body.stopBleeds(Integer.MAX_VALUE, 7);
+                body.stopBleeds(Body.HEAVY, 7);
                 body.healEach(0.6f);
+                if (body.down()) Down.standUp(p, body, 6f);
+                p.heal(12f);
             }
             case FULL_CURE -> {
-                body.stopBleeds(Integer.MAX_VALUE, 7);
-                body.cleanWounds();
-                body.cureFever();
-                body.restoreBlacked(7, 1f);
+                body.stopBleeds(Body.HEAVY, 7);
+                body.restore(7, 1f);
                 body.mendBones(7);
-                body.restoreBlood(1f);
                 body.healEach(1f);
+                cure(p, body, 100, 20);
+                p.removeEffect(MobEffects.POISON);
+                if (body.down()) Down.standUp(p, body, 6f);
+                p.heal(p.getMaxHealth());
             }
         }
-        body.commit();
+    }
+
+    /** Like every infection medicine: so much off, then nothing for a while. */
+    private static void cure(ServerPlayer p, Body body, int points, int minutes) {
+        Infection.cure(p, points);
+        body.waits.put(WAIT, minutes * 1200);
     }
 
     private boolean has(MedCrate kind) { return stock[kind.ordinal()] > 0; }

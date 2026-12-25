@@ -44,8 +44,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 public final class GardenCrop {
     /** Lowest H tier each strain shows up at: the tier whose medicine needs it (balancing.md). Wild crops are H0. */
     private static final Map<String, Integer> STRAIN_TIER = Map.of(
-            "long_staple_cotton", 2, "healing_yarrow", 2, "black_garlic", 2, "cured_tobacco", 3,
-            "antiseptic_garlic", 4, "surgical_cotton", 4, "regenerative_aloe", 4, "opiate_poppy", 5);
+            "long_staple_cotton", 2, "healing_yarrow", 2, "wolfsbane", 2, "valerian", 2, "cured_tobacco", 3,
+            "surgical_cotton", 4, "regenerative_aloe", 4, "opiate_poppy", 5);
     /** H tier of a place by loot danger 0..3 (homes, landmarks, police and hospitals, military and den towers). */
     private static final int[] DANGER_TIER = {0, 1, 3, 4};
     /** Markers or plants looked at per bed. */

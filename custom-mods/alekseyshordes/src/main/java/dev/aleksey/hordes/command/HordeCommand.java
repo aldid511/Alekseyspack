@@ -14,9 +14,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * /horde status | week <n> | cap [n] | warn | night start | night end | clear | far | raid | squad <week> | walkers [herd <size> | noise] | loot ... (LootCommand) | hitblock | fixturret | testplayer | enable | disable. Op level 2, for tests.
+ * /horde status | week <n> | cap [n] | warn | night start | night end | clear | far | raid | squad <week> | walkers [herd <size> | noise] | loot ... (LootCommand) | story ... (StoryCommand) | hitblock | fixturret | testplayer | enable | disable. Op level 2, for tests.
  * /horde cap n sets how many horde mobs may be alive at once (per base) and saves it to the config.
- * /horde week n sets the week of the NEXT night (next evening). /horde night start begins the night right now.
+ * /horde week n sets the week of the NEXT night (next evening); weeks 1 and 2 have none. /horde night start begins the night right now.
  */
 public final class HordeCommand {
     private HordeCommand() {}
@@ -25,16 +25,19 @@ public final class HordeCommand {
         d.register(Commands.literal("horde").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("status").executes(c -> status(c.getSource())))
                 .then(dev.aleksey.hordes.loot.LootCommand.tree())
+                .then(dev.aleksey.hordes.story.StoryCommand.tree())
                 .then(Commands.literal("week").then(Commands.argument("n", IntegerArgumentType.integer(1, 1000)).executes(c -> {
                     CommandSourceStack s = c.getSource();
                     HordeState st = HordeState.get(s.getServer());
                     st.week = IntegerArgumentType.getInteger(c, "n");
                     long dt = s.getLevel().getDayTime();
                     long day = dt / 24000L;
-                    st.nightDay = (dt % 24000L) < HordeDirector.NIGHT_TOD ? day : day + 1;
+                    long next = (dt % 24000L) < HordeDirector.NIGHT_TOD ? day : day + 1;
+                    // Weeks 1 and 2 have no night: this is their first day, and the horde comes in week 3.
+                    st.nightDay = NightPlan.isQuiet(st.week) ? day + (NightPlan.FIRST_WEEK - st.week + 1) * HordeState.DAYS_PER_WEEK - 1 : next;
                     st.warnedFor = -1;
                     st.touch();
-                    s.sendSuccess(() -> Component.literal("Next night: week " + st.week + " on day " + st.nightDay + "."), true);
+                    s.sendSuccess(() -> Component.literal("Week " + st.week + ". Next horde night: day " + (st.nightDay + 1) + "."), true);
                     return st.week;
                 })))
                 .then(Commands.literal("cap")
@@ -62,6 +65,7 @@ public final class HordeCommand {
                             long day = dt / 24000L;
                             long tod = dt % 24000L;
                             st.nightDay = day;
+                            st.week = Math.max(st.week, NightPlan.FIRST_WEEK); // in the quiet weeks this is the first night, early
                             if (tod < HordeDirector.NIGHT_TOD || tod >= 23000L) l.setDayTime(day * 24000L + HordeDirector.NIGHT_TOD);
                             HordeDirector.startNight(l, st);
                             return 1;
@@ -88,7 +92,7 @@ public final class HordeCommand {
                     net.minecraft.server.level.ServerPlayer p = net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "player");
                     p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
                     dev.aleksey.hordes.defense.DefenseRegistry.get(c.getSource().getServer()).clearLoss(p.getUUID());
-                    p.removeEffect(dev.aleksey.hordes.ModEntities.INFECTION);
+                    dev.aleksey.survival.body.Body.of(p).reset();
                     p.setHealth(p.getMaxHealth());
                     p.getFoodData().setFoodLevel(20);
                     c.getSource().sendSuccess(() -> Component.literal("Revived " + p.getName().getString() + "."), true);
@@ -229,7 +233,7 @@ public final class HordeCommand {
         String theme = NightPlan.theme(st.week, l.getSeed());
         s.sendSuccess(() -> Component.literal("Horde director " + (st.enabled ? "on" : "off") + ". Week " + st.week + " \"" + theme
                 + "\" (tier H" + NightPlan.tier(st.week) + (NightPlan.isEndless(st.week) ? ", endless" : "") + ", "
-                + NightPlan.count(st.week) + " mobs per base). Today is day " + (dt / 24000L) + ", night on day " + st.nightDay
+                + NightPlan.count(st.week) + " mobs per base). Today is day " + (dt / 24000L + 1) + ", night on day " + (st.nightDay + 1)
                 + ". Night running: " + st.night + ", live " + HordeDirector.liveCount(l) + " (cap " + DirectorConfig.liveCap() + " per base)" + ", queued " + HordeDirector.queued(st) + "."), false);
         return 1;
     }

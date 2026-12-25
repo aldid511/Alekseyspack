@@ -5,6 +5,7 @@ import dev.aleksey.hordes.ModEntities;
 import dev.aleksey.hordes.WorldConfig;
 import dev.aleksey.hordes.caves.CaveScaling;
 import dev.aleksey.hordes.director.HordeState;
+import dev.aleksey.hordes.director.NightPlan;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -83,8 +84,10 @@ public final class WorldSpawner {
         return WorldPlan.crowd(now.cap(), (int) Math.round(100 + (kind.percent - 100) * WorldConfig.TOWN_CROWD.get()));
     }
 
-    static long daysToNight(ServerLevel level, HordeState st) {
-        return Math.max(0, st.nightDay - level.getDayTime() / 24000L);
+    /** Days until this week ends: with its horde night, or just with its seventh day in the quiet weeks before the first one. */
+    public static long daysToNight(ServerLevel level, HordeState st) {
+        long days = Math.max(0, st.nightDay - level.getDayTime() / 24000L);
+        return NightPlan.isQuiet(st.week) ? days % HordeState.DAYS_PER_WEEK : days;
     }
 
     @SubscribeEvent

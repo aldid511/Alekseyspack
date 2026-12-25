@@ -7,12 +7,12 @@
   ],
   "type": "create:sequenced_assembly",
   "ingredient": {
-    "item": "triage:bandage"
+    "item": "alekseyssurvival:bandage"
   },
   "loops": 1,
   "results": [
     {
-      "id": "alekseyshordes:sterile_gauze",
+      "id": "alekseyssurvival:sterile_gauze",
       "count": 2
     }
   ],
@@ -21,7 +21,7 @@
       "type": "create:deploying",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
           "item": "alekseyshordes:long_staple_cotton"
@@ -29,7 +29,7 @@
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -37,7 +37,7 @@
       "type": "create:filling",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         },
         {
           "type": "neoforge:single",
@@ -47,7 +47,7 @@
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     },
@@ -55,17 +55,17 @@
       "type": "create:pressing",
       "ingredients": [
         {
-          "item": "alekseyshordes:unfinished_med"
+          "item": "alekseyssurvival:unfinished_med"
         }
       ],
       "results": [
         {
-          "id": "alekseyshordes:unfinished_med"
+          "id": "alekseyssurvival:unfinished_med"
         }
       ]
     }
   ],
   "transitional_item": {
-    "id": "alekseyshordes:unfinished_med"
+    "id": "alekseyssurvival:unfinished_med"
   }
 }

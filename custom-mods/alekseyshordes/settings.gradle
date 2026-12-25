@@ -8,3 +8,7 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
 }
 rootProject.name = 'alekseyshordes'
+
+// Aleksey's Survival, which this mod needs. `build` here builds both jars.
+include ':survival'
+project(':survival').projectDir = file('../alekseyssurvival')

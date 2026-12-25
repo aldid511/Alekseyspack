@@ -1,12 +1,12 @@
-{"tab": "Horde", "order": 30, "entries": [
+{"mod": "alekseyshordes", "tab": "Horde", "order": 30, "entries": [
   {"code": "status", "name": "Horde status", "desc": "Week, next night and state.", "run": "horde status"},
-  {"code": "week", "name": "Set the horde week", "desc": "The next night is this week.", "run": "horde week {week=1}"},
+  {"code": "week", "name": "Set the horde week", "desc": "3 is the first horde night, 9 the last of the campaign. Weeks 1 and 2 have none.", "run": "horde week {week=3}"},
   {"code": "night", "name": "Start a horde night", "desc": "Jumps to dusk and starts it now.", "run": "horde night start"},
   {"code": "night-end", "name": "End the horde night", "desc": "Stops the running night.", "run": "horde night end"},
   {"code": "warn", "name": "Show the warning", "desc": "The day-before theme warning.", "run": "horde warn"},
   {"code": "clear", "name": "Remove horde mobs", "desc": "Deletes every horde mob.", "run": "horde clear", "confirm": true},
   {"code": "cap", "name": "Live mob cap", "desc": "Most horde mobs alive per base.", "run": "horde cap {mobs=100}"},
-  {"code": "squad", "name": "Spawn a squad", "desc": "10 mobs of a week, here.", "run": "horde squad {week=1}"},
+  {"code": "squad", "name": "Spawn a squad", "desc": "10 mobs of a week, here.", "run": "horde squad {week=3}"},
   {"code": "raid", "name": "Den raid", "desc": "The nearest uncleared den raids your Home Block.", "run": "horde raid"},
   {"code": "far", "name": "Mobs far from target", "desc": "Lists horde mobs that are still far away.", "run": "horde far"},
   {"code": "walkers", "name": "World zombie status", "desc": "Today's above-ground crowd here.", "run": "horde walkers"},

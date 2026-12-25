@@ -1,6 +1,6 @@
 name: Build custom mods
 
-# Compiles Aleksey's Hordes in custom-mods/alekseyshordes/ and uploads the jar as an artifact.
+# Compiles Aleksey's Hordes in custom-mods/alekseyshordes/, with Aleksey's Survival, and uploads the jars as artifacts.
 # On main, a new mod_version (gradle.properties) is published as a GitHub release and added
 # to the Horde pack at the repo root with packwiz. Bump mod_version to ship a change to players.
 on:
@@ -32,8 +32,13 @@ jobs:
         with:
           name: alekseyshordes
           path: custom-mods/alekseyshordes/build/libs/*.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alekseyssurvival
+          path: custom-mods/alekseyssurvival/build/libs/*.jar
 
-  release:
+  # Aleksey's Survival (custom-mods/alekseyssurvival) goes first: the horde mod needs it. Same rule: bump its mod_version to ship.
+  survival:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -41,6 +46,43 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: alekseyssurvival
+          path: dist
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Publish release and add to pack
+        run: |
+          ver=$(grep '^mod_version=' custom-mods/alekseyssurvival/gradle.properties | cut -d= -f2)
+          tag="alekseyssurvival-v$ver"
+          jar=$(ls dist/*.jar | grep -v -- '-sources' | head -1)
+          if gh release view "$tag" >/dev/null 2>&1; then echo "$tag already exists; bump mod_version to publish."; exit 0; fi
+          gh release create "$tag" "$jar" --target "$GITHUB_SHA" --title "Aleksey's Survival $ver" --notes "Built from $GITHUB_SHA."
+          go install github.com/packwiz/packwiz@latest
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          packwiz -y url add "Aleksey's Survival" "https://github.com/${{ github.repository }}/releases/download/$tag/$(basename "$jar")" --force --meta-folder mods
+          packwiz refresh
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mods index.toml pack.toml
+          git diff --cached --quiet && exit 0
+          git commit -m "Add Aleksey's Survival $tag to the pack"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  release:
+    needs: [build, survival]
+    # main is protected, so the survival job's last push fails after it has published its jar: go on anyway
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }} # picks up the commit the survival job just pushed
       - name: Read version
         id: v
         run: |
@@ -82,7 +124,7 @@ jobs:
 
   # Command Menu (custom-mods/commandmenu), the standalone command GUI. Same rule: bump its mod_version to ship.
   commandmenu:
-    needs: release
+    needs: [build, release]
     if: ${{ !cancelled() && needs.build.result != 'failure' }}
     runs-on: ubuntu-latest
     env:

@@ -65,6 +65,11 @@ public class DefenseRegistry extends SavedData {
 
     public boolean hasLost(UUID owner) { return lost.contains(owner); }
 
+    /** This player is out for good: they died in hardcore, without a placed Home Block. */
+    public void markLost(UUID owner) {
+        if (lost.add(owner)) setDirty();
+    }
+
     public void add(Level level, BlockPos pos, UUID owner, DefenseKind kind) {
         remove(level, pos);
         entries.add(new Entry(level.dimension(), pos.immutable(), owner, kind));
@@ -126,6 +131,7 @@ public class DefenseRegistry extends SavedData {
             player.sendSystemMessage(Component.translatable("message.alekseyshordes.destroyed", name, left)
                     .withStyle(ChatFormatting.RED));
         }
+        if (player != null && kind.isHome() && left > 0) dev.aleksey.hordes.story.Hardcore.warnHomeless(server, dev.aleksey.hordes.director.HordeState.get(server));
         if (left == 0) {
             lost.add(owner);
             setDirty();

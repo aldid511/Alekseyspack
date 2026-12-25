@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
  * The Mine Lift: right-click travels to the mining dimension (solid rock full of ore, no caves, no monsters) and back.
- * It works once the seven campaign weeks are survived. Quarry machines (tag alekseyshordes:quarries) can only be
+ * It works once the campaign is survived. Quarry machines (tag alekseyshordes:quarries) can only be
  * placed in that dimension.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)

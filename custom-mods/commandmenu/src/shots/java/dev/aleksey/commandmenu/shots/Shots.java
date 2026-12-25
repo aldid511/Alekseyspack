@@ -16,6 +16,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.ClientCommandHandler;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -51,8 +52,22 @@ public final class Shots {
         steps.add(this::checkAll);
         steps.add(() -> mc.player.connection.sendCommand("menu"));
         shot("3-menu");
-        steps.add(() -> mc.player.connection.sendCommand("menu eclipse"));
-        shot("4-search");
+        steps.add(this::listAll);
+        steps.add(() -> {
+            MenuScreen.showTab("Aleksey's Hordes", "");
+            mc.setScreen(new MenuScreen(""));
+        });
+        shot("4-mod-tab");
+        steps.add(() -> {
+            MenuScreen.showTab("Aleksey's Hordes", "loot");
+            mc.setScreen(new MenuScreen(""));
+        });
+        shot("4b-mod-search");
+        steps.add(() -> {
+            Library.Entry fields = Library.load().entries().stream().filter(e -> e.code().equals("horde-loot-list-container-tier")).findFirst().orElseThrow();
+            mc.setScreen(new DetailScreen(fields, null));
+        });
+        shot("6-fields");
         steps.add(() -> mc.setScreen(new DetailScreen(Library.load().find("pt-hotzone"), null)));
         shot("5-playtest");
         steps.add(() -> mc.setScreen(null));
@@ -79,6 +94,7 @@ public final class Shots {
                     other.set(i, choice);
                     fills.add(other);
                 }
+            if (entry.auto()) continue; // read from the game itself
             for (List<String> values : fills)
                 for (String line : entry.filled(values)) {
                     String command = line.replaceFirst("^/", "");
@@ -86,12 +102,24 @@ public final class Shots {
                     checked++;
                     var parsed = server.getCommands().getDispatcher().parse(command, source);
                     boolean ok = !parsed.getReader().canRead() && parsed.getContext().getLastChild().getCommand() != null;
+                    if (!ok) { // a client command
+                        var client = ClientCommandHandler.getDispatcher().parse(command, ClientCommandHandler.getSource());
+                        ok = !client.getReader().canRead() && client.getContext().getLastChild().getCommand() != null;
+                    }
                     if (ok && command.startsWith("function "))
                         ok = server.getFunctions().get(ResourceLocation.parse(command.substring(9))).isPresent();
                     if (!ok) System.out.println("SHOTS bad command " + entry.code() + ": " + command);
                 }
         }
         System.out.println("SHOTS checked " + checked + " commands");
+    }
+
+    private void listAll() {
+        Library library = Library.load();
+        library.tabs().forEach((tab, list) -> System.out.println("SHOTS tab " + tab + ": " + list.stream().filter(e -> !e.auto()).count()
+                + " described, " + list.stream().filter(Library.Entry::auto).count() + " found in the game"));
+        library.entries().stream().filter(Library.Entry::auto).forEach(e -> System.out.println("SHOTS found " + e.code() + " = " + e.usage()));
+        System.out.println("SHOTS problems " + library.problems());
     }
 
     private void shot(String name) {

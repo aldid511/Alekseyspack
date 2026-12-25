@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.aleksey.survival.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["FoodDataMixin", "PlayerMixin"],
+  "client": ["LocalPlayerMixin"],
+  "injectors": {"defaultRequire": 1}
+}

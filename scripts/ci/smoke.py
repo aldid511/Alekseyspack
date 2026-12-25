@@ -80,7 +80,7 @@ def main():
             print(jar, ids)
     print('== item models of the mods the quest book names')
     for jar in sorted(glob.glob('mods/*.jar')):
-        if re.search(r'ballistix|tacz-?turrets|turrets-?fences|iron-?jetpacks|triage', jar.lower()):
+        if re.search(r'ballistix|tacz-?turrets|turrets-?fences|iron-?jetpacks', jar.lower()):
             with zipfile.ZipFile(jar) as z:
                 print(jar, sorted({m[1] for n in z.namelist() if (m := re.fullmatch(r'assets/[^/]+/models/item/(.*)\.json', n))})[:250])
     prepare_horde()
@@ -120,9 +120,9 @@ def main():
             check('the server stops within 10 minutes', False)
             os.killpg(srv.pid, signal.SIGKILL)   # run.sh and its java child
     text = open('console.log', errors='replace').read()
-    bad = [l for l in text.splitlines() if 'alekseyshordes' in l.lower() and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
+    bad = [l for l in text.splitlines() if re.search('alekseys(hordes|survival)', l.lower()) and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
     print('\n'.join(bad[:40]))
-    check('no errors that name our mod in the log', not bad, f'{len(bad)} lines')
+    check('no errors that name our mods in the log', not bad, f'{len(bad)} lines')
     sys.exit(1 if FAILED else 0)
 
 
@@ -130,6 +130,12 @@ def showcase_world():
     """Second boot, in the shipped showcase world: build it, read a building's loot, build it again."""
     subprocess.run(['sed', '-i', '/^level-/d', 'server.properties'], check=True)
     open('server.properties', 'a').write('level-name=showcase\n')
+    # saved before the day 21 calendar: week 5 (H3), next night on day 35. It must keep its tier and night.
+    def name(t): return struct.pack('>H', len(t)) + t.encode()
+    data = b'\x0a' + name('data') + b'\x03' + name('Week') + struct.pack('>i', 5) + b'\x04' + name('NightDay') + struct.pack('>q', 34) + b'\0'
+    os.makedirs('showcase/data', exist_ok=True)
+    with gzip.open('showcase/data/alekseyshordes_director.dat', 'wb') as f:
+        f.write(b'\x0a' + name('') + data + b'\x03' + name('DataVersion') + struct.pack('>i', 3955) + b'\0')
     log = open('showcase.log', 'w')
     srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE)
     read = lambda: open('showcase.log', errors='replace').read()
@@ -141,6 +147,10 @@ def showcase_world():
         time.sleep(3)
     rc = Rcon()
     try:
+        out = rc('horde status')
+        check('an old world keeps its tier and next night', 'Week 7 ' in out and 'tier H3' in out and 'night on day 35' in out, out)
+        out = rc('horde story status')
+        check('an old world does not turn hardcore', 'first calls off' in out and 'not final yet' in out, out)
         for n in (1, 2):
             rc('hordeshowcase build')
             for _ in range(300):
@@ -208,15 +218,15 @@ def showcase_world():
             srv.wait(90)
         except subprocess.TimeoutExpired:
             srv.kill()
-    bad = [l for l in read().splitlines() if 'alekseyshordes' in l.lower() and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
+    bad = [l for l in read().splitlines() if re.search('alekseys(hordes|survival)', l.lower()) and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
     print('\n'.join(bad[:40]))
-    check('no errors that name our mod in the showcase log', not bad, f'{len(bad)} lines')
+    check('no errors that name our mods in the showcase log', not bad, f'{len(bad)} lines')
     return 1 if FAILED else 0
 
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (quests, loot, loot_spots, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (calendar, quests, body, loot, loot_spots, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -236,6 +246,14 @@ def quests(rc):
     m = re.search(r'Loaded \d+ chapter groups, (\d+) chapters, (\d+) quests', open('console.log', errors='replace').read())
     quests = text.count('\t\t\tx: ')
     check('quest book loads', bool(m) and int(m[1]) == len(files) and int(m[2]) == quests, f'{m and m[0]}, expected {len(files)} and {quests}')
+
+
+def body(rc):
+    """The Survival mod: a pretend player goes through hits, medicine, both bars, the ground and passing out."""
+    out = rc('execute positioned 8 200 8 positioned over motion_blocking_no_leaves run survival selftest')
+    print(out)
+    check('survival self test', re.search(r'(\d+) of \1 passed', out) is not None, out[:3000])
+    check('Triage is gone', not glob.glob('mods/*riage*.jar'))
 
 
 def loot(rc):
@@ -326,11 +344,27 @@ def loot_spots(rc):
     rc('forceload remove all')
 
 
+def calendar(rc):
+    # a new world: the first horde night is on day 21, and weeks 1 and 2 are quiet
+    out = rc('horde status')
+    check('the first horde night is on day 21', 'Week 1 ' in out and 'night on day 21.' in out, out)
+    for week, day in ((1, 21), (2, 14), (3, 1)):
+        rc('time set 1000')
+        out = rc(f'horde week {week}')
+        check(f'week {week}: the next horde night is day {day}', f'day {day}.' in out, out)
+        time.sleep(2)
+        out = rc('horde status')
+        check(f'week {week} stays', f'Week {week} ' in out and 'tier H0' in out, out)
+    out = rc('horde story status')
+    check('no death is final before the first horde night', 'not final yet' in out and 'first calls on' in out, out)
+    rc('horde week 1')
+
+
 def mobs(rc):
     # mobs of every stage
     rc('forceload add -16 -16 15 15')
     time.sleep(5)
-    for week in (1, 4, 5, 7, 10, 14, 20):
+    for week in (1, 3, 6, 7, 9, 12, 16, 22):
         out = rc(f'execute positioned 0 300 0 run horde squad {week}')
         check(f'week {week} squad', 'Spawned 10' in out, out)
     check('riders sit on horses', count(rc, '@e[type=minecraft:zombie_horse,tag=ah_mount]') > 0)
@@ -339,9 +373,9 @@ def mobs(rc):
 
 def walkers(rc):
     # zombies above ground: numbers of the week, a herd on natural ground only, gunfire draws it, pocket loot
-    rc('horde week 3')
+    rc('horde week 5')
     out = rc('horde walkers')
-    check('week 3 walkers have a cap and herds', 'week 3' in out and 'a herd of 7' in out, out)
+    check('week 5 walkers have a cap and herds', 'week 5' in out and 'a herd of 7' in out, out)
     rc('fill -30 250 -30 30 250 30 stone_bricks')
     out = rc('execute positioned 0 251 -24 run horde walkers herd 10')
     check('no herd on a floor somebody built', 'herd of 0' in out, out)
@@ -587,7 +621,7 @@ def lag(rc):
     for i in range(30):
         a = i * 2 * math.pi / 30
         x, z = round(30 * math.cos(a)), round(30 * math.sin(a))
-        spawned += number(rc(f'execute positioned {x} 200 {z} run horde squad 3').replace('Spawned ', ''))
+        spawned += number(rc(f'execute positioned {x} 200 {z} run horde squad 5').replace('Spawned ', ''))
     check('a few hundred zombies spawned', spawned >= 250, str(spawned))
     rc('horde testplayer stats')
     behind = open('console.log', errors='replace').read().count("Can't keep up")
@@ -627,7 +661,7 @@ def prepare_horde():
 
 
 def horde(rc):
-    # a week 7 night: 1,000 mobs in total, never more alive than the cap, and the queue refills what dies
+    # the last campaign night (week 9): 1,000 mobs in total, never more alive than the cap, and the queue refills what dies
     def state():
         m = re.search(r'live (\d+) .*queued (\d+)', rc('horde status'))
         return (int(m[1]), int(m[2])) if m else (-1, -1)
@@ -638,7 +672,7 @@ def horde(rc):
     rc('forceload add -96 -96 95 95')
     time.sleep(20)
     rc('fill -85 250 -85 85 250 85 obsidian')   # flat ground, whatever the land below is
-    rc('horde week 7')
+    rc('horde week 9')
     rc('horde night start')
     time.sleep(12)
     live, queued = state()
@@ -664,7 +698,23 @@ def horde(rc):
     rc('fill 73 251 -2 77 255 2 air')
     rc('horde night end')
     rc('horde clear')
-    # FORTS="h2:3" (tier:week) measures how much of a night the turrets of that fort kill alone in two minutes.
+    # the opening: a scouting party with one outlined scout, who drops the first clue. 6 to 8 at H0, 5 more at H5 (week 9)
+    rc('execute positioned 0 251 0 run horde story opening')
+    time.sleep(18)
+    n, scouts = count(rc, '@e[tag=den_raid]'), count(rc, '@e[tag=ah_scout]')
+    check('a scouting party comes with one scout', scouts == 1 and 11 <= n <= 13, f'{n} zombies, {scouts} scouts')
+    rc('kill @e[tag=ah_scout]')
+    time.sleep(1)
+    out = rc('data get entity @e[type=item,nbt={Item:{id:"minecraft:written_book"}},limit=1] Item.components')
+    check('the scout drops the first clue', 'clue.alekseyshordes.1' in out, out)
+    rc('kill @e[type=item]')
+    rc('horde clear')
+    rc('execute positioned 0 251 0 run horde story scouts')
+    time.sleep(12)
+    n = count(rc, '@e[tag=den_raid]')
+    check('a refractory brings 7 scouts and one more per tier', 11 <= n <= 12 and count(rc, '@e[tag=ah_scout]') == 1, str(n))
+    rc('horde clear')
+    # FORTS="h2:5" (tier:week, h2:5) measures how much of a night the turrets of that fort kill alone in two minutes.
     # One fort per run: building the next one removes the Home Block, and only a player can place a new one.
     for spec in os.environ.get('FORTS', '').split()[:1]:
         tier, week = spec.split(':')
@@ -722,7 +772,7 @@ def hills(rc):
             a = i * 7 * math.pi / 12   # all round, neighbours not one after the other
             at = f'positioned {x + round(80 * math.cos(a))} {y} {z + round(80 * math.sin(a))} positioned over motion_blocking_no_leaves'
             if squads < 10 and 'passed' in rc(f'execute {at} unless block ~ ~-1 ~ water if block ~ ~ ~ #minecraft:replaceable'):
-                squads += 'Spawned' in rc(f'execute {at} run horde squad 3')
+                squads += 'Spawned' in rc(f'execute {at} run horde squad 5')
         box = lambda r: f'x={x - r},z={z - r},y=-64,dx={2 * r},dz={2 * r},dy=400'
         total = count(rc, f'@e[{mob}]')
         still = far = total
@@ -877,7 +927,7 @@ def melee(rc):
 
 
 def check_tier(rc, name, x, z, tier):
-    rc('horde week 5')
+    rc('horde week 7')
     rc(f'execute positioned {x} 70 {z} run hordesleep wake 120')
     time.sleep(6)
     tiers = [int(t) for t in re.findall(r'(\d+)b', rc('execute as @e[tag=ah_landmark,tag=!den_asleep,limit=20] run data get entity @s WorldTier'))]
@@ -888,6 +938,7 @@ def check_tier(rc, name, x, z, tier):
 def landmarks(rc):
     # every landmark by command, then the nearest natural one of each set
     names = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.environ['REPO_DATA'] + '/worldgen/structure/landmark_*.json'))
+    rc('horde week 7')   # before anything stands: a sleeper that wakes by itself takes the tier of that moment
     for i, n in enumerate(names):
         x, z = 6000 + 160 * (i % 6), 6000 + 160 * (i // 6)
         # the template turns around its corner, so it can reach 95 blocks to any side
@@ -974,8 +1025,8 @@ def garden(rc):
     rc('fill 3000 199 3000 3005 199 3000 minecraft:farmland')
     rc('fill 3000 200 3000 3005 200 3000 alekseyshordes:garden_crop')
     time.sleep(3)
-    crops = ('cotton yarrow aloe garlic medicinal_poppy tobacco long_staple_cotton surgical_cotton healing_yarrow '
-             'regenerative_aloe black_garlic antiseptic_garlic opiate_poppy cured_tobacco').split()
+    crops = ('cotton yarrow aloe garlic medicinal_poppy tobacco sage long_staple_cotton surgical_cotton healing_yarrow '
+             'regenerative_aloe wolfsbane valerian opiate_poppy cured_tobacco').split()
     found = [c for c in crops if all('passed' in rc(f'execute if block {x} 200 3000 alekseyshordes:{c}_crop') for x in (3000, 3005))]
     check('a garden bed picks one crop', len(found) == 1, str(found))
     rc('fill 3000 199 3000 3005 200 3000 air')

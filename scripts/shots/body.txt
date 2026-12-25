@@ -1,0 +1,57 @@
+# What a player sees of their body (Survival mod). Run with the "Game pictures" workflow, steps: body.txt
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 78000
+/weather clear
+/tp @s 0 -60 0 0 10
+/gamemode survival
+wait 60
+shot fine
+/survival injure light_bleed left_arm
+/survival injure broken left_leg
+/survival injure lost right_arm
+/survival stress 78
+/survival infection 40
+wait 20
+shot hurt
+key k
+shot screen
+/survival heal
+/survival infection 80
+/survival stress 60
+wait 30
+shot infected
+/survival heal
+/survival stress 112
+wait 30
+shot stress
+/survival heal
+/survival down
+wait 20
+shot down
+/survival heal
+/survival passout
+wait 40
+shot black
+wait 160
+shot woke
+/survival heal
+/gamemode creative
+/kill @e[type=!player]
+/give @s alekseyssurvival:bandage 3
+/give @s alekseyssurvival:tourniquet 3
+/give @s alekseyssurvival:medkit 3
+/give @s alekseyssurvival:calming_drops 3
+/give @s alekseyshordes:sage 3
+/give @s alekseyshordes:wolfsbane 3
+/give @s alekseyshordes:valerian 3
+/give @s alekseyssurvival:antiviral_injector 3
+/give @s alekseyssurvival:syringe 3
+/fill 2 -61 6 8 -61 10 farmland[moisture=7]
+/fill 2 -60 6 2 -60 10 alekseyshordes:sage_crop[age=7]
+/fill 4 -60 6 4 -60 10 alekseyshordes:wolfsbane_crop
+/fill 6 -60 6 6 -60 10 alekseyshordes:valerian_crop
+/tp @s 4.5 -60 3 0 25
+wait 40
+shot herbs

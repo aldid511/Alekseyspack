@@ -86,7 +86,7 @@ public final class ModRegistry {
         }
     }
 
-    /** Late-game cure-all: full Triage reset plus vanilla heal and food. Works in any game mode. */
+    /** Late-game cure-all: heals the whole body, plus hearts and food. Works in any game mode. */
     public static final DeferredItem<dev.aleksey.hordes.kit.PanaceaItem> PANACEA =
             ITEMS.register("panacea_injector", () -> new dev.aleksey.hordes.kit.PanaceaItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(16)
@@ -207,32 +207,15 @@ public final class ModRegistry {
                     })
                     .build());
 
-    /** Stress relievers: vodka (-25, woozy) and cigarettes (-10, tiny sting). Draft numbers. */
-    public static final DeferredItem<dev.aleksey.hordes.stress.StressItem> VODKA = ITEMS.register("vodka",
-            () -> new dev.aleksey.hordes.stress.StressItem(new net.minecraft.world.item.Item.Properties().stacksTo(8), 25f, 32,
-                    net.minecraft.world.item.UseAnim.DRINK, new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, 200, 0)));
-    public static final DeferredItem<dev.aleksey.hordes.stress.StressItem> CIGARETTE = ITEMS.register("cigarette",
-            () -> new dev.aleksey.hordes.stress.StressItem(new net.minecraft.world.item.Item.Properties().stacksTo(20), 10f, 40,
-                    net.minecraft.world.item.UseAnim.EAT, new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 20, 0)));
-
-    /** Tab 3: every medicine that treats something in this pack, and what they are made of. */
+    /** Tab 3: what the medicines are grown from. The medicines themselves are in the Survival mod's own tab. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MED_TAB = TABS.register("meds",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.alekseyshordes.meds"))
-                    .icon(() -> net.minecraft.core.registries.BuiltInRegistries.ITEM
-                            .get(net.minecraft.resources.ResourceLocation.parse("triage:medkit")).getDefaultInstance())
+                    .icon(() -> PANACEA.get().getDefaultInstance())
                     .withTabsBefore(KIT_TAB.getKey())
                     .displayItems((params, out) -> {
-                        java.util.List<String> l = new java.util.ArrayList<>();
-                        for (String m : dev.aleksey.hordes.med.MedItems.TRIAGE) l.add("triage:" + m);
                         out.accept(PANACEA.get());
-                        out.accept(VODKA.get());
-                        out.accept(CIGARETTE.get());
-                        out.accept(dev.aleksey.hordes.med.MedItems.PACKAGED_CIGARETTE.get());
-                        dev.aleksey.hordes.med.MedItems.MEDS.values().forEach(i -> out.accept(i.get()));
-                        dev.aleksey.hordes.med.MedItems.PARTS.forEach(i -> out.accept(i.get()));
                         dev.aleksey.hordes.crops.MedCrops.strains().forEach(i -> out.accept(i.get()));
-                        acceptSpecs(params, out, l);
                     })
                     .build());
 
@@ -277,7 +260,6 @@ public final class ModRegistry {
 
     static void register(IEventBus modBus) {
         dev.aleksey.hordes.crops.MedCrops.init();
-        dev.aleksey.hordes.med.MedItems.init();
         dev.aleksey.hordes.field.MedCrate.init();
         dev.aleksey.hordes.gear.MilitaryGear.init();
         dev.aleksey.hordes.gear.MilitaryMaterials.MATERIALS.register(modBus);

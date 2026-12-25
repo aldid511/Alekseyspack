@@ -51,6 +51,8 @@ public final class SceneOverlay {
     private static float time, lineTime, held, leaving, corner, cornerUntil;
     private static int line;
     private static long lastFrame;
+    /** Where he is on the screen this frame: left, top, right, bottom in GUI units. */
+    private static final float[] faceAt = new float[4];
 
     private SceneOverlay() {}
 
@@ -76,6 +78,15 @@ public final class SceneOverlay {
 
     static void stop() { scene = null; }
 
+    /**
+     * Should another HUD panel in this rectangle (GUI units) stand aside? Always while he fills the middle of the
+     * screen; with the box small in the corner only if the panel would lie over his face.
+     */
+    public static boolean coversFace(int left, int top, int right, int bottom) {
+        if (scene == null) return false;
+        return corner < 1 || left < faceAt[2] && right > faceAt[0] && top < faceAt[3] && bottom > faceAt[1];
+    }
+
     /** Moves the scene on. Stands still while the game is paused. */
     private static void step(Minecraft mc) {
         long now = System.nanoTime();
@@ -98,6 +109,7 @@ public final class SceneOverlay {
             if (line + 1 < scene.lines.size()) {
                 line++;
                 lineTime = 0;
+                if (scene.isCall()) StoryClient.groanBetweenLines(scene);
             } else {
                 leaving = 0;
             }
@@ -129,6 +141,12 @@ public final class SceneOverlay {
         float scale = s * Mth.lerp(c, 1, 0.6f);
         float x = Mth.lerp(c, width / 2f - 560 * s, 500 * s); // in the corner, right of the minimap
         float y = Mth.lerp(c, bottom - 232 * s, 215 * s);
+
+        // the figure inside the 510 x 558 portrait, which stands on the box's bottom edge
+        faceAt[0] = x - 147 * scale;
+        faceAt[1] = y - 333 * scale;
+        faceAt[2] = x + 277 * scale;
+        faceAt[3] = y + 232 * scale;
 
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
@@ -168,20 +186,22 @@ public final class SceneOverlay {
         // his voice is an energy transmission, so the box gives off the virus
         gas(g, main, fog * form * (scene.fading ? 0.6f : 1));
 
-        int top = (int) (232 - 558 + breathe);
         boolean typing = leaving < 0 && time >= INTRO && lineTime * LETTERS_PER_SECOND < scene.lines.get(line).length();
-        float mouth = typing ? Mth.clamp(0.5f + Mth.sin(time * 14) * 0.7f + Mth.sin(time * 9) * 0.3f, 0, 1) : 0;
+        Scene.Face face = scene.face(line);
+        // the mouth opens and shuts while the line types out; a laugh shakes him instead
+        boolean mouth = typing && Mth.sin(time * 14) + Mth.sin(time * 9) * 0.5f > 0;
+        float shake = typing && face == Scene.Face.LAUGHING ? Math.abs(Mth.sin(time * 16)) * 7 : 0;
+        int top = (int) (232 - 558 + breathe - shake);
+        String picture = mouth ? face.open : face.shut;
         if (scene.fading) {
             float drift = 34 + time * 6;
             tint(g, 0x80FF80, 0.4f * out * form);
-            blit(g, scene.face.file, (int) (-190 - drift), top, 510, 558);
+            blit(g, picture, (int) (-190 - drift), top, 510, 558);
             tint(g, 0xFFFFFF, 0.35f * out * form);
-            blit(g, scene.face.file, (int) (-190 + drift), top - 6, 510, 558);
+            blit(g, picture, (int) (-190 + drift), top - 6, 510, 558);
         }
         tint(g, 0xFFFFFF, solid);
-        blit(g, scene.face.file, -190, top, 510, 558);
-        tint(g, 0xFFFFFF, solid * mouth);
-        blit(g, scene.face.file + "_talk", -190, top, 510, 558);
+        blit(g, picture, -190, top, 510, 558);
         reset(g);
 
         // fog in front of the chest

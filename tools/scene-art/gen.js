@@ -1,17 +1,9 @@
-// Bakes the boss dialogue art (/scene) into the mod: portraits, smoke, box and vignette.
-// node tools/scene-art/gen.js [name,name]   (needs playwright; portraits take a while on a software GPU)
+// Bakes the boss dialogue art (/scene) into the mod: smoke, box and vignette. Portraits: faces.py.
+// node tools/scene-art/gen.js [name,name]   (needs playwright)
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const SRC = path.join(__dirname, 'src');
 const OUT = path.join(__dirname, '../../custom-mods/alekseyshordes/src/main/resources/assets/alekseyshordes/textures/gui/scene');
-const G = [.30, 1, .12], R = [1, .10, .05];
-// name: mouth open, tilt, turn, main rim color, other rim color
-const FACES = {
-  calm: [0, .1, -.28, G, R], calm_talk: [.17, .1, -.28, G, R],
-  red: [0, .14, -.28, R, G], red_talk: [.17, .14, -.28, R, G],
-  name: [0, -.02, -.28, G, R], name_talk: [.2, -.02, -.28, G, R],
-  laugh: [.12, -.14, -.2, R, G], laugh_talk: [.3, -.14, -.2, R, G],
-};
 const only = process.argv[2] ? process.argv[2].split(',') : null;
 const want = n => !only || only.includes(n);
 const save = (name, url) => {
@@ -21,18 +13,6 @@ const save = (name, url) => {
 };
 const uri = f => 'data:image/png;base64,' + fs.readFileSync(path.join(SRC, f)).toString('base64');
 
-// cream outline round the head, and the bottom cut off where it meets the box
-async function outline(url) {
-  const img = new Image(); img.src = url; await img.decode();
-  const w = img.width, h = img.height;
-  const sil = new OffscreenCanvas(w, h), s = sil.getContext('2d');
-  s.drawImage(img, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#e9e1c8'; s.fillRect(0, 0, w, h);
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
-  g.beginPath(); g.rect(0, 0, w, h - 7); g.clip();
-  for (let i = 0; i < 16; i++) g.drawImage(sil, 4 * Math.cos(i * Math.PI / 8), 4 * Math.sin(i * Math.PI / 8));
-  g.drawImage(img, 0, 0);
-  return c.toDataURL();
-}
 // smoke: keep only the shape (white), the game tints it
 async function smoke([url, flip]) {
   const img = new Image(); img.src = url; await img.decode();
@@ -74,18 +54,10 @@ async function raster(svg) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = await chromium.launch();
   const page = await b.newPage();
   if (want('smoke')) for (const [n, f, flip] of [['smoke0', 'smoke0.png'], ['smoke1', 'smoke1.png'], ['smoke2', 'smoke2.png'], ['smoke3', 'smoke1.png', 1]]) save(n, await page.evaluate(smoke, [uri(f), flip]));
   if (want('vignette')) save('vignette', await page.evaluate(vignette));
   if (want('box')) for (const [n, red] of [['box_green', 0], ['box_red', 1]]) save(n, await page.evaluate(raster, box(red)));
-  for (const [n, [open, tilt, turn, ca, cb]] of Object.entries(FACES)) {
-    if (!want(n)) continue;
-    const p = await b.newPage(); p.setDefaultTimeout(0); p.on('console', m => console.log(m.text().slice(0, 900)));
-    const q = { open, tilt, turn, ca, cb, w: 512, h: 560 };
-    await p.goto('file://' + path.join(SRC, 'head.html') + '#' + encodeURIComponent(JSON.stringify(q)), { timeout: 0 });
-    const raw = await p.evaluate('OUT'); await p.close();
-    save(n, await page.evaluate(outline, raw));
-  }
   await b.close();
 })();

@@ -92,7 +92,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "triage:bandage",
+          "name": "alekseyssurvival:bandage",
           "weight": 10,
           "functions": [
             {

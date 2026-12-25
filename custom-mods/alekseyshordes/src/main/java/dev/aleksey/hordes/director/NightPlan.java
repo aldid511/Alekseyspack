@@ -15,10 +15,13 @@ public final class NightPlan {
     /** The six classes the director plans by (Boss is parked and not part of night hordes). */
     public enum HordeClass { SOLDIER, CAVALRY, TANK, COMMANDER, RANGED, BREACHER }
 
-    public static final int CAMPAIGN_WEEKS = 7;
-    /** Week 1..7. Count per night (per team), fed in under the live cap. Endless keeps the week 7 count: it never adds mobs. */
+    /** Calendar week of the first horde night (its evening is day 21). The weeks before it are H0 without a horde night. */
+    public static final int FIRST_WEEK = 3;
+    /** The last campaign week; endless starts the week after. */
+    public static final int CAMPAIGN_WEEKS = 9;
+    /** One row per campaign night, weeks 3..9. Count per night (per team), fed in under the live cap. Endless keeps the last count: it never adds mobs. */
     private static final int[] COUNT = {40, 80, 150, 250, 400, 650, 1000};
-    /** Tier H0..H5 per campaign week. */
+    /** Tier H0..H5 per campaign night. */
     private static final int[] TIER = {0, 1, 2, 2, 3, 4, 5};
     private static final String[] THEME = {"Shamblers", "Rush", "Acid rain", "Bloat night", "Heavies", "Warband", "Juggernaut"};
     /** Class shares in percent: Soldier, Cavalry, Tank, Commander, Ranged, Breacher. Each row sums to 100. */
@@ -38,16 +41,22 @@ public final class NightPlan {
 
     public static boolean isEndless(int week) { return week > CAMPAIGN_WEEKS; }
 
-    private static int row(int week) { return Math.min(Math.max(week, 1), CAMPAIGN_WEEKS) - 1; }
+    /** Which horde night a week has: 1 for week 3. The quiet weeks before it count as 1 too. */
+    public static int nightNumber(int week) { return Math.max(1, week - FIRST_WEEK + 1); }
+
+    /** True in the weeks before the first horde night. */
+    public static boolean isQuiet(int week) { return week < FIRST_WEEK; }
+
+    private static int row(int week) { return Math.min(nightNumber(week), TIER.length) - 1; }
 
     public static int tier(int week) { return TIER[row(week)]; }
 
     public static int count(int week) { return COUNT[row(week)]; }
 
-    /** Class shares in percent for a week (endless keeps the week 7 shares). */
+    /** Class shares in percent for a week (endless keeps the last campaign week's shares). */
     public static int[] shares(int week) { return SHARES[row(week)]; }
 
-    /** Endless week number: 1 for week 8. */
+    /** Endless week number: 1 for week 10. */
     public static int endlessWeek(int week) { return Math.max(0, week - CAMPAIGN_WEEKS); }
 
     /** Name of the theme, announced the day before. Endless rotates a seeded shuffle with no repeat in a cycle. */
@@ -74,7 +83,7 @@ public final class NightPlan {
     /** Points an endless theme moves from Soldier to its own class, so the announced theme is what shows up. */
     private static final int THEME_ACCENT = 12;
 
-    /** Class shares for a night. Campaign: the week table. Endless: week 7 shares plus the theme's accent. */
+    /** Class shares for a night. Campaign: the week table. Endless: the last week's shares plus the theme's accent. */
     public static int[] shares(int week, String theme) {
         int[] s = shares(week).clone();
         if (!isEndless(week)) return s;

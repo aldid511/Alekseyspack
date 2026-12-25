@@ -3,6 +3,8 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 
+evaluationDependsOn(':survival')
+
 version = mod_version
 group = mod_group_id
 base { archivesName = mod_id }
@@ -35,6 +37,7 @@ configurations {
 }
 
 dependencies {
+    implementation project(':survival')
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     compileOnly "maven.modrinth:jade:${jade_version_id}"
 }
@@ -62,11 +65,14 @@ neoForge {
         "${mod_id}" {
             sourceSet sourceSets.main
         }
+        alekseyssurvival {
+            sourceSet project(':survival').sourceSets.main
+        }
         hordeshots {
             sourceSet sourceSets.shots
         }
     }
-    runs.configureEach { run -> run.loadedMods = run.name == 'shots' ? mods : [mods."${mod_id}"] }
+    runs.configureEach { run -> run.loadedMods = run.name == 'shots' ? mods : [mods."${mod_id}", mods.alekseyssurvival] }
 }
 
 tasks.withType(JavaCompile).configureEach {

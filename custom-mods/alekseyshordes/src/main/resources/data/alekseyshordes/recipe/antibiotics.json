@@ -8,10 +8,10 @@
   "type": "create:mixing",
   "ingredients": [
     {
-      "item": "alekseyshordes:black_garlic"
+      "item": "alekseyshordes:wolfsbane"
     },
     {
-      "item": "alekseyshordes:black_garlic"
+      "item": "alekseyshordes:wolfsbane"
     },
     {
       "item": "minecraft:brown_mushroom"
@@ -27,7 +27,7 @@
   ],
   "results": [
     {
-      "id": "triage:antibiotics",
+      "id": "alekseyssurvival:antibiotics",
       "count": 2
     }
   ],

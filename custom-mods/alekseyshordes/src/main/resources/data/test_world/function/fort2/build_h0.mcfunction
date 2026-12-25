@@ -326,12 +326,14 @@ fill ~-20 ~ ~-1 ~-19 ~ ~ alekseyshordes:medicinal_poppy_crop[age=7]
 fill ~-17 ~ ~-1 ~-16 ~ ~ alekseyshordes:medicinal_poppy_crop[age=7]
 fill ~-20 ~ ~1 ~-19 ~ ~2 alekseyshordes:tobacco_crop[age=7]
 fill ~-17 ~ ~1 ~-16 ~ ~2 alekseyshordes:tobacco_crop[age=7]
-fill ~-20 ~ ~3 ~-19 ~ ~4 carrots[age=7]
-fill ~-17 ~ ~3 ~-16 ~ ~4 carrots[age=7]
-fill ~-20 ~ ~5 ~-19 ~ ~6 potatoes[age=7]
-fill ~-17 ~ ~5 ~-16 ~ ~6 potatoes[age=7]
-fill ~-20 ~ ~7 ~-19 ~ ~8 wheat[age=7]
-fill ~-17 ~ ~7 ~-16 ~ ~8 wheat[age=7]
+fill ~-20 ~ ~3 ~-19 ~ ~4 alekseyshordes:sage_crop[age=7]
+fill ~-17 ~ ~3 ~-16 ~ ~4 alekseyshordes:sage_crop[age=7]
+fill ~-20 ~ ~5 ~-19 ~ ~6 carrots[age=7]
+fill ~-17 ~ ~5 ~-16 ~ ~6 carrots[age=7]
+fill ~-20 ~ ~7 ~-19 ~ ~8 potatoes[age=7]
+fill ~-17 ~ ~7 ~-16 ~ ~8 potatoes[age=7]
+fill ~-20 ~ ~9 ~-19 ~ ~10 wheat[age=7]
+fill ~-17 ~ ~9 ~-16 ~ ~10 wheat[age=7]
 setblock ~-14 ~ ~9 composter
 setblock ~-18 ~1 ~-10 torch
 setblock ~-18 ~1 ~10 torch
@@ -427,8 +429,8 @@ setblock ~-11 ~ ~-3 white_bed[facing=east,part=foot]
 setblock ~-10 ~ ~-3 white_bed[facing=east,part=head]
 setblock ~-11 ~ ~3 white_bed[facing=east,part=foot]
 setblock ~-10 ~ ~3 white_bed[facing=east,part=head]
-setblock ~-11 ~ ~-1 triage:medical_table
-setblock ~-11 ~ ~1 chest[facing=east]{Items:[{Slot:0b,id:"triage:bandage",count:8},{Slot:1b,id:"triage:painkillers",count:4},{Slot:2b,id:"triage:splint",count:4},{Slot:3b,id:"triage:antiseptic",count:4}]}
+setblock ~-11 ~ ~-1 alekseyshordes:field_hospital
+setblock ~-11 ~ ~1 chest[facing=east]{Items:[{Slot:0b,id:"alekseyssurvival:bandage",count:8},{Slot:1b,id:"alekseyssurvival:painkillers",count:4},{Slot:2b,id:"alekseyssurvival:splint",count:4},{Slot:3b,id:"alekseyssurvival:antiseptic",count:4}]}
 setblock ~-8 ~ ~-2 brewing_stand
 fill ~7 ~ ~-4 ~12 ~2 ~4 oak_planks
 fill ~8 ~ ~-3 ~11 ~2 ~3 air
@@ -527,10 +529,10 @@ setblock ~-3 ~7 ~3 sea_lantern
 setblock ~3 ~2 ~3 sea_lantern
 setblock ~3 ~7 ~3 sea_lantern
 setblock ~4 ~ ~ chest[facing=west]{Items:[{Slot:0b,id:"alekseyshordes:basic_repair_kit",count:1},{Slot:1b,id:"alekseyshordes:basic_repair_kit",count:1},{Slot:2b,id:"alekseyshordes:basic_repair_kit",count:1},{Slot:3b,id:"minecraft:iron_pickaxe",count:1},{Slot:4b,id:"minecraft:iron_axe",count:1},{Slot:5b,id:"minecraft:iron_shovel",count:1},{Slot:6b,id:"minecraft:shield",count:1},{Slot:7b,id:"minecraft:iron_bars",count:64},{Slot:8b,id:"minecraft:torch",count:64}]}
-setblock ~4 ~ ~2 chest[facing=west]{Items:[{Slot:0b,id:"minecraft:bread",count:32},{Slot:1b,id:"minecraft:baked_potato",count:32},{Slot:2b,id:"triage:bandage",count:8},{Slot:3b,id:"triage:painkillers",count:4},{Slot:4b,id:"triage:splint",count:4},{Slot:5b,id:"triage:antiseptic",count:4}]}
-setblock ~-2 ~ ~-4 alekseyshordes:loadout_locker[facing=south,half=lower]{CustomName:'"H0 loadout: Glock 17"',Items:[{Slot:0b,id:"minecraft:iron_helmet",count:1},{Slot:1b,id:"minecraft:iron_chestplate",count:1},{Slot:2b,id:"minecraft:iron_leggings",count:1},{Slot:3b,id:"minecraft:iron_boots",count:1},{Slot:4b,id:"minecraft:shield",count:1},{Slot:10b,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:9mm"}}},{Slot:11b,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:9mm"}}},{Slot:12b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:13b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:36b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:glock_17",GunFireMode:"SEMI",GunCurrentAmmoCount:17,HasBulletInBarrel:1b}}},{Slot:37b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:db_short",GunFireMode:"SEMI",GunCurrentAmmoCount:2,HasBulletInBarrel:1b}}},{Slot:38b,id:"minecraft:iron_sword",count:1},{Slot:39b,id:"alekseyshordes:basic_repair_kit",count:1},{Slot:40b,id:"triage:bandage",count:4},{Slot:41b,id:"triage:painkillers",count:2},{Slot:42b,id:"triage:splint",count:2},{Slot:43b,id:"minecraft:oak_log",count:64},{Slot:44b,id:"minecraft:bread",count:32}]}
+setblock ~4 ~ ~2 chest[facing=west]{Items:[{Slot:0b,id:"minecraft:bread",count:32},{Slot:1b,id:"minecraft:baked_potato",count:32},{Slot:2b,id:"alekseyssurvival:bandage",count:8},{Slot:3b,id:"alekseyssurvival:painkillers",count:4},{Slot:4b,id:"alekseyssurvival:splint",count:4},{Slot:5b,id:"alekseyssurvival:antiseptic",count:4}]}
+setblock ~-2 ~ ~-4 alekseyshordes:loadout_locker[facing=south,half=lower]{CustomName:'"H0 loadout: Glock 17"',Items:[{Slot:0b,id:"minecraft:iron_helmet",count:1},{Slot:1b,id:"minecraft:iron_chestplate",count:1},{Slot:2b,id:"minecraft:iron_leggings",count:1},{Slot:3b,id:"minecraft:iron_boots",count:1},{Slot:4b,id:"minecraft:shield",count:1},{Slot:10b,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:9mm"}}},{Slot:11b,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:9mm"}}},{Slot:12b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:13b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:36b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:glock_17",GunFireMode:"SEMI",GunCurrentAmmoCount:17,HasBulletInBarrel:1b}}},{Slot:37b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:db_short",GunFireMode:"SEMI",GunCurrentAmmoCount:2,HasBulletInBarrel:1b}}},{Slot:38b,id:"minecraft:iron_sword",count:1},{Slot:39b,id:"alekseyshordes:basic_repair_kit",count:1},{Slot:40b,id:"alekseyssurvival:bandage",count:4},{Slot:41b,id:"alekseyssurvival:painkillers",count:2},{Slot:42b,id:"alekseyssurvival:splint",count:2},{Slot:43b,id:"minecraft:oak_log",count:64},{Slot:44b,id:"minecraft:bread",count:32}]}
 setblock ~-2 ~1 ~-4 alekseyshordes:loadout_locker[facing=south,half=upper]
-setblock ~2 ~ ~-4 alekseyshordes:loadout_locker[facing=south,half=lower]{CustomName:'"H0 loadout: Double barrel"',Items:[{Slot:0b,id:"minecraft:iron_helmet",count:1},{Slot:1b,id:"minecraft:iron_chestplate",count:1},{Slot:2b,id:"minecraft:iron_leggings",count:1},{Slot:3b,id:"minecraft:iron_boots",count:1},{Slot:4b,id:"minecraft:shield",count:1},{Slot:10b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:11b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:12b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:13b,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:9mm"}}},{Slot:14b,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:9mm"}}},{Slot:36b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:db_short",GunFireMode:"SEMI",GunCurrentAmmoCount:2,HasBulletInBarrel:1b}}},{Slot:37b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:glock_17",GunFireMode:"SEMI",GunCurrentAmmoCount:17,HasBulletInBarrel:1b}}},{Slot:38b,id:"minecraft:iron_sword",count:1},{Slot:39b,id:"alekseyshordes:basic_repair_kit",count:1},{Slot:40b,id:"triage:bandage",count:4},{Slot:41b,id:"triage:painkillers",count:2},{Slot:42b,id:"triage:splint",count:2},{Slot:43b,id:"minecraft:oak_log",count:64},{Slot:44b,id:"minecraft:bread",count:32}]}
+setblock ~2 ~ ~-4 alekseyshordes:loadout_locker[facing=south,half=lower]{CustomName:'"H0 loadout: Double barrel"',Items:[{Slot:0b,id:"minecraft:iron_helmet",count:1},{Slot:1b,id:"minecraft:iron_chestplate",count:1},{Slot:2b,id:"minecraft:iron_leggings",count:1},{Slot:3b,id:"minecraft:iron_boots",count:1},{Slot:4b,id:"minecraft:shield",count:1},{Slot:10b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:11b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:12b,id:"tacz:ammo",count:72,components:{"minecraft:custom_data":{AmmoId:"tacz:12g"}}},{Slot:13b,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:9mm"}}},{Slot:14b,id:"tacz:ammo",count:99,components:{"minecraft:custom_data":{AmmoId:"tacz:9mm"}}},{Slot:36b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:db_short",GunFireMode:"SEMI",GunCurrentAmmoCount:2,HasBulletInBarrel:1b}}},{Slot:37b,id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":{GunId:"tacz:glock_17",GunFireMode:"SEMI",GunCurrentAmmoCount:17,HasBulletInBarrel:1b}}},{Slot:38b,id:"minecraft:iron_sword",count:1},{Slot:39b,id:"alekseyshordes:basic_repair_kit",count:1},{Slot:40b,id:"alekseyssurvival:bandage",count:4},{Slot:41b,id:"alekseyssurvival:painkillers",count:2},{Slot:42b,id:"alekseyssurvival:splint",count:2},{Slot:43b,id:"minecraft:oak_log",count:64},{Slot:44b,id:"minecraft:bread",count:32}]}
 setblock ~2 ~1 ~-4 alekseyshordes:loadout_locker[facing=south,half=upper]
 setblock ~-4 ~ ~ crafting_table
 setblock ~-4 ~ ~1 furnace[facing=east]

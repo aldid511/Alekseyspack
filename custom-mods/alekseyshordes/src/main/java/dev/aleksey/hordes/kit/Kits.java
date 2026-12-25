@@ -73,31 +73,32 @@ public final class Kits {
                     "EXTENDED_MAG=sniper_extended_mag_3") : gun("mk14", "SEMI", 10, "SCOPE=scope_standard_8x"), 1});
             l.add(new Object[] {ammo(tier >= 5 ? "50bmg" : "308"), spare(tier) * (tier >= 5 ? 20 : 10)});
         }
-        // Medical: what a player should be able to make at this tier (med.HordeMed)
-        l.add(new Object[] {"triage:bandage", 4 * tier});
-        l.add(new Object[] {"triage:painkillers", 2 * tier});
-        l.add(new Object[] {"triage:splint", Math.max(2, tier + 1)});
-        l.add(new Object[] {"triage:antiseptic", tier + 1});
-        l.add(new Object[] {tier >= 2 ? "alekseyshordes:wound_gel" : "alekseyshordes:herbal_salve", 2 + tier});
-        l.add(new Object[] {tier >= 2 ? "triage:antibiotics" : "alekseyshordes:herbal_antibiotics", tier});
+        // Medical: what a player should be able to make at this tier (balancing.md, section 8)
+        l.add(new Object[] {"alekseyssurvival:bandage", 4 * tier});
+        l.add(new Object[] {"alekseyssurvival:painkillers", 2 * tier});
+        l.add(new Object[] {"alekseyssurvival:splint", Math.max(2, tier + 1)});
+        l.add(new Object[] {"alekseyssurvival:antiseptic", tier + 1});
+        l.add(new Object[] {tier >= 2 ? "alekseyssurvival:wound_gel" : "alekseyssurvival:herbal_salve", 2 + tier});
+        l.add(new Object[] {tier >= 2 ? "alekseyssurvival:antibiotics" : "alekseyssurvival:herbal_antibiotics", tier});
         if (tier >= 2) {
-            l.add(new Object[] {"triage:tourniquet", tier});
-            l.add(new Object[] {"alekseyshordes:sterile_gauze", 2 * tier});
-            l.add(new Object[] {"triage:medkit", tier - 1});
+            l.add(new Object[] {"alekseyssurvival:tourniquet", tier});
+            l.add(new Object[] {"alekseyssurvival:calming_drops", tier - 1});
+            l.add(new Object[] {"alekseyssurvival:sterile_gauze", 2 * tier});
+            l.add(new Object[] {"alekseyssurvival:medkit", tier - 1});
         }
         if (tier >= 3) {
-            l.add(new Object[] {"triage:morphine", tier - 1});
-            l.add(new Object[] {"triage:surgical_kit", tier - 2});
-            l.add(new Object[] {"alekseyshordes:plaster_cast", 2});
+            l.add(new Object[] {"alekseyssurvival:morphine", tier - 1});
+            l.add(new Object[] {"alekseyssurvival:surgical_kit", tier - 2});
+            l.add(new Object[] {"alekseyssurvival:plaster_cast", 2});
         }
         if (tier >= 4) {
-            l.add(new Object[] {"triage:saline", 2});
-            l.add(new Object[] {"alekseyshordes:hemostatic_dressing", tier - 1});
-            l.add(new Object[] {"alekseyshordes:antiviral_injector", 1});
-            l.add(new Object[] {"alekseyshordes:bone_knit_serum", tier - 2});
+            l.add(new Object[] {"alekseyssurvival:saline", 2});
+            l.add(new Object[] {"alekseyssurvival:hemostatic_dressing", tier - 1});
+            l.add(new Object[] {"alekseyssurvival:antiviral_injector", 1});
+            l.add(new Object[] {"alekseyssurvival:bone_knit_serum", tier - 2});
         }
         if (tier >= 5) {
-            l.add(new Object[] {"alekseyshordes:combat_stim", 3});
+            l.add(new Object[] {"alekseyssurvival:combat_stim", 3});
             l.add(new Object[] {"alekseyshordes:panacea_injector", 3});
         }
         // Food, utility, repair
@@ -145,10 +146,10 @@ public final class Kits {
         if (spec.contains("tacz:m107\"")) return 1;
         if (spec.contains("tacz:p90\"")) return 2;
         if (spec.contains("tacz:glock_17\"")) return 3;
-        if (spec.startsWith("triage:bandage")) return 4;
+        if (spec.startsWith("alekseyssurvival:bandage")) return 4;
         if (spec.contains("_repair_kit")) return 5;
         if (spec.contains("panacea")) return 6;
-        if (spec.startsWith("triage:medkit")) return 7;
+        if (spec.startsWith("alekseyssurvival:medkit")) return 7;
         if (spec.contains("golden_carrot") || spec.contains("cooked_beef")) return 8;
         if (spec.endsWith("_sword")) return 15;
         return -1;

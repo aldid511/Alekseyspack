@@ -14,11 +14,21 @@ public class HordeState extends SavedData {
     private static final String NAME = "alekseyshordes_director";
     private static final Factory<HordeState> FACTORY = new Factory<>(HordeState::new, HordeState::load, null);
 
-    /** First blood moon night is the evening of day 6 (0-based), so players get six days. */
-    public static final long FIRST_NIGHT_DAY = 6;
     public static final long DAYS_PER_WEEK = 7;
+    /** The first horde night is the evening of day 21 (20 when counted from 0). */
+    public static final long FIRST_NIGHT_DAY = NightPlan.FIRST_WEEK * DAYS_PER_WEEK - 1;
 
-    /** 1-based week of the NEXT or CURRENT night. */
+    /**
+     * Version of the week numbers in saved data. Until 0.7.75 (no version saved) week 1 was the first horde night;
+     * now that is week 3. Old numbers are moved up on loading, so an old world keeps its tier and its next night.
+     */
+    public static final int CALENDAR = 2;
+    public static final String CALENDAR_KEY = "Calendar";
+
+    /** What to add to a week number that was saved in this tag. */
+    public static int weekShift(CompoundTag tag) { return tag.getInt(CALENDAR_KEY) >= CALENDAR ? 0 : NightPlan.FIRST_WEEK - 1; }
+
+    /** 1-based calendar week. From week 3 on: the week of the NEXT or CURRENT horde night. */
     public int week = 1;
     /** 0-based day number whose evening starts the night. */
     public long nightDay = FIRST_NIGHT_DAY;
@@ -26,6 +36,13 @@ public class HordeState extends SavedData {
     /** Night day for which the warning was already sent, -1 for none. */
     public long warnedFor = -1;
     public boolean enabled = true;
+    /**
+     * The world began on the calendar with the first horde night in week 3. Worlds from before that never get the calls
+     * that lead up to it, and never turn hardcore by themselves.
+     */
+    public boolean story = true;
+    /** From the first horde night on: a player without a placed Home Block who dies stays dead. */
+    public boolean hardcore = false;
     /** Mobs still to spawn this night, per team key (owner or player uuid). Saved, so quitting mid-night skips nothing. */
     public final Map<UUID, Integer> queue = new LinkedHashMap<>();
     /** True once this night's first horde mob spawned (a night is only won after that). */
@@ -59,6 +76,9 @@ public class HordeState extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt(CALENDAR_KEY, CALENDAR);
+        tag.putBoolean("Story", story);
+        tag.putBoolean("Hardcore", hardcore);
         tag.putInt("Week", week);
         tag.putLong("NightDay", nightDay);
         tag.putBoolean("Night", night);
@@ -82,7 +102,9 @@ public class HordeState extends SavedData {
 
     public static HordeState load(CompoundTag tag, HolderLookup.Provider registries) {
         HordeState s = new HordeState();
-        s.week = Math.max(1, tag.getInt("Week"));
+        s.week = Math.max(1, tag.getInt("Week")) + weekShift(tag);
+        s.story = tag.getBoolean("Story");
+        s.hardcore = tag.getBoolean("Hardcore");
         s.nightDay = tag.contains("NightDay") ? tag.getLong("NightDay") : FIRST_NIGHT_DAY;
         s.night = tag.getBoolean("Night");
         s.warnedFor = tag.contains("WarnedFor") ? tag.getLong("WarnedFor") : -1;

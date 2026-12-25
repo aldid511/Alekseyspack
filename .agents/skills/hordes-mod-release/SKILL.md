@@ -15,7 +15,7 @@ description: >-
   - `Sleepers.isInactive(entity)` returns `true` for `ASLEEP`, `WAKING`, `DORMANT`, `ROAMING`, and `SHUFFLING` den mobs so `Swarm` skips them.
   - When a roamer spots a player (`Sleepers.spot`) or is promoted by Gravewarden's `den_alert` scream, `Sleepers` switches it to `HUNTING` and calls `((SwarmMob) m).ah$setSeen(now, playerPos)`.
   - When `Swarm.loseTrack` fires after 20 s (`LOSE_TRACK = 400` ticks) unseen, it calls `Sleepers.lostTrack(mob)` so den sleepers return to corner-lurking (`ROAMING`) on their current floor.
-- **Triage reflection (`med/TriageBridge.java`):** Talks to `com.claudemods.triage` strictly via reflection so `alekseyshordes` compiles cleanly without Triage on the Gradle compile classpath.
+- **Survival (`custom-mods/alekseyssurvival`):** built by the Hordes Gradle build; bump its own `mod_version` when it changes, and ship it with or before Hordes.
 
 ## Build & Release Steps
 

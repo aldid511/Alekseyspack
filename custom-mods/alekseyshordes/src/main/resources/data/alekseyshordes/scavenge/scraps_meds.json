@@ -2,9 +2,9 @@
  "rolls": "1",
  "entries": [
   {"id": "minecraft:glass_bottle", "w": 12},
-  {"id": "triage:bandage", "w": 18, "n": "1-2"},
-  {"id": "triage:painkillers", "w": 7},
-  {"id": "triage:antiseptic", "w": 5},
-  {"id": "alekseyshordes:cigarette", "w": 6}
+  {"id": "alekseyssurvival:bandage", "w": 18, "n": "1-2"},
+  {"id": "alekseyssurvival:painkillers", "w": 7},
+  {"id": "alekseyssurvival:antiseptic", "w": 5},
+  {"id": "alekseyssurvival:cigarette", "w": 6}
  ]
 }

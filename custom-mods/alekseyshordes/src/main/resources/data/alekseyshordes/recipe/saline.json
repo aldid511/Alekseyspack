@@ -11,7 +11,7 @@
       "item": "minecraft:sugar"
     },
     {
-      "item": "triage:antiseptic"
+      "item": "alekseyssurvival:antiseptic"
     },
     {
       "item": "minecraft:glass_bottle"
@@ -24,7 +24,7 @@
   ],
   "results": [
     {
-      "id": "triage:saline",
+      "id": "alekseyssurvival:saline",
       "count": 1
     }
   ],

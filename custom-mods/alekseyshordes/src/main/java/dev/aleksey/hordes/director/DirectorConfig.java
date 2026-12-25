@@ -15,6 +15,7 @@ public final class DirectorConfig {
     private static final ModConfigSpec.BooleanValue HOLD_NIGHT;
     private static final ModConfigSpec.DoubleValue DEFENSE_DAMAGE;
     private static final ModConfigSpec.BooleanValue DEN_RAIDS;
+    private static final ModConfigSpec.BooleanValue HOMELESS_HARDCORE;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -27,6 +28,8 @@ public final class DirectorConfig {
         HOLD_NIGHT = b.comment("Night does not turn to day until every horde mob is dead").define("holdNight", true);
         BLOCK_DAMAGE = b.comment("Multiplier on the damage horde mobs do to walls (on top of their attack damage)").defineInRange("blockDamageMultiplier", 3.0, 0.1, 50.0);
         DEN_RAIDS = b.comment("Uncleared dens near a base send raiding parties between horde nights").define("denRaids", true);
+        HOMELESS_HARDCORE = b.comment("From the first horde night on, a player without a placed Home Block who dies stays dead (spectator). Worlds from before the day 21 calendar are never affected")
+                .define("homelessHardcore", true);
         SPEC = b.build();
     }
 
@@ -41,5 +44,6 @@ public final class DirectorConfig {
     public static boolean holdNight() { return !SPEC.isLoaded() || HOLD_NIGHT.get(); }
     public static double blockDamageMult() { return SPEC.isLoaded() ? BLOCK_DAMAGE.get() : 3.0; }
     public static boolean denRaids() { return !SPEC.isLoaded() || DEN_RAIDS.get(); }
+    public static boolean homelessHardcore() { return !SPEC.isLoaded() || HOMELESS_HARDCORE.get(); }
     public static boolean glow() { return !SPEC.isLoaded() || GLOW.get(); }
 }

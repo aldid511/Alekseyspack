@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       forts:
-        description: 'Also measure the turrets of one fort, as tier:week (h2:3)'
+        description: 'Also measure the turrets of one fort, as tier:week (h2:5)'
         default: ''
       only:
         description: 'Only run these parts of smoke.py, by name (hills lag). Empty: everything'
