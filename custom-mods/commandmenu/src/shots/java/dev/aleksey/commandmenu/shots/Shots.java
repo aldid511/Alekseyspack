@@ -8,11 +8,13 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -46,6 +48,7 @@ public final class Shots {
                     + ", day time " + mc.level.getDayTime() % 24000 + ", still running " + Runner.busy());
             if (mc.level.getDayTime() % 24000 != 6000) throw new IllegalStateException("the playtest steps did not run");
         });
+        steps.add(this::checkAll);
         steps.add(() -> mc.player.connection.sendCommand("menu"));
         shot("3-menu");
         steps.add(() -> mc.player.connection.sendCommand("menu eclipse"));
@@ -60,6 +63,35 @@ public final class Shots {
             System.out.println("SHOTS /menu time 13000 -> day time " + time);
             if (time != 13000) throw new IllegalStateException("/menu codeword value did not run");
         });
+    }
+
+    /** Every command the pack lists, with every choice, must exist in the game. Needs the pack's mods in run-shots/mods. */
+    private void checkAll() {
+        var server = mc.getSingleplayerServer();
+        var source = server.createCommandSourceStack();
+        int checked = 0;
+        for (Library.Entry entry : Library.load().entries()) {
+            List<String> first = entry.blanks().stream().map(Library.Blank::first).toList();
+            List<List<String>> fills = new ArrayList<>(List.of(first));
+            for (int i = 0; i < first.size(); i++)
+                for (String choice : entry.blanks().get(i).choices()) {
+                    List<String> other = new ArrayList<>(first);
+                    other.set(i, choice);
+                    fills.add(other);
+                }
+            for (List<String> values : fills)
+                for (String line : entry.filled(values)) {
+                    String command = line.replaceFirst("^/", "");
+                    if (command.startsWith("wait ")) continue;
+                    checked++;
+                    var parsed = server.getCommands().getDispatcher().parse(command, source);
+                    boolean ok = !parsed.getReader().canRead() && parsed.getContext().getLastChild().getCommand() != null;
+                    if (ok && command.startsWith("function "))
+                        ok = server.getFunctions().get(ResourceLocation.parse(command.substring(9))).isPresent();
+                    if (!ok) System.out.println("SHOTS bad command " + entry.code() + ": " + command);
+                }
+        }
+        System.out.println("SHOTS checked " + checked + " commands");
     }
 
     private void shot(String name) {

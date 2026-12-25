@@ -23,10 +23,14 @@ jobs:
           java-version: 21
       - run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
       - uses: gradle/actions/setup-gradle@v4
+      - name: Build the horde mod, so its commands can be checked
+        run: cd custom-mods/alekseyshordes && ./gradlew build --console=plain -q
       - name: Play
         run: |
           cd custom-mods/commandmenu
-          mkdir -p run-shots/config
+          mkdir -p run-shots/config run-shots/mods
+          cp "$(ls ../alekseyshordes/build/libs/*.jar | grep -v -- -sources | head -1)" run-shots/mods/
+          cp "$(find ~/.gradle -name 'geckolib-neoforge-*.jar' ! -name '*sources*' | head -1)" run-shots/mods/
           cp -r ../../config/commandmenu run-shots/config/
           printf 'onboardAccessibility:false\ntutorialStep:none\npauseOnLostFocus:false\nguiScale:2\nsoundCategory_master:0.0\nnarrator:0\n' > run-shots/options.txt
           timeout 1200 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runShots --console=plain > game.log 2>&1 || true
