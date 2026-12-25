@@ -17,7 +17,7 @@ import net.minecraft.world.level.pathfinder.Path;
  * <ul>
  * <li>ROAMING: drifts around the area it slept in (8 blocks, same floor), and likes to stop next to walls and
  *     door jambs, facing the open side: the zombie waiting around the corner.</li>
- * <li>SHUFFLING: a player is close (16 blocks) and reachable by a short path (24 steps): it shuffles toward
+ * <li>SHUFFLING: it hears a player walking (7 blocks) or sprinting (16) with a short path (24 steps) to them: it shuffles toward
  *     them at half speed. Out of reach again: back home.</li>
  * <li>Spotting: a player in its view cone (140 degrees) with line of sight within 20 blocks (10 if sneaking),
  *     or within 2.5 blocks any way round. Then it hunts at full speed for good (Sleepers.spot), and the swarm

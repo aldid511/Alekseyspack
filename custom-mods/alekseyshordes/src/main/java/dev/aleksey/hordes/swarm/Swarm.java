@@ -46,6 +46,8 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -106,6 +108,7 @@ public final class Swarm {
     public static final int LOSE_TRACK = 400;
     /** Ticks a hunter keeps searching: 2 to 3 minutes, and 1 to 1.5 in a den tower, where a player must be able to rest. */
     private static final int SEARCH_TICKS = 2400, DEN_SEARCH_TICKS = 1200;
+    private static final int LOOK_AROUND = 1200;
     /** A hunter still knows where its player is for this long after they step out of sight: it sees which way they went. */
     private static final int GRACE = 30;
     /** A hunter that has not had its player in sight for this long is searching, and can be sneaked past again. */
@@ -534,7 +537,10 @@ public final class Swarm {
     }
 
     private static boolean at(Mob mob, BlockPos place) {
-        return Math.abs(mob.getY() - place.getY()) < 2 && place.closerToCenterThan(mob.position(), 3);
+        if (Math.abs(mob.getY() - place.getY()) >= 2 || !place.closerToCenterThan(mob.position(), 3)) return false;
+        // Right outside the wall is not there.
+        return mob.level().clip(new ClipContext(mob.getEyePosition(), Vec3.atBottomCenterOf(place).add(0, mob.getEyeHeight(), 0),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob)).getType() == HitResult.Type.MISS;
     }
 
     /**
@@ -556,7 +562,12 @@ public final class Swarm {
             if (mob.getRandom().nextInt(4) == 0) {
                 mob.getLookControl().setLookAt(mob.getX() + mob.getRandom().nextGaussian() * 4, mob.getEyeY(), mob.getZ() + mob.getRandom().nextGaussian() * 4);
             }
-            if (now - s.ah$lastMove() > ROUTE_COOLDOWN + Math.floorMod(mob.getId() * 13, 60)) s.ah$setSpot(spotNear(level, mob, known, now - s.ah$seenAt()));
+            if (now - s.ah$lastMove() > ROUTE_COOLDOWN + Math.floorMod(mob.getId() * 13, 60)) {
+                BlockPos next = spotNear(level, mob, known, now - s.ah$seenAt());
+                // Breaking in may have taken most of its time: once there it looks around for a minute at least.
+                if (spot == null) s.ah$setSeen(Math.max(s.ah$seenAt(), now - memory(mob) + LOOK_AROUND), known);
+                s.ah$setSpot(next != null ? next : known);
+            }
             return;
         }
         double x = to.getX() + 0.5, y = to.getY(), z = to.getZ() + 0.5;
