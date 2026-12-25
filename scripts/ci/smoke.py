@@ -715,7 +715,7 @@ def horde(rc):
     rc('tick query')
     # a zombie that can't get out of where it is starts over somewhere else, so the night never waits for it
     rc('fill 73 251 -2 77 255 2 bedrock hollow')
-    rc('tag @e[tag=horde_night,limit=1] add walled')
+    rc('tag @e[tag=horde_night,type=alekseyshordes:regular_walker,limit=1] add walled')   # one on foot
     rc('tp @e[tag=walled] 75 252 0')
     time.sleep(3)
     inside = '@e[tag=walled,x=73,y=251,z=-2,dx=4,dy=4,dz=4]'
@@ -909,13 +909,15 @@ def melee(rc):
     rc('horde testplayer 0 200 3 18 200 18')
     rc('setblock 18 200 18 air')
     for name, at, item, want in (
-            ('a stone sword to the face takes 9, less a little armor', '0 200 2', 'stone_sword', 15.14),
+            ('a stone sword to the face takes 9', '0 200 2', 'stone_sword', 11),
             ('a netherite axe to the face takes 25', '0 200 2', 'netherite_axe', 0),
             ('a stone sword from behind kills', '0 200 -2', 'stone_sword', 0),
             ('an iron pickaxe from behind kills', '0 200 -2', 'iron_pickaxe', 0),
-            ('a stone shovel from behind leaves 3', '0 200 -2', 'stone_shovel', 3)):
+            ('a stone shovel from behind kills', '0 200 -2', 'stone_shovel', 0),
+            ('a blighted scout survives a stone sword from behind', '0 200 -2', 'stone_sword', 13)):
         rc(f'horde testplayer move {at}')
-        rc('summon alekseyshordes:blighted_walker 0 200 0 {NoAI:1b,Rotation:[0f,0f],Tags:["victim"]}')
+        kind = 'blighted_walker' if 'blighted' in name else 'regular_walker'
+        rc(f'summon alekseyshordes:{kind} 0 200 0 {{NoAI:1b,Rotation:[0f,0f],Tags:["victim"]}}')
         time.sleep(0.5)
         for slot in ('head', 'chest', 'legs', 'feet'):   # some walkers join in a military piece
             rc(f'item replace entity @e[tag=victim,limit=1] armor.{slot} with air')
@@ -930,7 +932,7 @@ def melee(rc):
     rc('horde testplayer sneak true')
     rc('horde testplayer move 0 200 -12')
     for tag, x in (('mark', 0), ('far', 12)):
-        rc(f'summon alekseyshordes:blighted_walker {x} 200 0 {{Tags:["den_asleep","{tag}"]}}')
+        rc(f'summon alekseyshordes:regular_walker {x} 200 0 {{Tags:["den_asleep","{tag}"]}}')
     time.sleep(3)
     for tag in ('mark', 'far'):
         rc(f'data merge entity @e[tag={tag},limit=1] {{Rotation:[0f,0f]}}')
