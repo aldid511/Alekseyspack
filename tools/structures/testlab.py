@@ -582,7 +582,9 @@ def stock():
     survival_lang = json.load(open(LANG.replace('alekseyshordes', 'alekseyssurvival')))
     skip = ('_crop', 'spawn_egg', 'turret_wreck', 'unfinished_med', 'supply_crate', 'military_h', 'medicine_crate')
     ids = list(dict.fromkeys(k.split('.')[2] for k in lang
-                             if re.fullmatch(r'(item|block)\.%s\.[a-z0-9_]+' % MOD, k)))
+                             if re.fullmatch(r'(item|block)\.%s\.[a-z0-9_]+' % MOD, k)
+                             # some ruin blocks have no item
+                             and os.path.exists(LANG.replace('lang/en_us', 'models/item/' + k.split('.')[2]))))
     a.chests(spots, [('%s:%s' % (MOD, i), 1) for i in ids if not any(s in i for s in skip)], ['Pack items'])
     a.chests(spots, [('%s:military_h%d_%s' % (MOD, t, p), 1) for t in range(1, 6)
                      for p in ('helmet', 'chestplate', 'leggings', 'boots')], ['Armor'])
