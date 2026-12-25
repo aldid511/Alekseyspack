@@ -219,9 +219,9 @@ public final class BodyHud {
         if (mc.player == null || !ClientBody.on()) return;
         int out = ClientBody.get("passOut"), down = ClientBody.get("down"), revive = ClientBody.get("revive");
         if (out == 2) g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0xFF000000);
-        int middle = g.guiWidth() / 2, y = g.guiHeight() / 2 + 24;
+        int middle = g.guiWidth() / 2, y = g.guiHeight() / 4; // above the chat
         if (out == 2) {
-            g.drawCenteredString(mc.font, Component.translatable("hud.alekseyssurvival.passed_out"), middle, y - 30, 0xFFB03030);
+            g.drawCenteredString(mc.font, Component.translatable("hud.alekseyssurvival.passed_out"), middle, g.guiHeight() / 2 - 6, 0xFFB03030);
         } else if (down > 0) {
             g.drawCenteredString(mc.font, Component.translatable("hud.alekseyssurvival.down", down), middle, y, 0xFFFF6060);
             Component how = revive > 0 ? Component.translatable("hud.alekseyssurvival.being_helped", revive) : Component.translatable("hud.alekseyssurvival.down_how");

@@ -102,7 +102,7 @@
   "hud.alekseyssurvival.passed_out": "You passed out.",
   "hud.alekseyssurvival.down": "You are down. %s",
   "hud.alekseyssurvival.being_helped": "Someone is helping you: %s%%",
-  "hud.alekseyssurvival.down_how": "A friend or a combat stim gets you up.",
+  "hud.alekseyssurvival.down_how": "A friend or a combat stim gets you up. Alone, you can only hope nothing is near.",
   "hud.alekseyssurvival.collapse": "You are about to collapse. Get to the light!",
   "hud.alekseyssurvival.bleed_heavy": "Heavy bleeding: %s",
   "hud.alekseyssurvival.bleed_light": "Bleeding: %s",

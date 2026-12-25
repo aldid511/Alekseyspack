@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 
 /** The body in full (K): every part's health, what is wrong and what treats it. The game goes on behind it. */
 public final class BodyScreen extends Screen {
-    private static final int WIDTH = 270, HEIGHT = 170;
+    private static final int WIDTH = 300, HEIGHT = 210;
 
     public BodyScreen() { super(Component.translatable("screen.alekseyssurvival.body")); }
 

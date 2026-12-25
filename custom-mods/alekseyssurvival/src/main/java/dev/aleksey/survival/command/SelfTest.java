@@ -59,7 +59,11 @@ final class SelfTest {
             t.all();
         } catch (RuntimeException e) {
             com.mojang.logging.LogUtils.getLogger().error("[alekseyssurvival] self test", e);
-            t.failed.add("stopped by " + e);
+            Throwable cause = e;
+            while (cause.getCause() != null) cause = cause.getCause();
+            StackTraceElement[] trace = cause.getStackTrace();
+            t.count++;
+            t.failed.add("stopped by " + cause + " at " + java.util.Arrays.toString(java.util.Arrays.copyOf(trace, Math.min(6, trace.length))));
         }
         String said = "Self test: " + (t.count - t.failed.size()) + " of " + t.count + " passed." + (t.failed.isEmpty() ? "" : " FAILED: " + String.join("; ", t.failed));
         src.sendSuccess(() -> Component.literal(said), false);
@@ -75,7 +79,10 @@ final class SelfTest {
     private ServerPlayer player() {
         GameProfile profile = new GameProfile(UUID.randomUUID(), "SurvivalTest");
         ServerPlayer p = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());
-        p.connection = new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), p, CommonListenerCookie.createInitial(profile, false)) {
+        Connection nobody = new Connection(PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(nobody); // other mods ask the channel what the client can receive
+        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(nobody);
+        p.connection = new ServerGamePacketListenerImpl(level.getServer(), nobody, p, CommonListenerCookie.createInitial(profile, false)) {
             @Override public void send(Packet<?> packet) {}
             @Override public void send(Packet<?> packet, PacketSendListener listener) {}
             @Override public void teleport(double x, double y, double z, float yaw, float pitch) { p.absMoveTo(x, y, z, yaw, pitch); }
