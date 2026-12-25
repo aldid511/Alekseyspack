@@ -16,7 +16,15 @@ wait 100
 /kill @e[type=!player]
 /tp @s -18.5 64 -10 180 -5
 /gamemode survival
+# place a Home Block by hand, so its health bar is on screen
+/item replace entity @s weapon.mainhand with alekseyshordes:home_block
+/tp @s -18.5 64 -10 180 55
+wait 20
+use
+wait 20
+/tp @s -18.5 64 -10 180 -5
 wait 100
+shot home-placed
 /scene nomad
 wait 18
 shot nomad-intro

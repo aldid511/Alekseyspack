@@ -87,6 +87,7 @@ public final class DefenseHudOverlay {
         int height = lines.size() * ROW_HEIGHT + 4;
         int x = 4;
         int y = Math.max(4, (g.guiHeight() - height) / 2);
+        if (SceneOverlay.coversFace(x - 2, y - 2, x + PANEL_WIDTH + 2, y + height - 2)) return;
         g.fill(x - 2, y - 2, x + PANEL_WIDTH + 2, y + height - 2, 0x80000000);
         boolean blink = (System.currentTimeMillis() / 300) % 2 == 0;
         for (DefenseStatusPayload.Line line : lines) {

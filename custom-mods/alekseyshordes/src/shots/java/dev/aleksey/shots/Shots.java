@@ -13,6 +13,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -30,7 +32,7 @@ import org.lwjgl.opengl.GL11;
 
 /**
  * Plays a list of steps in a fresh flat world and saves pictures, so looks can be checked without a player.
- * Steps, one per line, in the file named by -Dshots.script: "/command", "wait TICKS", "shot NAME", "gui on|off", and
+ * Steps, one per line, in the file named by -Dshots.script: "/command", "wait TICKS", "shot NAME", "gui on|off", "use" (right click the block looked at), and
  * "dump NAME" (picture, normal sky, depth and camera, to try shaders on outside the game). It quits at the end.
  */
 @Mod("hordeshots")
@@ -73,6 +75,9 @@ public final class Shots {
         wait = 2;
         if (step.startsWith("/")) mc.player.connection.sendCommand(step.substring(1));
         else if (step.startsWith("wait ")) wait = Integer.parseInt(step.substring(5));
+        else if (step.equals("use")) {
+            if (mc.hitResult instanceof BlockHitResult hit) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+        }
         else if (step.startsWith("gui ")) mc.options.hideGui = step.endsWith("off");
         else if (step.startsWith("dump ")) dump = step.substring(5);
         else if (step.startsWith("shot ")) {
