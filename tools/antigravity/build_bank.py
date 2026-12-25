@@ -342,7 +342,7 @@ Build the four regular zombies as 3D models in code. Our game turns this code in
 **Before you start:** the concept pictures from step 6 (`regular_walker.png`, `regular_runner.png`, `regular_brute.png`, `regular_screamer.png`) should be in `reference/`. If they're missing, ask for them.
 
 ## What to make
-In `regular.js`: `MOBS.regular_walker` (an example is there, improve it), `MOBS.regular_runner`, `MOBS.regular_brute` and `MOBS.regular_screamer`.
+In `regular.js`: `MOBS.regular_walker` (an example is there, improve it), `MOBS.regular_runner`, `MOBS.regular_brute` and `MOBS.regular_screamer`. The concept picture shows the screamer in a dress the color of her skin: give her a faded dark blue dress instead, so it stands out.
 
 ## How
 1. Read `regular.js`, then `humanoid`, `box`, `part`, `head`, `torso`, `arm` and `leg` in `lib.js`. In `mobs.js` look at `MOBS.runner`, `MOBS.brute` and `MOBS.screamer`: they are the blighted versions. Keep about their body sizes, because our animations fit them.
