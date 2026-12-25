@@ -59,7 +59,7 @@ public final class InfrastructureGoal extends Goal {
     @Override
     public boolean canUse() {
         if (!(mob.level() instanceof ServerLevel level)) return false;
-        if (mob.getTarget() != null || mob.getTags().contains(HordeDirector.TAG)) return false;
+        if (mob.getTarget() != null || dev.aleksey.hordes.swarm.Swarm.isHunting(mob) || mob.getTags().contains(HordeDirector.TAG)) return false;
         if (--scanIn > 0) return false;
         scanIn = 60 + mob.getRandom().nextInt(40);
         // Only when no player is nearby: players near the base are chased instead.
@@ -75,7 +75,7 @@ public final class InfrastructureGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return target != null && mob.getTarget() == null && giveUp < 400
+        return target != null && mob.getTarget() == null && !dev.aleksey.hordes.swarm.Swarm.isHunting(mob) && giveUp < 400
                 && mob.level().getBlockState(target).getBlock() != net.minecraft.world.level.block.Blocks.AIR
                 && BlockHealth.INSTANCE.hp(mob.level().getBlockState(target)) > 0;
     }

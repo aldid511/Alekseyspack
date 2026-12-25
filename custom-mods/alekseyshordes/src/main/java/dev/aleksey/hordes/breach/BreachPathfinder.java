@@ -66,7 +66,15 @@ public final class BreachPathfinder {
      */
     private static float bc(ServerLevel level, BlockPos p) {
         float c = breakCost(level, p);
-        if (c > 0 && SEED.get() >= 0) {
+        if (c > 0 && SEED.get() < 0) {
+            BlockState s = level.getBlockState(p);
+            boolean door = s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock;
+            // Nobody breaks a door that stands open, unless too wide for it.
+            if (door && !WIDE.get() && s.getValue(net.minecraft.world.level.block.DoorBlock.OPEN)) return 0;
+            var avoid = AVOID.get();
+            return avoid != null && (door || avoid.contains(p)) ? c + AVOID_COST : c;
+        }
+        if (c > 0) {
             BlockPos base = BASE.get();
             boolean far = base != null && Math.hypot(p.getX() - base.getX(), p.getZ() - base.getZ()) > GREEDY_BEYOND;
             return (far ? Math.max(FLAT_BREAK, c) : FLAT_BREAK) * taste(p);
@@ -79,6 +87,19 @@ public final class BreachPathfinder {
         SEED.set(seed);
         BASE.set(target);
         try { return findSiege(level, lead, target, canClimb, tall, wide); } finally { SEED.set(-1); BASE.remove(); }
+    }
+
+    /** Blocks of a first way in that a second one keeps off, like every door; null for other searches. */
+    private static final ThreadLocal<java.util.Set<BlockPos>> AVOID = new ThreadLocal<>();
+    /** Extra cost of those: a plank, cobble or brick wall is then as good as a wooden door, a concrete one is not. */
+    private static final float AVOID_COST = 60f;
+
+    /** Another way in than that one: through a window or a wall instead of a door, unless the walls are far tougher. */
+    public static BreachPath findAround(ServerLevel level, BlockPos lead, BlockPos target, boolean canClimb, BreachPath first) {
+        java.util.Set<BlockPos> used = new java.util.HashSet<>();
+        for (BreachPath.Step step : first.steps()) used.addAll(step.breaks());
+        AVOID.set(used);
+        try { return findSiege(level, lead, target, canClimb); } finally { AVOID.remove(); }
     }
 
     /** Cells a mob of this height needs to stand in: its body size decides which doorways it fits through. */

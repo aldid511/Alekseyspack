@@ -1,24 +1,23 @@
 package dev.aleksey.hordes.sleep;
 
+import dev.aleksey.hordes.swarm.Senses;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * A woken den mob that has not seen anyone yet.
  * <ul>
  * <li>ROAMING: drifts around the area it slept in (8 blocks, same floor), and likes to stop next to walls and
  *     door jambs, facing the open side: the zombie waiting around the corner.</li>
- * <li>SHUFFLING: a player is close (16 blocks) and reachable by a short path (24 steps): it shuffles toward
+ * <li>SHUFFLING: it hears a player walking (7 blocks) or sprinting (16) with a short path (24 steps) to them: it shuffles toward
  *     them at half speed. Out of reach again: back home.</li>
  * <li>Spotting: a player in its view cone (140 degrees) with line of sight within 20 blocks (10 if sneaking),
  *     or within 2.5 blocks any way round. Then it hunts at full speed for good (Sleepers.spot), and the swarm
@@ -28,15 +27,17 @@ import net.minecraft.world.phys.Vec3;
  */
 public class DenRoamGoal extends Goal {
     private static final int HOME_RADIUS = 8;
-    private static final double SHUFFLE_RANGE = 16, SPOT_RANGE = 20, SPOT_RANGE_SNEAK = 10, SPOT_CLOSE = 2.5;
+    private static final double SHUFFLE_RANGE = 16, SPOT_RANGE = 20, SPOT_RANGE_SNEAK = 10;
     private static final int SHUFFLE_PATH_MAX = 24;
+    /** A lurking mob in a quiet building hears steps this much farther than a hunting one: 7 blocks walking, 16 sprinting. */
+    private static final double HEARS = 1.5;
     private static final double ROAM_SPEED = 0.55, SHUFFLE_SPEED = 0.5;
-    private static final float HALF_FOV_COS = Mth.cos(70f * Mth.DEG_TO_RAD);
 
     private final Mob mob;
     private int idle;
     private int nextPath;
     private Player shuffleTarget;
+    private BlockPos check;
 
     public DenRoamGoal(Mob mob) {
         this.mob = mob;
@@ -49,13 +50,9 @@ public class DenRoamGoal extends Goal {
         m.goalSelector.addGoal(0, new DenRoamGoal(m));
     }
 
-    static void shuffleTo(Mob m, Player p) {
-        for (WrappedGoal w : m.goalSelector.getAvailableGoals()) {
-            if (w.getGoal() instanceof DenRoamGoal g) {
-                g.shuffleTarget = p;
-                g.nextPath = 0;
-            }
-        }
+    /** Sends a mob that just woke up to see what made the noise. Its home stays where it slept. */
+    static void lookAt(Mob m, BlockPos where) {
+        for (WrappedGoal w : m.goalSelector.getAvailableGoals()) if (w.getGoal() instanceof DenRoamGoal g) g.check = where;
     }
 
     private boolean active() {
@@ -124,6 +121,12 @@ public class DenRoamGoal extends Goal {
     }
 
     private void roam(ServerLevel level) {
+        if (check != null) {
+            mob.getNavigation().moveTo(check.getX() + 0.5, check.getY(), check.getZ() + 0.5, SHUFFLE_SPEED);
+            check = null;
+            idle = 100;
+            return;
+        }
         if (!mob.getNavigation().isDone()) return;
         if (--idle > 0) {
             if (mob.getRandom().nextInt(80) == 0) {
@@ -160,18 +163,10 @@ public class DenRoamGoal extends Goal {
     }
 
     private Player spotted(ServerLevel level) {
-        Vec3 look = mob.getViewVector(1f);
-        Vec3 eye = mob.getEyePosition();
         for (Player p : level.players()) {
             if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
             double d = p.distanceTo(mob);
-            double range = p.isShiftKeyDown() ? SPOT_RANGE_SNEAK : SPOT_RANGE;
-            if (d > range) continue;
-            if (d > SPOT_CLOSE) {
-                Vec3 to = p.getEyePosition().subtract(eye).normalize();
-                if (to.dot(look) < HALF_FOV_COS) continue;
-            }
-            if (mob.hasLineOfSight(p)) return p;
+            if (Senses.inView(mob, p, d, SPOT_RANGE, SPOT_RANGE_SNEAK) && Senses.clear(mob, p)) return p;
         }
         return null;
     }
@@ -180,6 +175,8 @@ public class DenRoamGoal extends Goal {
         if (!(mob instanceof PathfinderMob)) return null;
         Player near = level.getNearestPlayer(mob, SHUFFLE_RANGE);
         if (near == null || near.isCreative() || near.isSpectator()) return null;
+        // it listens: a player who sneaks or stands still is not heard
+        if (near.distanceTo(mob) > Senses.loudness(near) * HEARS) return null;
         if (Math.abs(near.getY() - mob.getY()) > 6) return null;   // other floors: too far by stairs
         Path path = mob.getNavigation().createPath(near, 1);
         if (path == null || !path.canReach() || path.getNodeCount() > SHUFFLE_PATH_MAX) return null;

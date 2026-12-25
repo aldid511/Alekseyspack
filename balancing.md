@@ -12,7 +12,7 @@ Status tags: **live** = in the code. **target** = decided here, not enforced by 
 2. **One tier behind is survivable, two is not.** One tier low costs walls and medicine. Two tiers low loses refractories.
 3. **Turrets do about half the killing, players the other half.** A stocked fort with nobody in it should hold its outer wall for a while and then lose it. The turret settings in section 6 are tuned to this.
 4. **Inner wall = this tier's block. Outer wall = last tier's block.** You upgrade by building inward, so old walls stay useful.
-5. **Guns first.** Melee is the backup. Basic ammo can always be made by hand, so nobody is stuck without bullets.
+5. **Guns for hordes, melee for quiet looting.** Basic ammo can always be made by hand, so nobody is stuck without bullets. See "Melee" in section 2.
 6. **Each tier has one gate material** (section 3). Every defining item of the tier needs it, and nothing from a later gate.
 7. **Endless is limited by ammo automation**, not by raw resources. Mob count stops growing at week 7; HP does not.
 
@@ -95,7 +95,18 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
 - **Ammo chain (live):** every caliber can be made by hand at the gun smith table, at every tier, so nobody runs dry. A Create line makes it for about half the price: put one round of the caliber on the line as a pattern, deploy a copper sheet, gunpowder and an iron nugget (steel for rifle calibers), then press. The pattern round comes back with the batch. Every caliber has the same steps, so the pattern is what tells Create which ammo to make. 40mm and rockets have no line.
 - **Attachments (target):** none at H0 and H1, a sight at H2, sight and muzzle at H3, level 1 magazine at H3, level 2 at H4, level 3 at H5. Only the magazines have tiered recipes.
 - **Ammo types (live):** TaCZ's own ammo magazines, one craft each, in the extended magazine slot. Shotgun slug H1, hollow point H2 (+30% damage, half the armor piercing), FMJ H3 (armor piercing, one more zombie, -10% damage), incendiary H4, high explosive H5. Recipes: `kubejs/server_scripts/ammo_types.js`. Do not add TacZ: Caliber Ammo: it moves damage, armor piercing and range falloff from the gun to the round, which would cancel our per-gun values.
-- **Bayonets (live):** melee is the backup, so ranked bayonets are loot only: no recipe, fixed stats, found in weapon and military crates (8%), rifle cases and gun safes (15%). Rusted 7 damage from H1, Surplus 10 from H2, Tempered 14 from H3, Warden's 22 from H5 (rare). They fit the AR and AK families, `m870` and `m1897`. TaCZ's own M9 (6) and 6H3 (5) stay as they are. The gun tier bonus applies to them.
+- **Melee (live, first guesses):** damage to zombies only, full swing, by the item's family and material. Wood, stone and gold count as H0, iron H1, diamond H3, netherite H5.
+
+  | Family | Items | H0 | H1 | H3 | H5 | Heard within |
+  |---|---|---|---|---|---|---|
+  | Blade | swords | 9 | 11 | 14 | 17 | 8 |
+  | Club | pickaxes, shovels, wrenches | 7 | 8 | 11 | 13 | 12 |
+  | Heavy | axes, mace | 14 | 16 | 21 | 25 | 20 |
+  | Spear | hoes, trident | 7 | 8 | 11 | 13 | 8 |
+  | Knife | none yet | 5 | 6 | 8 | 10 | 8 (3 on a quiet kill) |
+
+  From behind, on a zombie that has noticed nobody (not horde night): three times the damage, and armor does not count. A knife kills outright (not brutes, captains or bosses; armored ones need a knife of their tier). Blades do 3/4 damage to armored zombies, heavy weapons ignore half their armor, pickaxes three quarters. A stronger item keeps its own damage. A silenced gun is heard at 3/8 of the range (24 blocks, not 64) and draws no new herd. Code: `melee/Melee.java`, `melee/GunNoise.java`.
+- **Bayonets (live):** ranked bayonets are loot only: no recipe, fixed stats, found in weapon and military crates (8%), rifle cases and gun safes (15%). Rusted 7 damage from H1, Surplus 10 from H2, Tempered 14 from H3, Warden's 22 from H5 (rare). They fit the AR and AK families, `m870` and `m1897`. TaCZ's own M9 (6) and 6H3 (5) stay as they are. The gun tier bonus applies to them.
 - **Explosives (live):** `m320` from H4, `rpg7` from H5. They are the answer to brutes and juggernauts and must stay expensive.
 
 ## 5. Armor (live numbers)

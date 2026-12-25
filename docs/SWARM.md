@@ -47,16 +47,29 @@ hit at full speed.
 are wrapped in `GatedGoal` the first time the swarm sees a mob, so only FRONT and idle mobs run them. Group breaching
 replaces them during a siege.
 
-**Sight and losing track.** A mob hunts a player only after it has seen them (budgeted line-of-sight checks,
-nearest mobs first, 256 per pass) or been hit by them, and it remembers when and where. In sight it chases with full AI
-up to 40 blocks (its follow range is capped at 40, which also caps how far a route may go). Out of sight it drops the
-target, its follow range drops to 16 and its route search to a quarter of the normal size, and it only walks to the
-spot where it last saw the player, if that spot is within 16 blocks. After 20 s without seeing the player it gives up
-and wanders again. That holds even if the player just stays put out of sight: Aleksey wants to be able to rest and
-recover in the den skyscraper, not be swarmed non-stop. Horde-night mobs (The Hordes' HordeTrackPlayerGoal) are the
-exception: they always come for their player, keep hearing a player who stays within 4 blocks of where they were last
-seen (that is what a siege is), and get the same pathfinding limits. When a hunting den sleeper loses track after 20 s,
-`Swarm.loseTrack` calls `Sleepers.lostTrack(mob)` to return it to corner-lurking (`ROAMING`) on its current floor.
+**Hunting and losing track.** Our own zombies and the den mobs (`Swarm.hunter`; not horde-night mobs) know a player only
+by the last sign of them, and `swarm/Senses` decides what counts as one:
+
+| Sign | Not noticed anyone yet | Searching | Chasing |
+|---|---|---|---|
+| Sight (through glass and bars) | 40 blocks, 12 if you sneak, 70 degrees to each side | 40, 20 if you sneak, 90 degrees to each side | 40, all round |
+| Behind its back | 2.5 blocks, 1.5 if you sneak; footsteps count too, in clear view | the same | |
+| Footsteps | | walking 5 blocks, sprinting 12, through walls | the same |
+| Blood trail (`Senses.bleed`, 20 s after a hit) | | within 24 blocks, to where you were 3 s ago | the same |
+| A zombie in its sight within 16 blocks that sees you | yes | | |
+
+Sneaking and standing still are silent. A chasing zombie sees which way you went for 1.5 s after you step out of sight. Then
+it walks to that place (`Swarm.search`), breaks what is in the way, and looks around 4 to 14 blocks from there. If the
+place is inside a building the group plans a breach to it, as for a siege, and one in four uses a second plan that keeps
+off doors (`BreachPathfinder.findAround`): a window or a wall. Every new sign starts the clock again. After 2 to 3 minutes
+without one (1 to 1.5 in a den tower) it goes back to where it was, or on with its herd. `Swarm.unaware(mob)` is true for
+a zombie that has not noticed anyone. A player's own body system should call `Senses.bleed` while a wound is open.
+
+A shot inside a building sends every zombie in earshot there, and they search it like a last known place (`mob/Lure`). In the
+open they walk to about where it was, less exact from far away. Underground (`mob/CaveSound`) it follows open caves up to
+64 blocks and each zombie walks at most 24 blocks towards it.
+
+Horde-night mobs keep the older rules: 20 s, live hearing within 4 blocks of the last known place, Home Block first.
 
 **Vanilla AI trimmed.** The first time the swarm sees a zombie (not drowned, which need their water AI) it deletes
 the vanilla goals the group replaces: looking around, turtle-egg hunting and village walking, plus

@@ -6,7 +6,11 @@ import dev.aleksey.hordes.breach.BreachGoal;
 import dev.aleksey.hordes.breach.BreachPath;
 import dev.aleksey.hordes.breach.BreachPathfinder;
 import dev.aleksey.hordes.breach.FarmMobs;
+import dev.aleksey.hordes.director.HordeDirector;
+import dev.aleksey.hordes.mob.BlightedZombie;
 import dev.aleksey.hordes.mob.GravewardenEntity;
+import dev.aleksey.hordes.mob.Lure;
+import dev.aleksey.hordes.sleep.DenCombat;
 import dev.aleksey.hordes.sleep.Sleepers;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,11 +46,15 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
@@ -55,14 +63,13 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * Twice a second every hostile mob within {@link #GROUP_RADIUS} blocks of a survival player joins that player's
  * group, and the group pass decides what each one does.
  *
- * Sight and losing track: a mob hunts a player only after it has seen them (line of sight, budgeted) or been hit
- * by them. It remembers when and where. While it can see the player it chases with full AI, up to
- * {@link #CHASE_RANGE} blocks. Out of sight it no longer knows where the player is: it walks to the spot where it
- * last saw them (only if that is within {@link #SEARCH_RANGE} blocks), with a much smaller route search. After
- * {@link #LOSE_TRACK} ticks without seeing the player it gives up, drops the target and wanders again. A player who
- * breaks line of sight and stays put is lost too, so a player can rest behind a door. Horde-night mobs (The Hordes'
- * tracking goal) are the exception: they always come for their player, keep hearing a player holed up near where
- * they last saw them (that is what a siege is), and get the same pathfinding limits.
+ * Sight and losing track: a mob hunts a player only after it has noticed them ({@link Senses}), been hit by them, or
+ * seen a zombie near it that has them in sight. It remembers when and where, and that place is all it knows: it is
+ * updated by sight (windows included), by footsteps close by and by a blood trail. While it can see the player it
+ * chases with full AI, up to {@link #CHASE_RANGE} blocks. Out of sight it goes to the last known place, breaks in if
+ * that is inside a building, and then searches around it. After {@link #memory} ticks with no sign of the player it
+ * gives up and goes back to where it came from. Horde-night mobs and mobs that are not ours (see {@link #hunter}) keep
+ * the older, shorter rules: {@link #LOSE_TRACK}, and the horde goes for the Home Block first.
  *
  * - Open ground, in sight: the {@link #FRONT} nearest mobs that see the player are the FRONT and chase with their
  *   own AI and may use extra AI (mining, climbing, mounting). The rest that see the player are the PACK, steered
@@ -93,12 +100,27 @@ public final class Swarm {
     public static final double PUSH_RANGE = 24;
     /** Farthest a mob sees, chases and searches for a route while the player is in sight (its follow range). */
     public static final double CHASE_RANGE = 40;
-    /** Out of sight: follow range, and the farthest last-known spot a mob will still walk to. */
+    /** Out of sight, mobs that are no {@link #hunter}: follow range, and the farthest last-known spot they walk to. */
     public static final double SEARCH_RANGE = 16;
     /** Route search budget out of sight, as a share of the normal one. */
-    private static final float BLIND_NODES = 0.25F;
-    /** Ticks without seeing the player before a mob gives up (20 s). */
+    private static final float BLIND_NODES = 0.25F, HUNTER_NODES = 0.5F;
+    /** Ticks without seeing the player before a mob that is no {@link #hunter} gives up (20 s). */
     public static final int LOSE_TRACK = 400;
+    /** Ticks a hunter keeps searching: 2 to 3 minutes, and 1 to 1.5 in a den tower, where a player must be able to rest. */
+    private static final int SEARCH_TICKS = 2400, DEN_SEARCH_TICKS = 1200;
+    private static final int LOOK_AROUND = 1200;
+    /** A hunter still knows where its player is for this long after they step out of sight: it sees which way they went. */
+    private static final int GRACE = 30;
+    /** A hunter that has not had its player in sight for this long is searching, and can be sneaked past again. */
+    private static final int LOST_SIGHT = 100;
+    /** Mobs with the player in sight tell the ones that can see them, up to this far, with this many checks per group. */
+    private static final double SHARE_RANGE = 16;
+    private static final int SHARE_FROM = 8, SHARE_CHECKS = 48;
+    /** A mob whose last known place is this close to the group's breach plan works on that plan. */
+    private static final int SAME_PLACE = 6;
+    /** One in this many breaks in somewhere else than through the door. */
+    private static final int WALL_BREAKERS = 4;
+    private static final String HOME = "ah_home";
     /** A player within this many blocks of where they were last seen is still heard by mobs within HEAR_RANGE. */
     private static final int HIDING = 4;
     private static final double HEAR_RANGE = 24;
@@ -131,7 +153,10 @@ public final class Swarm {
 
     private Swarm() {}
 
-    private record Siege(@Nullable BreachPath plan, long planned, BlockPos target) {}
+    /** @param around a second way in that avoids the doors and the first way, or null. */
+    private record Siege(@Nullable BreachPath plan, @Nullable BreachPath around, long planned, BlockPos target) {}
+
+    private static final Siege NO_SIEGE = new Siege(null, null, 0, BlockPos.ZERO);
 
     /** Counts from the last pass, for /hordeswarm. */
     public record Stats(int front, int pack, int siege, int search, int unaware, int idle, int inactive, int groups,
@@ -162,12 +187,60 @@ public final class Swarm {
     }
 
     /**
-     * Whether this mob is hunting a player: it has seen them within the last {@link #LOSE_TRACK} ticks. Once this
+     * Whether this mob is hunting a player: it had a sign of them within the last {@link #memory} ticks. Once this
      * turns false the mob has lost track, and the den code may send it back to roaming.
      */
     public static boolean isHunting(Mob mob) {
         long seen = ((SwarmMob) mob).ah$seenAt();
-        return seen > 0 && mob.level().getGameTime() - seen <= LOSE_TRACK;
+        return seen > 0 && mob.level().getGameTime() - seen <= memory(mob);
+    }
+
+    /** Whether this mob is out to find a player it can't see: other jobs wait. */
+    public static boolean searching(Mob mob) {
+        return enabled && ((SwarmMob) mob).ah$role() == Role.SEARCH && hunter(mob);
+    }
+
+    /** Whether this mob has not noticed anyone, asleep or awake: the moment for a quiet kill. */
+    public static boolean unaware(Mob mob) {
+        return mob.getTarget() == null && !isHunting(mob);
+    }
+
+    /** Our own zombies and the den mobs hunt by {@link Senses}. Not on horde night: those have their own rules. */
+    public static boolean hunter(Mob mob) {
+        return (mob instanceof BlightedZombie || mob.getTags().contains(Sleepers.TAG_SLEEPER))
+                && !mob.getTags().contains(HordeDirector.TAG) && !HORDE.contains(mob);
+    }
+
+    /** Ticks without a sign of the player after which this mob gives up. Differs per mob, so a crowd thins out slowly. */
+    private static int memory(Mob mob) {
+        if (!hunter(mob)) return LOSE_TRACK;
+        boolean tower = mob.getTags().contains(Sleepers.TAG_SLEEPER) && !mob.getTags().contains(DenCombat.RUIN);
+        int base = tower ? DEN_SEARCH_TICKS : SEARCH_TICKS;
+        return base + Math.floorMod(mob.getId() * 37, base / 2);
+    }
+
+    /** Something (a shot in a building, a zombie that sees them) tells this mob that a player is there: it goes and looks. */
+    public static void suspect(Mob mob, BlockPos where) {
+        if (hunter(mob)) learn(mob, mob.level().getGameTime(), where);
+    }
+
+    private static void learn(Mob mob, long now, BlockPos where) {
+        SwarmMob s = (SwarmMob) mob;
+        // where it goes back to when it gives up; sleepers know their own place
+        if (s.ah$seenAt() == 0 && !mob.getPersistentData().contains(HOME) && !mob.getTags().contains(Sleepers.TAG_SLEEPER)) {
+            mob.getPersistentData().putLong(HOME, mob.blockPosition().asLong());
+        }
+        s.ah$setSeen(now, where);
+    }
+
+    /** A hunter only goes for a player it has just had in sight, or who just hit it: no knowing by other means. */
+    @SubscribeEvent
+    public static void onTarget(LivingChangeTargetEvent event) {
+        if (!enabled || !(event.getEntity() instanceof Mob mob) || !(event.getNewAboutToBeSetTarget() instanceof Player p)) return;
+        if (mob.level().isClientSide() || !hunter(mob) || mob.getTags().contains(Sleepers.TAG_ALERT) && !isHunting(mob)) return;
+        if (mob.getLastHurtByMob() == p && mob.tickCount - mob.getLastHurtByMobTimestamp() < 100) return;
+        long saw = ((SwarmMob) mob).ah$sawAt();
+        if (saw == 0 || mob.level().getGameTime() - saw > 2 * GRACE) event.setCanceled(true);
     }
 
     /** Whether this mob may wander: only while it is not hunting anyone. */
@@ -233,7 +306,8 @@ public final class Swarm {
         if (testPlayer != null && testPlayer.level() == level) players.add(testPlayer);
 
         Map<ServerPlayer, List<Ranked>> groups = new HashMap<>();
-        int idle = 0, inactive = 0;
+        int idle = 0, inactive = 0, search = 0;
+        int[] budget = { ROUTES_PER_PASS, SIGHT_CHECKS_PER_PASS };
         for (Mob mob : mobs) {
             if (mob.isRemoved()) continue;
             SwarmMob s = (SwarmMob) mob;
@@ -250,6 +324,14 @@ public final class Swarm {
                 if (d < best) { best = d; nearest = p; }
             }
             if (nearest == null) {
+                if (hunter(mob) && s.ah$seenAt() > 0) {
+                    if (isHunting(mob)) {
+                        search(level, mob, s, now, budget);
+                        search++;
+                        continue;
+                    }
+                    loseTrack(mob, s);
+                }
                 // Horde-night mobs far from any survival player (or with only a creative tester around) still have a
                 // job, heading for the Home Block, so they think every few ticks instead of every two seconds.
                 s.ah$set(Role.IDLE, mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG) ? 4 : FAR_INTERVAL);
@@ -261,8 +343,7 @@ public final class Swarm {
             groups.computeIfAbsent(nearest, p -> new ArrayList<>()).add(new Ranked(mob, Math.sqrt(best)));
         }
 
-        int front = 0, pack = 0, siege = 0, sieges = 0, search = 0, unaware = 0;
-        int[] budget = { ROUTES_PER_PASS, SIGHT_CHECKS_PER_PASS };
+        int front = 0, pack = 0, siege = 0, sieges = 0, unaware = 0;
         for (Map.Entry<ServerPlayer, List<Ranked>> group : groups.entrySet()) {
             ServerPlayer player = group.getKey();
             List<Ranked> ranked = group.getValue();
@@ -273,19 +354,34 @@ public final class Swarm {
             for (Ranked r : ranked) {
                 r.sees = sees(r.mob, player, r.dist, budget, now);
                 SwarmMob s = (SwarmMob) r.mob;
-                if (r.sees) s.ah$setSeen(now, player.blockPosition());
-                else if (HORDE.contains(r.mob) && (heard(s, player, r.dist, now) || s.ah$seenAt() == 0 || r.dist <= CHASE_RANGE)) {
+                boolean hunter = hunter(r.mob);
+                if (r.sees) {
+                    if (hunter) learn(r.mob, now, player.blockPosition());
+                    else s.ah$setSeen(now, player.blockPosition());
+                    s.ah$setSaw(now);
+                } else if (hunter) {
+                    if (s.ah$sawAt() > 0 && now - s.ah$sawAt() <= GRACE && r.dist <= CHASE_RANGE) {
+                        r.sees = true;
+                        s.ah$setSeen(now, player.blockPosition());
+                    } else if (isHunting(r.mob)) {
+                        BlockPos trail = Senses.trail(player, r.dist);
+                        if (r.dist <= Senses.loudness(player)) s.ah$setSeen(now, player.blockPosition());
+                        else if (trail != null) s.ah$setSeen(now, trail);
+                    }
+                } else if (HORDE.contains(r.mob) && (heard(s, player, r.dist, now) || s.ah$seenAt() == 0 || r.dist <= CHASE_RANGE)) {
                     // Horde night: they came for this player and know roughly where they are. Everyone else gives
                     // up once the player is out of sight long enough, even if the player just stays put: resting
                     // behind a door in the den has to be possible.
                     s.ah$setSeen(now, s.ah$known());
                 }
-                r.aware = s.ah$seenAt() > 0 && now - s.ah$seenAt() <= LOSE_TRACK;
+                r.aware = isHunting(r.mob);
                 if (r.aware) aware.add(r);
-                else if (s.ah$seenAt() > 0) loseTrack(r.mob, s, player);
+                else if (s.ah$seenAt() > 0) loseTrack(r.mob, s);
             }
+            share(ranked, aware, player, now);
 
-            BreachPath plan = siegePlan(level, player, aware, now);
+            Siege ways = siege(level, player, aware, now);
+            BreachPath plan = ways.plan;
             if (plan != null) sieges++;
 
             int chasing = 0;
@@ -293,7 +389,8 @@ public final class Swarm {
                 Mob mob = r.mob;
                 double d = r.dist;
                 SwarmMob s = (SwarmMob) mob;
-                boolean close = d <= CLOSE;
+                boolean hunter = hunter(mob);
+                boolean close = d <= CLOSE && (r.sees || !hunter);
                 if (TargetChoice.homeFirst(mob, player)) {
                     // Horde night, Home Block first: this player is not this mob's job right now.
                     if (mob.getTarget() == player) mob.setTarget(null);
@@ -311,15 +408,21 @@ public final class Swarm {
                     limitRange(mob, s, 1);
                     continue;
                 }
-                if (plan != null && mob.getType().is(BreachEvents.BREACHERS)) {
+                if (plan != null && mob.getType().is(BreachEvents.BREACHERS) && (!hunter || joins(mob, s, ways.target, r.sees))) {
                     siege++;
                     s.ah$set(Role.SIEGE, close ? 1 : SIEGE_INTERVAL);
-                    s.ah$setPlan(plan);
+                    boolean around = hunter && ways.around != null && Math.floorMod(mob.getId() * 31 >> 3, WALL_BREAKERS) == 0;
+                    s.ah$setPlan(around ? ways.around : plan);
                     limitRange(mob, s, close ? 1 : 2);
                     if (!close && mob.getTarget() instanceof Player) mob.setTarget(null);
                     continue;
                 }
                 s.ah$setPlan(null);
+                if (hunter && !r.sees) {
+                    search++;
+                    search(level, mob, s, now, budget);
+                    continue;
+                }
                 if (!r.sees && !close) {
                     // Out of sight: no target, no live position. Walk to where it last saw the player, if near.
                     search++;
@@ -377,9 +480,15 @@ public final class Swarm {
         // Horde night: always the Home Block, unless the way to the player breaks fewer blocks (see TargetChoice).
         if (mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG) && !TargetChoice.preferPlayer(mob, player)) return false;
         if (mob.getTarget() == player && mob.getSensing().hasLineOfSight(player)) return true;
-        if (budget[1] <= 0) return dist <= CLOSE;
+        boolean hunter = hunter(mob);
+        if (hunter) {
+            long saw = ((SwarmMob) mob).ah$sawAt();
+            boolean chasing = saw > 0 && now - saw <= LOST_SIGHT;
+            if (!chasing && !Senses.inView(mob, player, dist, isHunting(mob))) return false;
+        }
+        if (budget[1] <= 0) return !hunter && dist <= CLOSE;
         budget[1]--;
-        return mob.hasLineOfSight(player);
+        return Senses.clear(mob, player);
     }
 
     /** A player who stays near where they were last seen is still heard by mobs nearby (they are holed up). */
@@ -390,12 +499,99 @@ public final class Swarm {
                 && player.blockPosition().distManhattan(known) <= HIDING;
     }
 
-    /** The mob has gone {@link #LOSE_TRACK} ticks without seeing its player: it gives up and forgets them. */
-    private static void loseTrack(Mob mob, SwarmMob s, ServerPlayer player) {
+    /** The mob has gone {@link #memory} ticks without a sign of its player: it forgets them and goes back. */
+    private static void loseTrack(Mob mob, SwarmMob s) {
         s.ah$setSeen(0, null);
-        if (mob.getTarget() == player) mob.setTarget(null);
+        s.ah$setSaw(0);
+        if (mob.getTarget() instanceof Player) mob.setTarget(null);
         mob.getNavigation().stop();
         Sleepers.lostTrack(mob);
+        var data = mob.getPersistentData();
+        if (data.contains(HOME) && mob instanceof BlightedZombie z) Lure.goBack(z, BlockPos.of(data.getLong(HOME)));
+        data.remove(HOME);
+    }
+
+    /** Zombies that can see one that has the player in sight learn where it is looking. One hop per pass. */
+    private static void share(List<Ranked> ranked, List<Ranked> aware, ServerPlayer player, long now) {
+        int from = 0, checks = SHARE_CHECKS;
+        List<Ranked> told = new ArrayList<>();
+        for (Ranked seer : ranked) {
+            if (!seer.sees || !hunter(seer.mob)) continue;
+            if (++from > SHARE_FROM) break;
+            for (Ranked r : ranked) {
+                if (r.aware || seer.mob.distanceToSqr(r.mob) > SHARE_RANGE * SHARE_RANGE || !hunter(r.mob)) continue;
+                if (checks-- <= 0) break;
+                if (!Senses.clear(r.mob, seer.mob)) continue;
+                learn(r.mob, now, player.blockPosition());
+                r.aware = true;
+                told.add(r);
+            }
+        }
+        aware.addAll(told);
+    }
+
+    /** Whether a hunter works on the group's breach plan: it leads to the place it knows, and it is not there yet. */
+    private static boolean joins(Mob mob, SwarmMob s, BlockPos target, boolean sees) {
+        BlockPos known = s.ah$known();
+        return known != null && known.distManhattan(target) <= SAME_PLACE && (sees || !at(mob, target));
+    }
+
+    private static boolean at(Mob mob, BlockPos place) {
+        if (Math.abs(mob.getY() - place.getY()) >= 2 || !place.closerToCenterThan(mob.position(), 3)) return false;
+        // Right outside the wall is not there.
+        return mob.level().clip(new ClipContext(mob.getEyePosition(), Vec3.atBottomCenterOf(place).add(0, mob.getEyeHeight(), 0),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob)).getType() == HitResult.Type.MISS;
+    }
+
+    /**
+     * A hunter that can't see its player: walk to the last known place, breaking what is in the way, then look around
+     * there, wider the longer it takes. It never uses where the player really is.
+     */
+    private static void search(ServerLevel level, Mob mob, SwarmMob s, long now, int[] budget) {
+        if (s.ah$role() != Role.SEARCH) s.ah$setLastMove(0); // just lost sight: go on at once
+        s.ah$set(Role.SEARCH, SEARCH_INTERVAL);
+        s.ah$setPlan(null);
+        limitRange(mob, s, 2);
+        if (mob.getTarget() instanceof Player) mob.setTarget(null);
+        BlockPos known = s.ah$known();
+        if (known == null) return;
+        BlockPos spot = s.ah$spot();
+        BlockPos to = spot != null ? spot : known;
+        boolean cantGetThere = spot != null && mob.getNavigation().isDone() && now - s.ah$lastMove() > ROUTE_COOLDOWN;
+        if (at(mob, to) || cantGetThere) {
+            if (mob.getRandom().nextInt(4) == 0) {
+                mob.getLookControl().setLookAt(mob.getX() + mob.getRandom().nextGaussian() * 4, mob.getEyeY(), mob.getZ() + mob.getRandom().nextGaussian() * 4);
+            }
+            if (now - s.ah$lastMove() > ROUTE_COOLDOWN + Math.floorMod(mob.getId() * 13, 60)) {
+                BlockPos next = spotNear(level, mob, known, now - s.ah$seenAt());
+                // Breaking in may have taken most of its time: once there it looks around for a minute at least.
+                if (spot == null) s.ah$setSeen(Math.max(s.ah$seenAt(), now - memory(mob) + LOOK_AROUND), known);
+                s.ah$setSpot(next != null ? next : known);
+            }
+            return;
+        }
+        double x = to.getX() + 0.5, y = to.getY(), z = to.getZ() + 0.5;
+        if (!onTrack(mob, s, now, x, y, z) && route(s, now, budget)) mob.getNavigation().moveTo(x, y, z, spot != null ? 0.8 : 1.0);
+        if (spot == null) ChaseUnstick.tick(mob, new Vec3(x, y, z), null);
+    }
+
+    /** A place to stand 4 to 14 blocks around the last known one. */
+    @Nullable
+    private static BlockPos spotNear(ServerLevel level, Mob mob, BlockPos known, long since) {
+        int radius = 4 + (int) Math.min(10, since / 200);
+        for (int i = 0; i < 8; i++) {
+            BlockPos at = known.offset(mob.getRandom().nextInt(radius * 2 + 1) - radius, 0, mob.getRandom().nextInt(radius * 2 + 1) - radius);
+            if (!level.isLoaded(at)) continue;
+            for (int dy : new int[] {0, 1, -1, 2, -2}) {
+                BlockPos p = at.above(dy);
+                if (empty(level, p) && empty(level, p.above()) && !empty(level, p.below())) return p;
+            }
+        }
+        return null;
+    }
+
+    private static boolean empty(ServerLevel level, BlockPos p) {
+        return level.getBlockState(p).getCollisionShape(level, p).isEmpty();
     }
 
     /** Spends one route search on this mob, if the pass has one left and the mob has not had one lately. */
@@ -429,7 +625,7 @@ public final class Swarm {
         AttributeInstance range = mob.getAttribute(Attributes.FOLLOW_RANGE);
         if (range != null) {
             range.removeModifier(RANGE_LIMIT);
-            double cap = sight == 2 ? SEARCH_RANGE : CHASE_RANGE;
+            double cap = sight == 2 && !hunter(mob) ? SEARCH_RANGE : CHASE_RANGE;
             // Horde-night mobs spawn 66+ blocks from the base: their follow range must cover the whole way, or vanilla
             // navigation cannot path home and they fall back to slow step-by-step walking.
             if (mob.getTags().contains(dev.aleksey.hordes.director.HordeDirector.TAG)) cap = Math.max(cap, 110);
@@ -438,39 +634,62 @@ public final class Swarm {
                 range.addTransientModifier(new AttributeModifier(RANGE_LIMIT, cap - value, AttributeModifier.Operation.ADD_VALUE));
             }
         }
-        mob.getNavigation().setMaxVisitedNodesMultiplier(sight == 2 ? BLIND_NODES : 1.0F);
+        mob.getNavigation().setMaxVisitedNodesMultiplier(sight != 2 ? 1.0F : hunter(mob) ? HUNTER_NODES : BLIND_NODES);
     }
 
     /**
-     * The group's breach plan if its player is walled in, else null. Re-planned every {@link #SIEGE_CHECK} ticks
-     * (or when the player has moved a few blocks) from the nearest breacher that knows about the player.
+     * The group's ways in if the player (as far as the group knows) is walled in. Re-planned every {@link #SIEGE_CHECK}
+     * ticks, or when that place has moved a few blocks, from the nearest breacher that knows about it.
      */
-    @Nullable
-    private static BreachPath siegePlan(ServerLevel level, ServerPlayer player, List<Ranked> aware, long now) {
-        BlockPos target = player.blockPosition();
-        Siege old = SIEGES.get(player.getUUID());
-        if (old != null && now - old.planned < SIEGE_CHECK * 2 && old.target.distManhattan(target) <= 3) return old.plan;
-        Mob lead = null;
+    private static Siege siege(ServerLevel level, ServerPlayer player, List<Ranked> aware, long now) {
+        if (aware.isEmpty()) return NO_SIEGE;
+        // The newest place any of them knows. Mobs with the older rules know where their player is.
+        BlockPos target = null;
+        long newest = 0;
         for (Ranked r : aware) {
-            // The nearest breacher that is not already at the player: mobs that got in fight normally, and the plan
-            // is for everyone still outside. If the way in is open by now, the plan has nothing to break.
-            if ((r.dist > CLOSE || Math.abs(r.mob.getY() - player.getY()) >= 2) && r.mob.getType().is(BreachEvents.BREACHERS) && !r.mob.getType().is(BreachEvents.CLIMBERS)) { lead = r.mob; break; }
+            SwarmMob s = (SwarmMob) r.mob;
+            if (!hunter(r.mob)) { target = player.blockPosition(); break; }
+            if (s.ah$known() != null && s.ah$seenAt() > newest) { newest = s.ah$seenAt(); target = s.ah$known(); }
         }
-        BreachPath plan = null;
+        if (target == null) return NO_SIEGE;
+        Siege old = SIEGES.get(player.getUUID());
+        if (old != null && now - old.planned < SIEGE_CHECK * 2 && old.target.distManhattan(target) <= 3) return old;
+        Mob lead = null;
+        double nearest = Double.MAX_VALUE;
+        for (Ranked r : aware) {
+            // The nearest breacher that is not already there: mobs that got in fight normally, and the plan is for
+            // everyone still outside. If the way in is open by now, the plan has nothing to break.
+            if (!r.mob.getType().is(BreachEvents.BREACHERS) || r.mob.getType().is(BreachEvents.CLIMBERS)) continue;
+            boolean outside = hunter(r.mob) ? joins(r.mob, (SwarmMob) r.mob, target, false)
+                    : r.dist > CLOSE || Math.abs(r.mob.getY() - player.getY()) >= 2;
+            double d = r.mob.distanceToSqr(Vec3.atBottomCenterOf(target));
+            if (outside && d < nearest) { nearest = d; lead = r.mob; }
+        }
+        BreachPath plan = null, around = null;
         if (lead != null) {
-            BreachPath route = BreachPathfinder.findSiege(level, lead.getRootVehicle().blockPosition(), target, BreachPathfinder.fitsLadder(lead));
+            BlockPos from = lead.getRootVehicle().blockPosition();
+            boolean climbs = BreachPathfinder.fitsLadder(lead);
+            BreachPath route = BreachPathfinder.findSiege(level, from, target, climbs);
             // A walkable route counts too when the player stands higher than the mob: vanilla navigation clumps
             // mobs under a raised spot instead of finding the stairs or ladder up to it.
-            boolean elevated = player.getY() - lead.getY() >= 2;
+            boolean elevated = target.getY() - lead.getY() >= 2;
             if (route.blocksToBreak() > 0 || (elevated && route.complete() && route.steps().size() > 2)) plan = route;
-            lastPlan = String.format("lead %s at %.1f blocks; route %d steps, %d blocks to break, %s",
-                    lead.getRootVehicle().blockPosition().toShortString(), lead.distanceTo(player), route.steps().size(),
-                    route.blocksToBreak(), route.complete() ? "complete" : "partial");
+            // Not while the player runs about and every few steps bring a new plan: it is a second search.
+            boolean settled = old == null || old.target.distManhattan(target) <= 3 || now - old.planned >= SIEGE_CHECK;
+            if (route.blocksToBreak() > 0 && settled && hunter(lead)) {
+                BreachPath other = BreachPathfinder.findAround(level, from, target, climbs, route);
+                if (other.complete()) around = other;
+            }
+            lastPlan = String.format("lead %s, %.1f blocks from %s; route %d steps, %d blocks to break, %s%s",
+                    from.toShortString(), Math.sqrt(nearest), target.toShortString(), route.steps().size(),
+                    route.blocksToBreak(), route.complete() ? "complete" : "partial",
+                    around == null ? "" : ", other way in with " + around.blocksToBreak());
         } else {
-            lastPlan = "no breacher that knows about the player outside " + (int) CLOSE + " blocks";
+            lastPlan = "no breacher outside that knows about the player";
         }
-        SIEGES.put(player.getUUID(), new Siege(plan, now, target));
-        return plan;
+        Siege next = new Siege(plan, around, now, target);
+        SIEGES.put(player.getUUID(), next);
+        return next;
     }
 
     private static boolean thinksEveryTick(Mob mob, double distToPlayer) {

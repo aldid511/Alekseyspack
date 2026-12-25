@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "alekseyshordes:loadout_locker"
+    "alekseyshordes:loadout_locker",
+    "#alekseyshordes:loot_containers"
   ]
 }

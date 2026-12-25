@@ -1,10 +1,14 @@
 package dev.aleksey.hordes.sleep;
 
+import dev.aleksey.hordes.melee.GunNoise;
+import dev.aleksey.hordes.melee.Melee;
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.director.MobInfo;
 import dev.aleksey.hordes.loot.LootDanger;
 import dev.aleksey.hordes.mob.BlightedZombie;
 import dev.aleksey.hordes.mob.WorldWalkers;
+import dev.aleksey.hordes.swarm.Senses;
+import dev.aleksey.hordes.swarm.Swarm;
 import dev.aleksey.hordes.swarm.SwarmMob;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -85,6 +89,10 @@ public final class Sleepers {
     private static final int STIR_MIN = 20, STIR_RAND = 20;
     public static final double GUN_RADIUS = 48, EXPLOSION_RADIUS = 64, ARROW_RADIUS = 10;
     private static final double LIGHT_NEAR = 7, DEEP_NEAR = 4, CLUSTER = 4;
+    /** Sneaking up from behind wakes a sleeper only this close, so a quiet kill is possible. */
+    private static final double BEHIND_NEAR = 1.5;
+    /** Roamers this close that can see a mob spot a player join the hunt. */
+    private static final double SHOUT = 12;
     private static final ResourceLocation ALERT_RANGE = AlekseysHordes.id("den_alert_range");
 
     private static final class LevelState {
@@ -307,7 +315,7 @@ public final class Sleepers {
             resume(m);
             s.huntUntil.put(m.getId(), now + HUNT_TICKS);
             if (stateOf(m) != HUNTING) continue;   // roamers stay put and listen; they still have to see you
-            if (shooter != null && !shooter.isCreative() && !shooter.isSpectator()) m.setTarget(shooter);
+            if (shooter != null && !shooter.isCreative() && !shooter.isSpectator()) Swarm.suspect(m, BlockPos.containing(at));
             else m.getNavigation().moveTo(at.x, at.y, at.z, 1.0);
         }
     }
@@ -370,6 +378,8 @@ public final class Sleepers {
         m.removeTag(TAG_ASLEEP);
         m.addTag(TAG_ROAMING);
         DenRoamGoal.attach(m);
+        // in a town or ruin it goes and looks at what woke it; den mobs stay on their floor
+        if (m.getTags().contains(DenCombat.RUIN)) DenRoamGoal.lookAt(m, BlockPos.containing(source));
         state(level).awake.put(m.getId(), m);
         sync(m, SleepPayload.AWAKE, pose);
     }
@@ -378,6 +388,22 @@ public final class Sleepers {
     static void spot(ServerLevel level, Mob m, Player p) {
         int st = stateOf(m);
         if (st != ROAMING && st != SHUFFLING) return;
+        hunt(level, m, p.blockPosition());
+        ((SwarmMob) m).ah$setSaw(level.getGameTime());
+        m.setTarget(p);
+        level.playSound(null, m.getX(), m.getY(), m.getZ(), net.minecraft.sounds.SoundEvents.ZOMBIE_AMBIENT,
+                net.minecraft.sounds.SoundSource.HOSTILE, 1.4f, 1.1f);
+        // the ones that can see it see where it is going, and come along
+        for (Mob o : state(level).awake.values()) {
+            int other = stateOf(o);
+            if (o != m && (other == ROAMING || other == SHUFFLING) && o.distanceToSqr(m) <= SHOUT * SHOUT && Senses.clear(o, m)) {
+                hunt(level, o, p.blockPosition());
+            }
+        }
+    }
+
+    /** From roaming to hunting, with that as the last known place of the player. */
+    private static void hunt(ServerLevel level, Mob m, BlockPos where) {
         write(m, HUNTING, poseOf(m));
         m.removeTag(TAG_ROAMING);
         m.addTag(TAG_ALERT);
@@ -385,19 +411,8 @@ public final class Sleepers {
         if (follow != null && !follow.hasModifier(ALERT_RANGE)) {
             follow.addPermanentModifier(new AttributeModifier(ALERT_RANGE, 16, AttributeModifier.Operation.ADD_VALUE));
         }
-        ((SwarmMob) m).ah$setSeen(level.getGameTime(), p.blockPosition());
+        ((SwarmMob) m).ah$setSeen(level.getGameTime(), where);
         m.getNavigation().stop();
-        m.setTarget(p);
-        level.playSound(null, m.getX(), m.getY(), m.getZ(), net.minecraft.sounds.SoundEvents.ZOMBIE_AMBIENT,
-                net.minecraft.sounds.SoundSource.HOSTILE, 1.4f, 1.1f);
-        // its shout draws the roamers next to it, but they still have to see the player themselves
-        LevelState s = state(level);
-        for (Mob o : s.awake.values()) {
-            if (o != m && stateOf(o) == ROAMING && o.distanceToSqr(m) <= 36) {
-                write(o, SHUFFLING, poseOf(o));
-                DenRoamGoal.shuffleTo(o, p);
-            }
-        }
     }
 
     /** Called by the swarm AI when a hunting den mob goes unseen long enough to give up: lurk around this floor. */
@@ -431,6 +446,7 @@ public final class Sleepers {
         Long last = s.lastShot.get(key);
         if (last != null && now - last < 6) return;
         s.lastShot.put(key, now);
+        if (radius == GUN_RADIUS && GunNoise.silenced(owner)) radius *= GunNoise.SILENCED;
         noise(level, owner != null ? owner.position() : p.position(), radius, owner);
     }
 
@@ -444,6 +460,7 @@ public final class Sleepers {
     @SubscribeEvent
     public static void onHurt(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof Mob m) || !(m.level() instanceof ServerLevel level)) return;
+        if (Melee.silentKill(m)) return; // dead before it can make a sound
         int st = stateOf(m);
         Entity src = event.getSource().getEntity();
         if (st == DORMANT) {
@@ -497,11 +514,12 @@ public final class Sleepers {
         if (s.asleep.isEmpty()) return;
 
         if (now % 5 == 0) {
-            for (ServerPlayer p : level.players()) {
+            for (ServerPlayer p : Senses.players(level)) {
                 if (p.isSpectator()) continue;
                 double scale = p.isShiftKeyDown() ? 0.5 : p.isSprinting() ? 1.4 : 1.0;
                 for (Mob m : s.asleep.values()) {
                     double near = (poseOf(m).deep ? DEEP_NEAR : LIGHT_NEAR) * scale;
+                    if (p.isShiftKeyDown() && behind(m, p)) near = Math.min(near, BEHIND_NEAR);
                     if (m.distanceToSqr(p) <= near * near) schedule(s, m, now + 10 + m.getRandom().nextInt(10), p.position(), p.getUUID(), false);
                 }
             }
@@ -581,7 +599,7 @@ public final class Sleepers {
                 if (dist <= RESUME_DIST || dist <= FAR_DIST && walls(level, nearest.getEyePosition(), m.getEyePosition(), RESUME_WALLS) < RESUME_WALLS) {
                     resume(m);
                 }
-            } else if (dist > FAR_DIST || dist > CULL_DIST && walls(level, nearest.getEyePosition(), m.getEyePosition(), CULL_WALLS) >= CULL_WALLS) {
+            } else if (dist > FAR_DIST || dist > CULL_DIST && !(stateOf(m) == HUNTING && Swarm.isHunting(m)) && walls(level, nearest.getEyePosition(), m.getEyePosition(), CULL_WALLS) >= CULL_WALLS) {
                 dormant(m);
             }
         }
@@ -596,6 +614,11 @@ public final class Sleepers {
             dormant(m);
             s.huntUntil.remove(m.getId());
         }
+    }
+
+    public static boolean behind(Mob m, Player p) {
+        float yaw = m.yBodyRot * Mth.DEG_TO_RAD;
+        return -Mth.sin(yaw) * (p.getX() - m.getX()) + Mth.cos(yaw) * (p.getZ() - m.getZ()) < 0;
     }
 
     private static double nearestSqr(List<ServerPlayer> players, Mob m) {

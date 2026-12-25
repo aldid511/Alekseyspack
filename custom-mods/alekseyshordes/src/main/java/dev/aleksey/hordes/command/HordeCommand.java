@@ -116,6 +116,12 @@ public final class HordeCommand {
                             c.getSource().sendSuccess(() -> Component.literal("Spawned a herd of " + n + "."), true);
                             return n;
                         })))
+                        .then(Commands.literal("orders").executes(c -> {
+                            var all = dev.aleksey.hordes.mob.Lure.describe(c.getSource().getLevel());
+                            c.getSource().sendSuccess(() -> Component.literal(all.size() + " zombies on their way somewhere\n"
+                                    + String.join("\n", all.subList(0, Math.min(15, all.size())))), false);
+                            return all.size();
+                        }))
                         .then(Commands.literal("noise").executes(c -> {
                             int n = dev.aleksey.hordes.mob.Lure.noise(c.getSource().getLevel(), c.getSource().getPosition(),
                                     dev.aleksey.hordes.WorldConfig.GUN_NOISE.get());
@@ -127,6 +133,40 @@ public final class HordeCommand {
                             dev.aleksey.hordes.swarm.Swarm.testPlayer = null;
                             return 1;
                         }))
+                        .then(Commands.literal("move").then(Commands.argument("to", BlockPosArgument.blockPos()).executes(c -> {
+                            var fake = dev.aleksey.hordes.swarm.Swarm.testPlayer;
+                            if (fake == null) return 0;
+                            fake.setPos(BlockPosArgument.getLoadedBlockPos(c, "to").getBottomCenter());
+                            return 1;
+                        })))
+                        .then(Commands.literal("sneak").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c -> {
+                            var fake = dev.aleksey.hordes.swarm.Swarm.testPlayer;
+                            if (fake == null) return 0;
+                            fake.setShiftKeyDown(com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on"));
+                            return 1;
+                        })))
+                        .then(Commands.literal("noticed").then(Commands.argument("by", net.minecraft.commands.arguments.EntityArgument.entity()).executes(c -> {
+                            // would this mob, as it stands, notice the test player?
+                            var fake = dev.aleksey.hordes.swarm.Swarm.testPlayer;
+                            boolean yes = fake != null && net.minecraft.commands.arguments.EntityArgument.getEntity(c, "by") instanceof net.minecraft.world.entity.Mob m
+                                    && dev.aleksey.hordes.swarm.Senses.notices(m, fake);
+                            c.getSource().sendSuccess(() -> Component.literal(yes ? "Noticed." : "Not noticed."), false);
+                            return yes ? 1 : 0;
+                        })))
+                        .then(Commands.literal("hit").then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.entity())
+                                .then(Commands.argument("item", net.minecraft.commands.arguments.ResourceLocationArgument.id()).executes(c -> {
+                            // one full swing of this item by the test player
+                            var fake = dev.aleksey.hordes.swarm.Swarm.testPlayer;
+                            if (fake == null || !(net.minecraft.commands.arguments.EntityArgument.getEntity(c, "target") instanceof net.minecraft.world.entity.LivingEntity t)) return 0;
+                            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "item"));
+                            var stack = new net.minecraft.world.item.ItemStack(item);
+                            fake.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+                            float before = t.getHealth();
+                            t.hurt(t.damageSources().playerAttack(fake), dev.aleksey.hordes.melee.Melee.itemDamage(stack));
+                            float after = Math.max(0, t.getHealth());
+                            c.getSource().sendSuccess(() -> Component.literal("Hit " + before + " -> " + after), false);
+                            return 1;
+                        }))))
                         .then(Commands.literal("stats").executes(c -> {
                             String stats = dev.aleksey.hordes.swarm.TargetChoice.takeStats();
                             c.getSource().sendSuccess(() -> Component.literal(stats), false);

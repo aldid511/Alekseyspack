@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "create:wrench", "required": false },
+    { "id": "immersiveengineering:hammer", "required": false }
+  ]
+}

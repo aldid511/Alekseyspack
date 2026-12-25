@@ -1,0 +1,40 @@
+name: Game pictures
+
+# Starts the real game on a virtual screen and takes the pictures listed in scripts/shots/*.txt.
+# The log holds the pictures; scripts/worldmap/fetch.py saves them. Runs when a step list or the picture taker changes.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['scripts/shots/**', 'custom-mods/alekseyshordes/src/shots/**', '.github/workflows/shots.yml']
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: 'Step list in scripts/shots'
+        default: 'hotzone-pulse.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        mods: ['sodium immediatelyfast entityculling', all]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: |
+          go install github.com/packwiz/packwiz@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
+      - uses: gradle/actions/setup-gradle@v4
+      - run: bash scripts/shots/run.sh scripts/shots/${{ inputs.steps || 'hotzone-pulse.txt' }} "${{ matrix.mods }}"
