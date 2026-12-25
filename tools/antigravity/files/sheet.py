@@ -103,12 +103,14 @@ def icon(cell, it):
 
 def tile(cell, it):
     """A fabric or wall sample: the middle of the cell, made to repeat without a seam."""
-    m = int(cell.width * .12); c = cell.convert("RGB").crop((m, m, cell.width - m, cell.height - m)).resize((SIZE * 2, SIZE * 2), Image.LANCZOS)
+    m = int(cell.width * .12); c = cell.convert("RGB").crop((m, m, cell.width - m, cell.height - m))
+    c = c.resize((c.width // 2 * 2,) * 2, Image.LANCZOS)
     s = c.width; shift = ImageChops.offset(c, s // 2, s // 2); mask = Image.new("L", (s, s), 0)
     # the shifted copy repeats cleanly at its edges; hide its middle cross with the original
     d = ImageDraw.Draw(mask); b = s // 7
     d.rectangle((s // 2 - b, b, s // 2 + b, s - b), fill=255); d.rectangle((b, s // 2 - b, s - b, s // 2 + b), fill=255)
     shift.paste(c, (0, 0), mask.filter(ImageFilter.GaussianBlur(b // 2)))
+    os.makedirs(P("out", "full"), exist_ok=True); shift.save(P("out", "full", it["id"] + ".png"))
     return shift.resize((SIZE, SIZE), Image.BOX).quantize(CFG.get("colors", 24), dither=Image.Dither.NONE).convert("RGBA")
 
 
