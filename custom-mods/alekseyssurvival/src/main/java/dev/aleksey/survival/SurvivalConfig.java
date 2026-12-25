@@ -1,0 +1,161 @@
+package dev.aleksey.survival;
+
+import dev.aleksey.survival.body.BodyPart;
+import dev.aleksey.survival.med.Med;
+import java.util.EnumMap;
+import java.util.Map;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
+import net.neoforged.neoforge.common.ModConfigSpec.DoubleValue;
+import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
+
+/** Every number of the body, the bars and the medicines (config/alekseyssurvival.toml). Read live, on the server. HP: 2 = one heart. */
+public final class SurvivalConfig {
+    public static final ModConfigSpec SPEC;
+
+    public static final Map<BodyPart, DoubleValue> PART_HP = new EnumMap<>(BodyPart.class);
+    public static final DoubleValue LIMB_SHARE, PART_REGEN, SLEEP_HEAL, SLEEP_RESTORES, LOST_STOMACH_HUNGER, LIMP, LIMP_COST, LIMP_FLOOR, LOST_ARM_SPEED;
+    public static final IntValue CALM_SECONDS;
+    public static final DoubleValue HEART_REGEN, WELL_FED, HUNGRY, REGEN_FOOD;
+
+    public static final DoubleValue ORDINARY_ARMOR, OWN_TIER, LIGHT_CHANCE, HEAVY_CHANCE, HEAVY_ZOMBIE_CHANCE, HEAVY_FROM, LOW_BLEED, HEAVY_DRAIN;
+    public static final IntValue LIGHT_CLOSES;
+    public static final DoubleValue FALL_FROM, FALL_CHANCE, FALL_PER_BLOCK, FALL_BOOTS;
+
+    public static final BooleanValue DOWN_ENABLED;
+    public static final IntValue DOWN_SECONDS, REVIVE_SECONDS, SOLO_CLEAR, SOLO_COOLDOWN;
+    public static final DoubleValue DOWN_HP, UP_HP;
+
+    public static final BooleanValue STRESS_ENABLED;
+    public static final DoubleValue STRESS_SPRINT, STRESS_FIGHT, STRESS_DARK, STRESS_JUMP, CALM_SIT, CALM_ITEM, CALM_BOOST, CALM_LIGHT, CALM_SLEEP;
+    public static final IntValue LIGHT_RANGE, HOT_MEAL, HOT_MEAL_SECONDS, SPRINT_SECONDS, SPRINT_REST;
+    public static final DoubleValue STRESS_REGEN, STRESS_WEAK;
+    public static final IntValue PASS_OUT_AT, WAKE_STRESS, HORDE_WITHIN, HORDE_DISTANCE;
+    public static final DoubleValue WAKE_HEALTH;
+
+    public static final BooleanValue INFECTION_ENABLED;
+    public static final IntValue INFECTION_FROM_DAY, TURN_MINUTES;
+    public static final DoubleValue INFECT_REGULAR, INFECT_BLIGHTED, IMMUNE, IMMUNE_LIGHT;
+
+    /** Per medicine; only the numbers it has are in the file. */
+    public record MedNumbers(DoubleValue seconds, DoubleValue parts, DoubleValue hearts, DoubleValue pain, DoubleValue infection, DoubleValue stress, DoubleValue wait) {}
+    public static final Map<Med, MedNumbers> MEDS = new EnumMap<>(Med.class);
+    public static final DoubleValue SURGERY_SHARE;
+
+    static {
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        b.comment("Hearts and body parts. HP numbers: 2 = one heart").push("body");
+        double[] hp = {12, 35, 25, 16, 16, 20, 20};
+        for (BodyPart part : BodyPart.values()) PART_HP.put(part, b.defineInRange(part.id + "HP", hp[part.ordinal()], 1, 1000));
+        LIMB_SHARE = num(b, "Share of a hit on an arm or leg that your hearts take, while that part is not lost", "limbHeartShare", 0.6, 0, 1);
+        PART_REGEN = num(b, "HP each part gets back per minute, unless it is broken or lost", "partHealPerMinute", 1.5, 0, 100);
+        SLEEP_HEAL = num(b, "Share of its HP each part gets back from a night's sleep, unless lost", "sleepHealShare", 0.3, 0, 1);
+        SLEEP_RESTORES = num(b, "Share at which a night's sleep brings lost parts back; 0 = only surgery and the field hospital do", "sleepRestoresLostAt", 0, 0, 1);
+        LOST_STOMACH_HUNGER = num(b, "How much faster you get hungry with a lost stomach", "lostStomachHunger", 4, 1, 20);
+        LIMP = num(b, "How much slower you walk with a broken or lost leg", "limpSlowdown", 0.2, 0, 0.9);
+        LIMP_COST = num(b, "HP that sprinting on a broken or lost leg costs every 3 seconds; painkillers stop it", "limpSprintCost", 1, 0, 20);
+        LIMP_FLOOR = num(b, "The limp never takes you below this many HP", "limpFloor", 2, 0, 20);
+        LOST_ARM_SPEED = num(b, "How much slower you swing with a lost arm", "lostArmSwing", 0.3, 0, 0.9);
+        b.pop();
+
+        b.comment("How hearts come back on their own").push("hearts");
+        CALM_SECONDS = whole(b, "Seconds without being hit before they do", "calmSeconds", 10, 0, 600);
+        HEART_REGEN = num(b, "HP per second", "perSecond", 0.25, 0, 20);
+        WELL_FED = num(b, "Times this with 14 food or more", "wellFed", 2, 0, 10);
+        HUNGRY = num(b, "Times this with 6 food or less", "hungry", 0.5, 0, 10);
+        REGEN_FOOD = num(b, "Exhaustion per HP (4 = half a drumstick)", "exhaustionPerHP", 2, 0, 20);
+        b.pop();
+
+        b.comment("Bleeding and broken bones. Armor first decides if a zombie's hit gets through at all").push("injuries");
+        ORDINARY_ARMOR = num(b, "Chance that a hit gets through ordinary armor (bare skin: always)", "throughOrdinaryArmor", 0.6, 0, 1);
+        OWN_TIER = num(b, "Chance that it gets through military armor of the zombie's own tier; doubles for each tier behind", "throughOwnTier", 0.1, 0, 1);
+        LIGHT_CHANCE = num(b, "Chance of a light bleed from a hit that gets through", "lightBleedChance", 0.35, 0, 1);
+        HEAVY_CHANCE = num(b, "Chance of a heavy bleed from a hit of heavyFrom HP or more", "heavyBleedChance", 0.12, 0, 1);
+        HEAVY_ZOMBIE_CHANCE = num(b, "Chance of a heavy bleed from a heavy zombie (entity tag alekseyssurvival:heavy_hitters)", "heavyZombieBleedChance", 0.25, 0, 1);
+        HEAVY_FROM = num(b, "See heavyBleedChance", "heavyFrom", 9, 1, 1000);
+        LOW_BLEED = num(b, "Times this for den zombies and anything tagged low_bleed: they hit hard, but bleed you less", "denBleedFactor", 0.4, 0, 1);
+        HEAVY_DRAIN = num(b, "HP a heavy bleed takes per second", "heavyBleedPerSecond", 0.2, 0, 20);
+        LIGHT_CLOSES = whole(b, "Seconds until a light bleed closes by itself, 0 = never", "lightBleedClosesAfter", 180, 0, 36000);
+        FALL_FROM = num(b, "Fall in blocks from which a leg can break", "breakFallFrom", 5, 1, 256);
+        FALL_CHANCE = num(b, "Chance at that height", "breakChance", 0.25, 0, 1);
+        FALL_PER_BLOCK = num(b, "More chance per block above it", "breakChancePerBlock", 0.1, 0, 1);
+        FALL_BOOTS = num(b, "Times this with any boots on", "breakChanceWithBoots", 0.5, 0, 1);
+        b.pop();
+
+        b.comment("At 0 hearts you are knocked down instead of dying").push("knockedDown");
+        DOWN_ENABLED = b.define("enabled", true);
+        DOWN_SECONDS = whole(b, "Seconds until you die", "seconds", 30, 1, 600);
+        DOWN_HP = num(b, "HP you have on the ground; when it is gone you die", "health", 6, 1, 100);
+        REVIVE_SECONDS = whole(b, "Seconds a friend has to hold right-click on you", "reviveSeconds", 5, 1, 60);
+        UP_HP = num(b, "HP you get up with", "getUpHealth", 6, 1, 100);
+        SOLO_CLEAR = whole(b, "You get up by yourself if no monster is within this many blocks when the time ends", "aloneBlocks", 8, 0, 64);
+        SOLO_COOLDOWN = whole(b, "Minutes before that works again", "aloneAgainMinutes", 10, 0, 1000);
+        b.pop();
+
+        b.comment("Stress, 0 to 120. Amounts are points per minute unless they say otherwise").push("stress");
+        STRESS_ENABLED = b.define("enabled", true);
+        STRESS_SPRINT = num(b, "Sprinting", "sprinting", 1, 0, 100);
+        STRESS_FIGHT = num(b, "Fighting, until 10 seconds after the last hit", "fighting", 1.5, 0, 100);
+        STRESS_DARK = num(b, "In the dark (light 4 or less) or with zombies within 10 blocks", "darkOrZombies", 0.5, 0, 100);
+        STRESS_JUMP = num(b, "Points per jump", "jump", 0.05, 0, 10);
+        CALM_SIT = num(b, "Lost while sitting", "sitting", 2, 0, 100);
+        CALM_ITEM = num(b, "Lost while Relaxed (cigarette, drink, hot meal)", "relaxed", 4, 0, 100);
+        CALM_BOOST = num(b, "Times this when you also sit or are by a campfire", "relaxedByCampfire", 2, 1, 10);
+        CALM_LIGHT = num(b, "Lost near your Home Block or a refractory, even while you work", "ownLight", 1, 0, 100);
+        LIGHT_RANGE = whole(b, "How many blocks that light reaches; also for the immune system", "ownLightRange", 32, 1, 256);
+        CALM_SLEEP = num(b, "Points lost by a night's sleep", "sleep", 50, 0, 120);
+        HOT_MEAL = whole(b, "Nutrition from which food counts as a hot meal", "hotMealFrom", 8, 1, 100);
+        HOT_MEAL_SECONDS = whole(b, "Seconds of Relaxed from one", "hotMealSeconds", 180, 0, 3600);
+        STRESS_REGEN = num(b, "From 50: hearts come back this much as fast; from 100 not at all", "heartsFrom50", 0.5, 0, 1);
+        SPRINT_SECONDS = whole(b, "From 75: seconds you can sprint in one go", "sprintSecondsFrom75", 10, 1, 600);
+        SPRINT_REST = whole(b, "From 75: seconds before you can sprint again", "sprintRestFrom75", 4, 0, 600);
+        STRESS_WEAK = num(b, "From 100: how much weaker you hit", "weakerFrom100", 0.4, 0, 1);
+        b.pop();
+
+        b.comment("At the top of the stress bar you pass out and wake up beside the nearest horde").push("passingOut");
+        PASS_OUT_AT = whole(b, "Stress at which you pass out; 121 = never", "at", 120, 101, 121);
+        WAKE_STRESS = whole(b, "Stress when you wake up", "stressAfter", 100, 0, 119);
+        WAKE_HEALTH = num(b, "Share of your hearts when you wake up", "healthAfter", 0.5, 0.05, 1);
+        HORDE_WITHIN = whole(b, "How far to look for a horde; if there is none, one gathers", "hordeWithin", 300, 16, 1000);
+        HORDE_DISTANCE = whole(b, "Blocks between you and its first zombie", "hordeDistance", 8, 2, 64);
+        b.pop();
+
+        b.comment("Infection, 0 to 100").push("infection");
+        INFECTION_ENABLED = b.define("enabled", true);
+        INFECTION_FROM_DAY = whole(b, "First day of the world on which hits infect: time to grow the first cure", "fromDay", 4, 1, 1000);
+        INFECT_REGULAR = num(b, "Points per hit that gets through from a regular zombie (entity tag alekseyssurvival:infects_a_little)", "regularHit", 2, 0, 100);
+        INFECT_BLIGHTED = num(b, "The same from a blighted zombie (alekseyssurvival:infects)", "blightedHit", 5, 0, 100);
+        IMMUNE = num(b, "Points your immune system takes off per minute; 3/4 of it from 50 stress, half from 75, a quarter from 100", "immunePerMinute", 0.5, 0, 100);
+        IMMUNE_LIGHT = num(b, "Times this near your own light", "immuneNearLight", 2, 1, 100);
+        TURN_MINUTES = whole(b, "Minutes at 100 until you die and rise", "turnMinutes", 5, 1, 120);
+        b.pop();
+
+        b.comment("Medicines. infectionOff and stressOff are points; after one you cannot take the same again for waitMinutes").push("medicine");
+        SURGERY_SHARE = num(b, "Share of its HP a lost part has after surgery", "surgeryShare", 0.35, 0.01, 1);
+        for (Med m : Med.values()) {
+            b.push(m.id);
+            MEDS.put(m, new MedNumbers(num(b, "Seconds to use", "seconds", m.ticks / 20.0, 0.1, 120), opt(b, "partHP", m.parts, 1000), opt(b, "heartHP", m.hearts, 1000),
+                    opt(b, "painkillerSeconds", m.pain, 36000), opt(b, "infectionOff", m.infection, 100), opt(b, "stressOff", m.stress, 120), opt(b, "waitMinutes", m.wait, 1000)));
+            b.pop();
+        }
+        b.pop();
+        SPEC = b.build();
+    }
+
+    private SurvivalConfig() {}
+
+    private static DoubleValue num(ModConfigSpec.Builder b, String what, String key, double def, double min, double max) {
+        return b.comment(what).defineInRange(key, def, min, max);
+    }
+
+    private static IntValue whole(ModConfigSpec.Builder b, String what, String key, int def, int min, int max) {
+        return b.comment(what).defineInRange(key, def, min, max);
+    }
+
+    /** Null when this medicine does not do that at all. */
+    private static DoubleValue opt(ModConfigSpec.Builder b, String key, double def, double max) {
+        return def > 0 ? b.defineInRange(key, def, 0, max) : null;
+    }
+
+    public static double get(DoubleValue v) { return v == null ? 0 : v.get(); }
+}

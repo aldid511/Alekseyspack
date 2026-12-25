@@ -26,6 +26,13 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: Build Survival
+        working-directory: custom-mods/alekseyssurvival
+        run: ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alekseyssurvival
+          path: custom-mods/alekseyssurvival/build/libs/*.jar
       - name: Build
         run: ./gradlew build --stacktrace
       - uses: actions/upload-artifact@v4
