@@ -333,5 +333,11 @@
   "block.alekseyshordes.tarnished_gold_block": "Tarnished Gold Block",
   "block.alekseyshordes.tarnished_raw_gold_block": "Tarnished Raw Gold Block",
   "block.alekseyshordes.dead_redstone_lamp": "Dead Redstone Lamp",
-  "block.alekseyshordes.dead_wire": "Dead Wire"
+  "block.alekseyshordes.dead_wire": "Dead Wire",
+  "tooltip.alekseyshordes.melee": "Zombies: %s damage, %s, heard %s blocks",
+  "tooltip.alekseyshordes.melee.knife": "knife",
+  "tooltip.alekseyshordes.melee.blade": "blade",
+  "tooltip.alekseyshordes.melee.club": "club",
+  "tooltip.alekseyshordes.melee.heavy": "heavy",
+  "tooltip.alekseyshordes.melee.spear": "spear"
 }

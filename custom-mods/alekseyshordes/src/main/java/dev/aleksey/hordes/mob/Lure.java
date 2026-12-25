@@ -1,5 +1,6 @@
 package dev.aleksey.hordes.mob;
 
+import dev.aleksey.hordes.melee.GunNoise;
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.WorldConfig;
 import dev.aleksey.hordes.director.HordeDirector;
@@ -122,13 +123,14 @@ public final class Lure {
         if (!"tacz".equals(BuiltInRegistries.ENTITY_TYPE.getKey(p.getType()).getNamespace())) return;
         Entity owner = p.getOwner();
         if (owner == null) return;
+        boolean silenced = GunNoise.silenced(owner);
         long now = level.getGameTime();
         Long last = LAST_NOISE.get(owner.getUUID());
         if (last == null || now - last >= SHOT_GAP) {
             LAST_NOISE.put(owner.getUUID(), now);
-            noise(level, owner.position(), WorldConfig.GUN_NOISE.get());
+            noise(level, owner.position(), WorldConfig.GUN_NOISE.get() * (silenced ? GunNoise.SILENCED : 1));
         }
-        if (owner instanceof ServerPlayer player) heat(level, player, now);
+        if (!silenced && owner instanceof ServerPlayer player) heat(level, player, now);
     }
 
     private static void heat(ServerLevel level, ServerPlayer player, long now) {

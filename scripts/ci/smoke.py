@@ -216,7 +216,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (quests, loot, loot_spots, mobs, walkers, hunt, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (quests, loot, loot_spots, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -820,6 +820,56 @@ def village(rc):
         rc(f'forceload add {x - 48} {z - 48} {x + 48} {z + 48}')
         check('land around a village generates', True, f'{x} {z}')
         rc('forceload remove all')
+
+
+def melee(rc):
+    # tools hit by family, a hit from behind on a zombie that has noticed nobody kills, sleepers can be crept up on
+    rc('forceload add -48 -48 47 47')
+    time.sleep(5)
+    rc('horde week 1')
+    rc('fill -20 199 -20 20 199 20 stone')
+    rc('setblock 18 200 18 alekseyshordes:home_block')
+    rc('horde testplayer 0 200 3 18 200 18')
+    rc('setblock 18 200 18 air')
+    for name, at, item, want in (
+            ('a stone sword to the face takes 9', '0 200 2', 'stone_sword', 15),
+            ('a netherite axe to the face takes 25', '0 200 2', 'netherite_axe', 0),
+            ('a stone sword from behind kills', '0 200 -2', 'stone_sword', 0),
+            ('an iron pickaxe from behind kills', '0 200 -2', 'iron_pickaxe', 0),
+            ('a stone shovel from behind leaves 3', '0 200 -2', 'stone_shovel', 3)):
+        rc(f'horde testplayer move {at}')
+        rc('summon alekseyshordes:blighted_walker 0 200 0 {NoAI:1b,Rotation:[0f,0f],Tags:["victim"]}')
+        out = rc(f'horde testplayer hit @e[tag=victim,limit=1] minecraft:{item}')
+        got = re.search(r'-> ([\d.]+)', out)
+        check(name, bool(got) and abs(float(got[1]) - want) < 0.1, out)
+        rc('kill @e[tag=victim]')
+        time.sleep(1.5)
+
+    # sleepers: sneaking up behind one, and killing it without waking the room
+    rc('horde testplayer sneak true')
+    rc('horde testplayer move 0 200 -12')
+    for tag, x in (('mark', 0), ('far', 12)):
+        rc(f'summon alekseyshordes:blighted_walker {x} 200 0 {{Tags:["den_asleep","{tag}"]}}')
+    time.sleep(3)
+    for tag in ('mark', 'far'):
+        rc(f'data merge entity @e[tag={tag},limit=1] {{Rotation:[0f,0f]}}')
+    rc('horde testplayer move 0 200 -2')
+    time.sleep(8)
+    out = count(rc, '@e[tag=mark,tag=den_asleep]')
+    check('a sleeper stays asleep with someone sneaking 2 blocks behind', out == 1, str(out))
+    out = rc('horde testplayer hit @e[tag=mark,limit=1] minecraft:iron_sword')
+    check('a quiet kill on a sleeper', '-> 0' in out, out)
+    time.sleep(8)
+    out = count(rc, '@e[tag=far,tag=den_asleep]')
+    check('the sleeper 12 blocks off sleeps through it', out == 1, str(out))
+    rc('horde testplayer move 12 200 -1')
+    time.sleep(8)
+    out = count(rc, '@e[tag=far,tag=den_asleep]')
+    check('sneaking right up to its back wakes a sleeper', out == 0, str(out))
+    rc('kill @e[tag=mark]')
+    rc('kill @e[tag=far]')
+    rc('horde testplayer sneak false')
+    rc('horde testplayer off')
 
 
 def check_tier(rc, name, x, z, tier):

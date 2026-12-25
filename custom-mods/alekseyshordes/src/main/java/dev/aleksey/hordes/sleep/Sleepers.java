@@ -1,5 +1,7 @@
 package dev.aleksey.hordes.sleep;
 
+import dev.aleksey.hordes.melee.GunNoise;
+import dev.aleksey.hordes.melee.Melee;
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.director.MobInfo;
 import dev.aleksey.hordes.loot.LootDanger;
@@ -444,6 +446,7 @@ public final class Sleepers {
         Long last = s.lastShot.get(key);
         if (last != null && now - last < 6) return;
         s.lastShot.put(key, now);
+        if (radius == GUN_RADIUS && GunNoise.silenced(owner)) radius *= GunNoise.SILENCED;
         noise(level, owner != null ? owner.position() : p.position(), radius, owner);
     }
 
@@ -457,6 +460,7 @@ public final class Sleepers {
     @SubscribeEvent
     public static void onHurt(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof Mob m) || !(m.level() instanceof ServerLevel level)) return;
+        if (Melee.silentKill(m)) return; // dead before it can make a sound
         int st = stateOf(m);
         Entity src = event.getSource().getEntity();
         if (st == DORMANT) {
@@ -510,7 +514,7 @@ public final class Sleepers {
         if (s.asleep.isEmpty()) return;
 
         if (now % 5 == 0) {
-            for (ServerPlayer p : level.players()) {
+            for (ServerPlayer p : Senses.players(level)) {
                 if (p.isSpectator()) continue;
                 double scale = p.isShiftKeyDown() ? 0.5 : p.isSprinting() ? 1.4 : 1.0;
                 for (Mob m : s.asleep.values()) {
@@ -612,7 +616,7 @@ public final class Sleepers {
         }
     }
 
-    private static boolean behind(Mob m, Player p) {
+    public static boolean behind(Mob m, Player p) {
         float yaw = m.yBodyRot * Mth.DEG_TO_RAD;
         return -Mth.sin(yaw) * (p.getX() - m.getX()) + Mth.cos(yaw) * (p.getZ() - m.getZ()) < 0;
     }
