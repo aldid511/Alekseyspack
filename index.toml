@@ -228,7 +228,7 @@ metafile = true
 
 [[files]]
 file = "mods/aleksey-s-hordes.pw.toml"
-hash = "f0a7466b128fadc2f369b581bf1c6042abc7aadadd38aa89d3ec690e43b1bc32"
+hash = "9be1c724338d6ea68a8d461eaba34bf2914d0fd933526a5625a3e1046ac4ecaa"
 metafile = true
 
 [[files]]
@@ -274,6 +274,11 @@ metafile = true
 [[files]]
 file = "mods/clumps.pw.toml"
 hash = "2acaff560bbda5741538528a2967355ec86a8f7564adba0b2316989c66892374"
+metafile = true
+
+[[files]]
+file = "mods/command-menu.pw.toml"
+hash = "97950a5e24a1cbe35cd39765a2051a808988bc4bd4eb0b27e8f834f4c58cf4d6"
 metafile = true
 
 [[files]]
