@@ -429,20 +429,19 @@ def hunt(rc):
     looking = number((re.search(r'(\d+) searching', out) or ['0'])[0])
     check('they search for a player who is gone', looking >= 5, out)
     rc('tick rate 100')
-    for _ in range(12):   # at most 200 s of game time each 40 s
-        time.sleep(10)
-        out = rc('hordeswarm')
-        if ' 0 searching' in out:
-            break
-        rc('horde walkers orders')
-        rc('execute as @e[tag=hunter,limit=3] run data get entity @s NeoForgeData')
-    check('they give up in the end', ' 0 searching' in out, out)
-    for _ in range(4):
-        rc('horde walkers orders')
-        rc('execute as @e[tag=hunter] run data get entity @s Pos')
-        time.sleep(5)
-    back = count(rc, '@e[tag=hunter,x=-20,y=198,z=16,dx=40,dy=6,dz=20]')
-    check('they go back to where they came from', back >= 6, f'{back} of 10')
+    given_up = 0
+    for second in range(90):
+        time.sleep(1)
+        # once home they stroll off again (in daylight mostly towards the shade of the house): count who has been there
+        rc('tag @e[tag=hunter,x=-20,y=198,z=18,dx=40,dy=6,dz=20] add home')
+        if second % 5 == 4:
+            out = rc('hordeswarm')
+            given_up += ' 0 searching' in out
+            if given_up == 4:
+                break
+    check('they give up in the end', given_up > 0, out)
+    back = count(rc, '@e[tag=home]')
+    check('they go back to where they came from', back >= 8, f'{back} of 10')
     rc('tick rate 20')
     rc('kill @e[tag=hunter]')
 
