@@ -1,4 +1,4 @@
-{"tab": "Opening", "order": 15, "entries": [
+{"mod": "alekseyshordes", "tab": "Opening", "order": 15, "entries": [
   {"code": "story-status", "name": "Where the story stands", "desc": "Week, what you have heard, and whether your next death is final.", "run": "horde story status"},
   {"code": "story-reset", "name": "Start the story over", "desc": "The next Home Block you place in survival is the first one again.", "run": "horde story reset"},
   {"code": "story-opening", "name": "Play the opening now", "desc": "Scream, red text and scouting party, at your Home Block or around you.", "run": "horde story opening"},

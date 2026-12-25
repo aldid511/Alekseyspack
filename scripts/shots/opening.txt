@@ -34,7 +34,7 @@ wait 30
 /tp @s @e[type=item,limit=1]
 wait 40
 shot 06-clue-picked-up
-/execute in minecraft:overworld run setblock 0 -60 2 minecraft:air
+/execute in minecraft:overworld run setblock 0 -60 1 minecraft:air
 /horde story status
 /tp @s 0.5 -60 0.5 0 0
 /horde story nomad

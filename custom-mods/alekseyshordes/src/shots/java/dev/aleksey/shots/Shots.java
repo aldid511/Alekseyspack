@@ -12,6 +12,7 @@ import java.util.Deque;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
@@ -67,7 +68,9 @@ public final class Shots {
             return;
         }
         if (mc.player == null || mc.level == null || dump != null || --wait > 0) return;
-        boolean onScreen = !steps.isEmpty() && (steps.peek().startsWith("shot ") || steps.peek().startsWith("click "));
+        // Closed before a command or a right-click; a wait leaves it open, or a screen that opens quickly is gone before its "shot".
+        boolean onScreen = !steps.isEmpty() && (steps.peek().startsWith("shot ") || steps.peek().startsWith("click ")
+                || steps.peek().startsWith("wait ") && !(mc.screen instanceof PauseScreen));
         if (mc.screen != null && !onScreen) mc.setScreen(null);
         if (steps.isEmpty()) {
             System.out.println("SHOTS done");
