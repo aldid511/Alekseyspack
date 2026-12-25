@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="hordeshots"
+version="1"
+displayName="Horde Shots"
+description='''Takes pictures of the game by itself (scripts/shots). Never shipped.'''

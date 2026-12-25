@@ -11,6 +11,9 @@
     "TaczHitboxMixin",
     "TriageBodyMixin"
   ],
+  "client": [
+    "OptionsMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

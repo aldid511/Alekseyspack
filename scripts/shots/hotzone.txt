@@ -1,0 +1,133 @@
+# The hot zone effects one by one, as Aleksey sees them with /hotzone.
+gui off
+/gamemode spectator
+/difficulty normal
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/time set 5000
+/tp @s 0 70 0
+wait 40
+/hordecity
+wait 400
+/place template alekseyshordes:city/bank_a_looted 12 63 -77 clockwise_90
+/place template alekseyshordes:city/hotel_core_1_looted 12 63 -51 clockwise_90
+/place template alekseyshordes:city/glass_core_1_collapsed 12 63 -12 clockwise_90
+/place template alekseyshordes:city/flats_core_1_looted 12 63 14 clockwise_90
+/place template alekseyshordes:city/garage_looted -50 63 -52 counterclockwise_90
+/place template alekseyshordes:city/flats_mid_1_looted -50 63 -26 counterclockwise_90
+/place template alekseyshordes:city/loft_mid_1_looted -50 63 13 counterclockwise_90
+/place template alekseyshordes:city/deco_core_1_looted -50 63 39 counterclockwise_90
+wait 100
+/kill @e[type=!player]
+/summon alekseyshordes:blighted_walker -17 64 -50 {NoAI:1b,Rotation:[180f,0f]}
+/summon alekseyshordes:blighted_runner -21 64 -44 {NoAI:1b,Rotation:[170f,0f]}
+/summon alekseyshordes:blighted_brute -18 64 -30 {NoAI:1b,Rotation:[180f,0f]}
+/summon alekseyshordes:blighted_walker -15 64 -20 {NoAI:1b,Rotation:[190f,0f]}
+/summon alekseyshordes:blighted_walker -20 64 0 {NoAI:1b,Rotation:[180f,0f]}
+/hotzone strength 100
+/tp @s 45 66 -70 -15 -20
+wait 200
+shot open-x
+/hotzone all
+/tp @s 45 66 -70 5 -20
+wait 50
+shot eclipse-looming
+/hotzone eclipse ring
+wait 50
+shot eclipse-ring
+/hotzone eclipse overhead
+wait 50
+shot eclipse-overhead
+/hotzone eclipse looming
+/hotzone planet 0
+wait 60
+shot planet-0
+/hotzone planet 100
+wait 110
+shot planet-100
+/hotzone planet 40
+/hotzone sun red
+wait 80
+shot sun-red
+/hotzone sun violet
+wait 50
+shot sun-violet
+/hotzone sun amber
+/hotzone off
+/tp @s -18.5 64 -62 0 -9
+wait 60
+wait 50
+shot street-0-normal
+/hotzone sky
+wait 50
+shot only-sky
+/hotzone sky
+wait 30
+/hotzone fog
+wait 50
+shot only-fog
+/hotzone fog
+wait 30
+/hotzone light
+wait 50
+shot only-light
+/hotzone light
+wait 30
+/hotzone colors
+wait 50
+shot only-colors
+/hotzone colors
+wait 30
+/hotzone all
+wait 50
+shot all
+/hotzone strength 40
+wait 10
+shot all-strength-40
+/hotzone strength 100
+/hotzone ripple virus
+wait 20
+shot ripple-virus
+wait 90
+/hotzone ripple red
+wait 20
+shot ripple-red
+wait 90
+/hotzone ripple shifting
+wait 20
+shot ripple-shifting
+wait 90
+/hotzone border
+/tp @s -18.5 64 -51.4 0 -9
+wait 15
+shot border-1
+/tp @s -18.5 64 -50 0 -9
+wait 15
+shot border-2
+/tp @s -18.5 64 -48.6 0 -9
+wait 15
+shot border-3
+/hotzone off
+/time set 18000
+/tp @s 45 66 -70 5 -20
+wait 100
+shot night-0
+/hotzone week 2
+wait 60
+shot night-week-2
+/hotzone week 4
+wait 60
+shot night-week-4
+/hotzone week 7
+wait 60
+shot night-week-7
+/hotzone hordenight
+wait 70
+shot night-horde
+/tp @s -18.5 64 -62 0 -9
+wait 60
+shot night-horde-street
+/hotzone hordenight
+wait 70
+shot night-week-7-street
