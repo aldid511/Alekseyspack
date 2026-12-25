@@ -16,8 +16,10 @@ SERVE_PID=$!
 trap 'kill $SERVE_PID 2>/dev/null || true' EXIT
 for _ in $(seq 1 30); do curl -fs http://localhost:8123/pack.toml >/dev/null && break; sleep 1; done
 curl -fsSL -o bootstrap.jar https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest/download/packwiz-installer-bootstrap.jar
+# The bootstrap asks api.github.com for the installer's version, and GitHub's runners often get a 403 there: fetch it ourselves
+curl -fsSL --retry 5 --retry-all-errors -o packwiz-installer.jar https://github.com/packwiz/packwiz-installer/releases/latest/download/packwiz-installer.jar
 for try in 1 2 3 4; do
-  java -jar bootstrap.jar -g -s server http://localhost:8123/pack.toml && break
+  java -jar bootstrap.jar --bootstrap-no-update -g -s server http://localhost:8123/pack.toml && break
   [ "$try" = 4 ] && exit 1; sleep $((try*30))
 done
 rm -f mods/alekseyshordes-*.jar mods/alekseyssurvival-*.jar; cp "$JAR" mods/
