@@ -1,0 +1,12 @@
+{"tab": "Opening", "order": 15, "entries": [
+  {"code": "story-status", "name": "Where the story stands", "desc": "Week, what you have heard, and whether your next death is final.", "run": "horde story status"},
+  {"code": "story-reset", "name": "Start the story over", "desc": "The next Home Block you place in survival is the first one again.", "run": "horde story reset"},
+  {"code": "story-opening", "name": "Play the opening now", "desc": "Scream, red text and scouting party, at your Home Block or around you.", "run": "horde story opening"},
+  {"code": "story-scouts", "name": "Send a scouting party", "desc": "As if you had placed a refractory.", "run": "horde story scouts"},
+  {"code": "story-nomad", "name": "Nomad call tonight", "desc": "Jumps to the evening of day 14. Needs no Home Block, a roof and standing still.", "run": "horde story nomad"},
+  {"code": "story-taunt", "name": "Taunt tonight", "desc": "Jumps to the evening before the first horde night. Needs a roof and standing still.", "run": "horde story taunt"},
+  {"code": "story-day21", "name": "First horde night now", "desc": "Jumps to day 21. From then on a death without a Home Block is final.", "run": "horde story day21"},
+  {"code": "story-hardcore", "name": "Final death on or off", "desc": "Whether a death without a Home Block is final.", "run": "horde story hardcore {state=on|off}"},
+  {"code": "story-clue", "name": "Give me clue 1", "desc": "The book the first scout drops.", "run": "horde story clue"},
+  {"code": "story-revive", "name": "Back to life", "desc": "Undoes a final death.", "run": "horde revive @s"}
+]}

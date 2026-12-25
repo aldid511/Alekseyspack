@@ -41,13 +41,15 @@ class Long(int):
 # quest: (key, x, y, title, text, tasks, rewards, keys it follows[, icon])
 
 BOOK = [
-    ('survival', '1. Survival (H0)', 'minecraft:iron_sword', 'The first horde comes on the evening of day 7.', [
-        ('start', 0, 0, 'Seven days', [
-            'A horde comes every seventh night and grows each week.',
+    ('survival', '1. Survival (H0)', 'minecraft:iron_sword', 'The first horde comes on the evening of day 21.', [
+        ('start', 0, 0, 'Twenty-one days', [
+            'The first horde comes on the evening of day 21, with or without a Home Block. After that one comes every seventh night, and each is bigger.',
             'It walks to your Home Block and breaks whatever is in the way. If the Home Block and every Refractory are lost, your team is out.',
             'The counter at the top of the screen shows how many days are left.'], [tick()], [give('minecraft:bread', 8), give('minecraft:torch', 16)], []),
         ('home', 2, 0, 'Put down your Home Block', [
             'This is the heart of your base. Place it where you can build walls on all sides.',
+            'The first time you place it, a scouting party comes for it, so have a weapon ready. Every Refractory you place brings one too.',
+            'From the first horde night on, a death without a placed Home Block is final.',
             'Mobs on a horde night appear at least 64 blocks away from it.'], [item(MOD + 'home_block')], [xp(50), kit('basic', 2)], ['start']),
         ('light', 2, 1.5, 'Keep the lights on', [
             'Zombies do not spawn on their own where block light is 5 or more, by day or by night.',
@@ -74,7 +76,7 @@ BOOK = [
         ('mixer', 4, .75, 'Mixer', ['The mixer makes alloys and, later, gunpowder.'], [item('create:mechanical_mixer')], [xp(60)], ['wheel']),
         ('ores', 6, 1.5, 'No free ore', [
             'Create drills cannot break ore, and quarries do not run in the overworld.',
-            'Until week 8, ore comes from your own pickaxe. Strip mining between Y 16 and Y 60 stays fairly safe; deep caves do not.'], [tick()], [give('minecraft:iron_pickaxe')], ['press']),
+            'Until week 10, ore comes from your own pickaxe. Strip mining between Y 16 and Y 60 stays fairly safe; deep caves do not.'], [tick()], [give('minecraft:iron_pickaxe')], ['press']),
         ('r1', 6, 0, 'Refractory I', ['A Refractory is a second home. The horde goes for the nearest one, and you only lose when all of them fall.'], [item(MOD + 'refractory_r1')], [kit('reinforced', 2)], ['press']),
         ('bandoleer', 6, -1.5, 'Ammo Bandoleer', ['It holds five stacks of ammunition and refills your inventory as you shoot.'], [item(MOD + 'bandoleer')], [xp(60)], ['press']),
         ('night2', 8, 0, 'The rush', ['Kill the miners first: they dig through walls much faster than the others.'], [night(2)], [xp(300), crate(2), forceload(4)], ['r1'], 'minecraft:zombie_head'),
@@ -108,7 +110,7 @@ BOOK = [
             'It waits near the top. Use the pillars, back away down the stairs, and shoot the glowing heart in its chest.'], [adv('den_cleared', 'Kill a Gravewarden')], [xp(600), crate(4)], ['findtower'], MOD + 'gravewarden_heart'),
         ('hospital', 4, 0, 'Field hospital', ['It treats everybody close to it, and runs on medicine crates.'], [item(MOD + 'field_hospital')], [xp(150)], ['warden']),
         ('threetowers', 4, 1.5, 'Three towers', ['Each one you clear makes the land around it quieter.'], [adv('milestone/den_3', 'Clear three towers')], [xp(1200), crate(6)], ['warden']),
-        ('latetower', 6, 1.5, 'A tower at full strength', ['Tower mobs keep pace with the horde until week 7. Clear one when they are at their worst.'], [adv('milestone/den_h5', 'Clear a tower in week 7 or later')], [xp(2000), crate(8)], ['threetowers']),
+        ('latetower', 6, 1.5, 'A tower at full strength', ['Tower mobs keep pace with the horde until week 9. Clear one when they are at their worst.'], [adv('milestone/den_h5', 'Clear a tower in week 9 or later')], [xp(2000), crate(8)], ['threetowers']),
     ]),
     ('heavy', '6. Heavy Industry (H4)', 'mekanism:alloy_infused', 'Captains lead the warband, and riders come on horses.', [
         ('infuser', 0, 0, 'Metallurgic infuser', ['The first Mekanism machine. It makes almost everything after it.'], [item('mekanism:metallurgic_infuser')], [xp(150)], []),
@@ -133,12 +135,12 @@ BOOK = [
     ('endless', '8. Endless', 'mekanism:ultimate_control_circuit', 'The horde stops growing in number and never stops growing in strength.', [
         ('lift', 0, 0, 'Mine Lift', [
             'It leads to a mining world: solid stone and ore, with no caves and no monsters.',
-            'It is the only place where a quarry runs. It opens once week 7 is over.'], [item(MOD + 'mine_lift'), dimension(MOD + 'mining', 'Go down')], [xp(500)], []),
+            'It is the only place where a quarry runs. It opens once week 9 is over.'], [item(MOD + 'mine_lift'), dimension(MOD + 'mining', 'Go down')], [xp(500)], []),
         ('quarry', 2, 0, 'Digital Miner', ['Set it up in the mining world and send the ore home.'], [item('mekanism:digital_miner')], [xp(500), forceload(10)], ['lift']),
         ('feast', 0, 1.5, 'Siege Feast', ['Twenty minutes of Resistance, Regeneration, Haste and Speed. Eat it at dusk.'], [item(MOD + 'siege_feast')], [xp(200)], []),
         ('r6', 2, 1.5, 'Refractories VI and VII', ['The strongest there are.'], [item(MOD + 'refractory_r6'), item(MOD + 'refractory_r7')], [kit('military', 6)], ['lift']),
         ('magazine', 4, 0, 'Endless Magazine', ['Carry it, and the gun in your hand never runs dry. Ammunition is the last thing that still limits you.'], [item(MOD + 'endless_magazine')], [xp(2000)], ['quarry']),
-        ('night10', 4, 1.5, 'Week 10', ['Health goes up 10% every week, with no end. How far can you get?'], [night(10)], [xp(3000), crate(10)], ['r6'], 'minecraft:wither_skeleton_skull'),
+        ('night10', 4, 1.5, 'Horde night 10', ['That is week 12. Health goes up 10% every week, with no end. How far can you get?'], [night(10)], [xp(3000), crate(10)], ['r6'], 'minecraft:wither_skeleton_skull'),
     ]),
 ]
 

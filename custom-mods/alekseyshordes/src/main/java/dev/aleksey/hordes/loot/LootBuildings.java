@@ -105,17 +105,19 @@ public final class LootBuildings extends SavedData {
             list.add(t);
         });
         tag.put("buildings", list);
+        tag.putInt(HordeState.CALENDAR_KEY, HordeState.CALENDAR);
         return tag;
     }
 
     private static LootBuildings load(CompoundTag tag, HolderLookup.Provider registries) {
         LootBuildings data = new LootBuildings();
+        int shift = HordeState.weekShift(tag);
         for (Tag e : tag.getList("buildings", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) e;
             int[] b = t.getIntArray("box");
             long[] at = t.getLongArray("spots");
             if (b.length != 6) continue;
-            Building made = new Building(t.getString("kinds"), t.getString("fills"), new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]), t.getInt("week"));
+            Building made = new Building(t.getString("kinds"), t.getString("fills"), new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]), t.getInt("week") + shift);
             for (int i = 0; i < Math.min(at.length, made.spots.length); i++) if (at[i] != Long.MIN_VALUE) made.spots[i] = BlockPos.of(at[i]);
             data.buildings.put(t.getString("key"), made);
         }

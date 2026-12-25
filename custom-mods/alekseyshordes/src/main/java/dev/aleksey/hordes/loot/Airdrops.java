@@ -42,7 +42,7 @@ public final class Airdrops extends SavedData {
     private static final String NAME = "alekseyshordes_airdrops";
     private static final Factory<Airdrops> FACTORY = new Factory<>(Airdrops::new, Airdrops::load, null);
     private static final int PERIOD = 40, MORNING = 1500, NOON = 7000, NEAR = 150, FAR = 300, HERD_AT = 72, HOME = 100, TRIES = 12;
-    /** Days before the horde night on which one lands, most important first (airdropsPerWeek takes that many). */
+    /** Days before the week's last day (its horde night, from week 3 on) on which one lands, most important first (airdropsPerWeek takes that many). */
     private static final int[] DAYS = {2, 4, 1, 3, 5};
 
     private record Drop(BlockPos pos, boolean guarded) {}
@@ -65,7 +65,7 @@ public final class Airdrops extends SavedData {
         HordeState st = HordeState.get(level.getServer());
         long day = level.getDayTime() / 24000L, time = level.getDayTime() % 24000L;
         if (triesLeft > 0) data.search(level);
-        else if (!st.night && st.enabled && day != data.lastDay && time > MORNING && time < NOON && due(st.nightDay - day) && !candidates(level).isEmpty()) {
+        else if (!st.night && st.enabled && day != data.lastDay && time > MORNING && time < NOON && due(WorldSpawner.daysToNight(level, st)) && !candidates(level).isEmpty()) {
             data.lastDay = day;
             data.setDirty();
             triesLeft = TRIES;

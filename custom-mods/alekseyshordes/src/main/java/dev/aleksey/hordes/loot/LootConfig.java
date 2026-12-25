@@ -17,7 +17,7 @@ public final class LootConfig {
                 .defineInRange("groupBonus", 0.5, 0.0, 1.0);
         SEARCH_SPEED = b.comment("How fast items turn up while you search. 2 = twice as fast, 0 = everything at once").defineInRange("searchSpeed", 1.0, 0.0, 10.0);
         SAFE_NOISE = b.comment("Blocks from which zombies hear a gun safe being forced open").defineInRange("safeNoise", 32.0, 0.0, 128.0);
-        AIRDROPS = b.comment("Airdrops in each week between horde nights").defineInRange("airdropsPerWeek", 2, 0, 5);
+        AIRDROPS = b.comment("Airdrops in each week").defineInRange("airdropsPerWeek", 2, 0, 5);
         SPEC = b.build();
     }
 

@@ -55,9 +55,12 @@ public final class Respawn {
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.isEndConquered() || !(event.getEntity() instanceof ServerPlayer player)) return;
-        if (player.isCreative() || player.isSpectator() || player.isRespawnForced()) return;
         DefenseRegistry reg = DefenseRegistry.get(player.server);
-        if (reg.hasLost(player.getUUID())) return;
+        if (reg.hasLost(player.getUUID())) {
+            DefenseRegistry.applyLoss(player);
+            return;
+        }
+        if (player.isCreative() || player.isSpectator() || player.isRespawnForced()) return;
 
         GlobalPos bed = reg.bed(player.getUUID());
         if (bed != null) {

@@ -17,7 +17,7 @@ import java.util.random.RandomGenerator;
  * code. The pools are data/alekseyshordes/scavenge/*.json (written by scripts/gen-loot-tables.py, which explains the format).
  */
 public final class LootRoller {
-    /** Everything after week 7. Weeks 1 to 7 use their horde tier, 0 to 5. */
+    /** Everything after the campaign. Its weeks use their horde tier, 0 to 5. */
     public static final int ENDLESS = 6;
     /** Extra stacks per danger step, extra weight per step for uncommon, rare and epic, extra chance per step for finds. */
     private static final double DANGER_ROLLS = 0.12, DANGER_FINDS = 0.30;

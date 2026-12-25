@@ -242,9 +242,9 @@ public final class Abilities {
 
     /** The burst: block damage in 3 blocks (defense blocks take a big hit), poison for living things, then it is gone. */
     static void burst(BlightedZombie z, ServerLevel level) {
-        // Horde bloaters hit harder every week after the third: +10% each, at most double.
-        int week = z.getPersistentData().getInt(dev.aleksey.hordes.director.HordeDirector.WEEK_KEY);
-        double scale = 1.0 + Math.min(1.0, 0.10 * Math.max(0, week - 3));
+        // Horde bloaters hit harder every night after the third: +10% each, at most double.
+        int night = dev.aleksey.hordes.director.NightPlan.nightNumber(z.getPersistentData().getInt(dev.aleksey.hordes.director.HordeDirector.WEEK_KEY));
+        double scale = 1.0 + Math.min(1.0, 0.10 * Math.max(0, night - 3));
         BlockPos p = z.blockPosition();
         level.playSound(null, p, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
                 net.minecraft.sounds.SoundSource.HOSTILE, 1.5f, 0.9f);

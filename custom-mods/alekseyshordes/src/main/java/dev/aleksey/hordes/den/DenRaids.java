@@ -73,7 +73,7 @@ public final class DenRaids {
     }
 
     /** Compass name of an angle measured from +x (east) towards +z (south). */
-    private static String direction(double angle) {
+    public static String direction(double angle) {
         int step = Math.floorMod((int) Math.round(angle / (Math.PI / 4)) - 2, 8);
         return COMPASS[step];
     }

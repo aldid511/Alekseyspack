@@ -98,6 +98,7 @@ public final class SceneOverlay {
             if (line + 1 < scene.lines.size()) {
                 line++;
                 lineTime = 0;
+                if (scene.isCall()) StoryClient.groanBetweenLines(scene);
             } else {
                 leaving = 0;
             }
