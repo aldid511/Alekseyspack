@@ -242,10 +242,10 @@ The world follows the same tiers as the horde, one step behind the player's gear
 
 - HP and damage are for the walker. No blighted walk the open world (`worldBlighted` in the config, 0%); caves have the full mix of a horde's regulars, one tier up from 36 blocks down and two from 71. `biomeWalkers` brings back the older biome looks.
 - **Where:** natural ground (block tag `walker_ground`) with block light under 5, 32 to 72 blocks from every player. Never on a roof; in open country never on a floor somebody built.
-- **Villages, towns and cities** (`mob/Districts.java`, **live**) are more crowded than open country, by day and night, and there zombies also walk the paved streets, out of your sight when they appear. Percent of the table's cap: roadside 130, trailer park 160, suburb 190, town and city outskirts 240, midtown 320, downtown 400, at most 70 around one player. Week 1 downtown is 12 to 16 by day and 32 to 40 by night. `townCrowdMultiplier` scales the extra. **Early nights are milder in small places** (open country, roadside, trailer park; `mob/WorldPlan.java` `SMALL_NIGHT`): weeks 1 to 4 climb only 40, 40, 60 and 80% of the way from the day number to the night number, so week 1 is 3 / 5 instead of 3 / 8, week 2 4 / 6, week 3 4 / 9 and week 4 5 / 12. Suburbs and bigger keep the full night.
+- **Villages, towns and cities** (`mob/Districts.java`, **live**) are more crowded than open country, by day and night, and there zombies also walk the paved streets, out of your sight when they appear. Percent of the table's cap: roadside 130, trailer park 160, suburb 190, town and city outskirts 240, midtown 320, downtown 400, at most 70 around one player. Week 1 downtown is 12 to 16 by day and 32 to 40 by night. `townCrowdMultiplier` scales the extra. **Early nights are milder** everywhere (`mob/WorldPlan.java` `EARLY_NIGHT`): weeks 1 to 4 climb only 40, 40, 60 and 80% of the way from the day number to the night number, so open country is 3 / 5 in week 1, 4 / 6 in week 2, 4 / 9 in week 3 and 5 / 12 in week 4 (the table's night column shows the numbers before this). **In towns they stand in packs** of 3 to 6 in the streets.
 - **Sleepers at the loot** (`tools/minecraft-builder/packs/horde/guards.py`): nearly every container has a sleeping zombie in its room, weapons usually two, one of them right beside it. They wake at 7 blocks, 3.5 if you sneak, 10 if you sprint, and from gunfire within 48. Food and tools are guarded from 4 to 6 steps away, so sneaking can work; weapons and medicine cost a fight.
 - **Sleepers follow the week too:** they take the week's tier when they wake (one tier ahead at danger 3 places, section 12), with +25% HP and +15% damage per tier. Den towers keep their fixed tiers: regular infected on the low floors, more and more blighted towards the boss. They don't come back once killed.
-- **Small places keep fewer sleepers** (`guards.SMALL_HOME`, `SMALL_LANDMARK`): a house, diner, gas station or autoshop with up to 3 key boxes keeps one sleeper per box plus one (at least 2); a landmark with up to 7 keeps two per box plus 6. Bigger places keep all.
+- **Small places keep fewer sleepers** (`guards.SMALL_HOME`, `SMALL_LANDMARK`): a house, diner, gas station or autoshop with up to 3 key boxes keeps one sleeper per box plus one (at least 2); a landmark with up to 7 keeps two per box plus 6. Bigger places keep all. **Shops and public halls in towns** (`guards.SHOP`, `gen_town.SHOPS`) keep one sleeper per key box plus one, so most of the crowd is outside; homes and offices are where they are indoors.
 - **Quiet after a fight:** each day and each night brings a player at most three times the cap in single walkers, so clearing an area pays off and turrets don't drain on an endless trickle.
 - **The mix of the week:** right after a horde night 1% are the new tier, on the third day half, from the fifth day 99%, and on the last two days all of them.
 - **Noise:** zombies within 64 blocks walk to a gunshot (96 for an explosion). About 90 shots in a row draw a herd, at most once in 6 minutes. This is the price of using guns outside.
@@ -281,13 +281,15 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 
 **Worth of a trip, in iron-equivalent (section 3 prices), with guns, rounds and medicine found**
 
-**First weapon (H0 and H1):** ordinary boxes can hold a melee weapon (stone tools, a knife, now and then iron; `MELEE_ODDS` in `scripts/gen-loot-tables.py`). About half of all small buildings hold a weapon and 9 in 10 runs of three buildings find one (calculated; before: 1 in 3). Gun odds are unchanged, about 6% per small building.
+**First weapon (H0 and H1):** ordinary boxes can hold a melee weapon (stone tools, a knife, now and then iron; `MELEE_ODDS` in `scripts/gen-loot-tables.py`). About half of all small buildings hold a weapon and 9 in 10 runs of three buildings find one (calculated; before: 1 in 3). 
+
+**Junk gear** (`JUNK_ODDS`): ordinary boxes also hold beat-up starter guns (60 to 85% worn, so they jam; 4 to 12 rounds) and worn leather or chainmail (40 to 70% worn). Calculated per small building at H0: 0.33 guns and 1.0 pieces of clothing (before: 0.07 and 0.28). Worn guns do full damage; less damage from wear needs a TaCZ damage hook, not built.
 
 | Trip | H0 | H1 | H2 | H3 | H4 | H5 | E | Guns | Rounds, H0 / H3 / H5 | Medicine |
 |---|---|---|---|---|---|---|---|---|---|---|
-| One house, 6 containers | 7 | 9 | 12 | 13 | 17 | 18 | 20 | 0.05 | 6 / 14 / 15 | 3 |
-| Whole town, 55 crates, danger 0 | 51 | 64 | 105 | 156 | 220 | 293 | 443 | 1.9 | 162 / 427 / 436 | 35 |
-| Skyscraper, 18 boxes, danger 0 | 59 | 78 | 139 | 222 | 331 | 509 | 818 | 2.5 | 224 / 611 / 612 | 18 |
+| One house, 6 containers | 9 | 10 | 12 | 13 | 17 | 18 | 20 | 0.05 | 6 / 14 / 15 | 3 |
+| Whole town, 55 crates, danger 0 | 63 | 77 | 105 | 156 | 220 | 293 | 443 | 1.9 | 162 / 427 / 436 | 35 |
+| Skyscraper, 18 boxes, danger 0 | 67 | 86 | 139 | 222 | 331 | 509 | 818 | 2.5 | 224 / 611 / 612 | 18 |
 | Police station, 12, danger 2 | 35 | 54 | 108 | 190 | 291 | 488 | 854 | 2.2 | 191 / 513 / 518 | 18 |
 | Bunker or checkpoint, 14, danger 3 | 73 | 121 | 239 | 444 | 803 | 1,413 | 2,409 | 3.6 | 396 / 996 / 935 | 22 |
 | Airdrop | 22 | 40 | 75 | 140 | 245 | 467 | 827 | 1.5 | 54 / 145 / 133 | 2 |

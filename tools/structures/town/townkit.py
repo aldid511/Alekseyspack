@@ -904,7 +904,7 @@ def crates(g, kinds, rooms):
         g.crate(s[0], a[1], s[1], k)
 
 
-def sleepers(g, n, kinds=(('walker', 8), ('runner', 1)), outside=0, small=False):
+def sleepers(g, n, kinds=(('walker', 8), ('runner', 1)), outside=0, small=None):
     """n sleeping zombies on free floor in the rooms, and some between the wrecks in the yard. Then every crate gets its guard."""
     pool = [k for k, w in kinds for _ in range(w)]
     def spots(rooms): return [(x, r[1], z) for r in rooms for x, z in free_spots(g, r[0], r[1], r[2], r[3], r[4]) if nm(g.get(x, r[1] - 1, z)) != 'glass']
@@ -923,7 +923,7 @@ def sleepers(g, n, kinds=(('walker', 8), ('runner', 1)), outside=0, small=False)
     moved, added = guards.post(g.cells, stand, [p for p, _ in g.ents], g.seed)
     for i, (p, yaw) in moved.items(): g.ents[i] = (p, {**g.ents[i][1], 'Rotation': [nbtw.Float(yaw), nbtw.Float(0)]})
     g.ents += [(p, asleep(pool[(p[0] * 7 + p[2]) % len(pool)], yaw)) for p, yaw in added]
-    if small: g.ents = [g.ents[i] for i in guards.thin(g.cells, [p for p, _ in g.ents], guards.SMALL_HOME)]
+    if small: g.ents = [g.ents[i] for i in guards.thin(g.cells, [p for p, _ in g.ents], small)]
 
 
 def asleep(kind, yaw):

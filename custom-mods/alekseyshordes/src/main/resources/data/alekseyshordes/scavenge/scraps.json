@@ -10,9 +10,11 @@
   {"id": "create:cogwheel", "w": 8, "n": "1-2"}
  ],
  "chances": [
-  {"id": "@ammo", "p": 0.1},
+  {"id": "@ammo", "p": 0.15},
   {"id": "#food", "p": 0.15},
   {"id": "#meds_basic", "p": 0.1},
-  {"id": "#melee", "tier": "0-1", "p": 0.1}
+  {"id": "#melee", "tier": "0-1", "p": 0.1},
+  {"id": "@junkgun", "p": 0.05},
+  {"id": "@junkgear", "p": 0.15}
  ]
 }

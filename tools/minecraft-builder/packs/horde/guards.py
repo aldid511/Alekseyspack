@@ -15,6 +15,7 @@ RINGS = {WEAPONS: ((1, 3), (2, 6)), MEDICAL: ((2, 4),), OTHER: ((4, 6),)}   # wa
 REACH = 6
 # A small place keeps fewer sleepers, so the fight matches what is in it. keys = the containers its design places.
 SMALL_HOME = (3, lambda keys: max(2, keys + 1))           # town houses and little shops: (at most this many keys, sleepers kept)
+SHOP = (99, lambda keys: keys + 1)                        # shops of any size in towns
 SMALL_LANDMARK = (7, lambda keys: 2 * keys + 6)           # checkpoint, church, gas station...; bigger places keep all
 SPACE = 2           # two sleepers never stand closer than this
 FETCH = 20          # a zombie is moved at most this far, and only on its own floor

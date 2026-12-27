@@ -11,10 +11,9 @@ public final class WorldPlan {
     private static final int[] DAY_CAP = {3, 4, 4, 5, 7, 9, 11, 13, 15, 16};
     private static final int[] NIGHT_CAP = {8, 10, 12, 14, 20, 25, 30, 35, 40, 40};
     /**
-     * Early relief at night in small places (open country, roadside, trailer park): the share of the climb from the day cap
-     * to the night cap that applies in weeks 1..4. From week 5 the full night cap. 1 everywhere turns it off.
+     * Early relief at night, everywhere: the share of the climb from the day cap to the night cap that applies in weeks 1..4. From week 5 the full night cap. 1 everywhere turns it off.
      */
-    private static final double[] SMALL_NIGHT = {0.4, 0.4, 0.6, 0.8};
+    private static final double[] EARLY_NIGHT = {0.4, 0.4, 0.6, 0.8};
     /** Never more walkers than this around one player, however crowded the district: they are all awake and cost server time. */
     private static final int CROWD_LIMIT = 70;
     /** Average real minutes between two herds, and mobs per herd, in weeks 1..9. */
@@ -40,14 +39,17 @@ public final class WorldPlan {
 
     public static int cap(int week, double progress, boolean night) {
         int[] t = night ? NIGHT_CAP : DAY_CAP;
-        int i = Math.min(Math.max(week, 1), t.length) - 1, next = Math.min(i + 1, t.length - 1);
-        return (int) Math.round(t[i] + (t[next] - t[i]) * progress);
+        double n = at(t, week, progress);
+        if (night && week <= EARLY_NIGHT.length) {
+            double day = at(DAY_CAP, week, progress);
+            n = day + (n - day) * EARLY_NIGHT[Math.max(week, 1) - 1];
+        }
+        return (int) Math.round(n);
     }
 
-    public static int smallPlaceNightCap(int week, double progress) {
-        double share = week <= SMALL_NIGHT.length ? SMALL_NIGHT[Math.max(week, 1) - 1] : 1;
-        int day = cap(week, progress, false);
-        return (int) Math.round(day + (cap(week, progress, true) - day) * share);
+    private static double at(int[] t, int week, double progress) {
+        int i = Math.min(Math.max(week, 1), t.length) - 1, next = Math.min(i + 1, t.length - 1);
+        return t[i] + (t[next] - t[i]) * progress;
     }
 
     /** The cap in a village, town or city: percent of the open country's (Districts.Kind). */

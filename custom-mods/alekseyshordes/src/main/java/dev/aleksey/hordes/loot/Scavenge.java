@@ -73,7 +73,7 @@ public final class Scavenge {
         int dry = who == null ? 0 : saved(who).getInt(DRY);
         List<LootRoller.Drop> drops = roller.roll(table, new LootRoller.Context(tier(level), danger, amount, ammoOf(who), dry), new SplittableRandom(level.getRandom().nextLong()));
         // scraps never hold a gun, so they are no bad luck either
-        if (who != null && !table.startsWith("scraps")) saved(who).putInt(DRY, drops.stream().anyMatch(LootRoller.Drop::isGun) ? 0 : dry + 1);
+        if (who != null && !table.startsWith("scraps")) saved(who).putInt(DRY, drops.stream().anyMatch(d -> d.isGun() && d.rarity() > 0) ? 0 : dry + 1);
         List<Found> out = new ArrayList<>();
         for (LootRoller.Drop d : drops) items(level, d, out);
         return out;
@@ -100,6 +100,8 @@ public final class Scavenge {
         ItemStack one = Kits.parse(level.registryAccess(), d.spec(), 1);
         if (one.isEmpty()) return; // that mod is missing
         if (d.isGun()) GunDurability.wear(one, level.getRandom(), d.wearMin(), d.wearMax());
+        else if (d.wearMax() > 0 && one.isDamageableItem())
+            one.setDamageValue(one.getMaxDamage() * (d.wearMin() + level.getRandom().nextInt(d.wearMax() - d.wearMin() + 1)) / 100);
         for (int left = d.count(); left > 0; left -= one.getMaxStackSize()) {
             out.add(new Found(one.copyWithCount(Math.min(left, one.getMaxStackSize())), d.rarity()));
         }

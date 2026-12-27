@@ -38,6 +38,9 @@ public final class LootRoller {
     }
 
     /** One stack to hand out. spec is a /give item, rarity 0 to 3, wear the percent range of a gun (0, 0 for others). */
+    /** Least wear, in percent, of junk guns and junk clothes. */
+    private static final int JUNK_GUN_WORN = 60, JUNK_GEAR_WORN = 40;
+
     public record Drop(String spec, int count, int rarity, int gearTier, int wearMin, int wearMax) {
         public boolean isGun() { return gearTier >= 0; }
     }
@@ -147,7 +150,7 @@ public final class LootRoller {
             // A second helping (restock, bigger group) also scales the finds.
             if (rnd.nextDouble() < e.chance() * (1 + DANGER_FINDS * c.danger()) * c.amount()) give(out, e, c, rnd);
         }
-        if (armed && c.dry() > DRY_FREE && out.stream().noneMatch(Drop::isGun) && rnd.nextDouble() < (c.dry() - DRY_FREE) * DRY_STEP) {
+        if (armed && c.dry() > DRY_FREE && out.stream().noneMatch(d -> d.isGun() && d.rarity() > 0) && rnd.nextDouble() < (c.dry() - DRY_FREE) * DRY_STEP) {
             give(out, new Entry("@gun", 0, 1, 1, 1, 0, ENDLESS, 0), c, rnd);
         }
         return out;
@@ -175,6 +178,8 @@ public final class LootRoller {
             case "@long" -> gun(out, c, rnd, g -> g.kind().equals("long"));
             case "@launcher" -> gun(out, c, rnd, g -> g.kind().equals("launcher"));
             case "@armor" -> armor(out, c, rnd);
+            case "@junkgun" -> junkGun(out, rnd);
+            case "@junkgear" -> junkGear(out, rnd);
             case "@heavy" -> {
                 Part p = part("heavy", c.tier(), rnd);
                 if (p != null) out.add(plain(ammoSpec(p.id()), between(p.min(), p.max(), rnd), 2));
@@ -225,6 +230,24 @@ public final class LootRoller {
         int low = ahead ? 60 : Math.max(0, 40 - 12 * c.danger());
         out.add(new Drop(spec, 1, ahead ? 3 : gun.tier() == c.tier() ? 2 : 1, gun.tier(), low, low + 30));
         if (!gun.kind().equals("launcher")) out.add(plain(ammoSpec(gun.ammo()), Math.max(3, Math.min(60, between(gun.mag() / 2, gun.mag() * 3 / 2, rnd))), 0));
+    }
+
+    /** A beat-up starter gun with a few rounds: it jams, but it arms one more player. */
+    private void junkGun(List<Drop> out, RandomGenerator rnd) {
+        List<Gun> ok = guns.stream().filter(g -> g.tier() == 0 && !g.kind().equals("launcher")).toList();
+        if (ok.isEmpty()) return;
+        Gun gun = ok.get(rnd.nextInt(ok.size()));
+        int loaded = rnd.nextInt(gun.mag() / 2 + 1);
+        String spec = "tacz:modern_kinetic_gun[custom_data={GunId:\"tacz:" + gun.id() + "\",GunFireMode:\"" + gun.mode() + "\",GunCurrentAmmoCount:" + loaded
+                + ",HasBulletInBarrel:" + (loaded > 0 ? "1b" : "0b") + "}]";
+        out.add(new Drop(spec, 1, 0, 0, JUNK_GUN_WORN, JUNK_GUN_WORN + 25));
+        out.add(plain(ammoSpec(gun.ammo()), between(4, 12, rnd), 0));
+    }
+
+    /** Worn clothes to equip a group with: leather, now and then chainmail. */
+    private static void junkGear(List<Drop> out, RandomGenerator rnd) {
+        String piece = new String[] {"helmet", "chestplate", "leggings", "boots"}[rnd.nextInt(4)];
+        out.add(new Drop("minecraft:" + (rnd.nextInt(5) == 0 ? "chainmail_" : "leather_") + piece, 1, 0, -1, JUNK_GEAR_WORN, JUNK_GEAR_WORN + 30));
     }
 
     private void ammo(List<Drop> out, Context c, RandomGenerator rnd) {

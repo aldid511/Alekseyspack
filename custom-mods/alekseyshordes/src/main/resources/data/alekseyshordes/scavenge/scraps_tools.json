@@ -8,7 +8,9 @@
   {"id": "minecraft:flint_and_steel", "w": 2}
  ],
  "chances": [
-  {"id": "@ammo", "p": 0.1},
-  {"id": "#melee", "tier": "0-1", "p": 0.2}
+  {"id": "@ammo", "p": 0.15},
+  {"id": "#melee", "tier": "0-1", "p": 0.2},
+  {"id": "@junkgun", "p": 0.05},
+  {"id": "@junkgear", "p": 0.12}
  ]
 }

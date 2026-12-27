@@ -54,6 +54,8 @@ def lot(g):
 HOMES = ('colonial', 'ranch', 'bungalow', 'suburban', 'victorian', 'capecod', 'trailer', 'modern', 'cabin', 'brownstones')
 
 SMALL = HOMES + ('diner', 'gas', 'autoshop')      # few sleepers (guards.SMALL_HOME)
+# shops and public halls: half the guests and one sleeper per key box plus one; the crowd is in the streets instead
+SHOPS = ('diner', 'gas', 'autoshop', 'supermarket', 'stripmall', 'row_a', 'row_b', 'row_c', 'row_d', 'bowling', 'cinema', 'library', 'storage')
 
 
 def sound(fn, seed, guests, outside, **kw):
@@ -63,7 +65,9 @@ def sound(fn, seed, guests, outside, **kw):
         with contextlib.redirect_stdout(io.StringIO()): ok = check(g)
         if ok:
             g.home = fn.__name__ in HOMES
-            sleepers(g, guests, outside=outside, small=fn.__name__ in SMALL)
+            shop = fn.__name__ in SHOPS
+            sleepers(g, guests // 2 if shop else guests, outside=0 if shop else outside,
+                     small=guards.SHOP if shop else guards.SMALL_HOME if fn.__name__ in SMALL else None)
             return lot(g)
     raise ValueError(f'{fn.__name__} {kw}: no seed passes the check')
 

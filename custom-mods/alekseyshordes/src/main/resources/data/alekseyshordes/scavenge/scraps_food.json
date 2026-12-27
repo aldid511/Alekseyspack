@@ -12,6 +12,8 @@
   {"id": "minecraft:melon_slice", "w": 6, "n": "1-2"}
  ],
  "chances": [
-  {"id": "#melee", "tier": "0-1", "p": 0.06}
+  {"id": "#melee", "tier": "0-1", "p": 0.06},
+  {"id": "@junkgun", "p": 0.03},
+  {"id": "@junkgear", "p": 0.05}
  ]
 }
