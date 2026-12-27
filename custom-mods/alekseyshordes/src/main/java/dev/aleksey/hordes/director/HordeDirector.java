@@ -232,15 +232,19 @@ public final class HordeDirector {
         st.touch();
     }
 
+    /** From dusk of the horde day until the night is over. */
+    public static boolean hordeTonight(net.minecraft.server.MinecraftServer server, long dayTime) {
+        HordeState st = HordeState.get(server);
+        boolean tonight = dayTime / 24000L == st.nightDay && dayTime % 24000L >= 12000 && dayTime % 24000L < DAWN_TOD;
+        return st.enabled && (st.night || tonight);
+    }
+
     /** Nobody sleeps through a horde night: beds refuse from dusk of the horde day until the night is over. */
     @SubscribeEvent
     public static void onSleep(CanPlayerSleepEvent event) {
         ServerPlayer p = event.getEntity();
         if (p.level().dimension() != Level.OVERWORLD) return;
-        HordeState st = HordeState.get(p.server);
-        long dt = p.level().getDayTime();
-        boolean tonight = dt / 24000L == st.nightDay && dt % 24000L >= 12000 && dt % 24000L < DAWN_TOD;
-        if (!st.enabled || !(st.night || tonight)) return;
+        if (!hordeTonight(p.server, p.level().getDayTime())) return;
         event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
         p.displayClientMessage(Component.literal("You can't sleep tonight. The horde is coming.").withStyle(ChatFormatting.RED), true);
     }

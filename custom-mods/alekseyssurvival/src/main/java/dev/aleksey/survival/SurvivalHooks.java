@@ -12,6 +12,9 @@ public interface SurvivalHooks {
     /** Near your own light: the Home Block or a refractory within this many blocks. */
     default boolean nearLight(ServerPlayer p, int blocks) { return false; }
 
+    /** A night nobody can sleep through, such as a horde night: staying up costs nothing extra. */
+    default boolean noSleepTonight(ServerPlayer p) { return false; }
+
     /** H tier of a piece of armor, or -1 for ordinary armor. */
     default int armorTier(ItemStack stack) { return -1; }
 

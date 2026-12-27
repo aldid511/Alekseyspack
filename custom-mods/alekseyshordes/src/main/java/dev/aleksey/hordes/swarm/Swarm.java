@@ -106,13 +106,13 @@ public final class Swarm {
     private static final float BLIND_NODES = 0.25F, HUNTER_NODES = 0.5F;
     /** Ticks without seeing the player before a mob that is no {@link #hunter} gives up (20 s). */
     public static final int LOSE_TRACK = 400;
-    /** Ticks a hunter keeps searching: 2 to 3 minutes, and 1 to 1.5 in a den tower, where a player must be able to rest. */
-    private static final int SEARCH_TICKS = 2400, DEN_SEARCH_TICKS = 1200;
-    private static final int LOOK_AROUND = 1200;
+    /** Ticks a hunter keeps searching: 80 to 120 seconds, and 45 to 70 in a den tower, where a player must be able to rest. */
+    private static final int SEARCH_TICKS = 1600, DEN_SEARCH_TICKS = 900;
+    private static final int LOOK_AROUND = 600;
     /** A hunter still knows where its player is for this long after they step out of sight: it sees which way they went. */
-    private static final int GRACE = 30;
+    private static final int GRACE = 15;
     /** A hunter that has not had its player in sight for this long is searching, and can be sneaked past again. */
-    private static final int LOST_SIGHT = 100;
+    private static final int LOST_SIGHT = 60;
     /** Mobs with the player in sight tell the ones that can see them, up to this far, with this many checks per group. */
     private static final double SHARE_RANGE = 16;
     private static final int SHARE_FROM = 8, SHARE_CHECKS = 48;
@@ -372,7 +372,7 @@ public final class Swarm {
                         s.ah$setSeen(now, player.blockPosition());
                     } else if (isHunting(r.mob)) {
                         BlockPos trail = Senses.trail(player, r.dist);
-                        if (r.dist <= Senses.loudness(player)) s.ah$setSeen(now, player.blockPosition());
+                        if (Senses.hears(r.mob, player, r.dist)) s.ah$setSeen(now, player.blockPosition());
                         else if (trail != null) s.ah$setSeen(now, trail);
                     }
                 } else if (HORDE.contains(r.mob) && (heard(s, player, r.dist, now) || s.ah$seenAt() == 0 || r.dist <= CHASE_RANGE)) {

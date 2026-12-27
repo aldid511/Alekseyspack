@@ -48,7 +48,7 @@ public final class Senses {
     /** A blood trail is this many ticks behind the player and is followed from this many blocks away. */
     private static final int SAMPLE = 10, TRAIL_SAMPLES = 6;
     private static final double TRAIL_RANGE = 24;
-    private static final int HURT_TRAIL = 400;
+    private static final int HURT_TRAIL = 200;
 
     private static final class Track {
         final Deque<Vec3> places = new ArrayDeque<>();
@@ -99,10 +99,16 @@ public final class Senses {
         return inView(mob, player, mob.distanceTo(player), false) && clear(mob, player);
     }
 
-    /** Blocks this player's footsteps carry right now, also through walls. */
+    /** Blocks this player's footsteps carry right now in the open. */
     public static double loudness(Player player) {
         Track t = TRACKS.get(player.getUUID());
         return t == null || player.isShiftKeyDown() ? 0 : t.loudness;
+    }
+
+    /** Whether a mob this far off hears their footsteps: walls and doors swallow them. */
+    static boolean hears(Mob mob, Player player, double dist) {
+        double spare = loudness(player) - dist;
+        return spare >= 0 && Muffle.cost((ServerLevel) mob.level(), player.getEyePosition(), mob.getEyePosition(), spare) <= spare;
     }
 
     /** The player leaves a blood trail for this long. For wounds: call it again while they bleed. */

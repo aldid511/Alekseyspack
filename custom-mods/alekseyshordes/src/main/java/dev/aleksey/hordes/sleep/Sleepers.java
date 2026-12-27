@@ -7,6 +7,7 @@ import dev.aleksey.hordes.director.MobInfo;
 import dev.aleksey.hordes.loot.LootDanger;
 import dev.aleksey.hordes.mob.BlightedZombie;
 import dev.aleksey.hordes.mob.WorldWalkers;
+import dev.aleksey.hordes.swarm.Muffle;
 import dev.aleksey.hordes.swarm.Senses;
 import dev.aleksey.hordes.swarm.Swarm;
 import dev.aleksey.hordes.swarm.SwarmMob;
@@ -60,7 +61,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * <li>Mobs tagged {@code den_asleep} (the den skyscraper template, /hordeden) fall asleep on first load in a
  *     pose that fits the spot: slumped against a wall, lying, hunched or standing.</li>
  * <li>Noise wakes them: gunfire (any TaCZ projectile, owner's position), explosions, arrows. Floors muffle
- *     sound (height counts 1.5x), deep (lying) sleepers only hear 60% as far.</li>
+ *     sound (height counts 1.5x, and {@link Muffle} takes off for walls), deep (lying) sleepers only hear 60% as far.</li>
  * <li>Walking up to them wakes them (light sleepers 7 blocks, deep 4; sneaking halves it, sprinting 1.4x),
  *     and so does hurting them. A waking mob groans and wakes its cluster (4 blocks) a moment later.</li>
  * <li>Anything that clears NoAI by itself (the Gravewarden's rage scream, commands) counts as woken.</li>
@@ -299,6 +300,15 @@ public final class Sleepers {
 
     /** Noise at a point: wakes every sleeper that hears it (with a short, distance-based delay). */
     public static void noise(ServerLevel level, Vec3 at, double radius, Entity source) {
+        noise(level, at, radius, source, 1);
+    }
+
+    private static boolean hears(ServerLevel level, Mob m, Vec3 at, double eff, double reach, double walls) {
+        double spare = reach - eff;
+        return spare >= 0 && walls * Muffle.cost(level, at.add(0, 1.5, 0), m.getEyePosition(), spare / walls) <= spare;
+    }
+
+    private static void noise(ServerLevel level, Vec3 at, double radius, Entity source, double walls) {
         LevelState s = STATES.get(level);
         if (s == null || s.asleep.isEmpty() && s.awake.isEmpty()) return;
         long now = level.getGameTime();
@@ -307,12 +317,12 @@ public final class Sleepers {
         for (Mob m : s.asleep.values()) {
             double eff = hearing(m, at);
             double reach = poseOf(m).deep ? radius * 0.6 : radius;
-            if (eff <= reach) schedule(s, m, now + STIR_MIN + (long) (eff / 8) + m.getRandom().nextInt(STIR_RAND), at, who, false);
+            if (hears(level, m, at, eff, reach, walls)) schedule(s, m, now + STIR_MIN + (long) (eff / 8) + m.getRandom().nextInt(STIR_RAND), at, who, false);
         }
         // dormant (culled) mobs hear it too: they come back and hunt the noise for a while
         Player shooter = who != null ? level.getPlayerByUUID(who) : null;
         for (Mob m : s.awake.values()) {
-            if (stateOf(m) != DORMANT || hearing(m, at) > radius) continue;
+            if (stateOf(m) != DORMANT || !hears(level, m, at, hearing(m, at), radius, walls)) continue;
             resume(m);
             s.huntUntil.put(m.getId(), now + HUNT_TICKS);
             if (stateOf(m) != HUNTING) continue;   // roamers stay put and listen; they still have to see you
@@ -454,7 +464,7 @@ public final class Sleepers {
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (event.getLevel() instanceof ServerLevel level) {
-            noise(level, event.getExplosion().center(), EXPLOSION_RADIUS, event.getExplosion().getIndirectSourceEntity());
+            noise(level, event.getExplosion().center(), EXPLOSION_RADIUS, event.getExplosion().getIndirectSourceEntity(), 0.5);
         }
     }
 

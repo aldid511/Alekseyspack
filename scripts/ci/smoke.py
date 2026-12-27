@@ -529,7 +529,7 @@ def hunt(rc):
     walls = number(rc('fill -4 200 -4 4 203 4 minecraft:spruce_planks replace minecraft:oak_planks'))
     print('MEASURED planks broken:', 4 * 32 - 2 - 3 - walls)
 
-    # gone without a trace: they search for 2 to 3 minutes, then go back to where they came from
+    # gone without a trace: they search for a minute or two, then go back to where they came from
     rc('horde testplayer move 0 100 0')
     time.sleep(5)
     out = rc('hordeswarm')
@@ -557,7 +557,7 @@ def hunt(rc):
     rc('setblock 0 200 4 oak_door[half=lower,facing=south]')
     rc('setblock 0 201 4 oak_door[half=upper,facing=south]')
     for i in range(8):
-        rc(f'summon alekseyshordes:blighted_walker {2 * i - 7} 200 34 {{Tags:["hunter"]}}')
+        rc(f'summon alekseyshordes:blighted_walker {2 * i - 7} 200 24 {{Tags:["hunter"]}}')
     out = rc('execute positioned -2 200 -2 run horde walkers noise')
     check('a shot in a house is heard', number(out) >= 8, out)
     for second in range(10, 181, 10):
@@ -568,6 +568,21 @@ def hunt(rc):
     rc('hordeswarm')
     check('they break into a house with a shot in it', inside > 0, f'{inside} inside after {second} s')
     rc('kill @e[tag=hunter]')
+    rc('fill -48 199 -48 47 204 47 air')
+
+    # walls swallow a shot: a closed house next to a closed house
+    rc('fill -48 199 -48 47 199 47 stone')
+    rc('fill -4 199 -4 4 204 4 oak_planks hollow')
+    rc('fill -4 199 20 4 204 28 stone hollow')
+    for x in (-2, 0, 2):
+        rc(f'summon alekseyshordes:blighted_walker {x} 200 24 {{Tags:["muffled"]}}')
+    out = rc('execute positioned -2 200 -2 run horde walkers noise')
+    check('a shot indoors does not carry into the next house', number(out) == 0, out)
+    rc('fill -4 200 -4 4 204 4 air')
+    rc('fill -4 200 20 4 204 28 air')
+    out = rc('execute positioned -2 200 -2 run horde walkers noise')
+    check('the same shot in the open is heard', number(out) == 3, out)
+    rc('kill @e[tag=muffled]')
     rc('fill -48 199 -48 47 204 47 air')
 
     # underground: a bent tunnel with a zombie at its far end, and a nearer one walled in
