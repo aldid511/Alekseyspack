@@ -415,6 +415,9 @@ public final class Swarm {
                     limitRange(mob, s, 1);
                     continue;
                 }
+                BlockPos believed = s.ah$known();
+                if (r.sees) ChaseUnstick.reach(mob, player, player.position());
+                else if (believed != null) ChaseUnstick.reach(mob, player, Vec3.atBottomCenterOf(believed));
                 if (plan != null && mob.getType().is(BreachEvents.BREACHERS) && (!hunter || joins(mob, s, ways.target, r.sees))) {
                     siege++;
                     s.ah$set(Role.SIEGE, close ? 1 : SIEGE_INTERVAL);

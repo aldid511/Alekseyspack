@@ -456,6 +456,20 @@ def hunt(rc):
     rc('horde testplayer down false')
     rc('kill @e[tag=fallen]')
 
+    # up a tree: one that can't walk to the player breaks the leaves
+    rc('fill -1 200 19 1 202 21 oak_leaves[persistent=true]')
+    rc('horde testplayer move 0 203 20')
+    rc('summon alekseyshordes:blighted_walker 0 200 16 {Rotation:[0f,0f],Tags:["climber"]}')
+    broken = 0
+    for _ in range(8):
+        time.sleep(5)
+        broken = number(rc('fill -1 200 19 1 202 21 oak_leaves[persistent=true] replace air'))
+        if broken:
+            break
+    check('they break leaves to get at a player on a tree', broken > 0, f'{broken} blocks')
+    rc('kill @e[tag=climber]')
+    rc('fill -1 200 19 1 202 21 air')
+
     # a regular screamer sees the player: her scream calls the walkers behind a wall, who can't see anyone
     rc('fill -20 200 -16 20 204 -16 stone')
     for x in range(-6, 7, 3):

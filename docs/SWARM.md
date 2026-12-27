@@ -61,6 +61,9 @@ by the last sign of them, and `swarm/Senses` decides what counts as one:
 A player who is knocked down (Survival mod) is ignored by all of them, horde night included: not seen, heard, tracked or
 targeted, their shots and searched boxes make no call, and zombies on them or near them give up until they are up again.
 
+Within 6 blocks, a zombie that knows where you are, can't hit you and has not got closer for 2 s breaks what is in between,
+upwards and under your feet too (`ChaseUnstick.reach`): a tree or a low roof is no shelter.
+
 Sneaking and standing still are silent. A chasing zombie sees which way you went for 1.5 s after you step out of sight. Then
 it walks to that place (`Swarm.search`), breaks what is in the way, and looks around 4 to 14 blocks from there. If the
 place is inside a building the group plans a breach to it, as for a siege, and one in four uses a second plan that keeps
