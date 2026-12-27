@@ -209,6 +209,8 @@ The list by tier is owned by the medicine work. The tier is when a player should
 
 Recipes come from `scripts/gen-med-recipes.py`. What each medicine does is in `Med.java` of the Survival mod, and every number can be changed in `config/alekseyssurvival.toml`. Infection herbs: garlic and sage early, wolfsbane from H2. Stress: tobacco early, valerian from H2.
 
+Staying up from about 14000 to 23000 adds 7 stress a minute (about 50 a night, the same as a night's sleep takes off), never past 100. It does not count on a horde night.
+
 **Carry per player for one night (target):** bandages 4, 6, 8, 10, 12, 16 for H0 to H5; painkillers 2, 2, 4, 4, 6, 8; one infection cure from H1, two from H3; one medkit from H3, two from H4; one full-cure injector at H5, three in endless.
 
 ## 9. Gaps: where the pack disagrees today
