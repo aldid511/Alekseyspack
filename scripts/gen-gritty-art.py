@@ -370,6 +370,19 @@ def alloy_shell():
     g.line(1, 5, 3, 2, sheet); g.line(14, 5, 12, 2, sheet); g.set(3, 13, "#c9d2d4"); g.set(12, 13, "#c9d2d4")
     return g.outline().grime(5)
 
+# ------------------------------------------------------------------ explosives
+def landmine():
+    g = Img(640); body = ["#555c3e", "#5d6444", "#4b5238"]
+    g.ellipse(7.5, 10, 6.5, 3.5, body); g.ellipse(7.5, 8.5, 6, 2.8, ["#636a46", "#6a7048"]); g.ellipse(7.5, 8, 2.5, 1.2, "#2a2a28")
+    g.rect(7, 6, 2, 2, "#8a8f92"); g.set(7, 5, "#a02626"); g.set(3, 9, "#9a9a96"); g.set(12, 9, "#9a9a96")
+    return g.outline().grime(6)
+
+def frag_grenade():
+    g = Img(641); body = ["#4b5238", "#555c3e", "#414830"]
+    g.ellipse(7.5, 9.5, 4, 4.8, body); g.line(4, 8, 11, 8, "#2f3424"); g.line(4, 11, 11, 11, "#2f3424"); g.line(6, 5, 6, 14, "#2f3424"); g.line(9, 5, 9, 14, "#2f3424")
+    g.rect(6, 3, 4, 2, "#8a8f92"); g.line(9, 2, 12, 4, "#989da0"); g.line(12, 4, 12, 8, "#989da0"); g.set(4, 2, "#c9a02a"); g.set(5, 1, "#c9a02a"); g.set(5, 3, "#c9a02a"); g.set(4, 3, "#c9a02a")
+    return g.outline().grime(4)
+
 WOOD, OLIVE, ALLOY = ["#6a5030", "#745838", "#5e4628"], ["#555c3e", "#5d6444", "#4b5238"], ["#5c4a72", "#66527e", "#524266"]
 # The medicines themselves are in custom-mods/alekseyssurvival, with pictures from the art bank.
 MEDS = {
@@ -425,6 +438,9 @@ def main():
     s.save("textures", "block", "field_hospital_side.png"); t.save("textures", "block", "field_hospital_top.png"); b.save("textures", "block", "field_hospital_bottom.png")
     with open(os.path.join(A, "models", "block", "field_hospital.json"), "w") as f:
         json.dump({"parent": "minecraft:block/cube_bottom_top", "textures": {"top": "alekseyshordes:block/field_hospital_top", "side": "alekseyshordes:block/field_hospital_side", "bottom": "alekseyshordes:block/field_hospital_bottom"}}, f, indent=2)
+    landmine().save("textures", "item", "landmine.png"); item_model("landmine"); frag_grenade().save("textures", "item", "frag_grenade.png"); item_model("frag_grenade")
+    m = Img(642, "#4b5238"); m.rect(0, 0, 16, 16, ["#555c3e", "#5d6444", "#4b5238"]); m.ellipse(7.5, 7.5, 5, 5, ["#636a46", "#6a7048"]); m.ellipse(7.5, 7.5, 2, 2, "#2a2a28")
+    m.save("textures", "block", "landmine.png")
     crate_shell().save("textures", "item", "crate_shell.png"); medicine_crate().save("textures", "item", "medicine_crate.png")
     with open(os.path.join(A, "models", "item", "gun_repair_kit.json"), "w") as f:
         json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": "alekseyshordes:item/gun_repair_kit"}}, f, indent=2)

@@ -146,6 +146,8 @@ public final class ModRegistry {
                         dev.aleksey.hordes.loot.LootRegistry.ITEMS.values().forEach(i -> out.accept(i.get()));
                         out.accept(LOCKER_ITEM.get());
                         out.accept(GUN_REPAIR_KIT.get());
+                        out.accept(ModRegistry.LANDMINE_ITEM.get());
+                        out.accept(ModRegistry.FRAG_GRENADE.get());
                         out.accept(ModRegistry.MINE_LIFT_ITEM.get());
                         ModRegistry.MEALS.forEach(i -> out.accept(i.get()));
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
@@ -261,6 +263,15 @@ public final class ModRegistry {
     public static final DeferredItem<net.minecraft.world.item.Item> MEDICINE_CRATE = ITEMS.registerSimpleItem("medicine_crate", new net.minecraft.world.item.Item.Properties().stacksTo(8));
 
     private ModRegistry() {}
+
+    public static final DeferredBlock<dev.aleksey.hordes.explosive.LandmineBlock> LANDMINE = BLOCKS.register("landmine",
+            () -> new dev.aleksey.hordes.explosive.LandmineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
+                    .strength(0.3f, 3_600_000.0F).sound(SoundType.METAL).noCollission().noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final DeferredItem<dev.aleksey.hordes.explosive.LandmineItem> LANDMINE_ITEM = ITEMS.register("landmine",
+            () -> new dev.aleksey.hordes.explosive.LandmineItem(LANDMINE.get(), new net.minecraft.world.item.Item.Properties().stacksTo(16)));
+    public static final DeferredItem<dev.aleksey.hordes.explosive.FragGrenadeItem> FRAG_GRENADE = ITEMS.register("frag_grenade",
+            () -> new dev.aleksey.hordes.explosive.FragGrenadeItem(new net.minecraft.world.item.Item.Properties().stacksTo(8)));
 
     static void register(IEventBus modBus) {
         dev.aleksey.hordes.crops.MedCrops.init();

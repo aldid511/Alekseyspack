@@ -7,6 +7,8 @@
  "chances": [
   {"id": "@gun", "p": 0.22},
   {"id": "@sight", "tier": "2-6", "p": 0.1},
-  {"id": "@bayonet", "p": 0.08}
+  {"id": "@bayonet", "p": 0.08},
+  {"id": "alekseyshordes:frag_grenade", "n": "1-2", "p": 0.2},
+  {"id": "alekseyshordes:landmine", "n": "1-2", "p": 0.12}
  ]
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "alekseyshordes:block/landmine"
+    },
+    "powered=true": {
+      "model": "alekseyshordes:block/landmine_armed"
+    }
+  }
+}

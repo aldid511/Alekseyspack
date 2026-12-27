@@ -226,7 +226,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (calendar, quests, body, loot, loot_spots, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -358,6 +358,34 @@ def calendar(rc):
     out = rc('horde story status')
     check('no death is final before the first horde night', 'not final yet' in out and 'first calls on' in out, out)
     rc('horde week 1')
+
+
+def explosives(rc):
+    # a landmine arms itself, kills its own block and the four beside it, hurts the next ring; a frag kills without breaking blocks
+    rc('forceload add 320 320 351 351')
+    time.sleep(5)
+    rc('fill 326 249 326 346 249 346 stone')
+    rc('setblock 336 250 336 alekseyshordes:landmine')
+    time.sleep(3)
+    check('the landmine armed', 'passed' in rc('execute if block 336 250 336 alekseyshordes:landmine[powered=true]'))
+    for tag, x, z in (('beside', 337, 336), ('ring', 338, 336), ('far', 341, 336)):
+        rc(f'summon minecraft:husk {x}.5 250 {z}.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["mine_{tag}"]}}')
+    rc('summon minecraft:husk 336.5 250 336.5 {PersistenceRequired:1b,Tags:["mine_on"]}')
+    time.sleep(2)
+    left = {t: count(rc, f'@e[type=minecraft:husk,tag=mine_{t},nbt={{DeathTime:0s}}]') for t in ('on', 'beside', 'ring', 'far')}
+    check('the landmine kills its block and the next one', left == {'on': 0, 'beside': 0, 'ring': 1, 'far': 1}, str(left))
+    ring, far = (rc(f'data get entity @e[tag=mine_{t},limit=1] Health') for t in ('ring', 'far'))
+    check('two blocks away is hurt, five is not', '20.0f' not in ring and '20.0f' in far, f'{ring} / {far}')
+    check('the landmine broke nothing', 'passed' in rc('execute if block 337 249 336 stone'))
+    rc('kill @e[type=minecraft:husk]')
+    rc('summon minecraft:husk 338.5 250 336.5 {NoAI:1b,PersistenceRequired:1b,Tags:["frag"]}')
+    rc('summon alekseyshordes:frag_grenade 336.5 250.2 336.5')
+    time.sleep(5)
+    check('a frag grenade kills', count(rc, '@e[tag=frag,nbt={DeathTime:0s}]') == 0 and count(rc, '@e[type=alekseyshordes:frag_grenade]') == 0)
+    check('a frag grenade breaks nothing', 'passed' in rc('execute if block 336 249 336 stone'))
+    rc('fill 326 249 326 346 249 346 air')
+    rc('kill @e[type=item]')
+    rc('forceload remove all')
 
 
 def mobs(rc):

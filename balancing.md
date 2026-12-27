@@ -122,6 +122,8 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
   From behind, on a zombie that has noticed nobody (not horde night): three times the damage, and armor does not count. A knife kills outright (not brutes, captains or bosses; armored ones need a knife of their tier). Blades do 3/4 damage to armored zombies, heavy weapons ignore half their armor, pickaxes three quarters. A stronger item keeps its own damage. A silenced gun is heard at 3/8 of the range (24 blocks, not 64) and draws no new herd. Code: `melee/Melee.java`, `melee/GunNoise.java`.
 - **Bayonets (live):** ranked bayonets are loot only: no recipe, fixed stats, found in weapon and military crates (8%), rifle cases and gun safes (15%). Rusted 7 damage from H1, Surplus 10 from H2, Tempered 14 from H3, Warden's 22 from H5 (rare). They fit the AR and AK families, `m870` and `m1897`. TaCZ's own M9 (6) and 6H3 (5) stay as they are. The gun tier bonus applies to them.
 - **Explosives (live):** `m320` from H4, `rpg7` from H5. They are the answer to brutes and juggernauts and must stay expensive.
+- **Frag grenade (live, first guess):** loot only, from H0. 45 damage within 3 blocks, down to 8 at 7, walls protect; players take half. Goes off 2.5 s after the throw and is heard 2.5 gunshots away. Breaks no blocks.
+- **Landmine (live, first guess):** loot from H0, or 2 for 2 iron, 1 gunpowder and a stone pressure plate. Arms in 1.25 s, only hostile mobs set it off. Kills everything on its block and the four beside it (bosses take 40), 12 damage within 2.5 blocks. Hurts no player, breaks no blocks. Settings: `config/alekseyshordes-explosives.toml`.
 
 ## 5. Armor (live numbers)
 

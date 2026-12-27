@@ -8,6 +8,8 @@
  ],
  "chances": [
   {"id": "@magazine", "tier": "1-6", "p": 0.35},
-  {"id": "@launcher", "tier": "4-6", "p": 0.06}
+  {"id": "@launcher", "tier": "4-6", "p": 0.06},
+  {"id": "alekseyshordes:frag_grenade", "n": "2-4", "p": 0.6},
+  {"id": "alekseyshordes:landmine", "n": "2-4", "p": 0.5}
  ]
 }
