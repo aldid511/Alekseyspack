@@ -5,6 +5,7 @@
   {"id": "#tools", "w": 14}
  ],
  "chances": [
-  {"id": "alekseyshordes:gun_repair_kit", "r": 1, "p": 0.08}
+  {"id": "alekseyshordes:gun_repair_kit", "r": 1, "p": 0.08},
+  {"id": "#melee", "tier": "0-1", "p": 0.4}
  ]
 }

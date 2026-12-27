@@ -1,0 +1,12 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "minecraft:stone_sword", "w": 30},
+  {"id": "minecraft:stone_axe", "w": 20},
+  {"id": "minecraft:stone_shovel", "w": 15},
+  {"id": "farmersdelight:iron_knife", "w": 15},
+  {"id": "minecraft:iron_shovel", "w": 8},
+  {"id": "minecraft:iron_axe", "w": 6},
+  {"id": "minecraft:iron_sword", "w": 4, "r": 1}
+ ]
+}

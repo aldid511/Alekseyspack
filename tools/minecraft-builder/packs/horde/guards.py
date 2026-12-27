@@ -13,6 +13,9 @@ import math, random
 WEAPONS, MEDICAL, OTHER = 2, 1, 0
 RINGS = {WEAPONS: ((1, 3), (2, 6)), MEDICAL: ((2, 4),), OTHER: ((4, 6),)}   # walking distance from the container, per guard
 REACH = 6
+# A small place keeps fewer sleepers, so the fight matches what is in it. keys = the containers its design places.
+SMALL_HOME = (3, lambda keys: max(2, keys + 1))           # town houses and little shops: (at most this many keys, sleepers kept)
+SMALL_LANDMARK = (7, lambda keys: 2 * keys + 6)           # checkpoint, church, gas station...; bigger places keep all
 SPACE = 2           # two sleepers never stand closer than this
 FETCH = 20          # a zombie is moved at most this far, and only on its own floor
 VALUE = {'weapons': WEAPONS, 'medical': MEDICAL,
@@ -82,6 +85,23 @@ def post(cells, stand, sleepers, seed=1):
             if i < len(sleepers): moved[i] = (c, yaw)
             else: added.append((c, yaw))
     return moved, added
+
+
+def thin(cells, sleepers, small):
+    """Indices of the sleepers a small place keeps: round by round each container, weapons first, takes its nearest.
+    small = SMALL_HOME or SMALL_LANDMARK. Everything is kept in a place with more containers than that."""
+    boxes = loot(cells)
+    most, budget = small
+    keys, left = len(boxes), list(range(len(sleepers)))
+    if not keys or keys > most or len(left) <= budget(keys): return left
+    far = lambda i, p: abs(sleepers[i][0] - p[0]) + abs(sleepers[i][2] - p[2]) + 4 * abs(sleepers[i][1] - p[1])
+    order, kept = sorted(boxes, key=lambda p: (-boxes[p], p)), []
+    while len(kept) < budget(keys):
+        for p in order[:budget(keys) - len(kept)]:
+            i = min(left, key=lambda i: (far(i, p), i))
+            left.remove(i)
+            kept.append(i)
+    return sorted(kept)
 
 
 def unguarded(cells, stand, sleepers):

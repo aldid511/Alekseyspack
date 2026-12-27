@@ -81,7 +81,10 @@ public final class WorldSpawner {
 
     /** How many walkers may be around somebody there. */
     public static int capAt(ServerLevel level, Today now, Districts.Kind kind) {
-        return WorldPlan.crowd(now.cap(), (int) Math.round(100 + (kind.percent - 100) * WorldConfig.TOWN_CROWD.get()));
+        int cap = now.cap();
+        if (now.night() && kind.percent <= Districts.Kind.TRAILERS.percent)
+            cap = (int) Math.round(WorldPlan.smallPlaceNightCap(now.week(), now.progress()) * WorldConfig.WALKER_COUNT.get());
+        return WorldPlan.crowd(cap, (int) Math.round(100 + (kind.percent - 100) * WorldConfig.TOWN_CROWD.get()));
     }
 
     /** Days until this week ends: with its horde night, or just with its seventh day in the quiet weeks before the first one. */

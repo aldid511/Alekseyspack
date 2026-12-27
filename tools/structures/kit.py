@@ -400,6 +400,9 @@ class Kit:
             if mix: nbt = mix[k * 7 % len(mix)]
             else: nbt = asleep('walker', 0)
             self.ents.append((x + 0.5, y, z + 0.5, {**nbt, 'Rotation': [nbtw.Float(yaw), nbtw.Float(0)]}))
+        idx = [i for i, e in enumerate(self.ents) if 'den_sleeper' in e[3].get('Tags', ())]
+        keep = {idx[k] for k in guards.thin(self.cells, [cell(self.ents[i]) for i in idx], guards.SMALL_LANDMARK)}
+        self.ents = [e for i, e in enumerate(self.ents) if i not in idx or i in keep]
 
     def standable(self, x, y, z):
         return (x, y - 1, z) in self.cells and is_full(self.get(x, y - 1, z)) and passable(self.get(x, y, z)) and passable(self.get(x, y + 1, z)) and bid(self.get(x, y, z)) != 'cobweb'

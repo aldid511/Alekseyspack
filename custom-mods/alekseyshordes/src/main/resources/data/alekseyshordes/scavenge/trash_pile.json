@@ -10,6 +10,7 @@
  ],
  "chances": [
   {"id": "@ammo", "p": 0.08},
-  {"id": "#meds_basic", "p": 0.04}
+  {"id": "#meds_basic", "p": 0.04},
+  {"id": "#melee", "tier": "0-1", "p": 0.1}
  ]
 }
