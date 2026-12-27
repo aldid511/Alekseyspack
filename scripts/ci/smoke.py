@@ -440,6 +440,22 @@ def hunt(rc):
     rc('fill -2 200 4 2 203 4 air')
     rc('kill @e[tag=watcher]')
 
+    # knocked down: the ones already coming drop it, and crawling or new ones don't bring them back
+    rc('horde testplayer sneak false')
+    rc('horde testplayer move 0 200 20')
+    for x in (-3, 0, 3):
+        rc(f'summon alekseyshordes:blighted_walker {x} 200 0 {{Rotation:[0f,0f],Tags:["fallen"]}}')
+    time.sleep(3)
+    rc('horde testplayer down true')
+    rc('horde testplayer move 1 200 20')
+    time.sleep(2)
+    out = rc('horde testplayer noticed @e[tag=fallen,limit=1]')
+    check('a downed player is not noticed', not out.startswith('Noticed'), out)
+    out = rc('hordeswarm')
+    check('nothing hunts a downed player', number(out.split(':')[1]) == 0, out)
+    rc('horde testplayer down false')
+    rc('kill @e[tag=fallen]')
+
     # a regular screamer sees the player: her scream calls the walkers behind a wall, who can't see anyone
     rc('fill -20 200 -16 20 204 -16 stone')
     for x in range(-6, 7, 3):

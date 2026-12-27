@@ -5,6 +5,7 @@ import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.WorldConfig;
 import dev.aleksey.hordes.director.HordeDirector;
 import dev.aleksey.hordes.sleep.Sleepers;
+import dev.aleksey.hordes.swarm.Senses;
 import dev.aleksey.hordes.swarm.Swarm;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -122,7 +123,7 @@ public final class Lure {
         if (event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Projectile p)) return;
         if (!"tacz".equals(BuiltInRegistries.ENTITY_TYPE.getKey(p.getType()).getNamespace())) return;
         Entity owner = p.getOwner();
-        if (owner == null) return;
+        if (owner == null || Senses.down(owner)) return;
         boolean silenced = GunNoise.silenced(owner);
         long now = level.getGameTime();
         Long last = LAST_NOISE.get(owner.getUUID());

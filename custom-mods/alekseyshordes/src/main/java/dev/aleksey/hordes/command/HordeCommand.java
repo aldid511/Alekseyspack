@@ -147,6 +147,14 @@ public final class HordeCommand {
                             fake.setShiftKeyDown(com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on"));
                             return 1;
                         })))
+                        .then(Commands.literal("down").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c -> {
+                            var fake = dev.aleksey.hordes.swarm.Swarm.testPlayer;
+                            if (fake == null) return 0;
+                            var body = dev.aleksey.survival.body.Body.of(fake);
+                            if (com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on")) dev.aleksey.survival.body.Down.knockDown(fake, body);
+                            else dev.aleksey.survival.body.Down.standUp(fake, body, fake.getMaxHealth());
+                            return 1;
+                        })))
                         .then(Commands.literal("noticed").then(Commands.argument("by", net.minecraft.commands.arguments.EntityArgument.entity()).executes(c -> {
                             // would this mob, as it stands, notice the test player?
                             var fake = dev.aleksey.hordes.swarm.Swarm.testPlayer;

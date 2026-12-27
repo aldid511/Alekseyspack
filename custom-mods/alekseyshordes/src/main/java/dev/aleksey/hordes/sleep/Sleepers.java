@@ -302,6 +302,7 @@ public final class Sleepers {
         LevelState s = STATES.get(level);
         if (s == null || s.asleep.isEmpty() && s.awake.isEmpty()) return;
         long now = level.getGameTime();
+        if (Senses.down(source)) return;
         UUID who = source instanceof Player p ? p.getUUID() : null;
         for (Mob m : s.asleep.values()) {
             double eff = hearing(m, at);
@@ -387,7 +388,7 @@ public final class Sleepers {
     /** It has seen the player: full speed, hunting from now on (the swarm AI takes over). */
     static void spot(ServerLevel level, Mob m, Player p) {
         int st = stateOf(m);
-        if (st != ROAMING && st != SHUFFLING) return;
+        if (st != ROAMING && st != SHUFFLING || Senses.down(p)) return;
         hunt(level, m, p.blockPosition());
         ((SwarmMob) m).ah$setSaw(level.getGameTime());
         m.setTarget(p);
@@ -515,7 +516,7 @@ public final class Sleepers {
 
         if (now % 5 == 0) {
             for (ServerPlayer p : Senses.players(level)) {
-                if (p.isSpectator()) continue;
+                if (p.isSpectator() || Senses.down(p)) continue;
                 double scale = p.isShiftKeyDown() ? 0.5 : p.isSprinting() ? 1.4 : 1.0;
                 for (Mob m : s.asleep.values()) {
                     double near = (poseOf(m).deep ? DEEP_NEAR : LIGHT_NEAR) * scale;
@@ -571,7 +572,7 @@ public final class Sleepers {
                 ServerPlayer near = null;
                 double best = Double.MAX_VALUE;
                 for (ServerPlayer p : players) {
-                    if (!p.isCreative()) {
+                    if (!p.isCreative() && !Senses.down(p)) {
                         double d = p.distanceToSqr(m);
                         if (d < best) { best = d; near = p; }
                     }

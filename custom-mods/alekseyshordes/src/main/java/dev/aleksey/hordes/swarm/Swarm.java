@@ -287,6 +287,8 @@ public final class Swarm {
         s.ah$setPlan(null);
     }
 
+    private static final double FORGET = 16;
+
     /** A stand-in survival player for server tests with nobody connected (/horde testplayer). */
     @Nullable public static ServerPlayer testPlayer;
 
@@ -304,6 +306,11 @@ public final class Swarm {
         List<ServerPlayer> players = new ArrayList<>();
         for (ServerPlayer p : level.players()) if (p.isAlive() && !p.isSpectator() && !p.isCreative()) players.add(p);
         if (testPlayer != null && testPlayer.level() == level) players.add(testPlayer);
+        for (ServerPlayer p : players) {
+            if (!Senses.down(p)) DOWN.remove(p.getUUID());
+            else if (DOWN.add(p.getUUID())) forget(level, mobs, p);
+        }
+        players.removeIf(Senses::down);
 
         Map<ServerPlayer, List<Ranked>> groups = new HashMap<>();
         int idle = 0, inactive = 0, search = 0;
@@ -471,6 +478,25 @@ public final class Swarm {
         for (ServerPlayer p : level.players()) if (!groups.containsKey(p)) SIEGES.remove(p.getUUID());
         STATS.put(level, new Stats(front, pack, siege, search, unaware, idle, inactive, groups.size(), sieges,
                 System.nanoTime() - start));
+    }
+
+    /** Players who were already down on the last pass. */
+    private static final Set<java.util.UUID> DOWN = new java.util.HashSet<>();
+
+    /** A player just went down: whoever was on them drops it and goes back, rather than searching the spot. */
+    private static void forget(ServerLevel level, Set<Mob> mobs, ServerPlayer player) {
+        for (Mob mob : mobs) {
+            if (mob.isRemoved()) continue;
+            SwarmMob s = (SwarmMob) mob;
+            BlockPos known = s.ah$known();
+            if (mob.getTarget() != player && (s.ah$seenAt() == 0 || known == null || !known.closerThan(player.blockPosition(), FORGET))) continue;
+            loseTrack(mob, s);
+            free(s);
+        }
+        // bosses and others the group AI doesn't run
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(CHASE_RANGE), m -> m.getTarget() == player)) {
+            mob.setTarget(null);
+        }
     }
 
     /** Whether the mob sees (or was just hit by) the player. Line-of-sight checks are budgeted, nearest first. */

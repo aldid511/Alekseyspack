@@ -271,7 +271,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         boolean fresh = picker == null;
         picker = player.getUUID();
         if (!fresh) return;
-        Lure.noise(sl, worldPosition.getCenter(), LootConfig.SAFE_NOISE.get());
+        if (!dev.aleksey.hordes.swarm.Senses.down(player)) Lure.noise(sl, worldPosition.getCenter(), LootConfig.SAFE_NOISE.get());
         sl.scheduleTick(worldPosition, block(), 1);
     }
 
