@@ -470,6 +470,21 @@ def hunt(rc):
     rc('kill @e[tag=climber]')
     rc('fill -1 200 19 1 202 21 air')
 
+    # up a ladder to a player on top of a wall
+    rc('fill -6 200 22 6 203 24 bedrock')
+    rc('fill 0 200 21 0 203 21 ladder[facing=north]')
+    rc('horde testplayer move 0 204 23')
+    rc('summon alekseyshordes:blighted_walker 0 200 16 {Rotation:[0f,0f],Tags:["ladder"]}')
+    up = 0
+    for _ in range(15):
+        time.sleep(2)
+        up = count(rc, '@e[tag=ladder,x=-6,y=203.5,z=21,dx=12,dy=3,dz=4]')
+        if up:
+            break
+    check('they climb a ladder to a player', up > 0, rc('data get entity @e[tag=ladder,limit=1] Pos'))
+    rc('kill @e[tag=ladder]')
+    rc('fill -6 200 21 6 203 24 air')
+
     # a regular screamer sees the player: her scream calls the walkers behind a wall, who can't see anyone
     rc('fill -20 200 -16 20 204 -16 stone')
     for x in range(-6, 7, 3):

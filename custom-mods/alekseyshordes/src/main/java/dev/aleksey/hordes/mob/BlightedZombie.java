@@ -200,6 +200,12 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         return getAttackBoundingBox().inflate(kind.reachSlack, 0.25, kind.reachSlack).intersects(t.getHitbox());
     }
 
+    /** Wide ones (brutes) don't fit up a ladder. */
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(net.minecraft.world.level.Level level) {
+        return getType().getWidth() <= 1.0f ? new ClimbNavigation(this, level) : super.createNavigation(level);
+    }
+
     /** Spotting a target after being idle (or woken up) plays the alert roar. */
     @Override
     public void setTarget(@Nullable LivingEntity target) {
