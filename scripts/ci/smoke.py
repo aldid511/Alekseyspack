@@ -476,8 +476,11 @@ def hunt(rc):
     rc('horde testplayer move 0 204 23')
     rc('summon alekseyshordes:blighted_walker 0 200 16 {Rotation:[0f,0f],Tags:["ladder"]}')
     up = 0
-    for _ in range(15):
+    for i in range(15):
         time.sleep(2)
+        if i < 8:
+            print('MEASURED ladder', rc('data get entity @e[tag=ladder,limit=1] Pos').split(':')[-1].strip(),
+                  rc('horde testplayer noticed @e[tag=ladder,limit=1]'), rc('hordeswarm').split('.')[0])
         up = count(rc, '@e[tag=ladder,x=-6,y=203.5,z=21,dx=12,dy=3,dz=4]')
         if up:
             break
