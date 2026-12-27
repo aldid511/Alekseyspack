@@ -1,5 +1,6 @@
 package dev.aleksey.hordes.mob;
 
+import dev.aleksey.hordes.WorldConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Mob;
@@ -35,11 +36,13 @@ public class ClimbNavigation extends GroundPathNavigation {
     /** Going up right now, and which way it was leaning: kept while the route is being thought about again. */
     private boolean up;
     private double leanX, leanZ;
+    /** Knocked off: does not take hold again before this tick. */
+    private int letGoUntil;
 
     @Override
     public void tick() {
         super.tick();
-        if (!mob.onClimbable()) {
+        if (!mob.onClimbable() || mob.tickCount < letGoUntil) {
             up = false;
             return;
         }
@@ -52,9 +55,22 @@ public class ClimbNavigation extends GroundPathNavigation {
         }
         // without this it slides down, and off, whenever its route is dropped or not found halfway
         if (!up) return;
+        if (!mob.onGround() && (mob.tickCount + mob.getId()) % 10 == 0 && jostled()) {
+            // backwards off the rungs, the way it came
+            letGoUntil = mob.tickCount + 20;
+            mob.setDeltaMovement(leanX > 0 ? -0.15 : leanX < 0 ? 0.15 : 0, 0, leanZ > 0 ? -0.15 : leanZ < 0 ? 0.15 : 0);
+            mob.hasImpulse = true;
+            return;
+        }
         mob.setDeltaMovement(leanX, CLIMB, leanZ);
         mob.hasImpulse = true;
         mob.fallDistance = 0;
+    }
+
+    /** Zombies knock each other off now and then, when they are crowded on the same climb. */
+    private boolean jostled() {
+        return !level.getEntitiesOfClass(BlightedZombie.class, mob.getBoundingBox().inflate(0.1), o -> o != mob && o.isAlive()).isEmpty()
+                && mob.getRandom().nextDouble() < WorldConfig.CLIMB_KNOCK_OFF.get();
     }
 
     private static double clamp(double toward) { return Math.max(-0.08, Math.min(0.08, toward * 0.3)); }

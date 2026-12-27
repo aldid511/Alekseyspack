@@ -18,6 +18,7 @@ public final class WorldConfig {
     public static final ModConfigSpec.BooleanValue BIOME_WALKERS;
     public static final ModConfigSpec.IntValue WORLD_BLIGHTED;
     public static final ModConfigSpec.DoubleValue SCREAM_RANGE;
+    public static final ModConfigSpec.DoubleValue CLIMB_KNOCK_OFF;
     /** Percent per H tier, H0 to H5. */
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> RUNNERS, BRUTES, SCREAMERS, HORDE_BLIGHTED;
 
@@ -45,6 +46,8 @@ public final class WorldConfig {
         BIOME_WALKERS = b.comment("Walkers above ground look like their biome (parched, tattered, frostbitten, sodden), as before the regular infected")
                 .define("biomeWalkers", false);
         SCREAM_RANGE = b.comment("Blocks from which zombies come to a regular screamer").defineInRange("screamRange", 64.0, 0.0, 128.0);
+        CLIMB_KNOCK_OFF = b.comment("Chance, twice a second, that a zombie climbing a ladder or vine against another one is knocked off. 0 = never")
+                .defineInRange("climbKnockOffChance", 0.10, 0.0, 1.0);
         b.pop();
         b.comment("Who is who, in percent per tier H0 to H5. The rest are regular walkers").push("zombie_mix");
         RUNNERS = percents(b.comment("Runners among the regular infected of a horde. Above ground half as many"), "runners", 0, 20, 24, 22, 22, 24);
