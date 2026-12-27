@@ -32,20 +32,40 @@ public class ClimbNavigation extends GroundPathNavigation {
     @Override
     protected boolean canUpdatePath() { return super.canUpdatePath() || mob.onClimbable(); }
 
+    /** Going up right now, and which way it was leaning: kept while the route is being thought about again. */
+    private boolean up;
+    private double leanX, leanZ;
+
     @Override
     public void tick() {
         super.tick();
+        if (!mob.onClimbable()) {
+            up = false;
+            return;
+        }
         Path path = getPath();
-        if (path == null || path.isDone() || !mob.onClimbable()) return;
-        Vec3 next = path.getNextEntityPos(mob);
-        if (next.y < mob.getY() + 0.1) return; // level or down: walking and gravity do it
-        mob.setDeltaMovement(clamp(next.x - mob.getX()), CLIMB, clamp(next.z - mob.getZ()));
+        if (path != null && !path.isDone()) {
+            Vec3 next = path.getNextEntityPos(mob);
+            up = next.y >= mob.getY() + 0.1;
+            leanX = clamp(next.x - mob.getX());
+            leanZ = clamp(next.z - mob.getZ());
+        }
+        // without this it slides down, and off, whenever its route is dropped or not found halfway
+        if (!up) return;
+        mob.setDeltaMovement(leanX, CLIMB, leanZ);
         mob.hasImpulse = true;
+        mob.fallDistance = 0;
     }
 
     private static double clamp(double toward) { return Math.max(-0.08, Math.min(0.08, toward * 0.3)); }
 
     private static final class Climbing extends WalkNodeEvaluator {
+        /** Vanilla starts a route from mid-air at the ground below, which sent a climber back down. */
+        @Override
+        public Node getStart() {
+            return mob.onClimbable() ? getStartNode(mob.blockPosition()) : super.getStart();
+        }
+
         @Override
         public int getNeighbors(Node[] out, Node node) {
             int n = super.getNeighbors(out, node);

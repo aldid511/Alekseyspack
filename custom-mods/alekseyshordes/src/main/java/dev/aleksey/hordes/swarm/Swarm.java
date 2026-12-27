@@ -466,7 +466,8 @@ public final class Swarm {
                 pack++;
                 s.ah$set(Role.PACK, PACK_INTERVAL);
                 if (mob.getTarget() instanceof Player) mob.setTarget(null);
-                if (d <= PUSH_RANGE) {
+                // walking straight at the player would take a climber off its ladder
+                if (d <= PUSH_RANGE && !mob.onClimbable()) {
                     // Crowd: walk straight in, no route search. Bodies in front stop them, which is the point.
                     Mob walker = mob.getRootVehicle() instanceof Mob mount ? mount : mob;
                     walker.getNavigation().stop();
