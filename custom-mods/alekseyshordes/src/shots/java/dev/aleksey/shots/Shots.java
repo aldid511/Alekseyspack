@@ -17,6 +17,8 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -38,7 +40,7 @@ import org.lwjgl.opengl.GL11;
 /**
  * Plays a list of steps in a fresh flat world and saves pictures, so looks can be checked without a player.
  * Steps, one per line, in the file named by -Dshots.script: "/command", "wait TICKS", "shot NAME", "gui on|off", "key x" (press it),
- * "slot 1-9", "use" (right-click), "click TEXT" (press the button with that text; a screen stays open for a "shot" or "click"), and
+ * "world ID" (first step only: this world type instead of a flat one), "slot 1-9", "use" (right-click), "click TEXT" (press the button with that text; a screen stays open for a "shot" or "click"), and
  * "dump NAME" (picture, normal sky, depth and camera, to try shaders on outside the game). It quits at the end.
  */
 @Mod("hordeshots")
@@ -63,10 +65,11 @@ public final class Shots {
         if (!started) {
             if (!(mc.screen instanceof TitleScreen) || mc.getOverlay() != null) return;
             started = true;
+            var world = steps.peek().startsWith("world ") ? ResourceKey.create(Registries.WORLD_PRESET, ResourceLocation.parse(steps.poll().substring(6))) : WorldPresets.FLAT;
             mc.createWorldOpenFlows().createFreshLevel("shots",
                     new LevelSettings("shots", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT),
                     new WorldOptions(4242, false, false),
-                    reg -> reg.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
+                    reg -> reg.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(world).value().createWorldDimensions(), mc.screen);
             return;
         }
         if (mc.player == null || mc.level == null || dump != null || --wait > 0) return;

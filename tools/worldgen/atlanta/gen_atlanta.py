@@ -170,7 +170,13 @@ def level(roads, land, water):
                 if c < best[j] - 1e-9: best[j] = c; heapq.heappush(heap, (c, j))
         return best * sign
     h = (cone(want, 1) + cone(want, -1)) / 2; h = np.maximum(h, cone(low, -1))
-    wet = shore < 4; bridge = wet.copy()
+    # bridges are level: over the water the road keeps the height of its higher end
+    flat = np.full(len(P), np.nan); wet = shore < 4
+    for a, b in spans(wet):
+        a, b = max(a - 2, start[own[a]]), min(b + 2, start[own[a] + 1] - 1); flat[a:b + 1] = np.round(h[a:b + 1].max())
+    lift = lambda: cone(np.where(np.isnan(flat), -1e6, flat), -1)
+    h = np.maximum(h, lift()); h = np.minimum(h, np.maximum(cone(np.where(np.isnan(flat), 1e6, flat), 1), lift()))
+    bridge = wet.copy()
     for side in (1, -1):                # a bridge reaches to where the land is nearly as high as its deck
         order = range(len(P)) if side == 1 else range(len(P) - 1, -1, -1); run = 0
         for k in order:

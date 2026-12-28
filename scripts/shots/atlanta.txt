@@ -1,0 +1,26 @@
+# The fixed Atlanta map: highway, cut hill, bridge, crossing, fields, country road.
+world alekseyshordes:atlanta
+/gamemode spectator
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/time set 3000
+gui off
+/tp @s -1717 88 -1658 -48 6
+wait 500
+shot highway
+/tp @s -1330 104 -1450 41 24
+wait 400
+shot bridge
+/tp @s -1395 66 -1330 150 -8
+wait 200
+shot under-bridge
+/tp @s 190 112 1370 38 34
+wait 500
+shot crossing
+/tp @s -760 118 -2420 -48 34
+wait 500
+shot fields
+/tp @s -640 84 -2368 -100 4
+wait 200
+shot country-road

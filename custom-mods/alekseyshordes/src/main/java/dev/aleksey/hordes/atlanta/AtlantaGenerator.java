@@ -12,6 +12,7 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -124,7 +125,14 @@ public final class AtlantaGenerator extends NoiseBasedChunkGenerator {
     @Override
     public void buildSurface(WorldGenRegion level, StructureManager structures, RandomState random, ChunkAccess chunk) {
         super.buildSurface(level, structures, random, chunk);
+        FieldPainter.paint(chunk);
         RoadPainter.paint(chunk);
+    }
+
+    @Override
+    public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+        super.applyBiomeDecoration(level, chunk, structures);
+        Wrecks.place(level, chunk, structures, this);
     }
 
     /** Ravines and cave mouths only open up in the woods, away from roads, water and places. */

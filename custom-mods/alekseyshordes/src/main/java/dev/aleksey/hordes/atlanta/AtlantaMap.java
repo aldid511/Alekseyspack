@@ -38,6 +38,13 @@ public final class AtlantaMap {
         public int points() { return x.length; }
     }
 
+    /** A farm field: a corner, the direction along its rows with the length, and the direction away from its road with the depth. */
+    public record Field(int kind, double x, double z, double ux, double uz, double length, double vx, double vz, double deep) {
+        double a(double px, double pz) { return (px - x) * ux + (pz - z) * uz; }
+
+        double b(double px, double pz) { return (px - x) * vx + (pz - z) * vz; }
+    }
+
     /** One chunk of the map, by column (x and z from 0 to 15, index x * 16 + z). */
     public static final class Ground {
         final long key;
@@ -64,6 +71,7 @@ public final class AtlantaMap {
     private final float[] land;
     private final byte[] cover;
     public final List<Road> roads = new ArrayList<>();
+    public final List<Field> fields = new ArrayList<>();
     /** Everything else in the file: cities, towns, villages, places, starts, army, base_spots, packs, fields and so on. */
     public final JsonObject data;
     /** Pieces of road near each chunk: road number and point number in turn. */
@@ -92,6 +100,16 @@ public final class AtlantaMap {
                     }
                 }
             }
+        }
+        for (JsonElement e : data.getAsJsonArray("fields")) {
+            JsonArray c = e.getAsJsonObject().getAsJsonArray("corners");
+            double[] x = new double[4], z = new double[4];
+            for (int k = 0; k < 4; k++) {
+                x[k] = c.get(k).getAsJsonArray().get(0).getAsDouble();
+                z[k] = c.get(k).getAsJsonArray().get(1).getAsDouble();
+            }
+            double l = Math.hypot(x[1] - x[0], z[1] - z[0]), d = Math.hypot(x[3] - x[0], z[3] - z[0]);
+            fields.add(new Field(e.getAsJsonObject().get("kind").getAsInt(), x[0], z[0], (x[1] - x[0]) / l, (z[1] - z[0]) / l, l, (x[3] - x[0]) / d, (z[3] - z[0]) / d, d));
         }
         lists.long2ObjectEntrySet().fastForEach(e -> near.put(e.getLongKey(), e.getValue().toIntArray()));
     }
@@ -170,6 +188,23 @@ public final class AtlantaMap {
         boolean outside = Math.abs(x) > half || Math.abs(z) > half;
         return outside && (c == Cover.TOWN || c == Cover.FIELD || c == Cover.OPEN) ? Cover.OAK : c;
     }
+
+    /** The field at this column, or null. grow makes it that much bigger on every side. */
+    @javax.annotation.Nullable
+    public Field field(double x, double z, double grow) {
+        for (Field f : fields) {
+            double a = f.a(x, z);
+            if (a <= -grow || a >= f.length + grow) continue;
+            double b = f.b(x, z);
+            if (b > -grow && b < f.deep + grow) return f;
+        }
+        return null;
+    }
+
+    /** Pieces of road near a chunk: road number and point number in turn. */
+    int[] pieces(int cx, int cz) { return near.getOrDefault(ChunkPos.asLong(cx, cz), NONE); }
+
+    private static final int[] NONE = {};
 
     /** First free height of the land here, bridges left out. */
     public int free(int x, int z) { return ground(x >> 4, z >> 4).free[(x & 15) << 4 | z & 15]; }
