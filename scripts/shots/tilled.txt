@@ -1,4 +1,4 @@
-# Soil that stays tilled (left) next to ordinary dry farmland (right), after minutes of very fast time.
+# Soil that stays tilled (right) next to ordinary dry farmland (left), after minutes of very fast time.
 # Creative, not spectator: blocks only get random ticks near a player who is not a spectator.
 /gamemode creative
 /gamerule doMobSpawning false
