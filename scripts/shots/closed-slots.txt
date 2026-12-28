@@ -1,0 +1,440 @@
+# Tries to get items into closed inventory slots in the main machine screens: grep "SHOTS CLOSED" in the log. Needs the whole pack.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule sendCommandFeedback false
+/time set 6000
+/weather clear
+/gamemode survival
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+slot 9
+wait 10
+key e
+wait 20
+closed inventory
+shot inventory
+# chest
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with minecraft:chest
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed chest
+shot chest
+# crafting
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with minecraft:crafting_table
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed crafting
+shot crafting
+# create-toolbox
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with create:brown_toolbox
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed create-toolbox
+shot create-toolbox
+# create-schematicannon
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with create:schematicannon
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed create-schematicannon
+shot create-schematicannon
+# mekanism-enrichment
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with mekanism:enrichment_chamber
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed mekanism-enrichment
+shot mekanism-enrichment
+# mekanism-miner
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with mekanism:digital_miner
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed mekanism-miner
+shot mekanism-miner
+# mekanism-chest
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with mekanism:personal_chest
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed mekanism-chest
+shot mekanism-chest
+# ie-crate
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with immersiveengineering:crate
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed ie-crate
+shot ie-crate
+# ie-workbench
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with immersiveengineering:craftingtable
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed ie-workbench
+shot ie-workbench
+# ae2-inscriber
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with ae2:inscriber
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed ae2-inscriber
+shot ae2-inscriber
+# ae2-interface
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with ae2:interface
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed ae2-interface
+shot ae2-interface
+# securitycraft-scanner
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with securitycraft:inventory_scanner
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed securitycraft-scanner
+shot securitycraft-scanner
+# securitycraft-projector
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with securitycraft:projector
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed securitycraft-projector
+shot securitycraft-projector
+# electrodynamics
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with electrodynamics:electricfurnace
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed electrodynamics
+shot electrodynamics
+# storage-hopper
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/clear
+/item replace entity @s hotbar.0 with minecraft:hopper
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+wait 10
+use
+wait 20
+closed storage-hopper
+shot storage-hopper
+# create-filter
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 -40
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+/item replace entity @s hotbar.0 with create:filter
+slot 1
+wait 10
+use
+wait 20
+closed create-filter
+shot create-filter
+# ftb-quests-book
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 -40
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+/item replace entity @s hotbar.0 with ftbquests:book
+slot 1
+wait 10
+use
+wait 20
+closed ftb-quests-book
+shot ftb-quests-book
+# AE2 terminal: cell in by shift-click, then items in and out of the network
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/setblock 1 -60 2 ae2:creative_energy_cell
+/clear
+/item replace entity @s hotbar.0 with ae2:me_chest
+slot 1
+wait 10
+use
+wait 10
+/clear
+/item replace entity @s hotbar.0 with ae2:item_storage_cell_1k
+slot 1
+wait 10
+use
+wait 20
+shot ae2-chest-cell
+point inv 0
+wait 3
+xdo keydown shift click 1 keyup shift
+wait 10
+shot ae2-chest-cell-in
+/clear
+/item replace entity @s hotbar.1 with minecraft:oak_planks 20
+/item replace entity @s hotbar.2 with minecraft:stone 30
+/item replace entity @s hotbar.3 with minecraft:iron_ingot 10
+/item replace entity @s hotbar.4 with minecraft:redstone 12
+/item replace entity @s hotbar.5 with minecraft:bread 5
+/item replace entity @s inventory.20 with minecraft:cobblestone 40
+/tp @s 0.5 -60 0.5 0 17
+slot 9
+wait 20
+use
+wait 30
+closed ae2-terminal
+shot ae2-terminal
+# Client Sort and EMI with real keys
+/clear
+/fill -3 -60 1 3 -56 5 minecraft:air
+/tp @s 0.5 -60 0.5 0 40
+/setblock 0 -60 2 minecraft:chest
+/item replace entity @s inventory.18 with minecraft:stone 5
+/item replace entity @s inventory.20 with minecraft:dirt 7
+/item replace entity @s inventory.22 with minecraft:stone 9
+/item replace entity @s inventory.24 with minecraft:bread 3
+/item replace entity @s inventory.26 with minecraft:dirt 2
+slot 9
+wait 10
+use
+wait 20
+shot sort-before
+point inv 31
+wait 3
+xdo click 2
+wait 30
+shot sort-after
+closed sort
+/setblock 0 -60 2 minecraft:crafting_table
+/clear
+/give @s minecraft:oak_planks 20
+/give @s minecraft:stick 20
+wait 10
+use
+wait 20
+point inv 0
+wait 3
+xdo key u
+wait 40
+shot emi-uses
+wait 5
+shot emi-uses2

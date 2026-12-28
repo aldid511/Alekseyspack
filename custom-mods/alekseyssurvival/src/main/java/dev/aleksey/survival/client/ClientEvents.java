@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import dev.aleksey.survival.AlekseysSurvival;
 import dev.aleksey.survival.bars.Stress;
 import dev.aleksey.survival.body.BodyPart;
+import dev.aleksey.survival.inv.OpenSlots;
 import dev.aleksey.survival.med.MedItem;
 import dev.aleksey.survival.med.MedItems;
 import dev.aleksey.survival.rest.Seat;
@@ -21,12 +22,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -106,6 +109,21 @@ public final class ClientEvents {
                 if (ClientBody.lost(BodyPart.HEAD)) sway += 1.2f;
             }
             return sway;
+        }
+
+        /** A dark, crossed-out cover over every closed slot, whatever screen it is in. */
+        @SubscribeEvent
+        public static void closedSlots(ContainerScreenEvent.Render.Background event) {
+            var screen = event.getContainerScreen();
+            for (Slot slot : screen.getMenu().slots) {
+                if (!OpenSlots.closed(slot)) continue;
+                int x = screen.getGuiLeft() + slot.x, y = screen.getGuiTop() + slot.y;
+                event.getGuiGraphics().fill(x, y, x + 16, y + 16, 0xB0101010);
+                for (int i = 4; i < 12; i++) {
+                    event.getGuiGraphics().fill(x + i, y + i, x + i + 1, y + i + 1, 0x60FFFFFF);
+                    event.getGuiGraphics().fill(x + i, y + 15 - i, x + i + 1, y + 16 - i, 0x60FFFFFF);
+                }
+            }
         }
 
         @SubscribeEvent

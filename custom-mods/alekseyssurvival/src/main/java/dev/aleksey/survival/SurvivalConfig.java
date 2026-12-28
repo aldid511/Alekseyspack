@@ -42,6 +42,8 @@ public final class SurvivalConfig {
     public static final Map<Med, MedNumbers> MEDS = new EnumMap<>(Med.class);
     public static final DoubleValue SURGERY_SHARE;
 
+    public static final BooleanValue CLOSED_SLOTS;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("Hearts and body parts. HP numbers: 2 = one heart").push("body");
@@ -140,6 +142,9 @@ public final class SurvivalConfig {
                     opt(b, "painkillerSeconds", m.pain, 36000), opt(b, "infectionOff", m.infection, 100), opt(b, "stressOff", m.stress, 120), opt(b, "waitMinutes", m.wait, 1000)));
             b.pop();
         }
+        b.pop();
+        b.comment("Inventory").push("inventory");
+        CLOSED_SLOTS = b.comment("You start with the hotbar and one row; clothes open the other two. False = all slots, as in vanilla").define("closedSlots", true);
         b.pop();
         SPEC = b.build();
     }

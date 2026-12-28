@@ -11,6 +11,9 @@ on:
       steps:
         description: 'Step list in scripts/shots'
         default: 'scenes.txt'
+      mods:
+        description: 'Runs, as a JSON list; each names files in mods/, or all'
+        default: '["sodium immediatelyfast entityculling", "all"]'
 
 permissions:
   contents: read
@@ -22,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mods: ['sodium immediatelyfast entityculling', all]
+        mods: ${{ fromJSON(inputs.mods || '["sodium immediatelyfast entityculling", "all"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -35,6 +38,6 @@ jobs:
       - run: |
           go install github.com/packwiz/packwiz@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-          sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1
+          sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool libgl1-mesa-dri libglx-mesa0 libopenal1
       - uses: gradle/actions/setup-gradle@v4
       - run: bash scripts/shots/run.sh scripts/shots/${{ inputs.steps || 'scenes.txt' }} "${{ matrix.mods }}"
