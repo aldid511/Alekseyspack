@@ -341,6 +341,18 @@ def loot_spots(rc):
                 rc(f'fill {x} {y} {z} {x + 27} {y + 31} {z + 27} air')
         rc('kill @e[tag=den_sleeper]')
         rc('kill @e[type=item]')
+    # a prepper's house: his closed room has boxes with an extra find, and he is the only zombie
+    rc('forceload add 12784 -16 12850 63')
+    time.sleep(6)
+    out = rc('place template alekseyshordes:town/colonial_overgrown_2 12800 150 0')
+    check('the prepper house can be placed', 'oaded' in out or 'enerated' in out, out)
+    time.sleep(4)
+    extra = [p for p in boxes(12800, 0) if 'behind_' in rc(f'data get block {12800 + p[0]} {p[1]} {p[2]} Extra')]
+    check('blocked rooms hold a box with an extra find', len(extra) >= 1, str(extra))
+    out = rc('execute positioned 12813 155 13 if entity @e[tag=ah_owner,distance=..40]')
+    check('the prepper is alone at home', number(out) == 1 and number(rc('execute positioned 12813 155 13 if entity @e[tag=den_sleeper,distance=..40]')) == 1, out)
+    rc('fill 12800 150 0 12827 181 27 air')
+    rc('kill @e[tag=den_sleeper]')
     rc('forceload remove all')
 
 

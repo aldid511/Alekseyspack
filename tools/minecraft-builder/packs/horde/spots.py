@@ -11,6 +11,7 @@ rest are scraps: ordinary containers with a little stackable stuff (pools scraps
 Fixed, never rolled: prizes at the end of a jump or puzzle. A high perch always holds something, see perches.py.
 """
 import random
+import access
 import perches
 from guards import CONTAINERS, VALUE, loot
 from nbtw import Int, IntList
@@ -65,9 +66,9 @@ def _ring_ok(free, x, y, z):
     return parts <= 1 or all(on)
 
 
-def floor(cells):
+def floor(cells, seals=()):
     """({cell under a roof}, {cell in the open}): the floor a player can get to, breaking locked doors if need be."""
-    opened = {p: AIR if _name(b).endswith('door') else b for p, b in cells.items()}
+    opened = {p: AIR if _name(b).endswith('door') or p in seals else b for p, b in cells.items()}
     reach = perches._reach(opened, True)
     top = {}
     for (x, y, z), b in cells.items():
@@ -88,7 +89,9 @@ def plan(g):
     rng = random.Random(f'spots {seed} {len(cells)}')
     lost, prizes, beds = getattr(g, 'lost', set()), set(getattr(g, 'prizes', ())), getattr(g, 'beds', set())
     perched = {tuple(p) for p, _ in getattr(g, 'perched', None) or ()}
-    inside, outside = floor(cells)
+    seals = getattr(g, 'seals', None) or {}
+    inside, outside = floor(cells, seals)
+    blocked = access.rooms(access.levels(cells, seals), inside)       # rooms a player has to break into: each holds something good
     get = lambda p: cells.get(p) or (AIR if p[1] > 0 else ('minecraft:dirt', ()))
 
     def letter(p):
@@ -108,13 +111,16 @@ def plan(g):
         spots[p] = letter(p)
         name, props = _name(cells[p]), dict(cells[p][1])
         fills.append(props['kind'] if name == 'supply_crate' else name)
+    shut = {p for _, room in blocked for p in room}
+    for p in [p for p in spots if p in shut and spots[p] != 'h']: del spots[p]        # its key box moves to the open part
     keys = len(spots)
-    if not keys and not beds and not getattr(g, 'rooms', None): return {}, [], {}     # roads, wrecks, rubble
+    if not keys and not blocked and not beds and not getattr(g, 'rooms', None): return {}, [], {}     # roads, wrecks, rubble
 
     # ---- where else a box could stand
     routes = {(x + a, z + b) for r in getattr(g, 'routes', ()) for x, _, z in r for a in range(-2, 3) for b in range(-2, 3)}
     asleep = {(int(e[0][0]), int(e[0][1]), int(e[0][2])) if isinstance(e[0], tuple) else (int(e[0] // 1), int(e[1] // 1), int(e[2] // 1)) for e in g.ents}
-    walk = inside | outside
+    inside = inside - shut
+    walk = inside | outside | shut
     height = max(y for _, y, _ in cells)
     far = lambda p: all(abs(p[0] - q[0]) + abs(p[1] - q[1]) + abs(p[2] - q[2]) > 5 for q in prizes)
 
@@ -127,7 +133,7 @@ def plan(g):
         return True
     found = {'r': [], 'o': [], 's': [], 't': [], 'open': []}
     for p in sorted(walk | set(beds)):
-        if not fits(p): continue
+        if p in shut or not fits(p): continue
         x, y, z = p
         sides = [_open(get((x + a, y, z + b))) for a, b in SIDES.values()]
         if p in beds: found['t'].append(p); continue
@@ -138,6 +144,18 @@ def plan(g):
         if not any((x + a, y, z + b) in walk for a, b in SIDES.values()) or not _ring_ok(walk, x, y, z): continue
         found['r' if p in inside else 'o'].append(p)
 
+    sure = set()
+    best = bare = 0
+    for level, room in sorted(blocked, key=lambda r: (-r[0], -len(r[1]), r[1])):
+        best += level == access.TOOL
+        kind = access.LETTER[level if best <= access.BEST else access.PUNCH]
+        near = lambda p: sum(not _open(get((p[0] + a, p[1], p[2] + b))) for a, b in SIDES.values())       # against a wall
+        can = sorted((p for p in room if fits(p) and _ring_ok(walk, *p)), key=lambda p: (-min(near(p), 2), rng.random())) or [p for p in room if fits(p)]
+        for p in can:
+            if sum(q in sure for q in room) >= max(access.boxes(len(room)), getattr(g, 'stash', 0)): break
+            if any(abs(p[0] - q[0]) + abs(p[2] - q[2]) < 2 and abs(p[1] - q[1]) < 2 for q in sure): continue
+            spots[p] = kind; sure.add(p)
+        bare += not any(p in sure for p in room) and any(abs(p[0] - q[0]) + abs(p[2] - q[2]) <= 1 and p[1] == q[1] for p in room for q in seals)
     # ---- how many
     tower = getattr(g, 'tower', False)
     want = {'in': round((min(len(inside), BIG) + max(0, len(inside) - BIG) / 2) * getattr(g, 'loot_share', 1) / (TOWER if tower else INDOOR)), 'out': round(len(outside) / OUTDOOR)}
@@ -172,10 +190,10 @@ def plan(g):
     o = add(found['o'], n_out)
     if o < n_out: add(found['open'], n_out - o)     # a lawn or a street: nothing to lean on
     # never more than half of the spots, so that there is something to roll
-    room = max(0, (len(spots) - len(perched & set(spots))) * 2 // 3 - len(fills))
+    room = max(0, (len(spots) - len((perched | sure) & set(spots))) * 2 // 3 - len(fills))
     n = min(room, scraps_in + scraps_out)
     names = [kinds[i % len(kinds)] for i in range(n)]
-    return spots, fills + [('+' if tower else '-') + k for k in names], dict(area=len(inside), open=len(outside), key=keys, scraps=n, spots=len(spots), truck=sum(k in 'tT' for k in spots.values()))
+    return spots, fills + [('+' if tower else '-') + k for k in names], dict(area=len(inside), open=len(outside), key=keys, scraps=n, spots=len(spots), blocked=len(blocked), sure=len(sure), bare=bare, truck=sum(k in 'tT' for k in spots.values()))
 
 
 def _groups(cells):
@@ -216,6 +234,7 @@ def mark(g, origin, size):
     """(cells, block entity data) with every spot written as a marker. origin = the template's lowest corner."""
     clear_doors(g)
     spots, fills, g.loot_report = plan(g)
+    if g.loot_report.get('bare'): raise ValueError(f"{g.loot_report['bare']} blocked room(s) without a free place for a box: open them or clear the floor")
     cells, bent = dict(g.cells), dict(g.bent)
     if not spots: return cells, bent
     order = sorted(spots)

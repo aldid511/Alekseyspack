@@ -72,8 +72,8 @@ public final class Scavenge {
         double amount = LootConfig.AMOUNT.get() * group * (restocked ? LootConfig.RESTOCK.get() : 1) * bonus;
         int dry = who == null ? 0 : saved(who).getInt(DRY);
         List<LootRoller.Drop> drops = roller.roll(table, new LootRoller.Context(tier(level), danger, amount, ammoOf(who), dry), new SplittableRandom(level.getRandom().nextLong()));
-        // scraps never hold a gun, so they are no bad luck either
-        if (who != null && !table.startsWith("scraps")) saved(who).putInt(DRY, drops.stream().anyMatch(d -> d.isGun() && d.rarity() > 0) ? 0 : dry + 1);
+        // scraps never hold a gun, and a blocked room's extra pool comes with a box that counts already
+        if (who != null && !table.startsWith("scraps") && !table.startsWith("behind_")) saved(who).putInt(DRY, drops.stream().anyMatch(d -> d.isGun() && d.rarity() > 0) ? 0 : dry + 1);
         List<Found> out = new ArrayList<>();
         for (LootRoller.Drop d : drops) items(level, d, out);
         return out;

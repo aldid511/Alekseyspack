@@ -36,6 +36,9 @@ def draw(fn, seed, guests, outside, kw):
         g = fn(seed=s, **kw)
         with contextlib.redirect_stdout(io.StringIO()): ok = check(g) and getattr(g, 'sound', True)
         if ok:
+            if g.rooms:         # about one room in ten is closed, every third of them with a metal door
+                for i in range(max(1, min(6, len(g.rooms) // 10))):
+                    if not (i % 3 == 1 and block_room(g, 'tool') or block_room(g, 'punch')): break
             sleepers(g, guests, kinds=(('walker', 9), ('runner', 1)), outside=outside)
             return g
     raise ValueError(f'{fn.__name__} {kw}: no seed passes the check')

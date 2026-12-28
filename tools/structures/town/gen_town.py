@@ -58,16 +58,30 @@ SMALL = HOMES + ('diner', 'gas', 'autoshop')      # few sleepers (guards.SMALL_H
 SHOPS = ('diner', 'gas', 'autoshop', 'supermarket', 'stripmall', 'row_a', 'row_b', 'row_c', 'row_d', 'bowling', 'cinema', 'library', 'storage')
 
 
-def sound(fn, seed, guests, outside, **kw):
+def story(i, name):
+    """What is special about the i-th building: a prepper's house, a room behind boards or a metal door, nobody home. Shares follow balancing.md section 12."""
+    if name in ('pocket', 'vacant', 'playground', 'square'): return None
+    if name in HOMES and i % 15 == 7: return 'prepper'
+    return 'punch' if i % 5 in (0, 2) else 'tool' if i % 5 == 3 else 'empty' if i % 10 == 4 else None
+
+
+def sound(fn, seed, guests, outside, what=None, **kw):
     """The building with the first seed that leaves every crate and room within reach."""
     for s in range(seed, seed + 400, 7):
         g = fn(seed=s, **kw)
         with contextlib.redirect_stdout(io.StringIO()): ok = check(g)
         if ok:
+            closed = what == 'tool' and block_room(g, 'tool') or what in ('prepper', 'punch', 'tool') and block_room(g, 'punch')
+            if what == 'prepper' and not closed: continue
             g.home = fn.__name__ in HOMES
             shop = fn.__name__ in SHOPS
             sleepers(g, guests // 2 if shop else guests, outside=0 if shop else outside,
                      small=guards.SHOP if shop else guards.SMALL_HOME if fn.__name__ in SMALL else None)
+            if what == 'empty': g.ents = []
+            if what == 'prepper':
+                g.stash = 2
+                if not owner(g, closed): continue
+            g.what = what if closed or what == 'empty' else None
             return lot(g)
     raise ValueError(f'{fn.__name__} {kw}: no seed passes the check')
 
@@ -81,7 +95,7 @@ def buildings():
     for fn in [shops.row_a, shops.row_b, shops.row_c, shops.row_d] + civic.CIVIC + more.MORE_CIVIC:
         for j, (c, w) in enumerate(CONDS.items()): jobs.append((f'{fn.__name__}_{c}', w, fn, 11 * j + 1, 4, 2, dict(cond=c)))
     for fn in (streets.pocket, streets.vacant, streets.playground): jobs.append((fn.__name__, 4, fn, 61, 0, 2, {}))
-    with ProcessPoolExecutor() as ex: runs = [ex.submit(sound, fn, seed, GUESTS.get(fn.__name__, n), yard, **kw) for _, _, fn, seed, n, yard, kw in jobs]
+    with ProcessPoolExecutor() as ex: runs = [ex.submit(sound, fn, seed, GUESTS.get(fn.__name__, n), yard, story(i, fn.__name__), **kw) for i, (_, _, fn, seed, n, yard, kw) in enumerate(jobs)]
     out = {}
     for (name, w, fn, *_), r in zip(jobs, runs): out.setdefault(fn.__name__, []).append((name, w, r.result()))
     return out

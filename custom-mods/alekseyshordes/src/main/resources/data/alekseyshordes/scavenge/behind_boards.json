@@ -1,0 +1,13 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "@ammo", "w": 10},
+  {"id": "#food", "w": 6},
+  {"id": "#meds_basic", "w": 8}
+ ],
+ "chances": [
+  {"id": "#good_melee", "tier": "0-2", "p": 0.6},
+  {"id": "@junkgun", "p": 0.4},
+  {"id": "@junkgear", "p": 0.5}
+ ]
+}

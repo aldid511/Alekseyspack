@@ -64,4 +64,8 @@ A building that only passes the check is not good enough. Every design meets all
 
 `check.py` prints a WARNING for the weaknesses it can measure. Fix them.
 
+**Blocked rooms:** the script closes some rooms by itself, with boards (broken by hand) or an iron door (needs a tool), and puts a good container in each. So: give every building two or more side rooms of 9 to 60 cells with one doorway, 1 or 2 wide and 2 high, a wall on both sides and a lintel above. Never brick up or barricade a room yourself. Bars, iron doors and iron trapdoors count as blocked; put a button next to an iron door that should open.
+
+**Clutter:** `finish` adds the litter and rubble (`clutter.py`, half of what it was). Add no loose debris. Furniture stands along walls; keep a walkway 2 wide through every room and 2 free cells inside every doorway.
+
 **Loot spots:** crates are the building's key boxes. When the design is saved, a script turns them and many more free places into random loot spots, by walkable floor area. Leave some free floor along the walls; do nothing else for it.

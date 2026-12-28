@@ -126,6 +126,7 @@ class Grid:
         self.name = name
         self.cells, self.bent, self.ents = {}, {}, []
         self.beds = set()      # truck beds: loot may stand there (spots.py)
+        self.seals = {}        # closed doorways: access.seal(g, x, y, z, 'punch' or 'tool', facing)
         self.rng = random.Random(seed)
         self.noise = Noise(seed * 7 + 3)
 

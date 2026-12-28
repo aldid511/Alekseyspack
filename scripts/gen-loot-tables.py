@@ -126,6 +126,13 @@ table("scraps_meds", "1", [item("glass_bottle", 12), item("alekseyssurvival:band
 table("scraps_tools", "2", [item("create:shaft", 14, "2-4"), item("create:cogwheel", 12, "1-3"), item("torch", 10, "1-3"), item("create:fluid_pipe", 6, "1-3"), item("flint_and_steel", 2)],
       [find("@ammo", .15), melee(.20), *junk(.05, .12)])
 
+# on top of what the box in a blocked room holds (LootSpots.java, access.py): better melee and poor guns behind boards,
+# the better of the poor guns behind metal
+GOOD_MELEE = [item("iron_axe", 12), item("iron_sword", 12), item("farmersdelight:iron_knife", 8)]
+table("good_melee", "1", GOOD_MELEE)
+table("behind_boards", "1", [item("@ammo", 10), item("#food", 6), item("#meds_basic", 8)], [find("#good_melee", .60, tier="0-2"), find("@junkgun", .40), find("@junkgear", .50)])
+table("behind_metal", "1-2", [item("@ammo", 14), item("#meds", 6), item(AH + "gun_repair_kit", 3, r=1)], [find("@pistol", .40), find("@gun", .15), find("#good_melee", .40, tier="0-2"), find("@armor", .20)])
+
 # the four old crates
 table("supply_crate_medical", "3-4", [item("#meds", 10)])
 table("supply_crate_food", "3-5", [item("#food", 20), item("golden_carrot", 3, "1-3", "2", 1)])
