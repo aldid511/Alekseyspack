@@ -140,7 +140,7 @@ public final class Shots {
             x = Integer.parseInt(w[1]);
             y = Integer.parseInt(w[2]);
         } else if (List.of("place", "bag", "tab", "line", "med", "option").contains(w[0])) {
-            int[] at = mc.screen instanceof dev.aleksey.survival.client.GearScreen gear ? gear.spot(w) : new int[2];
+            int[] at = w[0].equals("option") ? dev.aleksey.survival.client.SidePanels.option(Integer.parseInt(w[1])) : mc.screen instanceof dev.aleksey.survival.client.GearScreen gear ? gear.spot(w) : new int[2];
             x = at[0];
             y = at[1];
         } else {

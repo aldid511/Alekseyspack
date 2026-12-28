@@ -74,6 +74,12 @@ public final class SidePanels {
     public static void menu(ScreenEvent.Render.Post event) { ItemMenu.draw(event.getScreen(), event.getGuiGraphics(), event.getMouseX(), event.getMouseY()); }
 
     @SubscribeEvent
+    public static void noTooltip(net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre event) { if (ItemMenu.showing(Minecraft.getInstance().screen)) event.setCanceled(true); }
+
+    /** Middle of a line of the open item menu, for the pictures test. */
+    public static int[] option(int line) { return ItemMenu.spot(line); }
+
+    @SubscribeEvent
     public static void closed(ScreenEvent.Closing event) { ItemMenu.close(); }
 
     @SubscribeEvent(priority = EventPriority.HIGH)

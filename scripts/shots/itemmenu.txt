@@ -32,8 +32,12 @@ xdo click 1
 wait 15
 shot 2-no-opener
 have no-opener
+xdo key Escape
+wait 10
 /give @s minecraft:stone_shovel
 wait 10
+key e
+wait 20
 point inv 0
 wait 5
 xdo click 3
@@ -119,7 +123,7 @@ wait 5
 xdo click 1
 wait 8
 xdo key Escape
-wait 60
+wait 160
 shot 7-golden-hearts
 have steak
 # in a chest screen

@@ -105,7 +105,7 @@ public final class GearScreen extends InventoryScreen {
     /** Middle of "place top" or "bag 1 X Y" on the screen, for the pictures test. */
     public int[] spot(String[] what) {
         if (what[0].equals("line") || what[0].equals("med")) return body.spot(what[0], Integer.parseInt(what[1]));
-        if (what[0].equals("option")) return ItemMenu.spot(Integer.parseInt(what[1]));
+
         if (what[0].equals("tab")) return new int[] {leftPos + EDGE + Integer.parseInt(what[1]) * TAB + 10, topPos + TOP + 2};
         if (what[0].equals("place")) {
             int[] at = place(Place.valueOf(what[1].toUpperCase(Locale.ROOT)));
