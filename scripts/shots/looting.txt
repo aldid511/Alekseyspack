@@ -1,0 +1,79 @@
+# The looting screen: chest, double chest and a searched dresser, with the biggest pack; crafting beside it.
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 6000
+/weather clear
+/gamemode survival
+/clear
+/survival dress soldier
+/tp @s 0.5 -60 0.5 0 40
+/setblock 0 -60 2 minecraft:chest[type=left,facing=north]{Items:[{Slot:0b,id:"minecraft:oak_log",count:9},{Slot:1b,id:"alekseyssurvival:hoodie",count:1},{Slot:2b,id:"alekseyssurvival:beanie",count:1}]}
+/setblock 1 -60 2 minecraft:chest[type=right,facing=north]
+slot 9
+wait 20
+use
+wait 25
+shot 1-double-chest
+have start
+# log into the crafting field, planks out by shift-click
+point menu 27
+wait 5
+shot 2-pointing
+have where
+point craft 1
+wait 5
+xdo click 1
+wait 10
+have nothing-in-hand
+xdo key Escape
+wait 10
+/give @s minecraft:oak_log 3
+wait 10
+use
+wait 20
+point inv 0
+wait 5
+xdo click 1
+wait 8
+point craft 1
+wait 5
+xdo click 1
+wait 10
+shot 3-crafting
+point craft 0
+wait 5
+xdo click 1
+wait 10
+have four-planks-in-hand
+point inv 27
+wait 5
+xdo click 1
+wait 8
+# two logs are still in the field: closing gives them back
+xdo key Escape
+wait 15
+have closed
+/setblock 0 -60 2 minecraft:air
+/setblock 1 -60 2 minecraft:air
+/setblock 0 -60 2 alekseyshordes:dresser
+wait 10
+use
+wait 10
+shot 4-searching
+wait 80
+shot 5-dresser
+# take the pants off by their place
+point place pants
+wait 5
+xdo click 1
+wait 10
+shot 6-pants-off
+have pants-off
+xdo click 1
+wait 10
+have pants-on
+xdo key Escape
+wait 10
+key e
+wait 20
+shot 7-gear-after

@@ -21,11 +21,11 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Server to client: what a player wears. The player gets top, gloves, backpack and rig with their contents (a chest
+ * Server to client: what a player wears. The player gets every piece with its contents (a chest
  * screen does not send the armor slots); everyone around only learns how it looks.
  */
 public record WornSync(int player, List<ItemStack> pieces) implements CustomPacketPayload {
-    private static final Place[] SENT = {Place.TOP, Place.GLOVES, Place.BACK, Place.BODY};
+    private static final Place[] SENT = Place.values();
     public static final Type<WornSync> TYPE = new Type<>(AlekseysSurvival.id("worn"));
     public static final StreamCodec<RegistryFriendlyByteBuf, WornSync> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, WornSync::player,
             ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(SENT.length)), WornSync::pieces, WornSync::new);

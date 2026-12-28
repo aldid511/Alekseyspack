@@ -34,7 +34,9 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
         /** The same places, or bag = WORN and x = the place. */
         DROP,
         /** The piece worn at place bag goes to the inventory. */
-        TAKE_OFF
+        TAKE_OFF,
+        /** On field x of your own 2x2 crafting beside another screen; y = button (PocketCraft). */
+        CRAFT
     }
 
     /** Which bag: a worn place, or this for the one in the main hand. */
@@ -62,6 +64,7 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
             case DROP_PACK -> dropPack(p);
             case STOW -> stow(p, menu);
             case USE, EQUIP, DROP -> fromMenu(p, menu);
+            case CRAFT -> PocketCraft.click(p, menu, x, y);
             case TAKE_OFF -> {
                 if (bag >= 0 && bag < Place.values().length) giveBack(p, Worn.swap(p, Place.values()[bag], ItemStack.EMPTY));
             }
@@ -111,7 +114,7 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
         slot.onTake(p, taken);
     }
 
-    private static void giveBack(ServerPlayer p, ItemStack stack) {
+    static void giveBack(ServerPlayer p, ItemStack stack) {
         if (!stack.isEmpty() && !p.getInventory().add(stack)) p.drop(stack, true);
     }
 

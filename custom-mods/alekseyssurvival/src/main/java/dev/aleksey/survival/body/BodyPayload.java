@@ -3,6 +3,7 @@ package dev.aleksey.survival.body;
 import dev.aleksey.survival.AlekseysSurvival;
 import dev.aleksey.survival.client.ClientBody;
 import dev.aleksey.survival.gear.GearAction;
+import dev.aleksey.survival.gear.PocketCraft;
 import dev.aleksey.survival.gear.WornSync;
 import dev.aleksey.survival.med.MedItem;
 import dev.aleksey.survival.med.Treatment;
@@ -48,6 +49,7 @@ public record BodyPayload(CompoundTag body) implements CustomPacketPayload {
             r.playToServer(GearAction.TYPE, GearAction.CODEC, (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof ServerPlayer p) payload.run(p);
             }));
+            r.playToClient(PocketCraft.Sync.TYPE, PocketCraft.Sync.CODEC, (payload, context) -> context.enqueueWork(payload::apply));
             r.playToClient(Treatment.Show.TYPE, Treatment.Show.CODEC, (payload, context) -> context.enqueueWork(payload::apply));
             r.playToServer(Treatment.Request.TYPE, Treatment.Request.CODEC, (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof ServerPlayer p) payload.run(p);

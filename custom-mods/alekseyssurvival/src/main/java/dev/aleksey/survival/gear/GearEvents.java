@@ -18,6 +18,7 @@ public final class GearEvents {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onDrops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
+        for (ItemStack left : PocketCraft.empty(p)) event.getDrops().add(new ItemEntity(p.level(), p.getX(), p.getY() + 0.5, p.getZ(), left));
         for (Place place : Place.values()) {
             ItemStack piece = place.vanilla == null ? Worn.get(p, place) : ItemStack.EMPTY;
             if (piece.isEmpty()) continue;

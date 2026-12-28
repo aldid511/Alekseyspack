@@ -1,8 +1,6 @@
 package dev.aleksey.survival.client;
 
-import dev.aleksey.survival.gear.Carrier;
 import dev.aleksey.survival.gear.GearAction;
-import dev.aleksey.survival.gear.Load;
 import dev.aleksey.survival.gear.Place;
 import dev.aleksey.survival.gear.WorkBagItem;
 import dev.aleksey.survival.gear.Worn;
@@ -22,7 +20,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * The inventory: you and what you wear on the left with the 2x2 crafting under it, rig, backpack and the main rows on the
  * right. The second tab shows your body and the medicine for it instead of the clothes and bags. It is still vanilla's inventory menu with its slots moved, so EMI, Client Sort and the like keep working.
  */
-public final class GearScreen extends InventoryScreen {
+public final class GearScreen extends InventoryScreen implements Spots {
     private static final int LEFT = 100, MIDDLE = 9 * Look.CELL, GAP = 8, EDGE = 6, TOP = 6, TAB = 30, FIGURE_X = EDGE + 26;
     /** Far off the screen: for slots the open tab does not show. */
     private static final int AWAY = -5000;
@@ -49,7 +47,7 @@ public final class GearScreen extends InventoryScreen {
 
     @Override
     protected void init() {
-        EmiBar.aside(true);
+        Emi.barAside(true);
         layout();
         super.init();
         if (getRecipeBookComponent().isVisible()) getRecipeBookComponent().toggleVisibility();
@@ -103,6 +101,7 @@ public final class GearScreen extends InventoryScreen {
     List<BagPanel> bags() { return bags(leftPos, topPos); }
 
     /** Middle of "place top" or "bag 1 X Y" on the screen, for the pictures test. */
+    @Override
     public int[] spot(String[] what) {
         if (what[0].equals("line") || what[0].equals("med")) return body.spot(what[0], Integer.parseInt(what[1]));
 
@@ -111,8 +110,7 @@ public final class GearScreen extends InventoryScreen {
             int[] at = place(Place.valueOf(what[1].toUpperCase(Locale.ROOT)));
             return new int[] {leftPos + at[0] + 9, topPos + at[1] + 9};
         }
-        for (BagPanel b : bags()) if (b.bag == Integer.parseInt(what[1])) return new int[] {b.x + Integer.parseInt(what[2]) * Look.CELL + 9, b.y + 8 + Integer.parseInt(what[3]) * Look.CELL + 9};
-        return new int[2];
+        return BagPanel.spot(bags(), what);
     }
 
     /** Adds a bag if there is one and returns its height. */
@@ -128,22 +126,11 @@ public final class GearScreen extends InventoryScreen {
         List<BagPanel> out = new ArrayList<>();
         if (bodyTab) return out;
         int x = left + EDGE + LEFT + GAP, y = top + TOP;
-        int beltX = x, beltY = y, rifleX = x + MIDDLE - BagPanel.RIFLE, rifleY = y + 8;
-        boolean workBag = player.getMainHandItem().getItem() instanceof WorkBagItem;
-        if (workBag) { // it takes the rig's place; rig and rifles move under the crafting
-            y += add(out, GearAction.IN_HAND, x, y, 0, 0) + 3;
-            beltX = rifleX = left + EDGE;
-            beltY = top + 141;
-        }
-        // rifle slots of the backpack beside the rig, so the biggest pack still fits a small window
-        int rifles = GearAction.bag(player, Place.BACK.ordinal()).getItem() instanceof Carrier c ? c.rifleSlots() : 0;
-        int belt = add(out, Place.BODY.ordinal(), beltX, beltY, 0, 0);
-        if (workBag) rifleY = beltY + (belt == 0 ? 0 : belt + 3);
-        else {
-            belt = Math.max(belt, rifles > 0 ? 8 + rifles * Look.CELL : 0);
-            y += belt == 0 ? 0 : belt + 3;
-        }
-        add(out, Place.BACK.ordinal(), x, y, rifleX, rifleY);
+        if (!(player.getMainHandItem().getItem() instanceof WorkBagItem)) return BagPanel.column(player, x, y);
+        // an open work bag takes the rig's place; rig and rifles move under the crafting
+        y += add(out, GearAction.IN_HAND, x, y, 0, 0) + 3;
+        int belt = add(out, Place.BODY.ordinal(), left + EDGE, top + 141, 0, 0);
+        add(out, Place.BACK.ordinal(), x, y, left + EDGE, top + 141 + (belt == 0 ? 0 : belt + 3));
         return out;
     }
 
@@ -179,7 +166,7 @@ public final class GearScreen extends InventoryScreen {
         for (Slot slot : menu.slots) if (slot.x > 0) Look.cell(g, leftPos + slot.x - 1, topPos + slot.y - 1, Look.CELL, Look.CELL);
         tab(g, 0, "gear", !bodyTab);
         tab(g, 1, "body", bodyTab);
-        weight(g);
+        Look.weight(g, player, leftPos + EDGE + 8, topPos + 94);
         g.drawString(font, "→", leftPos + EDGE + 54, topPos + 101 + 14, Look.DIM, false);
         if (bodyTab) {
             body.draw(g, mouseX, mouseY);
@@ -187,15 +174,7 @@ public final class GearScreen extends InventoryScreen {
         }
         for (Place place : Place.values()) {
             int x = leftPos + place(place)[0], y = topPos + place(place)[1];
-            Look.cell(g, x, y, Look.CELL, Look.CELL);
-            ItemStack worn = Worn.get(player, place);
-            if (worn.isEmpty()) {
-                Component name = place.title();
-                Look.label(g, Component.literal(name.getString().substring(0, Math.min(3, name.getString().length()))), x + 3, y + 6, Look.LINE);
-            }
-            if (place.vanilla != null) continue;
-            if (!worn.isEmpty()) Look.item(g, worn, x, y, Look.CELL, Look.CELL, false);
-            if (over(place, mouseX, mouseY)) g.fill(x + 1, y + 1, x + 17, y + 17, menu.getCarried().isEmpty() || Worn.fits(player, place, menu.getCarried()) ? Look.HOVER : Look.NO);
+            Look.place(g, player, place, x, y, place.vanilla == null && over(place, mouseX, mouseY), menu.getCarried());
         }
         int x0 = leftPos + EDGE + Look.CELL + 2, x1 = leftPos + EDGE + LEFT - Look.CELL - 2, y0 = topPos + TOP + 8;
         g.fill(x0, y0, x1, y0 + 76, 0xFF0A0B0C);
@@ -207,12 +186,6 @@ public final class GearScreen extends InventoryScreen {
         int x = leftPos + EDGE + n * TAB, y = topPos + TOP - 3;
         Look.label(g, Component.translatable("screen.alekseyssurvival.tab." + id), x + 1, y + 2, open ? Look.ACCENT : Look.DIM);
         if (open) g.fill(x, y + 9, x + TAB - 6, y + 10, Look.ACCENT);
-    }
-
-    private void weight(GuiGraphics g) {
-        Load.Level level = Load.level(player);
-        Component text = Component.translatable("screen.alekseyssurvival.load." + level.name().toLowerCase(Locale.ROOT), String.format(Locale.ROOT, "%.1f", Load.kg(player)));
-        Look.label(g, text, leftPos + EDGE + 8, topPos + 94, level == Load.Level.LIGHT ? Look.DIM : level == Load.Level.MEDIUM ? Look.ACCENT : Look.BAD);
     }
 
     @Override
@@ -243,7 +216,7 @@ public final class GearScreen extends InventoryScreen {
             menu.slots.get(i).x = vanillaSpots[i][0];
             menu.slots.get(i).y = vanillaSpots[i][1];
         }
-        EmiBar.aside(false);
+        Emi.barAside(false);
         super.removed();
     }
 }

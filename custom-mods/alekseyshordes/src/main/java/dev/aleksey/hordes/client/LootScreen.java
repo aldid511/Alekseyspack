@@ -1,8 +1,8 @@
 package dev.aleksey.hordes.client;
 
 import dev.aleksey.hordes.loot.LootMenu;
+import dev.aleksey.survival.client.LootingScreen;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
@@ -11,7 +11,7 @@ import net.minecraft.world.inventory.ChestMenu;
  * The chest window of a loot container. While it is searched, its own slots (not the player's) lie under a grey veil
  * with "Searching..." on it; found items show through as they appear and can be taken.
  */
-public final class LootScreen extends ContainerScreen {
+public final class LootScreen extends LootingScreen {
     private static final int VEIL = 0x90303030, BACKING = 0xC0101010, TEXT = 0xFFE8E0C8;
 
     public LootScreen(ChestMenu menu, Inventory inv, Component title) {
@@ -22,7 +22,7 @@ public final class LootScreen extends ContainerScreen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         if (!(menu instanceof LootMenu loot) || !loot.searching()) return;
-        int x = leftPos + 7, y = topPos + 17, w = 162, h = menu.getRowCount() * 18;
+        int x = boxX(), y = boxY(), w = 162, h = menu.getRowCount() * 18;
         g.pose().pushPose();
         g.pose().translate(0, 0, 300); // over the items and their counts, under tooltips
         g.fill(x, y, x + w, y + h, VEIL);

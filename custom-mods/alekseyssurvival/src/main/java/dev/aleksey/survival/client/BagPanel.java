@@ -1,12 +1,17 @@
 package dev.aleksey.survival.client;
 
+import dev.aleksey.survival.gear.Carrier;
 import dev.aleksey.survival.gear.GearAction;
 import dev.aleksey.survival.gear.Grid;
 import dev.aleksey.survival.gear.GridContents.Placed;
+import dev.aleksey.survival.gear.Place;
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -37,6 +42,29 @@ final class BagPanel {
         boolean under = grid.rifles > 0 && rifleX == x && rifleY > y;
         width = under ? Math.max(w, RIFLE) : w;
         height = TITLE + (under ? h + 2 + grid.rifles * Look.CELL : h);
+    }
+
+    /** Rig on top with the backpack's rifle slots beside it, so the biggest pack still fits a small window; the backpack under them. */
+    static List<BagPanel> column(Player player, int x, int y) {
+        List<BagPanel> out = new ArrayList<>();
+        ItemStack rig = GearAction.bag(player, Place.BODY.ordinal()), pack = GearAction.bag(player, Place.BACK.ordinal());
+        int belt = 0;
+        if (!rig.isEmpty()) {
+            out.add(new BagPanel(Place.BODY.ordinal(), rig, x, y, 0, 0));
+            belt = out.getFirst().height;
+        }
+        if (pack.isEmpty()) return out;
+        int rifles = ((Carrier) pack.getItem()).rifleSlots();
+        if (rifles > 0) belt = Math.max(belt, TITLE + rifles * Look.CELL);
+        out.add(new BagPanel(Place.BACK.ordinal(), pack, x, belt == 0 ? y : y + belt + 3, x + 9 * Look.CELL - RIFLE, y + TITLE));
+        return out;
+    }
+
+    /** Middle of the cell "bag N X Y", for the pictures test. */
+    static int[] spot(List<BagPanel> bags, String[] what) {
+        for (BagPanel b : bags) if (what[0].equals("bag") && b.bag == Integer.parseInt(what[1]))
+            return new int[] {b.x + Integer.parseInt(what[2]) * Look.CELL + 9, b.y + TITLE + Integer.parseInt(what[3]) * Look.CELL + 9};
+        return new int[2];
     }
 
     /** The cell under the mouse as {x, y}; y = -1 for a rifle slot. */

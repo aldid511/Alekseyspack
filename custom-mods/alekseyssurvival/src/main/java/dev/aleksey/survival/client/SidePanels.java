@@ -11,6 +11,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.player.Player;
@@ -31,6 +32,7 @@ public final class SidePanels {
     /** The bags to show in this screen, and where. */
     private static List<BagPanel> panels(Screen screen) {
         if (screen instanceof GearScreen gear) return gear.bags();
+        if (screen instanceof LootingScreen looting) return looting.bags();
         List<BagPanel> out = new ArrayList<>();
         Player p = Minecraft.getInstance().player;
         if (!(screen instanceof AbstractContainerScreen<?> s) || screen instanceof CreativeModeInventoryScreen || p == null) return out;
@@ -50,7 +52,7 @@ public final class SidePanels {
     @SubscribeEvent
     public static void draw(ContainerScreenEvent.Render.Background event) {
         var screen = event.getContainerScreen();
-        if (screen instanceof GearScreen) return;
+        if (screen instanceof GearScreen || screen instanceof LootingScreen) return;
         var g = event.getGuiGraphics();
         for (BagPanel panel : panels(screen)) {
             Look.panel(g, panel.x - 3, panel.y - 2, panel.width + 6, panel.height + 5);
@@ -127,10 +129,12 @@ public final class SidePanels {
         event.setCanceled(true);
     }
 
-    /** Our gear screen instead of vanilla's inventory. */
+    /** Our screens instead of vanilla's inventory and chests. */
     @SubscribeEvent
     public static void open(ScreenEvent.Opening event) {
         Player p = Minecraft.getInstance().player;
         if (event.getNewScreen() != null && event.getNewScreen().getClass() == InventoryScreen.class && p != null && !p.isCreative()) event.setNewScreen(new GearScreen(p));
+        if (event.getNewScreen() != null && event.getNewScreen().getClass() == ContainerScreen.class && p != null && !p.isCreative())
+            event.setNewScreen(new LootingScreen(((ContainerScreen) event.getNewScreen()).getMenu(), p.getInventory(), event.getNewScreen().getTitle()));
     }
 }
