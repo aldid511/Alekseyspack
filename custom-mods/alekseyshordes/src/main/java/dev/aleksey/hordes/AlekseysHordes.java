@@ -20,6 +20,11 @@ public class AlekseysHordes {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, dev.aleksey.hordes.explosive.ExplosivesConfig.SPEC, "alekseyshordes-explosives.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, dev.aleksey.hordes.melee.MeleeConfig.SPEC, "alekseyshordes-melee.toml");
         ModRegistry.register(modBus);
+        // The block HP line on The One Probe's popup. The class is only loaded when the mod is there.
+        modBus.addListener((net.neoforged.fml.event.lifecycle.InterModEnqueueEvent e) -> {
+            if (net.neoforged.fml.ModList.get().isLoaded("theoneprobe"))
+                net.neoforged.fml.InterModComms.sendTo("theoneprobe", "getTheOneProbe", () -> new dev.aleksey.hordes.compat.top.BlockHpProbe());
+        });
         ModEntities.register(modBus);
         dev.aleksey.hordes.den.DenSites.register(modBus);
         dev.aleksey.hordes.landmark.GroundedPoolElement.register(modBus);

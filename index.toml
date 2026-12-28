@@ -46,7 +46,7 @@ hash = "b4d348a814b919d8d04ac6fc3c49ac8f016665f9e9d5f8e44a84e0c2209f3673"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/heavy.snbt"
-hash = "acaf8287617d35fe8f22d02f7ee40569d0b2bbb3c1a9f40de0c1f96984b12593"
+hash = "5b33d1428f9f55a9083845f2f3cc69b3fa46108682c6701b13e5a463dbe1d043"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/steel.snbt"
@@ -70,11 +70,15 @@ hash = "34750d641cbd052e52e7c9998d709cf17a77f884f3274629b64615ec156debe4"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "5d9361fd26bbb931853e45c9a6f11467fdeb9d6f0ed9445352acd1300bf2f035"
+hash = "39a505d74507c25573a56ac9164a73e9db85ca219f212c76e09e160f2595b5c2"
 
 [[files]]
 file = "config/tacz_turrets-server.toml"
 hash = "ded60071bc421f7c4e6145e6b202295124f3891a64d1bcda79b92b38751a8d11"
+
+[[files]]
+file = "config/theoneprobe-common.toml"
+hash = "2bbb902322f8f55c1b5c206b7d8860a557825e471b75865cdcb620bd13d39a27"
 
 [[files]]
 file = "defaultconfigs/ftbchunks-world.snbt"
@@ -293,11 +297,6 @@ hash = "88b8e547b137f1435b0e383b933062ef0085454561f6adecff585b2fb9b50dd6"
 metafile = true
 
 [[files]]
-file = "mods/create-big-cannons.pw.toml"
-hash = "a0e9ff95570cd9af3374ca8b44aa095447baf94e565f46ae99819d52a9b48dc1"
-metafile = true
-
-[[files]]
 file = "mods/create-mob-grinding.pw.toml"
 hash = "b2d349d3ceb1d5ea8d5fddd8323b78fe020ead0b95d40505bdb2b6f42d3ce2c7"
 metafile = true
@@ -418,11 +417,6 @@ hash = "58cddb3182d3d893550c75d9fb43864177d3a57ddd851f6f19f805e76c46b02a"
 metafile = true
 
 [[files]]
-file = "mods/jade.pw.toml"
-hash = "0a63a47d6ca498aa5b8af8304d397f0a2a9d3d911d48e71a1b949ed9df5e14ab"
-metafile = true
-
-[[files]]
 file = "mods/kubejs.pw.toml"
 hash = "be9f3f981dd69822b4a3e5ab6fd677ec69a4e01dcf66c62e239b6ef65f31f0fd"
 metafile = true
@@ -478,11 +472,6 @@ hash = "e55ca32b338a0e0540f4fec5170675d860566255ae0f45692a00cb4ebf2eb535"
 metafile = true
 
 [[files]]
-file = "mods/rpl.pw.toml"
-hash = "7815e5a589de0c02a62ae83590e1f75f4d0c269e48f2435ce2ac448976ddf49f"
-metafile = true
-
-[[files]]
 file = "mods/satako-library.pw.toml"
 hash = "8f4d6711553c5a7344ab85fe4049eb0bc9e35ec112d7d9129e73eee6c6c0a709"
 metafile = true
@@ -530,6 +519,11 @@ metafile = true
 [[files]]
 file = "mods/tesseract.pw.toml"
 hash = "d98654cc5c06fb035f3abef15fa1cf7008366c4c9aaeca473f38b129d6d77cf6"
+metafile = true
+
+[[files]]
+file = "mods/the-one-probe.pw.toml"
+hash = "de119c0c2f4fd73d49a93b7882dacd1625357b626967f35b02e74439965cc5e8"
 metafile = true
 
 [[files]]

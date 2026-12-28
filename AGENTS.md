@@ -5,7 +5,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 > **Balance:** read [`balancing.md`](balancing.md) before touching any recipe, loot, mob stat, block HP, armor, gun, turret or medicine number. It says what a player should have at each tier (H0-H5, endless); the pack is balanced to it, not the other way round.
 
 ## 1. Stack & Pinned Versions
-- **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — TaCZ & TaCZ Turrets, Create + Create Big Cannons, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, EnhancedAI — are anchored on `1.21.1` NeoForge).
+- **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — TaCZ & TaCZ Turrets, Create, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, EnhancedAI — are anchored on `1.21.1` NeoForge).
 - **Mod Loader:** NeoForge `21.1.268` (pinned in `pack.toml` and `custom-mods/alekseyshordes/gradle.properties`).
 - **Java / Build:** Java `21`, Gradle `8.14.3`, `net.neoforged.moddev` `2.0.150`, GeckoLib `4.9.6`.
 - **Pack Manager:** `packwiz` (`pack.toml` and `index.toml` live at the **repository root**).
