@@ -29,7 +29,7 @@ wait 100
 /tp @s 45 66 -70 -15 -20
 wait 200
 shot open-x
-/hotzone all
+/hotzone zone other
 /tp @s 45 66 -70 5 -20
 wait 50
 shot eclipse-looming
