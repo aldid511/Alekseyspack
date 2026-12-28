@@ -1013,7 +1013,8 @@ def hills(rc):
         for i in range(24):
             a = i * 7 * math.pi / 12   # all round, neighbours not one after the other
             at = f'positioned {x + round(80 * math.cos(a))} {y} {z + round(80 * math.sin(a))} positioned over motion_blocking_no_leaves'
-            if squads < 10 and 'passed' in rc(f'execute {at} unless block ~ ~-1 ~ water if block ~ ~ ~ #minecraft:replaceable'):
+            # head room too, as in the game's own spawner: a squad put under low leaves never gets out
+            if squads < 10 and 'passed' in rc(f'execute {at} unless block ~ ~-1 ~ water if block ~ ~ ~ #minecraft:replaceable if block ~ ~1 ~ #minecraft:replaceable'):
                 squads += 'Spawned' in rc(f'execute {at} run horde squad 5')
         box = lambda r: f'x={x - r},z={z - r},y=-64,dx={2 * r},dz={2 * r},dy=400'
         total = count(rc, f'@e[{mob}]')
