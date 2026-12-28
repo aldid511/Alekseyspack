@@ -115,7 +115,7 @@ def swap(palette, blocks, name=''):
             if s.name(above) == 'minecraft:iron_trapdoor' and not s.roofed(above):      # roof vent
                 put(p, E + 'air_duct')
                 put(above, E + 'vent_air_duct', facing='up')
-            elif s.air(below) and any(s.name(_add(p, d)) == block for d in SIDES.values()):   # half rolled shutter
+            elif p[1] > 1 and s.air(below) and any(s.name(_add(p, d)) == block for d in SIDES.values()):   # half rolled shutter
                 put(p, E + 'gray_corrugated_metal_plate')
             else:
                 put(p, E + 'air_duct')

@@ -320,7 +320,8 @@ def army_tent(L=9, seed=1, color='green', side=3, torn=0.12, floor=None):
             for y in (1, 2):
                 if not hole(): sheet(x, y, z, 'wall', 'east' if x < 0 else 'west')
         for x, y in ((-2, 3), (2, 3), (-1, 4), (1, 4), (0, 4)):
-            if not hole(): sheet(x, y, z, 'top' if x == 0 else 'slope', 'east' if x <= 0 else 'west')
+            if cloth and z == -L + 1: sheet(x, y, z, 'wall', 'north')       # closed back gable
+            elif not hole(): sheet(x, y, z, 'top' if x == 0 else 'slope', 'east' if x <= 0 else 'west')
         if z == -L + 1:
             for x in range(-2, 3):
                 for y in (1, 2, 3):
