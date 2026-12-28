@@ -27,6 +27,10 @@
     {
       "id": "alekseyshordes:landmark_power_plant",
       "required": false
+    },
+    {
+      "id": "alekseyshordes:military/city_fob",
+      "required": false
     }
   ]
 }

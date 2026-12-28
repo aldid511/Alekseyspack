@@ -48,6 +48,7 @@ public final class ClientSetup {
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.GRAVEWARDEN.get(), GravewardenRenderer::new);
         event.registerEntityRenderer(ModEntities.CEMENT_PALLET.get(), CementPalletRenderer::new);
+        event.registerEntityRenderer(ModEntities.FRAG_GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.BLIGHTED_WALKER.get(), ctx -> new BlightedRenderer(ctx, "blighted_walker", 0.5f));
         event.registerEntityRenderer(ModEntities.BLIGHTED_RUNNER.get(), ctx -> new BlightedRenderer(ctx, "blighted_runner", 0.45f));
         event.registerEntityRenderer(ModEntities.BLIGHTED_BRUTE.get(), ctx -> new BlightedRenderer(ctx, "blighted_brute", 0.9f));

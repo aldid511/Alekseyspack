@@ -122,6 +122,8 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
   From behind, on a zombie that has noticed nobody (not horde night): three times the damage, and armor does not count. A knife kills outright (not brutes, captains or bosses; armored ones need a knife of their tier). Blades do 3/4 damage to armored zombies, heavy weapons ignore half their armor, pickaxes three quarters. A stronger item keeps its own damage. A silenced gun is heard at 3/8 of the range (24 blocks, not 64) and draws no new herd. Code: `melee/Melee.java`, `melee/GunNoise.java`.
 - **Bayonets (live):** ranked bayonets are loot only: no recipe, fixed stats, found in weapon and military crates (8%), rifle cases and gun safes (15%). Rusted 7 damage from H1, Surplus 10 from H2, Tempered 14 from H3, Warden's 22 from H5 (rare). They fit the AR and AK families, `m870` and `m1897`. TaCZ's own M9 (6) and 6H3 (5) stay as they are. The gun tier bonus applies to them.
 - **Explosives (live):** `m320` from H4, `rpg7` from H5. They are the answer to brutes and juggernauts and must stay expensive.
+- **Frag grenade (live, first guess):** loot only, from H0. 45 damage within 3 blocks, down to 8 at 7, walls protect; players take half. Goes off 2.5 s after the throw and is heard 2.5 gunshots away. Breaks no blocks.
+- **Landmine (live, first guess):** loot from H0, or 2 for 2 iron, 1 gunpowder and a stone pressure plate. Arms in 1.25 s, only hostile mobs set it off. Kills everything on its block and the four beside it (bosses take 40), 12 damage within 2.5 blocks. Hurts no player, breaks no blocks. Settings: `config/alekseyshordes-explosives.toml`.
 
 ## 5. Armor (live numbers)
 
@@ -293,6 +295,17 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 | Police station, 12, danger 2 | 35 | 54 | 108 | 190 | 291 | 488 | 854 | 2.2 | 191 / 513 / 518 | 18 |
 | Bunker or checkpoint, 14, danger 3 | 73 | 121 | 239 | 444 | 803 | 1,413 | 2,409 | 3.6 | 396 / 996 / 935 | 22 |
 | Airdrop | 22 | 40 | 75 | 140 | 245 | 467 | 827 | 1.5 | 54 / 145 / 133 | 2 |
+
+**Military places** have pools of their own (`<place>-<container>` in `scripts/gen-loot-tables.py`), used inside the structures of tag `loot_site/<place>`; a container without one keeps its usual pool. Calculated per visit, one player; not placed or played yet.
+
+| Place | Danger | Any gun %, H0 / H3 / H5 | Guns, H0 / H3 / H5 |
+|---|---|---|---|
+| street roadblock | 0 | 50 / 58 / 80 | 0.64 / 0.80 / 1.39 |
+| tent camp | 0 | 6 / 24 / 24 | 0.06 / 0.26 / 0.26 |
+| town checkpoint | 1 | 100 / 100 / 100 | 1.40 / 1.66 / 1.64 |
+| street outpost | 2 | 85 / 87 / 87 | 1.60 / 1.62 / 1.60 |
+| command post | 2 | 100 / 100 / 100 | 2.62 / 2.59 / 2.61 |
+| city fob | 3 | 100 / 100 / 100 | 5.14 / 5.13 / 5.81 |
 
 - **Plain crates become themed ones:** in new land, most supply crates of a building turn into a container that fits their kind and the danger (`loot/LootVariety.java`): homes get dressers, fridges and trash piles, military places get military crates and ammo boxes. Towns hold about 28% food, 24% medical, 29% utility and 19% weapon crates. Change the shares there and in `tools/loot/Report.java` together.
 - **No bad luck without end:** after 12 containers without a gun, each further one that can hold a gun adds 4% for one.

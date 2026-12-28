@@ -84,6 +84,34 @@ public class Report {
         print("police station or hospital, 12 containers, danger 2", all(r, Map.of("filing_cabinet", 3, "ammo_box", 2, "gun_safe", 1, "medical_chest", 2, "supply_crate_weapons", 1, "duffel_bag", 1, "ration_crate", 1, "medicine_cabinet", 1), 2));
         print("bunker or checkpoint, 14 containers, danger 3", all(r, Map.of("military_crate", 4, "ammo_box", 3, "rifle_case", 1, "ordnance_crate", 1, "medical_chest", 2, "ration_crate", 2, "duffel_bag", 1), 3));
         print("airdrop", all(r, Map.of("airdrop_crate", 1), 2));
+        // military places: the key containers of each design; danger as in tags loot_danger_*
+        site(r, "street_roadblock", 0, "ammo_box 1 military_crate 1 duffel_bag 1");
+        site(r, "tent_camp", 0, "medical_chest 1 duffel_bag 1 ration_crate 1");
+        site(r, "town_checkpoint", 1, "ammo_box 1 military_crate 1 duffel_bag 1 medical_chest 1");
+        site(r, "street_outpost", 2, "ammo_box 4 ration_crate 1");
+        site(r, "command_post", 2, "gun_safe 1 military_crate 2 ammo_box 1 medical_chest 1");
+        site(r, "city_fob", 3, "ammo_box 5 military_crate 3 rifle_case 1 ordnance_crate 2 gun_safe 1 medical_chest 1 ration_crate 1");
+    }
+
+    /** What a whole visit is worth, and how often it gives a gun at all. */
+    static void site(LootRoller r, String place, int danger, String containers) {
+        Map<String, Integer> in = new HashMap<>();
+        String[] p = containers.split(" ");
+        for (int i = 0; i < p.length; i += 2) in.put(r.tableNames().contains(place + "-" + p[i]) ? place + "-" + p[i] : p[i], Integer.parseInt(p[i + 1]));
+        print(place + ", danger " + danger, all(r, in, danger));
+        StringBuilder b = new StringBuilder(String.format("%-16s", "  any gun %"));
+        for (int t = 0; t < TIER.length; t++) {
+            SplittableRandom rnd = new SplittableRandom(11);
+            int with = 0;
+            for (int i = 0; i < 4000; i++) {
+                boolean gun = false;
+                for (var e : in.entrySet()) for (int k = 0; k < e.getValue(); k++)
+                    for (LootRoller.Drop d : r.roll(e.getKey(), new LootRoller.Context(t, danger), rnd)) gun |= d.isGun();
+                if (gun) with++;
+            }
+            b.append(String.format("%8d", with / 40));
+        }
+        System.out.println(b);
     }
 
     /** Adds n crates split by the percentages, times 100. */
