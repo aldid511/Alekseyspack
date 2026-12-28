@@ -42,7 +42,8 @@ final class ZoneCount {
             chunk.getBlockEntities().values().forEach(be -> { if (be instanceof SupplyCrateBlockEntity crate) crates.add(crate); });
             chunk.getAllStarts().forEach((structure, start) -> {
                 ResourceLocation id = structures.getKey(structure);
-                if (id == null || !id.getNamespace().equals(AlekseysHordes.MODID) || !start.isValid()) return;
+                // the den tower is a place of its own with hundreds of sleepers, not a building of a zone
+                if (id == null || !id.getNamespace().equals(AlekseysHordes.MODID) || id.getPath().equals("den_skyscraper") || !start.isValid()) return;
                 for (StructurePiece piece : ((StructureStart) start).getPieces()) {
                     BlockPos mid = piece.getBoundingBox().getCenter();
                     if (area.isInside(mid)) buildings.add(piece.getBoundingBox());
