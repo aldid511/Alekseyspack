@@ -1,0 +1,16 @@
+# Soil that stays tilled (left) next to ordinary dry farmland (right), after minutes of very fast time.
+/gamemode spectator
+/gamerule doMobSpawning false
+/fill -6 0 6 -1 0 12 alekseyshordes:tilled_soil
+/fill 1 0 6 6 0 12 minecraft:farmland
+/fill -6 1 9 -6 1 9 minecraft:wheat
+/tp @s 0 6 0 0 38
+wait 60
+shot tilled-before
+/gamerule randomTickSpeed 3000
+wait 200
+shot tilled-after
+/execute if block -3 0 9 alekseyshordes:tilled_soil run say tilled soil stayed
+/execute if block -6 0 9 minecraft:farmland run say planted soil became farmland
+/execute if block 3 0 9 minecraft:dirt run say ordinary farmland turned to dirt
+wait 20
