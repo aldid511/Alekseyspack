@@ -117,7 +117,6 @@ BOOK = [
         ('infused', 2, -.75, 'Infused alloy', ['The gate to H4, together with the advanced circuit.'], [item('mekanism:alloy_infused', 16)], [xp(150)], ['infuser']),
         ('advcircuit', 2, .75, 'Advanced control circuit', ['Turrets and armor of this tier need these.'], [item('mekanism:advanced_control_circuit', 4)], [xp(150)], ['infuser']),
         ('cube', 4, 1.5, 'Stored power', ['A powered turret draws from the one block it stands on. Put it on an energy cube.'], [item('mekanism:basic_energy_cube')], [xp(100)], ['advcircuit']),
-        ('cannon', 4, -1.5, 'Big cannons', ['A cannon on a mount hits a whole squad at once, and you aim it yourself.'], [item('createbigcannons:cannon_mount')], [xp(150)], ['infused']),
         ('mg', 4, 0, 'An H4 gun', ['Riders get off at your walls. Shoot the horse first and they arrive one at a time.',
             'Incendiary magazines set what they hit on fire. Brutes do not burn.'], [gun(4)], [xp(200), crate(2)], ['infused', 'advcircuit']),
         ('r4', 6, 0, 'Refractory IV', ['The outer wall should be concrete by now, and the inner one iron.'], [item(MOD + 'refractory_r4')], [kit('heavy', 3)], ['mg']),

@@ -2,7 +2,7 @@
 
 A NeoForge 1.21.1 blood-moon & urban den survival modpack managed with [packwiz](https://packwiz.infra.link/).
 
-7 Days to Die style horde-night sieges + ruined cities around skyscraper dens (`Gravewarden` animated GeckoLib boss, sleeper zombie clusters, group Swarm AI & shared breach pathfinding, our own Tarkov-style body and medicine, TaCZ firearms & turrets, Create Big Cannons, Immersive Engineering, and Ballistix missiles).
+7 Days to Die style horde-night sieges + ruined cities around skyscraper dens (`Gravewarden` animated GeckoLib boss, sleeper zombie clusters, group Swarm AI & shared breach pathfinding, our own Tarkov-style body and medicine, TaCZ firearms & turrets, Immersive Engineering, and Ballistix missiles).
 
 _(Looking for the Skyblock progression & Prestige modpack? It now lives in **[Alekseyspack-Tech](https://github.com/aldid511/Alekseyspack-Tech)**.)_
 
