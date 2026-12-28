@@ -1,6 +1,10 @@
 hash-format = "sha256"
 
 [[files]]
+file = "config/appleskin-client.toml"
+hash = "65ed15453c8b68e16db9f839f188e94d77599e6131e5022ee403de447511078d"
+
+[[files]]
 file = "config/commandmenu/10-playtests.json"
 hash = "9055b35ab2b802a461bebe0b1278c9e495defa36f4257f23c44d779f2a2d0064"
 
@@ -230,6 +234,11 @@ metafile = true
 [[files]]
 file = "mods/aleksey-s-survival.pw.toml"
 hash = "dbba379c29f2442775b019f193cc74a170788f0204b5311ba58d511a4fdd0cad"
+metafile = true
+
+[[files]]
+file = "mods/appleskin.pw.toml"
+hash = "716d930feff599bf9ce732e05979fbae8025dc8a3c13ccf4f1cb207a70883bc6"
 metafile = true
 
 [[files]]
