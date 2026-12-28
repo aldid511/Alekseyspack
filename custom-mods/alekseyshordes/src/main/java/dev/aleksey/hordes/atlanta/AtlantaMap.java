@@ -283,7 +283,7 @@ public final class AtlantaMap {
                 g.along[i] = (float) along;
                 g.bridge[i] = bridge;
             }
-            wild += (RoadPainter.noise((cx << 4) + (i >> 4), (cz << 4) + (i & 15), 5, 31) - 0.5) * 0.9 * Math.clamp(Math.abs(wild - WATER) / 2, 0, 1); // no clean contour lines
+            wild += (RoadPainter.noise((cx << 4) + (i >> 4), (cz << 4) + (i & 15), 5, 31) - 0.5) * 0.6 * Math.clamp(Math.abs(wild - WATER) / 2, 0, 1); // no clean contour lines
             double height = weightsLand > 0 ? wild * open + sumLand / weightsLand * (1 - open) : wild;
             if (g.surface[i] != 0) {
                 g.anyRoad = true;

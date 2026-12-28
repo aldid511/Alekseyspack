@@ -93,9 +93,10 @@ def make_land(got):
     river = distance(resample(beyond(plan.RIVER)), 360) - RIVER; creek = np.minimum(*[distance(resample(beyond(c)), 360) for c in plan.CREEK]) - CREEK; pond = lake(X, Z)
     shore = np.minimum(np.minimum(river, creek), pond)
     bed = np.minimum(np.minimum(WATER - np.clip(-river * .4, 0, 9), WATER - np.clip(-creek * .5, 0, 3.5)), WATER - np.clip(-pond * .16, 0, 13))
-    land = np.where(shore < 0, bed, np.minimum(np.maximum(land, WATER + 1), WATER + .3 + shore * .2 + (shore / 34) ** 2))
+    land = np.where(shore < 0, bed, np.minimum(np.maximum(land, WATER + 1), WATER + .3 + (shore * .2 + (shore / 34) ** 2) * (.45 + 1.1 * noise(200))))      # steep here, gentle there
     edge = smooth((np.maximum(abs(X), abs(Z)) - plan.H + 700) / 600)        # the woods close in toward the end of the map
     kind = np.where(noise(520) > .5, PINE, OAK); cover = np.where(wood + .08 * (noise(40) - .5) + .7 * edge > .52, kind, OPEN)
+    cover[(shore < 45) & (cover == OPEN) & (noise(170) > .52)] = OAK          # trees along the banks
     cover[(np.minimum(creek, pond) < 60) & (land < 68) & (noise(300) > .55)] = SWAMP
     for x, z, r, *_ in flat: cover[np.hypot(X - x, Z - z) < r] = OPEN
     for x, z, r in list(plan.CITY.values()) + [(x, z, 190) for x, z in plan.TOWN.values()] + [(x, z, 90) for x, z in plan.VILLAGE]: cover[np.hypot(X - x, Z - z) < r * 1.05] = TOWN

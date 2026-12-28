@@ -12,7 +12,7 @@ shot highway
 /tp @s -1330 104 -1450 41 24
 wait 400
 shot bridge
-/tp @s -1372 72 -1350 118 0
+/tp @s -1370 65 -1408 41 -6
 wait 200
 shot under-bridge
 /tp @s 190 112 1370 38 34
@@ -24,3 +24,6 @@ shot fields
 /tp @s -640 84 -2368 -100 4
 wait 200
 shot country-road
+/tp @s 152 77 1700 -8 6
+wait 500
+shot woods
