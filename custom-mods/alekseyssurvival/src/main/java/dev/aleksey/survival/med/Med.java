@@ -104,16 +104,9 @@ public enum Med {
         return helps ? null : "nothing";
     }
 
-    public void apply(ServerPlayer p) { apply(p, null); }
-
-    public void apply(ServerPlayer p, @javax.annotation.Nullable dev.aleksey.survival.body.BodyPart first) {
+    /** Body.first, if set, is the part it starts with. */
+    public void apply(ServerPlayer p) {
         Body b = Body.of(p);
-        b.first = first;
-        treat(p, b);
-        b.first = null;
-    }
-
-    private void treat(ServerPlayer p, Body b) {
         MedNumbers n = numbers();
         if (row.any > 0) b.stopBleeds(Body.HEAVY, row.any);
         if (row.light > 0) b.stopBleeds(Body.LIGHT, row.light);

@@ -105,6 +105,7 @@ public final class GearScreen extends InventoryScreen {
     /** Middle of "place top" or "bag 1 X Y" on the screen, for the pictures test. */
     public int[] spot(String[] what) {
         if (what[0].equals("line") || what[0].equals("med")) return body.spot(what[0], Integer.parseInt(what[1]));
+        if (what[0].equals("option")) return ItemMenu.spot(Integer.parseInt(what[1]));
         if (what[0].equals("tab")) return new int[] {leftPos + EDGE + Integer.parseInt(what[1]) * TAB + 10, topPos + TOP + 2};
         if (what[0].equals("place")) {
             int[] at = place(Place.valueOf(what[1].toUpperCase(Locale.ROOT)));
@@ -150,7 +151,7 @@ public final class GearScreen extends InventoryScreen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         layout();
         super.render(g, mouseX, mouseY, partialTick);
-        if (!menu.getCarried().isEmpty()) return;
+        if (!menu.getCarried().isEmpty() || ItemMenu.showing(this)) return;
         if (bodyTab) {
             body.tooltip(g, mouseX, mouseY);
             return;
@@ -225,6 +226,10 @@ public final class GearScreen extends InventoryScreen {
         if (bodyTab) return button == 0 && menu.getCarried().isEmpty() && body.click(mx, my) || super.mouseClicked(mx, my, button);
         for (Place place : Place.values()) {
             if (place.vanilla != null || !over(place, mx, my) || button > 1) continue;
+            if (button == 1 && menu.getCarried().isEmpty()) {
+                if (!Worn.get(player, place).isEmpty()) ItemMenu.worn(this, place, mx, my);
+                return true;
+            }
             PacketDistributor.sendToServer(new GearAction(GearAction.Kind.WEAR, place.ordinal(), 0, 0, false));
             return true;
         }

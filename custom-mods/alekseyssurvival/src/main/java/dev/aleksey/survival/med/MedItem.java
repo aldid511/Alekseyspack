@@ -67,9 +67,9 @@ public class MedItem extends Item {
         p.displayClientMessage(Component.translatable("message.alekseyssurvival.med." + why, (wait + 1199) / 1200), true);
     }
 
-    static void progress(ServerPlayer p, Med med, int remaining) {
-        int total = med.useTicks(), filled = Math.clamp(Math.round(10F * (total - remaining) / total), 0, 10);
-        p.displayClientMessage(MedItems.MEDS.get(med).get().getDescription().copy().append(" ")
+    static void progress(ServerPlayer p, ItemStack what, int total, int remaining) {
+        int filled = Math.clamp(Math.round(10F * (total - remaining) / total), 0, 10);
+        p.displayClientMessage(what.getHoverName().copy().append(" ")
                 .append(Component.literal("▌".repeat(filled)).withStyle(ChatFormatting.GREEN))
                 .append(Component.literal("▌".repeat(10 - filled)).withStyle(ChatFormatting.DARK_GRAY)), true);
     }
@@ -82,7 +82,7 @@ public class MedItem extends Item {
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
         if (!(user instanceof Player player)) return;
         if (med.still) still(player, true);
-        if (player instanceof ServerPlayer sp && remaining % 5 == 0) progress(sp, med, remaining);
+        if (player instanceof ServerPlayer sp && remaining % 5 == 0) progress(sp, stack, med.useTicks(), remaining);
     }
 
     @Override

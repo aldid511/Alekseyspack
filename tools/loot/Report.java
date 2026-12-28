@@ -41,6 +41,7 @@ public class Report {
                     if (!a.equals("40mm") && !a.equals("rpg_rocket")) rounds += d.count();
                     iron += d.count() * ROUND.getOrDefault(a, tier < 2 ? .03 : .06);
                 } else if (id.matches(WEAR)) wear++;
+                else if (id.contains(":canned_")) food += d.count();
                 else if (id.startsWith("alekseyssurvival:") || id.endsWith("panacea_injector")) meds += d.count();
                 else if (id.matches("bread|baked_potato|carrot|apple|.*_soup|.*_stew|cooked_.*|golden_carrot|golden_apple|.*_rations|.*_meal|siege_feast|melon_slice|sweet_berries")) food += d.count();
                 else for (var p : ITEM.entrySet()) if (id.equals(p.getKey()) || (p.getKey().startsWith("military") || p.getKey().endsWith("_")) && id.startsWith(p.getKey())) { iron += p.getValue() * d.count(); break; }
@@ -128,7 +129,7 @@ public class Report {
                         if (d.isGun()) { g++; armed = true; ir += GUN[d.gearTier()] * (1 - (d.wearMin() + d.wearMax()) / 200.0); }
                         else if (id.equals("tacz:ammo")) { ro += d.count(); ir += d.count() * .03; }
                         else if (id.matches("(stone|iron)_(sword|axe|shovel)|farmersdelight:iron_knife")) { m++; armed = true; }
-                        else if (id.startsWith("alekseyssurvival:") && !id.matches(WEAR)) me += d.count();
+                        else if (id.startsWith("alekseyssurvival:") && !id.matches(WEAR) && !id.contains(":canned_")) me += d.count();
                         else for (var p : ITEM.entrySet()) if (id.equals(p.getKey()) || (p.getKey().startsWith("military") || p.getKey().endsWith("_")) && id.startsWith(p.getKey())) { ir += p.getValue() * d.count(); break; }
                     }
                     if (!armed) without++;

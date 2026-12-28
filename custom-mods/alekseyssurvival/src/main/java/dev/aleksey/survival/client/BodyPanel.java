@@ -78,13 +78,13 @@ final class BodyPanel {
             Component name = i == INFECTION ? word(Need.INFECTION) : i == STRESS ? word(Need.STRESS) : BodyPart.values()[i].title();
             Look.label(g, name, x + 3, ly + 2, Look.TEXT);
             float share = Mth.clamp(percent / (i == STRESS ? (float) Stress.MAX : 100f), 0, 1), health = bad ? 1 - share : share;
-            g.fill(x + 48, ly + 3, x + 98, ly + 7, 0xFF000000);
-            g.fill(x + 48, ly + 3, x + 48 + Math.round(50 * share), ly + 7, health > 0.7f ? 0xFF7F9A80 : health > 0.35f ? 0xFFC8963C : 0xFFC04038);
-            Look.label(g, Component.literal(percent + (i == STRESS ? "" : "%")), x + 101, ly + 2, Look.DIM);
+            g.fill(x + 46, ly + 3, x + 90, ly + 7, 0xFF000000);
+            g.fill(x + 46, ly + 3, x + 46 + Math.round(44 * share), ly + 7, health > 0.7f ? 0xFF7F9A80 : health > 0.35f ? 0xFFC8963C : 0xFFC04038);
+            Look.label(g, Component.literal(percent + (i == STRESS ? "" : "%")), x + 93, ly + 2, Look.DIM);
             if (bad) continue;
             Component wrong = Component.literal("");
             for (Need n : needs(i)) if (n != Need.HURT) wrong = wrong.getString().isEmpty() ? word(n) : wrong.copy().append(", ").append(word(n));
-            Look.label(g, wrong, x + 119, ly + 2, Look.BAD);
+            Look.label(g, wrong, x + 115, ly + 2, Look.BAD);
         }
         if (line < 0) {
             Look.label(g, Component.translatable("screen.alekseyssurvival.fine"), x + 3, y + MEDS_Y - 9, Look.DIM);
@@ -115,7 +115,7 @@ final class BodyPanel {
                 Look.cell(g, cx, cy, Look.CELL, Look.CELL);
                 Look.item(g, stack(have.get(i), carried.get(have.get(i))), cx, cy, Look.CELL, Look.CELL, false);
                 if (have.get(i) == best) g.renderOutline(cx, cy, Look.CELL, Look.CELL, Look.ACCENT);
-                if (have.get(i) == Treatment.Show.now) g.fill(cx + 1, cy + 1, cx + 17, cy + 17, Look.FITS);
+                if (Treatment.Show.now.is(MedItems.MEDS.get(have.get(i)).get())) g.fill(cx + 1, cy + 1, cx + 17, cy + 17, Look.FITS);
             }
         }
     }

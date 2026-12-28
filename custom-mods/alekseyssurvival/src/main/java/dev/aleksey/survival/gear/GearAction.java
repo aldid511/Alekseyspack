@@ -2,6 +2,7 @@ package dev.aleksey.survival.gear;
 
 import dev.aleksey.survival.AlekseysSurvival;
 import dev.aleksey.survival.gear.GridContents.Placed;
+import dev.aleksey.survival.med.Treatment;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -27,11 +28,17 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
         /** On a worn place (bag = its number). */
         WEAR,
         /** Throws the backpack off, with everything in it. */
-        DROP_PACK
+        DROP_PACK,
+        /** From the item menu (client/ItemMenu), on a cell of a bag or on a slot of the open menu (bag = SLOT, x = its number): eat, drink or treat; put on. */
+        USE, EQUIP,
+        /** The same places, or bag = WORN and x = the place. */
+        DROP,
+        /** The piece worn at place bag goes to the inventory. */
+        TAKE_OFF
     }
 
     /** Which bag: a worn place, or this for the one in the main hand. */
-    public static final int IN_HAND = 100;
+    public static final int IN_HAND = 100, SLOT = 101, WORN = 102;
 
     public static final Type<GearAction> TYPE = new Type<>(AlekseysSurvival.id("gear"));
     public static final StreamCodec<ByteBuf, GearAction> CODEC = StreamCodec.composite(
@@ -54,6 +61,10 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
             case WEAR -> wear(p, menu);
             case DROP_PACK -> dropPack(p);
             case STOW -> stow(p, menu);
+            case USE, EQUIP, DROP -> fromMenu(p, menu);
+            case TAKE_OFF -> {
+                if (bag >= 0 && bag < Place.values().length) giveBack(p, Worn.swap(p, Place.values()[bag], ItemStack.EMPTY));
+            }
             default -> cell(p, menu);
         }
         WornSync.now(p);
@@ -99,6 +110,52 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
         ItemStack taken = slot.remove(moved);
         slot.onTake(p, taken);
     }
+
+    private static void giveBack(ServerPlayer p, ItemStack stack) {
+        if (!stack.isEmpty() && !p.getInventory().add(stack)) p.drop(stack, true);
+    }
+
+    private void fromMenu(ServerPlayer p, AbstractContainerMenu menu) {
+        if (bag == WORN) {
+            if (kind == Kind.DROP && x >= 0 && x < Place.values().length) drop(p, Worn.swap(p, Place.values()[x], ItemStack.EMPTY));
+            return;
+        }
+        Slot slot = bag == SLOT && x >= 0 && x < menu.slots.size() ? menu.slots.get(x) : null;
+        ItemStack in = slot == null ? bag(p, bag) : ItemStack.EMPTY;
+        Grid grid = in.isEmpty() ? null : new Grid(in);
+        Placed on = grid == null ? null : grid.at(x, y);
+        if (slot == null && on == null || slot != null && !slot.mayPickup(p)) return;
+        ItemStack stack = slot != null ? slot.getItem() : on.stack();
+        if (stack.isEmpty()) return;
+        if (kind == Kind.USE) {
+            Treatment.start(p, stack, null);
+            return;
+        }
+        Place place = kind == Kind.EQUIP ? Worn.placeOf(p, stack) : null;
+        if (kind == Kind.EQUIP && place == null) return;
+        int count = kind == Kind.EQUIP ? 1 : stack.getCount();
+        ItemStack taken;
+        if (slot != null) {
+            taken = slot.remove(count);
+            slot.onTake(p, taken);
+        } else {
+            taken = grid.take(on, count);
+            grid.save(in);
+        }
+        if (kind == Kind.DROP) {
+            drop(p, taken);
+            return;
+        }
+        ItemStack old = Worn.swap(p, place, taken);
+        // the old piece goes where the new one came from, if it may lie there
+        if (slot != null && !slot.hasItem() && slot.mayPlace(old)) slot.set(old);
+        else if (grid != null && !old.isEmpty() && place.ordinal() != bag && grid.fits(old, x, y, false)) {
+            grid.put(old, x, y, false, 1);
+            grid.save(in);
+        } else giveBack(p, old);
+    }
+
+    private static void drop(ServerPlayer p, ItemStack stack) { if (!stack.isEmpty()) p.drop(stack, true); }
 
     private static void dropPack(ServerPlayer p) {
         ItemStack pack = Worn.get(p, Place.BACK);

@@ -2,6 +2,7 @@ package dev.aleksey.survival.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.aleksey.survival.AlekseysSurvival;
+import dev.aleksey.survival.SurvivalConfig;
 import dev.aleksey.survival.gear.GearAction;
 import dev.aleksey.survival.gear.GridContents.Placed;
 import dev.aleksey.survival.gear.Place;
@@ -59,22 +60,41 @@ public final class SidePanels {
 
     @SubscribeEvent
     public static void tooltip(ScreenEvent.Render.Post event) {
-        if (!(event.getScreen() instanceof AbstractContainerScreen<?> s) || !s.getMenu().getCarried().isEmpty()) return;
+        if (!(event.getScreen() instanceof AbstractContainerScreen<?> s) || !s.getMenu().getCarried().isEmpty() || ItemMenu.showing(s)) return;
         for (BagPanel panel : panels(s)) {
             Placed on = panel.hovered(event.getMouseX(), event.getMouseY());
             if (on != null) event.getGuiGraphics().renderTooltip(Minecraft.getInstance().font, on.stack(), event.getMouseX(), event.getMouseY());
         }
     }
 
+    /** Holding shift or control keeps the old right-click: take half. */
+    static boolean menuWanted() { return SurvivalConfig.ITEM_MENU.get() && !Screen.hasShiftDown() && !Screen.hasControlDown(); }
+
+    @SubscribeEvent
+    public static void menu(ScreenEvent.Render.Post event) { ItemMenu.draw(event.getScreen(), event.getGuiGraphics(), event.getMouseX(), event.getMouseY()); }
+
+    @SubscribeEvent
+    public static void closed(ScreenEvent.Closing event) { ItemMenu.close(); }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void click(ScreenEvent.MouseButtonPressed.Pre event) {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> s)) return;
+        if (ItemMenu.showing(s)) {
+            ItemMenu.click(event.getMouseX(), event.getMouseY());
+            event.setCanceled(true);
+            return;
+        }
         for (BagPanel panel : panels(s)) {
             if (!panel.click(event.getMouseX(), event.getMouseY(), event.getButton())) continue;
             event.setCanceled(true);
             return;
         }
         var slot = s.getSlotUnderMouse();
+        if (event.getButton() == 1 && slot != null && menuWanted() && s.getMenu().getCarried().isEmpty() && !(s instanceof CreativeModeInventoryScreen)
+                && ItemMenu.slot(s, slot, event.getMouseX(), event.getMouseY())) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getButton() == 0 && Screen.hasControlDown() && slot != null && slot.hasItem() && s.getMenu().getCarried().isEmpty()
                 && !(s instanceof CreativeModeInventoryScreen)) {
             PacketDistributor.sendToServer(new GearAction(GearAction.Kind.STOW, 0, s.getMenu().slots.indexOf(slot), 0, false));
@@ -90,6 +110,11 @@ public final class SidePanels {
     /** R turns the item in the hand. */
     @SubscribeEvent
     public static void turn(ScreenEvent.KeyPressed.Pre event) {
+        if (ItemMenu.showing(event.getScreen())) { // escape or anything else closes the menu, not the screen
+            ItemMenu.close();
+            event.setCanceled(true);
+            return;
+        }
         if (event.getKeyCode() != InputConstants.KEY_R || !(event.getScreen() instanceof AbstractContainerScreen<?> s) || s.getMenu().getCarried().isEmpty()
                 || panels(s).isEmpty()) return;
         BagPanel.turned = !BagPanel.turned;

@@ -110,7 +110,14 @@ final class BagPanel {
         int[] c = cell(mx, my);
         if (c == null || button > 1) return true;
         var kind = Screen.hasShiftDown() || Screen.hasControlDown() ? GearAction.Kind.TO_INVENTORY : button == 0 ? GearAction.Kind.TAKE_OR_PUT : GearAction.Kind.HALF_OR_ONE;
-        if (Minecraft.getInstance().player.containerMenu.getCarried().isEmpty()) turned = false;
+        boolean free = Minecraft.getInstance().player.containerMenu.getCarried().isEmpty();
+        if (button == 1 && free && SidePanels.menuWanted()) {
+            Placed on = grid.at(c[0], c[1]);
+            if (on != null) ItemMenu.cell(Minecraft.getInstance().screen, bag, on, mx, my);
+            return true;
+        }
+        if (button == 1 && Screen.hasControlDown()) kind = GearAction.Kind.HALF_OR_ONE;
+        if (free) turned = false;
         PacketDistributor.sendToServer(new GearAction(kind, bag, c[0], c[1], turned));
         return true;
     }

@@ -148,6 +148,11 @@ Numbers: `gear/Wear.java` in the Survival mod. Without clothes a player has the 
 - **Long guns** only go in the hotbar or a rifle slot.
 - **Gloves** make searching 15 to 20% faster.
 
+### 5b. Food and spirits (first guesses, not playtested)
+
+- **Cans** are the common food in boxes: beans and soup 6 hunger, meat 8, peaches 4. Any tool or blade you carry opens one while you eat (3 s) and loses 1 durability.
+- **A good meal motivates.** Food with 8 hunger or more gives 2 golden hearts for 4 minutes, with 14 or more 4 golden hearts for 6 minutes; half a heart fades every 30 seconds. Cans and the tag `plain_food` give none. Golden hearts never mend the body.
+
 ## 6. Turrets
 
 | Turret | Tier | HP | Armor | Fire rate | Needs |

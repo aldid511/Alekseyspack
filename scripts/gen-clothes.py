@@ -99,7 +99,7 @@ for bag, takes in TAKES.items():
     write(f"{DATA}/tags/item/bag/{bag}.json", {"values": [{"id": t, "required": False} for t in takes.split()]})
 
 # Cells and kg of one item; what is not here is 1x1 and weighed by kind (gear/Carry.java). Sizes of guns come with the item phase.
-CARRY = {
+CARRY = {**{f"alekseyssurvival:canned_{c}": {"kg": 0.4} for c in ("beans", "soup", "meat", "peaches")}, 
     "tacz:modern_kinetic_gun": {"kg": 3.5},
     "tacz:ammo": {"kg": 0.012},
     "tacz:attachment": {"kg": 0.3},

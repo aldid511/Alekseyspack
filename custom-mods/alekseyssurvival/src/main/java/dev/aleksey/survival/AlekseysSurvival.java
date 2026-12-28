@@ -39,6 +39,9 @@ public class AlekseysSurvival {
     public static final DeferredHolder<MobEffect, MobEffect> RELAXED = EFFECTS.register("relaxed",
             () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x8FBFA8) {});
 
+    /** From a good meal: golden hearts that fade (food.Foods). */
+    public static final DeferredHolder<MobEffect, MobEffect> MOTIVATED = EFFECTS.register("motivated", dev.aleksey.survival.food.Foods.Motivated::new);
+
     public static final DeferredHolder<EntityType<?>, EntityType<Seat>> SEAT = ENTITIES.register("seat",
             () -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.05f, 0.05f).noSave().noSummon().fireImmune()
                     .clientTrackingRange(6).build("seat"));
@@ -50,6 +53,7 @@ public class AlekseysSurvival {
         ENTITIES.register(modBus);
         MedItems.register(modBus);
         Gear.register(modBus);
+        dev.aleksey.survival.food.Foods.register(modBus);
     }
 
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(MODID, path); }

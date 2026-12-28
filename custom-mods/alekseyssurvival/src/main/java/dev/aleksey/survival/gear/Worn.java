@@ -39,6 +39,12 @@ public final class Worn implements INBTSerializable<CompoundTag> {
     /** Seconds of searching saved by gloves, as a factor on the time. */
     public static float searchTime(Player p) { return get(p, Place.GLOVES).getItem() instanceof WearItem w ? 100f / (100 + w.wear.search) : 1; }
 
+    /** Where this would be worn, or null. */
+    public static @javax.annotation.Nullable Place placeOf(Player p, ItemStack stack) {
+        for (Place place : Place.values()) if (!stack.isEmpty() && fits(p, place, stack)) return place;
+        return null;
+    }
+
     /** Whether this can be worn there; other mods' armor fits its vanilla slot. */
     public static boolean fits(Player p, Place place, ItemStack stack) {
         if (stack.isEmpty()) return true;

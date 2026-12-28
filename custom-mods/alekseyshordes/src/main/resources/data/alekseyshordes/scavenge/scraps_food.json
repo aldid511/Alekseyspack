@@ -1,8 +1,10 @@
 {
  "rolls": "2-3",
  "entries": [
-  {"id": "minecraft:bread", "w": 9},
-  {"id": "minecraft:baked_potato", "w": 9, "n": "1-2"},
+  {"id": "alekseyssurvival:canned_beans", "w": 5},
+  {"id": "alekseyssurvival:canned_peaches", "w": 5},
+  {"id": "minecraft:bread", "w": 5},
+  {"id": "minecraft:baked_potato", "w": 5, "n": "1-2"},
   {"id": "minecraft:carrot", "w": 8, "n": "1-2"},
   {"id": "minecraft:apple", "w": 8},
   {"id": "minecraft:glass_bottle", "w": 10},

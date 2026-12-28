@@ -25,24 +25,27 @@ public final class Carried {
 
     private static void add(Map<Med, Integer> out, ItemStack s) { if (s.getItem() instanceof MedItem m) out.merge(m.med, s.getCount(), Integer::sum); }
 
-    /** Uses one up. False if there is none left. */
-    static boolean take(Player p, Med med) {
+    static boolean has(Player p, ItemStack what) { return !find(p, what, false).isEmpty(); }
+
+    /** Takes one away: from the inventory first, then rig, then backpack. Empty if there is none left. */
+    static ItemStack take(Player p, ItemStack what) { return find(p, what, true); }
+
+    private static ItemStack find(Player p, ItemStack what, boolean take) {
         var inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
-            if (!(inv.getItem(i).getItem() instanceof MedItem m) || m.med != med) continue;
-            inv.removeItem(i, 1);
-            return true;
+            if (ItemStack.isSameItemSameComponents(inv.getItem(i), what)) return take ? inv.removeItem(i, 1) : inv.getItem(i);
         }
         for (Place place : new Place[] {Place.BODY, Place.BACK}) {
             ItemStack bag = Worn.get(p, place);
             Grid grid = new Grid(bag);
             for (Placed in : java.util.List.copyOf(grid.items())) {
-                if (!(in.stack().getItem() instanceof MedItem m) || m.med != med) continue;
-                grid.take(in, 1);
+                if (!ItemStack.isSameItemSameComponents(in.stack(), what)) continue;
+                if (!take) return in.stack();
+                ItemStack one = grid.take(in, 1);
                 grid.save(bag);
-                return true;
+                return one;
             }
         }
-        return false;
+        return ItemStack.EMPTY;
     }
 }

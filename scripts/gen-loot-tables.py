@@ -29,7 +29,8 @@ def find(id, p, n="1", tier="0", r=0):
     return e
 
 
-FOOD = [item("bread", 14, "1-3"), item("baked_potato", 12, "1-4"), item("carrot", 9, "2-4"), item("apple", 9, "1-3"), item("beetroot_soup", 4), item("mushroom_stew", 4),
+FOOD = [item("alekseyssurvival:canned_beans", 9, "1-2"), item("alekseyssurvival:canned_soup", 7, "1-2"), item("alekseyssurvival:canned_meat", 5), item("alekseyssurvival:canned_peaches", 6, "1-2"),
+        item("bread", 6, "1-3"), item("baked_potato", 5, "1-4"), item("carrot", 4, "2-4"), item("apple", 4, "1-3"), item("beetroot_soup", 4), item("mushroom_stew", 4),
         item("cooked_chicken", 7, "1-3", "1"), item("cooked_porkchop", 6, "1-3", "1"), item("cooked_beef", 6, "1-3", "1"), item("farmersdelight:beef_stew", 3, "1", "1", 1),
         item("honey_bottle", 3, "1", "0", 1), item("golden_carrot", 6, "2-5", "3", 1), item("golden_apple", 2, "1", "5", 2)]
 MEDS_BASIC = [item("alekseyssurvival:bandage", 26, "1-3"), item("alekseyssurvival:painkillers", 12, "1-2"), item("alekseyssurvival:antiseptic", 9), item("alekseyssurvival:herbal_salve", 9), item("alekseyssurvival:splint", 6),
@@ -136,7 +137,7 @@ table("trash_pile", "1-2", [item("rotten_flesh", 14, "1-2"), item("glass_bottle"
 # the many ordinary boxes of a building (LootSpots.java): a little, never gear
 table("scraps", "2-3", [item("alekseyssurvival:cigarette", 12, "1-2"), item("torch", 10, "1-3"), item("glass_bottle", 9), item("alekseyssurvival:bandage", 8), item("book", 3), item("create:shaft", 9, "1-3"),
                         item("create:cogwheel", 8, "1-2")], [find("@ammo", .15), find("#food", .15), find("#meds_basic", .10), melee(.10), *junk(.05, .15)])
-table("scraps_food", "2-3", [item("bread", 9), item("baked_potato", 9, "1-2"), item("carrot", 8, "1-2"), item("apple", 8), item("glass_bottle", 10), item("bowl", 6), item("rotten_flesh", 10, "1-2"),
+table("scraps_food", "2-3", [item("alekseyssurvival:canned_beans", 5), item("alekseyssurvival:canned_peaches", 5), item("bread", 5), item("baked_potato", 5, "1-2"), item("carrot", 8, "1-2"), item("apple", 8), item("glass_bottle", 10), item("bowl", 6), item("rotten_flesh", 10, "1-2"),
                              item("sweet_berries", 7, "1-3"), item("melon_slice", 6, "1-2")], [melee(.06), *junk(0.03, 0.05)])
 table("scraps_meds", "1", [item("glass_bottle", 12), item("alekseyssurvival:bandage", 18, "1-2"), item("alekseyssurvival:painkillers", 7), item("alekseyssurvival:antiseptic", 5), item("alekseyssurvival:cigarette", 6)])
 table("scraps_tools", "2", [item("create:shaft", 14, "2-4"), item("create:cogwheel", 12, "1-3"), item("torch", 10, "1-3"), item("create:fluid_pipe", 6, "1-3"), item("flint_and_steel", 2)],

@@ -618,6 +618,8 @@ def stock():
     spots = [(-22 + 3 * i, 0, z) for z in (4, 9, 14, 19) for i in range(15)]
     lang = json.load(open(LANG))
     survival_lang = json.load(open(LANG.replace('alekseyshordes', 'alekseyssurvival')))
+    worn = sorted(f[:-4] for f in os.listdir(os.path.join(os.path.dirname(os.path.dirname(LANG)).replace('alekseyshordes', 'alekseyssurvival'), 'textures/clothes')))
+    worn += [b + '_bag' for b in ('tool', 'ore', 'block', 'builders', 'electronics')]
     skip = ('_crop', 'spawn_egg', 'turret_wreck', 'unfinished_med', 'supply_crate', 'military_h', 'medicine_crate')
     ids = list(dict.fromkeys(k.split('.')[2] for k in lang
                              if re.fullmatch(r'(item|block)\.%s\.[a-z0-9_]+' % MOD, k)))
@@ -632,7 +634,8 @@ def stock():
     a.chests(spots, [(attachment(i), 2) for i in SIGHTS + AMMO_MODS + BAYONETS], ['Attachments'])
     a.chests(spots, [('tacz_turrets:%s_turret' % t, 4) for t in ('scrap', 'brass', 'modern', 'steel', 'industrial', 'basic',
                                                                   'advanced', 'tactical', 'elite', 'ultimate')], ['Turrets'])
-    a.chests(spots, [(k.replace('item.', '', 1).replace('.', ':'), 8) for k in survival_lang if k.startswith('item.') and 'unfinished' not in k], ['Medicine'])
+    a.chests(spots, [(k.replace('item.', '', 1).replace('.', ':'), 8) for k in survival_lang if k.startswith('item.') and 'unfinished' not in k and k.split('.')[2] not in worn], ['Medicine', 'and cans'])
+    a.chests(spots, [(SURVIVAL + i, 1) for i in worn], ['Clothes', 'and bags'])
     a.chests(spots, [('minecraft:' + i, 64) for i in ('cooked_beef', 'golden_carrot', 'golden_apple', 'iron_ingot', 'cobblestone',
                                                       'stone_bricks', 'oak_planks', 'torch', 'iron_bars', 'ladder')]
              + [('minecraft:iron_pickaxe', 1), ('minecraft:diamond_pickaxe', 1), ('minecraft:shield', 1)], ['Food, blocks', 'and tools'])

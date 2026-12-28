@@ -44,6 +44,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 | The paper map `assets/alekseyshordes/textures/gui/atlanta_map.png` | `tools/worldgen/atlanta/gen_paper.py` (reads the map data above) | `python3 tools/worldgen/atlanta/gen_paper.py` (`gen_atlanta.py` runs it too) |
 | Loot containers: `models/block/loot/**`, `textures/block/loot/**`, their block states and item models, `supply_crate*_open`; loot pools `data/alekseyshordes/scavenge/**` | `scripts/gen-loot-containers.py`; `scripts/gen-loot-tables.py`; where loot can stand: `tools/minecraft-builder/packs/horde/spots.py` (runs in every structure generator) | run the script; `tools/loot/report.sh` prints what the pools are worth |
 | Clothes, backpacks and work bags: `custom-mods/alekseyssurvival/.../textures/{item,clothes}`, item models, lang, `recipe/`, `tags/item/bag/`, `data_maps/item/carry.json` | numbers: `gear/Wear.java`, `gear/WorkBag.java`; looks, recipes, bag contents, weights: `scripts/gen-clothes.py` (fabrics in `scripts/data/fabrics`) | `python3 scripts/gen-clothes.py` |
+| Canned food: icons, models, names, item menu words, `plain_food` tag | `scripts/gen-cans.py`; numbers: `food/Foods.java` in the Survival mod | `python3 scripts/gen-cans.py` |
 | Medicine crop assets, `data/alekseyshordes/agricraft/**`; medicine and crate item art | `scripts/gen-med-crops.py`; `scripts/gen-gritty-art.py` | run the script |
 | `index.toml` & `pack.toml` `[index] hash` | `.packwizignore` + tracked pack files | `packwiz refresh` + `preserve.py` |
 

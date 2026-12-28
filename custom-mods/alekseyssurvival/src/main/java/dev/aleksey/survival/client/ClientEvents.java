@@ -145,21 +145,21 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void leave(ClientPlayerNetworkEvent.LoggingOut event) {
             ClientBody.clear();
-            Treatment.Show.now = null;
+            Treatment.Show.now = ItemStack.EMPTY;
         }
 
         /** Medicine from the body tab or the heal key: seen in the hand, though it never leaves the bag. */
         @SubscribeEvent
         public static void hand(net.neoforged.neoforge.client.event.RenderHandEvent event) {
             LocalPlayer p = Minecraft.getInstance().player;
-            if (Treatment.Show.now == null || p == null) return;
+            if (Treatment.Show.now.isEmpty() || p == null) return;
             event.setCanceled(true);
             if (event.getHand() != InteractionHand.MAIN_HAND) return;
             PoseStack pose = event.getPoseStack();
             boolean right = p.getMainArm() == HumanoidArm.RIGHT;
             pose.pushPose();
             rub(pose, right ? 1 : -1, p.tickCount + event.getPartialTick());
-            Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(p, new ItemStack(MedItems.MEDS.get(Treatment.Show.now).get()),
+            Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(p, Treatment.Show.now,
                     right ? net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND, !right,
                     pose, event.getMultiBufferSource(), event.getPackedLight());
             pose.popPose();
