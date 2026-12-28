@@ -48,7 +48,7 @@ All gun names are `tacz:` ids. Refractory blocks are `alekseyshordes:refractory_
 |---|---|---|---|---|---|
 | Walker | H0 | 20 | 3 | the rest | anything |
 | Runner | H1 | 14 | 2 | 0, 20, 24, 22, 22, 24% | shotgun, or a blade |
-| Screamer | H1 | 18 | 2 | 0, 2, 2, 3, 4, 4% | kill her before her scream: it calls every zombie within 64 blocks and wakes sleepers within 32. On a horde night the rest are coming anyway |
+| Screamer | H1 | 18 | 2 | 0, 2, 2, 3, 4, 4% | kill her before her scream: it calls every zombie within 64 blocks and wakes sleepers within 32 (less through walls). On a horde night the rest are coming anyway |
 | Brute | H2 | 50 | 8 | 0, 0, 2, 10, 20, 20% | rifles: unlike the blighted one, bullets do 90% to it |
 
 They get +25% HP, +15% damage and 1 armor per tier. On a horde night that starts one tier later for walkers and runners (20 HP at H0 and H1, 40 at H5), because so many come at once; above ground it starts at H1 (section 10). In endless they grow like the rest.
@@ -122,6 +122,8 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
   From behind, on a zombie that has noticed nobody (not horde night): three times the damage, and armor does not count. A knife kills outright (not brutes, captains or bosses; armored ones need a knife of their tier). Blades do 3/4 damage to armored zombies, heavy weapons ignore half their armor, pickaxes three quarters. A stronger item keeps its own damage. A silenced gun is heard at 3/8 of the range (24 blocks, not 64) and draws no new herd. Code: `melee/Melee.java`, `melee/GunNoise.java`.
 - **Bayonets (live):** ranked bayonets are loot only: no recipe, fixed stats, found in weapon and military crates (8%), rifle cases and gun safes (15%). Rusted 7 damage from H1, Surplus 10 from H2, Tempered 14 from H3, Warden's 22 from H5 (rare). They fit the AR and AK families, `m870` and `m1897`. TaCZ's own M9 (6) and 6H3 (5) stay as they are. The gun tier bonus applies to them.
 - **Explosives (live):** `m320` from H4, `rpg7` from H5. They are the answer to brutes and juggernauts and must stay expensive.
+- **Frag grenade (live, first guess):** loot only, from H0. 45 damage within 3 blocks, down to 8 at 7, walls protect; players take half. Goes off 2.5 s after the throw and is heard 2.5 gunshots away. Breaks no blocks.
+- **Landmine (live, first guess):** loot from H0, or 2 for 2 iron, 1 gunpowder and a stone pressure plate. Arms in 1.25 s, only hostile mobs set it off. Kills everything on its block and the four beside it (bosses take 40), 12 damage within 2.5 blocks. Hurts no player, breaks no blocks. Settings: `config/alekseyshordes-explosives.toml`.
 
 ## 5. Armor (live numbers)
 
@@ -209,6 +211,8 @@ The list by tier is owned by the medicine work. The tier is when a player should
 
 Recipes come from `scripts/gen-med-recipes.py`. What each medicine does is in `Med.java` of the Survival mod, and every number can be changed in `config/alekseyssurvival.toml`. Infection herbs: garlic and sage early, wolfsbane from H2. Stress: tobacco early, valerian from H2.
 
+Staying up from about 14000 to 23000 adds 7 stress a minute (about 50 a night, the same as a night's sleep takes off), never past 100. It does not count on a horde night.
+
 **Carry per player for one night (target):** bandages 4, 6, 8, 10, 12, 16 for H0 to H5; painkillers 2, 2, 4, 4, 6, 8; one infection cure from H1, two from H3; one medkit from H3, two from H4; one full-cure injector at H5, three in endless.
 
 ## 9. Gaps: where the pack disagrees today
@@ -242,12 +246,13 @@ The world follows the same tiers as the horde, one step behind the player's gear
 
 - HP and damage are for the walker. No blighted walk the open world (`worldBlighted` in the config, 0%); caves have the full mix of a horde's regulars, one tier up from 36 blocks down and two from 71. `biomeWalkers` brings back the older biome looks.
 - **Where:** natural ground (block tag `walker_ground`) with block light under 5, 32 to 72 blocks from every player. Never on a roof; in open country never on a floor somebody built.
-- **Villages, towns and cities** (`mob/Districts.java`, **live**) are more crowded than open country, by day and night, and there zombies also walk the paved streets, out of your sight when they appear. Percent of the table's cap: roadside 130, trailer park 160, suburb 190, town and city outskirts 240, midtown 320, downtown 400, at most 70 around one player. Week 1 downtown is 12 to 16 by day and 32 to 40 by night. `townCrowdMultiplier` scales the extra.
-- **Sleepers at the loot** (`tools/minecraft-builder/packs/horde/guards.py`): nearly every container has a sleeping zombie in its room, weapons usually two, one of them right beside it. They wake at 7 blocks, 3.5 if you sneak, 10 if you sprint, and from gunfire within 48. Food and tools are guarded from 4 to 6 steps away, so sneaking can work; weapons and medicine cost a fight.
+- **Villages, towns and cities** (`mob/Districts.java`, **live**) are more crowded than open country, by day and night, and there zombies also walk the paved streets, out of your sight when they appear. Percent of the table's cap: roadside 130, trailer park 160, suburb 190, town and city outskirts 240, midtown 320, downtown 400, at most 70 around one player. Week 1 downtown is 12 to 16 by day and 32 to 40 by night. `townCrowdMultiplier` scales the extra. **Early nights are milder** everywhere (`mob/WorldPlan.java` `EARLY_NIGHT`): weeks 1 to 4 climb only 40, 40, 60 and 80% of the way from the day number to the night number, so open country is 3 / 5 in week 1, 4 / 6 in week 2, 4 / 9 in week 3 and 5 / 12 in week 4 (the table's night column shows the numbers before this). **In towns they stand in packs** of 3 to 6 in the streets.
+- **Sleepers at the loot** (`tools/minecraft-builder/packs/horde/guards.py`): nearly every container has a sleeping zombie in its room, weapons usually two, one of them right beside it. They wake at 7 blocks, 3.5 if you sneak, 10 if you sprint, and from gunfire within 48 (less through walls, see Noise below). Food and tools are guarded from 4 to 6 steps away, so sneaking can work; weapons and medicine cost a fight.
 - **Sleepers follow the week too:** they take the week's tier when they wake (one tier ahead at danger 3 places, section 12), with +25% HP and +15% damage per tier. Den towers keep their fixed tiers: regular infected on the low floors, more and more blighted towards the boss. They don't come back once killed.
+- **Small places keep fewer sleepers** (`guards.SMALL_HOME`, `SMALL_LANDMARK`): a house, diner, gas station or autoshop with up to 3 key boxes keeps one sleeper per box plus one (at least 2); a landmark with up to 7 keeps two per box plus 6. Bigger places keep all. **Shops and public halls in towns** (`guards.SHOP`, `gen_town.SHOPS`) keep one sleeper per key box plus one, so most of the crowd is outside; homes and offices are where they are indoors.
 - **Quiet after a fight:** each day and each night brings a player at most three times the cap in single walkers, so clearing an area pays off and turrets don't drain on an endless trickle.
 - **The mix of the week:** right after a horde night 1% are the new tier, on the third day half, from the fifth day 99%, and on the last two days all of them.
-- **Noise:** zombies within 64 blocks walk to a gunshot (96 for an explosion). About 90 shots in a row draw a herd, at most once in 6 minutes. This is the price of using guns outside.
+- **Noise:** zombies within 48 blocks walk to a gunshot (72 for an explosion). Each wall or floor on the way takes 12 off, a closed door 6, a window 4 (half that for explosions), so a shot indoors reaches its own building and about one more. About 90 shots in a row draw a herd, at most once in 6 minutes. This is the price of using guns outside.
 - **Horde night:** nothing spawns here while one runs.
 - **Infection (live):** a bar that fills by 2 for a hit that gets through from a regular infected and by 5 from a blighted, from day 4 on (`regularHit`, `blightedHit` and `fromDay` in `config/alekseyssurvival.toml`; medicine in section 8).
 - **What they carry:** 12% of walkers a player kills drop one thing: 2 to 6 rounds of 9mm (40%), string, iron nuggets, a bandage, food, a cigarette or garlic seeds. That is about 0.2 rounds a kill, a find and not an ammo supply.
@@ -276,24 +281,41 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 1. **Loot is made things, not resources.** Boxes hold guns, ammo, attachments, medicine, armor, food and mod parts. Ores, ingots, coal, gunpowder and other raw resources come from mining and machines. Create's basic parts are common (tool chests, parts crates); electron tubes, precision mechanisms, steel components and circuits are rare and only from their H tier on. No Nether or End materials.
 2. **Gear stays in the week's tier.** 65% of guns and armor are of the week's tier, 25% one below, 10% two below. A tier ahead only in danger 2 (4%) and danger 3 (10%), and that gun is 60 to 90% worn. Never ahead of H5. Materials, medicine and attachments follow the gates in sections 3, 4 and 8.
 3. **Loot fits the place.** Every container has its own pool: food in kitchens, medicine in bathrooms and hospitals, guns in safes, rifle cases and military crates.
-4. **Danger pays.** Danger 0 is homes and shops, 1 landmarks, 2 police, fire stations, field hospitals, supermarkets and crash sites, 3 military places, the big hospital, the power plant and den towers (structure tags `loot_danger_1` to `_3`). Each step gives 12% more stacks, 30% more chance for the extra finds, and more weight on uncommon (+30%), rare (+60%) and epic (+100%) items. More than 1,500 blocks from spawn counts one step higher, up to 2.
+4. **Danger pays.** Danger 0 is homes and shops, 1 landmarks, 2 police, fire stations, field hospitals, supermarkets and crash sites, 3 military places, the big hospital, the power plant and den towers (structure tags `loot_danger_1` to `_3`). Each step gives 12% more stacks, 30% more chance for the extra finds, and more weight on uncommon (+30%), rare (+60%) and epic (+100%) items. More than 1,500 blocks from spawn counts one step higher, up to 2 (not on the Atlanta map, where the zone decides; section 12a).
 
 **Worth of a trip, in iron-equivalent (section 3 prices), with guns, rounds and medicine found**
 
+**First weapon (H0 and H1):** ordinary boxes can hold a melee weapon (stone tools, a knife, now and then iron; `MELEE_ODDS` in `scripts/gen-loot-tables.py`). About half of all small buildings hold a weapon and 9 in 10 runs of three buildings find one (calculated; before: 1 in 3). 
+
+**Junk gear** (`JUNK_ODDS`): ordinary boxes also hold beat-up starter guns (60 to 85% worn, so they jam; 4 to 12 rounds) and worn leather or chainmail (40 to 70% worn). Calculated per small building at H0: 0.33 guns and 1.0 pieces of clothing (before: 0.07 and 0.28). Worn guns do full damage; less damage from wear needs a TaCZ damage hook, not built.
+
 | Trip | H0 | H1 | H2 | H3 | H4 | H5 | E | Guns | Rounds, H0 / H3 / H5 | Medicine |
 |---|---|---|---|---|---|---|---|---|---|---|
-| One house, 6 containers | 6 | 8 | 12 | 13 | 17 | 18 | 20 | 0.05 | 6 / 14 / 15 | 3 |
-| Whole town, 55 crates, danger 0 | 43 | 57 | 105 | 156 | 220 | 293 | 443 | 1.9 | 162 / 427 / 436 | 35 |
-| Skyscraper, 18 boxes, danger 0 | 54 | 74 | 139 | 222 | 331 | 509 | 818 | 2.5 | 224 / 611 / 612 | 18 |
+| One house, 6 containers | 9 | 10 | 12 | 13 | 17 | 18 | 20 | 0.05 | 6 / 14 / 15 | 3 |
+| Whole town, 55 crates, danger 0 | 63 | 77 | 105 | 156 | 220 | 293 | 443 | 1.9 | 162 / 427 / 436 | 35 |
+| Skyscraper, 18 boxes, danger 0 | 67 | 86 | 139 | 222 | 331 | 509 | 818 | 2.5 | 224 / 611 / 612 | 18 |
 | Police station, 12, danger 2 | 35 | 54 | 108 | 190 | 291 | 488 | 854 | 2.2 | 191 / 513 / 518 | 18 |
 | Bunker or checkpoint, 14, danger 3 | 73 | 121 | 239 | 444 | 803 | 1,413 | 2,409 | 3.6 | 396 / 996 / 935 | 22 |
 | Airdrop | 22 | 40 | 75 | 140 | 245 | 467 | 827 | 1.5 | 54 / 145 / 133 | 2 |
+
+**Military places** have pools of their own (`<place>-<container>` in `scripts/gen-loot-tables.py`), used inside the structures of tag `loot_site/<place>`; a container without one keeps its usual pool. Calculated per visit, one player; not placed or played yet.
+
+| Place | Danger | Any gun %, H0 / H3 / H5 | Guns, H0 / H3 / H5 |
+|---|---|---|---|
+| street roadblock | 0 | 50 / 58 / 80 | 0.64 / 0.80 / 1.39 |
+| tent camp | 0 | 6 / 24 / 24 | 0.06 / 0.26 / 0.26 |
+| town checkpoint | 1 | 100 / 100 / 100 | 1.40 / 1.66 / 1.64 |
+| street outpost | 2 | 85 / 87 / 87 | 1.60 / 1.62 / 1.60 |
+| command post | 2 | 100 / 100 / 100 | 2.62 / 2.59 / 2.61 |
+| city fob | 3 | 100 / 100 / 100 | 5.14 / 5.13 / 5.81 |
 
 - **Plain crates become themed ones:** in new land, most supply crates of a building turn into a container that fits their kind and the danger (`loot/LootVariety.java`): homes get dressers, fridges and trash piles, military places get military crates and ammo boxes. Towns hold about 28% food, 24% medical, 29% utility and 19% weapon crates. Change the shares there and in `tools/loot/Report.java` together.
 - **No bad luck without end:** after 12 containers without a gun, each further one that can hold a gun adds 4% for one.
 - **Ammo for your gun:** 35% of ammo stacks fit a gun the searcher carries, if this week or an earlier one has that ammo.
 - **Groups:** each further player within 64 blocks adds 50% to a container when it is first opened, up to 2.5 times.
 - **Random spots:** a building marks about twice as many places for loot as it fills, and every copy fills others (`loot/LootSpots.java`; the spots come from `tools/minecraft-builder/packs/horde/spots.py`).
+- **Harder rooms, better loot** (`access.py`): a room is *run through*, *punch through* (boards, webs, glass: seconds by hand) or *needs a tool* (iron door, bars; about 25 seconds by hand). Open rooms keep all their usual loot. Every blocked room holds one box per 30 cells (1 to 3) that is never empty, with an extra find in it: behind boards 60% better melee (iron), 40% a junk gun, 50% worn clothes; behind metal 40% a pistol and 15% a gun of the week, 40% better melee, 20% armor. At most 3 rooms of a building count as metal, the rest as boards. No zombie sleeps in a room the script closed. The generator stops if such a room has no place for a box.
+- **Who has them:** of the town buildings about 1 in 6 has a boarded room, 1 in 15 a metal door, 1 in 30 is a prepper's house (one closed room, two boxes if they fit, one zombie, nobody else) and 1 in 10 has loot but no zombies. City towers have up to 6 closed rooms.
 - **How many:** one container per 40 walkable blocks indoors, all floors added up (one per 80 beyond the first 2,000), and one per 400 in the open. The crates a design has are its **key boxes** and keep their loot. The rest are **scraps**: ordinary furniture with a little that stacks, never gear, and no guard.
 - **Skyscrapers** (city towers of 5 floors and up): one box per 130 walkable blocks, no scraps. Every box is a whole container with 1.6 times as much in it, and the higher it stands the likelier it is a gun or medical container (8% at the bottom, 53% at the top). A 14-floor tower has about 18 boxes.
 - **Climbs and puzzles:** the box at the end is a military crate, rifle case, gun safe or ammo box with 1.6 times as much in it. In a building with a climb, the other gun crates are plain ammo boxes.
@@ -305,3 +327,43 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 - **Airdrops:** two a week from week 1 on, 4 and 2 days before the week ends (from week 3 on that is the horde night), in the morning, 150 to 300 blocks from a player. The place is announced, it smokes until searched, and a herd of the week's size waits there.
 
 `config/alekseyshordes-loot.toml` scales amount, restock, group bonus, search speed, safe noise and airdrops. In the game: `/horde loot list <container> [tier] [danger]`, `/horde loot row`, `/horde loot open <radius>`, `/horde loot refill <radius>`, `/horde loot where <radius>`, `/horde loot newweek <radius>`, `/horde loot theme <radius> [danger]`, `/horde loot airdrop`.
+
+## 12a. Zones of the Atlanta map
+
+Where a building stands decides its loot (the danger above) and how many of its design's sleeping zombies are there (`sleep/ZoneSleepers.java`, **live**). "Empty" is the share of buildings with nobody inside; the count is per building on average. **Calculated** from the templates with `tools/worldgen/atlanta/zone_report.py`; what a server really holds and what it is worth in week 1: `/horde loot zone <radius>`, then `tools/loot/report.sh zones <log>` (the CI server test does both and checks ceilings). Not playtested.
+
+| Zone | Loot danger | Zombies per building, design | Now | Empty |
+|---|---|---|---|---|
+| outskirts (lone places) | 0 | 8.2 | 3.4 | 30% |
+| farm | 0 | 4.7 | 2.3 | 20% |
+| village | 0 | 2.4 | 0.9 | 30% |
+| town | 0 | 2.7 | 1.0 | 25% |
+| suburb | 0 | 2.6 | 1.1 | 30% |
+| homes (city) | 0 | 7.4 | 2.8 | 15% |
+| shops | 0 | 4.6 | 1.0 | 30% |
+| industry | 1 | 7.8 | 1.4 | 30% |
+| offices | 1 | 5.6 | 2.5 | 10% |
+| downtown | 2 | 5.3 | 1.9 | 10% |
+| airport | 1 | 7.1 | 2.3 | 20% |
+| landmarks | their own | 24.3 | 9.7 | none |
+| army places | their own | 5.3 | 4.2 | none |
+
+Preppers in closed rooms and the den tower keep their zombies. Zombies in the streets are unchanged (section 10): downtown 400% of open country, offices and army 320%, homes, shops and industry 240%, suburb 190%, village and farm 130%.
+
+**Measured** on the CI server, one square of 112 x 112 per zone, week 1 (H0), 2026-12-28. "Weapon" is the chance one building holds a gun or melee weapon; its worth is rolled with the game's roller from the containers that stood there. Farm, outskirts and army are small samples (2 to 5 buildings).
+
+| Zone | Buildings | Zombies each | Boxes each | Weapon % | Guns each | Worth each (iron, without medicine) |
+|---|---|---|---|---|---|---|
+| village | 14 | 1.1 | 4.4 | 66 | 0.4 | 6 |
+| suburb | 13 | 1.0 | 5.6 | 83 | 0.6 | 7 |
+| town | 19 | 0.7 | 3.2 | 56 | 0.3 | 4 |
+| homes | 11 | 3.0 | 10.3 | 100 | 1.3 | 23 |
+| offices | 20 | 1.9 | 6.8 | 100 | 2.3 | 40 |
+| downtown | 23 | 1.2 | 5.4 | 100 | 1.5 | 35 |
+| shops | 18 | 0.6 | 2.9 | 50 | 0.2 | 3 |
+| industry | 17 | 0.2 | 3.2 | 92 | 0.6 | 9 |
+| farm | 3 | 3.7 | 9.7 | 100 | 1.3 | 15 |
+| outskirts | 2 | 0.0 | 5.0 | 92 | 1.2 | 10 |
+| army | 5 | 4.4 | 6.8 | 95 | 0.8 | 12 |
+
+A loaded 220 x 210 square of downtown held 232 sleepers (548 before) at 4 ms per tick, with no player there.

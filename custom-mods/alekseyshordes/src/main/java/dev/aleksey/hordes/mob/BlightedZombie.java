@@ -183,7 +183,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         LivingEntity t = attackTarget;
         if (t != null && t.isAlive()) getLookControl().setLookAt(t, 30f, 30f);
         if (kind.brute() && attackTicks < attack.hitTick()) getNavigation().stop();
-        if (attackTicks == attack.hitTick() && t != null && t.isAlive() && inReach(t)) {
+        if (attackTicks == attack.hitTick() && t != null && t.isAlive() && !dev.aleksey.hordes.swarm.Senses.down(t) && inReach(t)) {
             if (super.doHurtTarget(t) && attack.extraKnockback() > 0) {
                 Vec3 away = t.position().subtract(position()).multiply(1, 0, 1).normalize().scale(attack.extraKnockback());
                 t.push(away.x, 0.25, away.z);
@@ -198,6 +198,12 @@ public class BlightedZombie extends Zombie implements GeoEntity {
 
     private boolean inReach(LivingEntity t) {
         return getAttackBoundingBox().inflate(kind.reachSlack, 0.25, kind.reachSlack).intersects(t.getHitbox());
+    }
+
+    /** Wide ones (brutes) don't fit up a ladder. */
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(net.minecraft.world.level.Level level) {
+        return getType().getWidth() <= 1.0f ? new ClimbNavigation(this, level) : super.createNavigation(level);
     }
 
     /** Spotting a target after being idle (or woken up) plays the alert roar. */

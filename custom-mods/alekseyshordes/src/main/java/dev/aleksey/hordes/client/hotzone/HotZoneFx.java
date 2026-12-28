@@ -60,6 +60,7 @@ public final class HotZoneFx {
         }
     }
 
+    /** Aleksey's picks: virus green near a strong blighted, red when it screams. */
     public enum Ripple { VIRUS, RED, SHIFTING }
 
     /** Blocks on each side of the border over which the two worlds slide past each other. */
@@ -81,7 +82,7 @@ public final class HotZoneFx {
     static float week;
     static boolean hordeNight;
     private static float nearShown = near, weekShown, hordeShown;
-    static Eclipse eclipse = Eclipse.LOOMING;
+    static Eclipse eclipse = Eclipse.OVERHEAD;
     static Ripple ripple = Ripple.VIRUS;
     /** Middle of the test zone, null = you are inside one wherever you stand. */
     static Vec3 zone;

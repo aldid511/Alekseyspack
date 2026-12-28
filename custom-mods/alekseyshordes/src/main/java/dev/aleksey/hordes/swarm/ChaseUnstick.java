@@ -60,6 +60,67 @@ public final class ChaseUnstick {
         return false;
     }
 
+    /** Close to the player: this far along the ground, and this far up, it claws at blocks instead of walking. */
+    private static final double NEAR = 6, ABOVE = 6, BELOW = -4, ARM = 4.5;
+
+    /**
+     * The last few blocks: a mob that knows where the player is, can't hit them and has not got closer for 2 s breaks
+     * what is between, up and down too, so standing on a tree or a low roof is no shelter. {@code goal} is where the
+     * mob believes the player's feet are.
+     */
+    public static void reach(Mob mob, Player player, Vec3 goal) {
+        if (!(mob.level() instanceof ServerLevel level)) return;
+        double flat = Math.hypot(goal.x - mob.getX(), goal.z - mob.getZ()), up = goal.y - mob.getY();
+        if (flat > NEAR || up > ABOVE || up < BELOW || flat < 1.5 && Math.abs(up) < 1 && goal.distanceToSqr(player.position()) > 4) return;
+        CompoundTag data = mob.getPersistentData();
+        long now = level.getGameTime();
+        double d = mob.position().distanceTo(goal);
+        boolean hits = mob.isWithinMeleeAttackRange(player) && mob.getSensing().hasLineOfSight(player);
+        // not looked at for a while: a new chase, start the two seconds now
+        if (hits || now - data.getLong("cu_rt") > 60) {
+            data.putLong("cu_rt", now);
+            data.putDouble("cu_rd", d);
+            data.putDouble(X + "r", mob.getX());
+            data.putDouble(Z + "r", mob.getZ());
+            return;
+        }
+        if (now - data.getLong("cu_rt") < 40) return;
+        double closer = data.getDouble("cu_rd") - d;
+        double moved = Math.hypot(mob.getX() - data.getDouble(X + "r"), mob.getZ() - data.getDouble(Z + "r"));
+        data.putLong("cu_rt", now);
+        data.putDouble("cu_rd", d);
+        data.putDouble(X + "r", mob.getX());
+        data.putDouble(Z + "r", mob.getZ());
+        var path = mob.getNavigation().getPath();
+        // closer, or on the move along a way that does lead there
+        if (closer > 0.5 || moved > 0.8 && path != null && !path.isDone() && path.canReach()) return;
+        // what is between it and the player's body first, then what the player stands on
+        if (!claw(level, mob, mob.getEyePosition(), goal.add(0, 1, 0), now)
+                && !claw(level, mob, mob.position().add(0, 0.5, 0), goal.add(0, 0.5, 0), now)) {
+            claw(level, mob, mob.getEyePosition(), goal.add(0, -0.5, 0), now);
+        }
+    }
+
+    /** Hits the first breakable block on the line, within arm's reach of its start. */
+    private static boolean claw(ServerLevel level, Mob mob, Vec3 from, Vec3 to, long now) {
+        Vec3 line = to.subtract(from);
+        Vec3 step = line.normalize().scale(0.25);
+        Vec3 at = from;
+        for (double done = 0; done <= Math.min(ARM, line.length()); done += 0.25, at = at.add(step)) {
+            if (hit(level, mob, BlockPos.containing(at), now)) return true;
+        }
+        return false;
+    }
+
+    private static boolean hit(ServerLevel level, Mob mob, BlockPos pos, long now) {
+        if (BreachPathfinder.breakCost(level, pos) <= 0 || dev.aleksey.hordes.breach.BreakClaims.takenByOther(pos, mob.getId(), now)) return false;
+        dev.aleksey.hordes.breach.BreakClaims.claim(pos, mob.getId(), now);
+        mob.getLookControl().setLookAt(Vec3.atCenterOf(pos));
+        mob.swing(InteractionHand.MAIN_HAND);
+        BlockDamage.hit(level, pos, (float) (Math.max(2.0, mob.getAttributeValue(Attributes.ATTACK_DAMAGE)) * 4));
+        return true;
+    }
+
     public static void tick(Mob mob, Player player) {
         tick(mob, player.position(), player);
     }
@@ -81,18 +142,11 @@ public final class ChaseUnstick {
         if (player != null && boost(mob, level, player)) return;
         Vec3 to = goal.subtract(mob.position());
         Vec3 dir = new Vec3(to.x, 0, to.z).normalize();
-        double dmg = Math.max(2.0, mob.getAttributeValue(Attributes.ATTACK_DAMAGE));
         // The first wall between the mob and its goal: look along the line at feet and head height, up to 3 blocks.
         for (double dist = 0.9; dist <= 3.0; dist += 0.5) {
             for (double y : new double[] {0.1, 1.1}) {
                 BlockPos ahead = BlockPos.containing(mob.getX() + dir.x * dist, mob.getY() + y, mob.getZ() + dir.z * dist);
-                if (BreachPathfinder.breakCost(level, ahead) > 0 && !dev.aleksey.hordes.breach.BreakClaims.takenByOther(ahead, mob.getId(), now)) {
-                    dev.aleksey.hordes.breach.BreakClaims.claim(ahead, mob.getId(), now);
-                    mob.getLookControl().setLookAt(Vec3.atCenterOf(ahead));
-                    mob.swing(InteractionHand.MAIN_HAND);
-                    BlockDamage.hit(level, ahead, (float) (dmg * 4));
-                    return;
-                }
+                if (hit(level, mob, ahead, now)) return;
             }
         }
     }

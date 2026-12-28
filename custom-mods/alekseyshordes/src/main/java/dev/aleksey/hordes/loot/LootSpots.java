@@ -72,6 +72,10 @@ public final class LootSpots {
     private static final String TAG_GUARD = "ah_loot_guard";
     /** Steps from the container at which its guards sleep, as in guards.py: weapons, medicine, anything else. */
     private static final int[][] WEAPON_POSTS = {{1, 3}, {2, 6}}, MEDICAL_POSTS = {{2, 4}}, OTHER_POSTS = {{4, 6}};
+    /** Spots in rooms that are boarded up, or behind metal (access.py): never empty, and with an extra find in the box. */
+    private static final char PUNCH = 'b', TOOL = 'k';
+    /** The prepper in his own closed room: he guards no other box. */
+    private static final String TAG_OWNER = "ah_owner";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private static DeferredBlock<Marker> marker;
@@ -179,7 +183,12 @@ public final class LootSpots {
     private static String[] deal(String kinds, String fills, RandomSource rnd) {
         String[] out = new String[kinds.length()];
         for (int i = 0; i < out.length; i++) {
-            if (kinds.charAt(i) == 'h') out[i] = pickOne(rnd, "military_crate", "military_crate", "rifle_case", "rifle_case", "gun_safe", "ammo_box");
+            out[i] = switch (kinds.charAt(i)) {
+                case 'h' -> pickOne(rnd, "military_crate", "military_crate", "rifle_case", "rifle_case", "gun_safe", "ammo_box");
+                case PUNCH -> pickOne(rnd, "duffel_bag", "duffel_bag", "tool_chest", "ammo_box", "medical_chest");
+                case TOOL -> pickOne(rnd, "gun_safe", "rifle_case", "military_crate", "ammo_box", "medical_chest");
+                default -> null;
+            };
         }
         // weapons first, then the other key boxes, while the spots that suit them are free
         List<String> order = new ArrayList<>();
@@ -260,9 +269,12 @@ public final class LootSpots {
             put(level, pos, tower ? towerBox(level.getRandom(), fill.substring(1), pos.getY() - building.minY(), top - building.minY()) : fill, spot, danger);
             // high up, at the end of a climb and in a skyscraper there is more in it
             if ((tower || spot == 'h' || top - building.minY() >= TOWER_HEIGHT) && level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity be) be.setBonus();
-            guard(level, pos, building);
+            if (spot != PUNCH && spot != TOOL) guard(level, pos, building);
         }
-        if (level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity be) be.setSpot();
+        if (level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity be) {
+            be.setSpot();
+            if (spot == PUNCH || spot == TOOL) be.setExtra(spot == TOOL ? "behind_metal" : "behind_boards");
+        }
     }
 
     private static String pickOne(RandomSource rnd, String... of) { return of[rnd.nextInt(of.length)]; }
@@ -366,7 +378,7 @@ public final class LootSpots {
             Mob own = null;
             for (Mob m : sleepers) if (!here.contains(m) && room.getOrDefault(m.blockPosition(), 99) <= post[1]) { own = m; break; }
             if (own == null) {
-                own = sleepers.stream().filter(m -> !m.getTags().contains(TAG_GUARD) && !m.isPassenger() && !m.isVehicle())
+                own = sleepers.stream().filter(m -> !m.getTags().contains(TAG_GUARD) && !m.getTags().contains(TAG_OWNER) && !m.isPassenger() && !m.isVehicle())
                         .min(Comparator.comparingInt(m -> flat(m.blockPosition(), pos) + 4 * Math.abs(m.getBlockY() - pos.getY()))).orElse(null);
                 List<BlockPos> free = room.entrySet().stream().filter(e -> e.getValue() >= post[0] && e.getValue() <= post[1]).map(Map.Entry::getKey)
                         .filter(p -> sleepers.stream().noneMatch(m -> flat(m.blockPosition(), p) < 2 && Math.abs(m.getBlockY() - p.getY()) < 2)).toList();

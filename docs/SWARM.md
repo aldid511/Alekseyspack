@@ -54,16 +54,29 @@ by the last sign of them, and `swarm/Senses` decides what counts as one:
 |---|---|---|---|
 | Sight (through glass and bars) | 40 blocks, 12 if you sneak, 70 degrees to each side | 40, 20 if you sneak, 90 degrees to each side | 40, all round |
 | Behind its back | 2.5 blocks, 1.5 if you sneak; footsteps count too, in clear view | the same | |
-| Footsteps | | walking 5 blocks, sprinting 12, through walls | the same |
-| Blood trail (`Senses.bleed`, 20 s after a hit) | | within 24 blocks, to where you were 3 s ago | the same |
+| Footsteps | | walking 5 blocks, sprinting 12, less through walls and doors (`Muffle`) | the same |
+| Blood trail (`Senses.bleed`, 10 s after a hit) | | within 24 blocks, to where you were 3 s ago | the same |
 | A zombie in its sight within 16 blocks that sees you | yes | | |
 
-Sneaking and standing still are silent. A chasing zombie sees which way you went for 1.5 s after you step out of sight. Then
+A player who is knocked down (Survival mod) is ignored by all of them, horde night included: not seen, heard, tracked or
+targeted, their shots and searched boxes make no call, and zombies on them or near them give up until they are up again.
+
+Within 6 blocks, a zombie that knows where you are, can't hit you and has not got closer for 2 s breaks what is in between,
+upwards and under your feet too (`ChaseUnstick.reach`): a tree or a low roof is no shelter.
+
+Our zombies, brutes aside, path and climb ladders and vines (`mob/ClimbNavigation`). Crowded climbers knock each other off now and then
+(`climbKnockOffChance` in the world config, 0.10 per half second).
+
+Sneaking and standing still are silent. A chasing zombie sees which way you went for under a second after you step out of sight. Then
 it walks to that place (`Swarm.search`), breaks what is in the way, and looks around 4 to 14 blocks from there. If the
 place is inside a building the group plans a breach to it, as for a siege, and one in four uses a second plan that keeps
-off doors (`BreachPathfinder.findAround`): a window or a wall. Every new sign starts the clock again. After 2 to 3 minutes
-without one (1 to 1.5 in a den tower) it goes back to where it was, or on with its herd. `Swarm.unaware(mob)` is true for
+off doors (`BreachPathfinder.findAround`): a window or a wall. Every new sign starts the clock again. After 80 to 120 seconds
+without one (45 to 70 in a den tower) it goes back to where it was, or on with its herd. `Swarm.unaware(mob)` is true for
 a zombie that has not noticed anyone. A player's own body system should call `Senses.bleed` while a wound is open.
+
+Walls swallow noise (`swarm/Muffle`, world config "sound"). A gunshot carries 48 blocks in the open. On the straight line to
+each listener, every wall or floor takes 12 blocks off, a closed door 6 and a window 4; open doors and holes take nothing.
+Explosions carry further and lose half as much. Den sleepers use the same walls.
 
 A shot inside a building sends every zombie in earshot there, and they search it like a last known place (`mob/Lure`). In the
 open they walk to about where it was, less exact from far away. Underground (`mob/CaveSound`) it follows open caves up to

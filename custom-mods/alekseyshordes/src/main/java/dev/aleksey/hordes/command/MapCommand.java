@@ -2,8 +2,11 @@ package dev.aleksey.hordes.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.logging.LogUtils;
 import dev.aleksey.hordes.AlekseysHordes;
+import dev.aleksey.hordes.atlanta.AtlantaGenerator;
+import dev.aleksey.hordes.atlanta.RoadTest;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -39,6 +42,8 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * /hordemap land [radius]: the land and what stands on it, worked out from the seed without making chunks, with numbers.
  * /hordemap built [radius]: the real blocks seen from above; makes the chunks if needed.
  * Both write a picture into the game folder.
+ * /hordemap drive <road or all>: on the Atlanta map, looks for a way along whole roads, block by block.
+ * /hordemap rush <road> <point> <blocks> <view distance>: times how fast fresh land along a road is made.
  */
 public final class MapCommand {
     private static final int STEP = 20, SEA = 63;
@@ -47,10 +52,43 @@ public final class MapCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("hordemap").requires(s -> s.hasPermission(2))
+                .then(AtlantaCommand.spawn()).then(AtlantaCommand.where()).then(AtlantaCommand.spawncheck()).then(AtlantaCommand.pieces())
                 .then(Commands.literal("land").executes(c -> land(c.getSource(), 3000))
                         .then(Commands.argument("radius", IntegerArgumentType.integer(200, 8000)).executes(c -> land(c.getSource(), IntegerArgumentType.getInteger(c, "radius")))))
                 .then(Commands.literal("built").executes(c -> built(c.getSource(), 200))
-                        .then(Commands.argument("radius", IntegerArgumentType.integer(16, 500)).executes(c -> built(c.getSource(), IntegerArgumentType.getInteger(c, "radius"))))));
+                        .then(Commands.argument("radius", IntegerArgumentType.integer(16, 500)).executes(c -> built(c.getSource(), IntegerArgumentType.getInteger(c, "radius")))))
+                .then(Commands.literal("drive").then(Commands.argument("road", StringArgumentType.string()).executes(c -> drive(c.getSource(), StringArgumentType.getString(c, "road")))))
+                .then(Commands.literal("rush").then(Commands.argument("road", StringArgumentType.string()).then(Commands.argument("point", IntegerArgumentType.integer(0))
+                        .then(Commands.argument("blocks", IntegerArgumentType.integer(16, 2000)).then(Commands.argument("view", IntegerArgumentType.integer(1, 32)).executes(c -> rush(c.getSource(),
+                                StringArgumentType.getString(c, "road"), IntegerArgumentType.getInteger(c, "point"), IntegerArgumentType.getInteger(c, "blocks"), IntegerArgumentType.getInteger(c, "view")))))))));
+    }
+
+    private static boolean noAtlanta(CommandSourceStack src) {
+        if (src.getLevel().getChunkSource().getGenerator() instanceof AtlantaGenerator) return false;
+        src.sendFailure(Component.literal("Only in a world of the type Atlanta"));
+        return true;
+    }
+
+    private static int drive(CommandSourceStack src, String name) {
+        if (noAtlanta(src)) return 0;
+        int bad = 0, blocks = 0;
+        for (int road : RoadTest.find(name)) {
+            RoadTest.Result r = RoadTest.drive(src.getLevel(), road);
+            blocks += r.length();
+            bad += r.stops().size();
+            report(src, "road %s: %d blocks, blocked %d times%s, steepest %.1f up in 8, at the narrowest %d lanes to choose from".formatted(r.road(), r.length(), r.stops().size(),
+                    r.stops().stream().limit(8).map(s -> " (" + s[0] + ", " + s[1] + ")").collect(Collectors.joining()), r.steepest(), r.narrowest()));
+        }
+        report(src, "drove %d blocks, blocked %d times".formatted(blocks, bad));
+        return blocks > 0 && bad == 0 ? 1 : 0;
+    }
+
+    private static int rush(CommandSourceStack src, String name, int point, int blocks, int view) {
+        if (noAtlanta(src) || RoadTest.find(name).isEmpty()) return 0;
+        double[] r = RoadTest.rush(src.getLevel(), RoadTest.find(name).getFirst(), point, blocks, view);
+        double perBlock = (2 * view + 1) / 16.0; // new chunks for each block driven
+        report(src, "made %.0f chunks in %.1f s, %.1f ms each; at view distance %d that keeps up with %.0f blocks a second".formatted(r[0], r[1], 1000 * r[1] / r[0], view, r[0] / r[1] / perBlock));
+        return 1;
     }
 
     private record Place(String name, BoundingBox box) {}

@@ -33,27 +33,40 @@ def _open(b):
     return False
 
 
+def _low(b):
+    n = _name(b)
+    return n.endswith('_slab') and dict(b[1]).get('type', 'bottom') == 'bottom' or n.endswith('_bed')
+
+
+def _thin(b):
+    """Small things on a floor that nobody has to go around."""
+    n = _name(b)
+    return n in ('cobweb', 'dandelion', 'poppy', 'oxeye_daisy', 'azure_bluet', 'redstone_wire', 'lever', 'tripwire_hook', 'jigsaw') or \
+        n.endswith(('_plate', 'coral_fan', 'candle', 'lichen', 'rail', 'sapling', 'fern', 'grass', 'bush', 'vine')) and not n.startswith('potted')
+
+
 def _reach(cells, climbing):
     """Cells a player's feet can be in, coming in from outside the structure."""
     lo = [min(p[i] for p in cells) - 1 for i in range(3)]
     hi = [max(p[i] for p in cells) + 1 for i in range(3)]
     hi[1] += 3
     get = lambda x, y, z: cells.get((x, y, z)) or (('air', ()) if y > 0 else ('dirt', ()))
-    body = lambda x, y, z: _open(get(x, y, z))
+    body = lambda x, y, z: _open(b := get(x, y, z)) or _thin(b)
+    low = lambda x, y, z: _low(get(x, y, z))        # half a block high: feet are in this cell, and it carries
     climb = lambda x, y, z: climbing and _name(get(x, y, z)) in CLIMB
     tall = lambda x, y, z: _name(get(x, y, z)).endswith(('_fence', '_wall', 'iron_bars', '_pane'))
     start = (lo[0], 1, lo[2])
     seen, todo = {start}, [start]
     while todo:
         x, y, z = todo.pop()
-        nxt = [(x, y - 1, z)] if body(x, y - 1, z) else []
+        nxt = [(x, y - 1, z)] if not low(x, y, z) and (body(x, y - 1, z) or low(x, y - 1, z)) else []
         if climb(x, y, z) or climb(x, y - 1, z): nxt += [(x, y + 1, z), (x, y - 1, z)]
-        ground = not body(x, y - 1, z) or climb(x, y, z)
+        ground = not body(x, y - 1, z) or climb(x, y, z) or low(x, y, z)
         for dx, dz in SIDES.values():
             if ground or not body(x + dx, y - 1, z + dz): nxt.append((x + dx, y, z + dz))
             if ground and body(x, y + 2, z) and not body(x + dx, y, z + dz) and not tall(x + dx, y, z + dz): nxt.append((x + dx, y + 1, z + dz))
         for p in nxt:
-            if p not in seen and all(lo[i] <= p[i] <= hi[i] for i in range(3)) and body(*p) and body(p[0], p[1] + 1, p[2]):
+            if p not in seen and all(lo[i] <= p[i] <= hi[i] for i in range(3)) and (body(*p) or low(*p)) and body(p[0], p[1] + 1, p[2]):
                 seen.add(p); todo.append(p)
     return seen
 
@@ -88,7 +101,7 @@ def platforms(cells):
     """Each perch as the list of its floor cells, the highest first."""
     if not any(_name(b) in CLIMB for b in cells.values()): return []
     floor = lambda p: (b := cells.get((p[0], p[1] - 1, p[2]))) and not _open(b)
-    left = {p for p in _reach(cells, True) - _reach(cells, False) if p[1] >= HIGH and floor(p) and _name(cells.get(p, ('air', ()))) not in CLIMB}
+    left = {p for p in _reach(cells, True) - _reach(cells, False) if p[1] >= HIGH and _open(cells.get(p, ('air', ()))) and floor(p) and _name(cells.get(p, ('air', ()))) not in CLIMB}
     out = []
     while left:
         group = [left.pop()]

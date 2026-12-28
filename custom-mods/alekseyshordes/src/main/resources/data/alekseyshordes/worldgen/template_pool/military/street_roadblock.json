@@ -1,0 +1,36 @@
+{
+  "name": "alekseyshordes:military/street_roadblock",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "alekseyshordes:grounded",
+        "location": "alekseyshordes:military/street_roadblock_11",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "ground": 1
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "alekseyshordes:grounded",
+        "location": "alekseyshordes:military/street_roadblock_19",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "ground": 1
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "alekseyshordes:grounded",
+        "location": "alekseyshordes:military/street_roadblock_24",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "ground": 1
+      }
+    }
+  ]
+}

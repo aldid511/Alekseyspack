@@ -16,7 +16,7 @@ MAX_JOBS = 4
 # missing here still runs.
 MINUTES = dict(quests=.5, loot=.3, loot_spots=1, mobs=.2, walkers=.7, hunt=4.2, melee=.8, turrets=.1, compat=.3,
                lag=1.1, mining=.2, horde=2.3, hills=6.4, testlab=3, village=.1, garden=.2, landmarks=5.5, towns=2,
-               cities=1.1, den=.1, showcase=3)
+               cities=1.1, den=.1, showcase=3, atlanta=4)
 
 R = 'custom-mods/alekseyshordes/src/main/'
 DATA = R + 'resources/data/alekseyshordes/'
@@ -31,11 +31,15 @@ RULES = [
     (r'(custom-mods/commandmenu|config/commandmenu)/', ()),
     (R + r'resources/assets/alekseyshordes/(textures|models|geo|animations|sounds)/', ()),
     (r'config/ftbquests/', ('quests',)),
+    (JAVA + r'explosive/', ('explosives',)),
     (JAVA + r'client/', ('quests',)),               # must compile, and the server must still boot
     (JAVA + r'(swarm|breach)/', ('walkers', 'hunt', 'melee', 'lag', 'horde', 'hills', 'testlab')),
     (DATA + r'(structure/landmark/|worldgen/structure/landmark_)', ('landmarks', 'showcase')),
+    (DATA + r'(structure|worldgen/template_pool|worldgen/structure)/military', ('landmarks', 'loot_spots')),
     (DATA + r'(structure|worldgen/template_pool|worldgen/structure)/town', ('towns', 'loot_spots', 'showcase')),
     (DATA + r'(structure/city/|worldgen/template_pool/city/|worldgen/structure/city\.json)', ('cities', 'den', 'loot_spots')),
+    (JAVA + r'atlanta/', ('atlanta',)),
+    (DATA + r'(atlanta/|worldgen/structure/atlanta/|worldgen/world_preset/|worldgen/density_function/overworld/atlanta_)', ('atlanta',)),
     (DATA + r'scavenge/', ('loot', 'loot_spots', 'showcase')),
     (R + r'resources/data/test_world/|scripts/ci/testlab\.json', ('testlab', 'compat')),
 ]
@@ -45,7 +49,7 @@ def all_parts():
     """Read from smoke.py, so a part added there is picked up without touching this file."""
     text = open(os.path.join(HERE, 'smoke.py')).read()
     found = re.search(r'^    parts = \(([^)]*)\)', text, re.M)
-    return [p.strip() for p in found[1].split(',') if p.strip()] + ['showcase']
+    return [p.strip() for p in found[1].split(',') if p.strip()] + ['showcase', 'atlanta']
 
 
 def pick(files):

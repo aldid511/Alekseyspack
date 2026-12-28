@@ -7,7 +7,9 @@ import math, os, random, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 sys.path += [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('../..', '../../minecraft-builder/packs/horde')]
-import nbtw, guards, perches, spots, scrap
+import nbtw, access, guards, perches, spots, scrap
+from access import seal
+from clutter import CLUTTER
 from nbtw import Int, IntList, DoubleList, Byte
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -71,6 +73,8 @@ class Grid:
     def __init__(self, w, h, d, seed=0):
         self.W, self.H, self.D = w, h, d
         self.cells, self.role, self.bent = {}, {}, {}
+        self.seals = {}        # {cell: access.PUNCH or access.TOOL}: closed doorways, see seal()
+        self.blocked = set()   # floor cells of the rooms behind them
         self.rng = random.Random(seed)
         self.seed = seed
         self.roofs = []
@@ -537,7 +541,7 @@ def hole(g, cx, cy, cz, r, rubble=True, roles=('wall', 'roof', 'glass', 'floor',
             g.set(x, y, z, edge, g.role[(x, y, z)])
     if not rubble: return
     fell = [b for b in fell if nm(b).endswith(('_stairs', '_slab', 'planks', 'bricks', 'concrete', 'terracotta')) or 'log' in nm(b)] or [B('cobblestone')]
-    for _ in range(int(r * r * 1.6)):
+    for _ in range(int(r * r * 1.6 * CLUTTER)):
         a, k = g.rng.uniform(0, 6.3), g.rng.random() ** .6 * r * 1.15
         x, z = round(cx + math.cos(a) * k), round(cz + math.sin(a) * k)
         y = next((yy for yy in range(int(cy) + 1, 0, -1) if not g.empty(x, yy - 1, z) and g.empty(x, yy, z)), None)
@@ -619,6 +623,7 @@ def cobwebs(g, x0, y0, z0, x1, y1, z1, share=.03):
 
 def litter(g, x0, y, z0, x1, z1, share=.06, kinds=None):
     """Loose debris on a floor."""
+    share *= CLUTTER       # clutter.py
     kinds = kinds or [B('brown_carpet'), B('light_gray_carpet'), B('cobblestone_slab', type='bottom'), B('spruce_slab', type='bottom'),
                       B('oak_pressure_plate', powered=False), B('dead_brain_coral_fan', waterlogged=False), B('gray_carpet')]
     for x in range(x0, x1 + 1):
@@ -904,7 +909,7 @@ def crates(g, kinds, rooms):
         g.crate(s[0], a[1], s[1], k)
 
 
-def sleepers(g, n, kinds=(('walker', 8), ('runner', 1)), outside=0):
+def sleepers(g, n, kinds=(('walker', 8), ('runner', 1)), outside=0, small=None):
     """n sleeping zombies on free floor in the rooms, and some between the wrecks in the yard. Then every crate gets its guard."""
     pool = [k for k, w in kinds for _ in range(w)]
     def spots(rooms): return [(x, r[1], z) for r in rooms for x, z in free_spots(g, r[0], r[1], r[2], r[3], r[4]) if nm(g.get(x, r[1] - 1, z)) != 'glass']
@@ -923,11 +928,59 @@ def sleepers(g, n, kinds=(('walker', 8), ('runner', 1)), outside=0):
     moved, added = guards.post(g.cells, stand, [p for p, _ in g.ents], g.seed)
     for i, (p, yaw) in moved.items(): g.ents[i] = (p, {**g.ents[i][1], 'Rotation': [nbtw.Float(yaw), nbtw.Float(0)]})
     g.ents += [(p, asleep(pool[(p[0] * 7 + p[2]) % len(pool)], yaw)) for p, yaw in added]
+    if small: g.ents = [g.ents[i] for i in guards.thin(g.cells, [p for p, _ in g.ents], small)]
+    g.ents = [e for e in g.ents if e[0] not in g.blocked]        # nobody waits behind a closed door, except its owner()
 
 
 def asleep(kind, yaw):
     return {'id': 'alekseyshordes:' + ('regular_' if kind in ('walker', 'runner', 'brute', 'screamer') else 'blighted_') + kind, 'PersistenceRequired': Byte(1), 'NoAI': Byte(1), 'Silent': Byte(1),
             'Rotation': [nbtw.Float(yaw), nbtw.Float(0)], 'Tags': ['den_sleeper', 'den_asleep', 'den_tier_ruin', 'ah_town']}
+
+
+# -------------------------------------------------------------------------------------------------- blocked rooms
+def doorways(g, cells):
+    """[([(x, y, z), ...], facing)]: places one or two blocks wide and two high between two walls, among these cells."""
+    out = []
+    shut = lambda x, y, z: solid(g.get(x, y, z)) and solid(g.get(x, y + 1, z))
+    def free(x, y, z):
+        if g.empty(x, y + 2, z) or not solid(g.get(x, y - 1, z)) or 'stairs' in nm(g.get(x, y - 1, z)): return False
+        return all(g.empty(x, y + d, z) or nm(g.get(x, y + d, z)).endswith(('_door', '_carpet')) for d in (0, 1))
+    for x, y, z in cells:
+        if not free(x, y, z): continue
+        for a, c, f in ((1, 0, 'north'), (0, 1, 'east')):
+            if not shut(x - a, y, z - c): continue
+            if shut(x + a, y, z + c): out.append(([(x, y, z)], f)); break
+            if free(x + a, y, z + c) and shut(x + 2 * a, y, z + 2 * c): out.append(([(x, y, z), (x + a, y, z + c)], f)); break
+    return out
+
+
+def block_room(g, how):
+    """Closes one doorway that is the only way into a room of 6 to 90 cells. Nothing else gets harder to reach. Returns the room's cells or None."""
+    inside, _ = spots.floor(g.cells, g.seals)
+    before = access.reached(g.cells, g.seals, access.RUN) & inside
+    want = access.TOOL if how == 'tool' else access.PUNCH
+    order = doorways(g, sorted(before))
+    random.Random(f'{how} {g.seed} {len(g.seals)}').shuffle(order)
+    for columns, f in order[:30]:
+        cells, seals, roles = dict(g.cells), dict(g.seals), dict(g.role)
+        for c in columns: seal(g, *c, how, f)
+        room = [p for p in before - access.reached(g.cells, g.seals, access.RUN) if p not in g.seals]
+        if 6 <= len(room) <= 90 and max(p[1] for p in room) - min(p[1] for p in room) <= 2:
+            after = access.levels(g.cells, g.seals)
+            if all(after.get(p) == want for p in room) and not spots.plan(g)[2].get('bare'):
+                g.blocked |= set(room)
+                return sorted(room)
+        g.cells, g.seals, g.role = cells, seals, roles
+    return None
+
+
+def owner(g, room):
+    """The prepper: one zombie, alone in his closed room. The game never moves him to another box (tag ah_owner)."""
+    free = [p for p in room if g.empty(*p) and g.empty(p[0], p[1] + 1, p[2]) and solid(g.get(p[0], p[1] - 1, p[2]))]
+    if not free: return False
+    e = asleep('walker', g.rng.randrange(8) * 45.0); e['Tags'] = e['Tags'] + ['ah_owner']
+    g.ents = [(g.rng.choice(free), e)]
+    return True
 
 
 # -------------------------------------------------------------------------------------------------- checks
@@ -942,7 +995,7 @@ def reach(g):
         if n.endswith('_trapdoor'): return 0 if p.get('open') == 'true' else (.2 if p.get('half') == 'bottom' else 1)
         if n.endswith(('_fence', '_wall')): return 1.5
         return 1
-    H = {p: height(b) for p, b in g.cells.items()}
+    H = {p: 0 if p in g.seals else height(b) for p, b in g.cells.items()}
     h = lambda x, y, z: H.get((x, y, z), 0) if y > 0 else 1
     ok = lambda x, y, z: 0 <= x < g.W and 0 <= z < g.D and h(x, y, z) <= .5 and h(x, y + 1, z) == 0 and (h(x, y - 1, z) >= .5 and h(x, y - 1, z) <= 1 or nm(g.get(x, y, z)) == 'ladder' or h(x, y, z) == .5)
     todo = [(x, 1, z) for x in range(g.W) for z in (g.D - 1, 0) if ok(x, 1, z)] + [(x, 1, z) for z in range(g.D) for x in (0, g.W - 1) if ok(x, 1, z)]

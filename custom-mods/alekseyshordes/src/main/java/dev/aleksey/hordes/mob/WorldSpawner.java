@@ -52,6 +52,8 @@ public final class WorldSpawner {
     /** Paving of our own streets: counts only on a street piece of a town or city, with solid ground under it. */
     private static final TagKey<Block> STREET = TagKey.create(Registries.BLOCK, AlekseysHordes.id("street_ground"));
     private static final int PERIOD = 200, NEAR = 96, GONE = 112, MAX_AGE = 12000;
+    /** A street pack in a town has PACK_MIN to PACK_MIN + PACK_SPREAD - 1 zombies. */
+    private static final int PACK_MIN = 3, PACK_SPREAD = 4;
 
     /** Blighted kinds by the tier they come with, for worldBlighted in the config (none by default). A hot zone will need its own list. */
     private static final List<List<Supplier<EntityType<BlightedZombie>>>> BLIGHTED = List.of(
@@ -109,8 +111,15 @@ public final class WorldSpawner {
             Used used = USED.get(p.getUUID());
             int had = used != null && used.phase() == phase ? used.count() : 0;
             int want = Math.min(Math.min(1 + cap / (town ? 6 : 12), cap - near), WorldPlan.budget(cap) - had);
+            // in town they stand in the streets in packs: wait for room for one, then put them all down together
+            int room = Math.min(cap - near, WorldPlan.budget(cap) - had);
+            if (town) {
+                BlockPos at = room >= PACK_MIN ? street(level, p) : null;
+                if (at != null) had += herd(level, at, Math.min(room, PACK_MIN + rnd.nextInt(PACK_SPREAD)), null);
+                if (at != null || room < PACK_MIN) want = 0; // no street found: single ones, as in the open
+            }
             for (int i = 0; i < want; i++) {
-                BlockPos at = town ? street(level, p) : null;
+                BlockPos at = null;
                 if (at == null) at = ground(level, p, now.night() ? 32 : 44, 72);
                 if (at != null && spawn(level, at, rnd) != null) had++;
             }

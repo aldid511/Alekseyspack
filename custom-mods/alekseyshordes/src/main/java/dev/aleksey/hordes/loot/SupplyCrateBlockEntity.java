@@ -59,6 +59,8 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
     private boolean scraps;
     /** A skyscraper box or the prize of a climb: more in it. */
     private boolean bonus;
+    /** A second pool on top of its own, for boxes in blocked rooms; empty for most. */
+    private String extra = "";
     private static final double BONUS = 1.6;
     /** It stands on a random spot of a building, which replaces it each week ({@link LootBuildings}). */
     private boolean spot;
@@ -104,8 +106,18 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         setChanged();
     }
 
+    boolean hasBonus() { return bonus; }
+
+    /** The extra pool of a box in a blocked room, or null. */
+    String extra() { return extra.isEmpty() ? null : extra; }
+
     void setBonus() {
         bonus = true;
+        setChanged();
+    }
+
+    void setExtra(String table) {
+        extra = table;
         setChanged();
     }
 
@@ -196,6 +208,11 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         for (Scavenge.Found f : Scavenge.roll(sl, worldPosition, table(), Math.max(danger, block().minDanger()), who, restocked, bonus ? BONUS : 1)) {
             hidden.add(new Hidden(f.stack(), f.rarity()));
         }
+        if (!extra.isEmpty()) for (Scavenge.Found f : Scavenge.roll(sl, worldPosition, extra, danger, who, false, 1)) hidden.add(new Hidden(f.stack(), f.rarity()));
+        if (!placed && !restocked) {
+            ItemStack piece = dev.aleksey.hordes.atlanta.MapPieces.offer(sl, block().table(getBlockState()), sl.getRandom());
+            if (!piece.isEmpty()) hidden.add(new Hidden(piece, 2));
+        }
         java.util.Collections.shuffle(hidden, new java.util.Random(sl.getRandom().nextLong()));
         hidden.sort(java.util.Comparator.comparingInt(Hidden::rarity));
         setChanged();
@@ -271,7 +288,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         boolean fresh = picker == null;
         picker = player.getUUID();
         if (!fresh) return;
-        Lure.noise(sl, worldPosition.getCenter(), LootConfig.SAFE_NOISE.get());
+        if (!dev.aleksey.hordes.swarm.Senses.down(player)) Lure.noise(sl, worldPosition.getCenter(), LootConfig.SAFE_NOISE.get());
         sl.scheduleTick(worldPosition, block(), 1);
     }
 
@@ -335,6 +352,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         placed = tag.getBoolean("Placed");
         scraps = tag.getBoolean("Scraps");
         bonus = tag.getBoolean("Bonus");
+        extra = tag.getString("Extra");
         spot = tag.getBoolean("Spot");
         kept = tag.getBoolean("Kept");
         restocked = tag.getBoolean("Restocked");
@@ -355,6 +373,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         if (placed) tag.putBoolean("Placed", true);
         if (scraps) tag.putBoolean("Scraps", true);
         if (bonus) tag.putBoolean("Bonus", true);
+        if (!extra.isEmpty()) tag.putString("Extra", extra);
         if (spot) tag.putBoolean("Spot", true);
         if (kept) tag.putBoolean("Kept", true);
         if (restocked) tag.putBoolean("Restocked", true);

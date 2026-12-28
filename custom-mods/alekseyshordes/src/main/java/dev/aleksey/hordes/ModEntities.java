@@ -30,6 +30,13 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("gravewarden"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.aleksey.hordes.explosive.FragGrenade>> FRAG_GRENADE = ENTITY_TYPES.register("frag_grenade",
+            () -> EntityType.Builder.<dev.aleksey.hordes.explosive.FragGrenade>of(dev.aleksey.hordes.explosive.FragGrenade::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f)
+                    .clientTrackingRange(6)
+                    .updateInterval(2)
+                    .build("frag_grenade"));
+
     /** The Gravewarden's thrown cement pallet. */
     public static final DeferredHolder<EntityType<?>, EntityType<CementPalletEntity>> CEMENT_PALLET = ENTITY_TYPES.register("cement_pallet",
             () -> EntityType.Builder.<CementPalletEntity>of(CementPalletEntity::new, MobCategory.MISC)

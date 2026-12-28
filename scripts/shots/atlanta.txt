@@ -1,0 +1,29 @@
+# The fixed Atlanta map: highway, bridge, big farm, hills, woods.
+world alekseyshordes:atlanta
+/gamemode spectator
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/time set 3000
+gui off
+/tp @s -1717 88 -1658 -48 6
+wait 500
+shot highway
+/tp @s -1330 104 -1450 41 24
+wait 400
+shot bridge
+/tp @s -1370 65 -1408 41 -6
+wait 200
+shot under-bridge
+/tp @s 1470 104 3640 180 26
+wait 500
+shot farm
+/tp @s 1470 77 3560 180 8
+wait 200
+shot tilled
+/tp @s -1478 80 -1444 -143 -4
+wait 500
+shot hills
+/tp @s 152 77 1700 -8 6
+wait 500
+shot woods

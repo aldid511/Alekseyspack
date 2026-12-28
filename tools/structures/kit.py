@@ -7,6 +7,7 @@ import json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'minecraft-builder', 'packs', 'horde'))
 import nbtw, guards, perches, spots, scrap
+from clutter import radius
 from nbtw import Byte, Int, IntList, DoubleList
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
@@ -134,6 +135,7 @@ class Kit:
         self.prizes, self.routes, self.puzzles = set(), [], []
         self.cells, self.bent, self.ents = {}, {}, []
         self.beds = set()      # truck beds: loot may stand there (spots.py)
+        self.seals = {}        # closed doorways: access.seal(g, x, y, z, 'punch' or 'tool', facing)
         self.rng = random.Random(seed)
         self.noise = Noise(seed * 7 + 3)
 
@@ -250,6 +252,8 @@ class Kit:
     # ---- ruin
     def rubble(self, x, y, z, r, mats, h=2, dens=0.9):
         """A heap with a ragged round outline, highest in the middle."""
+        r = radius(r)
+        if not r: return
         for a in range(-r, r + 1):
             for c in range(-r, r + 1):
                 d = math.hypot(a, c) + (self.noise(x + a, y, z + c, 2.0) - 0.5) * r * 0.9
@@ -400,6 +404,9 @@ class Kit:
             if mix: nbt = mix[k * 7 % len(mix)]
             else: nbt = asleep('walker', 0)
             self.ents.append((x + 0.5, y, z + 0.5, {**nbt, 'Rotation': [nbtw.Float(yaw), nbtw.Float(0)]}))
+        idx = [i for i, e in enumerate(self.ents) if 'den_sleeper' in e[3].get('Tags', ())]
+        keep = {idx[k] for k in guards.thin(self.cells, [cell(self.ents[i]) for i in idx], guards.SMALL_LANDMARK)}
+        self.ents = [e for i, e in enumerate(self.ents) if i not in idx or i in keep]
 
     def standable(self, x, y, z):
         return (x, y - 1, z) in self.cells and is_full(self.get(x, y - 1, z)) and passable(self.get(x, y, z)) and passable(self.get(x, y + 1, z)) and bid(self.get(x, y, z)) != 'cobweb'

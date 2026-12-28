@@ -6,6 +6,7 @@ Two parts:
 """
 import math, random
 import perches
+from clutter import radius
 from grid import AIR, B, DIRS, OPP, ORDER, Noise, bid, is_air, is_full
 
 
@@ -13,6 +14,8 @@ class Ruin:
     # ---- ruin
     def rubble(self, x, y, z, r, mats, h=2, dens=0.9):
         """A heap with a ragged round outline, highest in the middle."""
+        r = radius(r)
+        if not r: return
         for a in range(-r, r + 1):
             for c in range(-r, r + 1):
                 d = math.hypot(a, c) + (self.noise(x + a, y, z + c, 2.0) - 0.5) * r * 0.9

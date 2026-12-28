@@ -1,5 +1,5 @@
 {
- "rolls": "1-2",
+ "rolls": "2-3",
  "entries": [
   {"id": "minecraft:bread", "w": 9},
   {"id": "minecraft:baked_potato", "w": 9, "n": "1-2"},
@@ -10,5 +10,10 @@
   {"id": "minecraft:rotten_flesh", "w": 10, "n": "1-2"},
   {"id": "minecraft:sweet_berries", "w": 7, "n": "1-3"},
   {"id": "minecraft:melon_slice", "w": 6, "n": "1-2"}
+ ],
+ "chances": [
+  {"id": "#melee", "tier": "0-1", "p": 0.06},
+  {"id": "@junkgun", "p": 0.03},
+  {"id": "@junkgear", "p": 0.05}
  ]
 }

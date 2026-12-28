@@ -1,0 +1,37 @@
+# The Atlanta map screen as pieces come in, and dying without a Home Block in week 3.
+world alekseyshordes:atlanta
+/gamemode creative
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set 3000
+/hordemap pieces clear
+wait 100
+/hordemap pieces give 6
+slot 2
+/tp @s ~ ~40 ~ 0 -90
+wait 10
+use
+wait 60
+shot map-first-piece
+/hordemap pieces learn 7
+/hordemap pieces learn 10
+/hordemap pieces learn 11
+/hordemap pieces learn 2
+wait 20
+key n
+wait 40
+shot map-five-pieces
+/hordemap pieces all
+wait 20
+/hordemap pieces open
+wait 40
+shot map-whole
+/gamerule doImmediateRespawn true
+/horde week 3
+/gamemode survival
+wait 40
+/kill
+wait 300
+/hordemap where
+wait 40
+shot week3-respawn

@@ -7,6 +7,22 @@
     {
       "id": "alekseyshordes:city",
       "required": false
+    },
+    {
+      "id": "alekseyshordes:military/town_checkpoint",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:atlanta/industry",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:atlanta/offices",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:atlanta/airport",
+      "required": false
     }
   ]
 }

@@ -39,6 +39,11 @@ public final class BodyHooks implements SurvivalHooks {
     }
 
     @Override
+    public boolean noSleepTonight(ServerPlayer p) {
+        return dev.aleksey.hordes.director.HordeDirector.hordeTonight(p.server, p.level().getDayTime());
+    }
+
+    @Override
     public int armorTier(ItemStack stack) {
         if (stack.getItem() instanceof MilitaryArmorItem m) return m.tier();
         return stack.is(GearDamage.POWER_ARMOR) ? GearTuning.POWER_ARMOR_TIER : -1;

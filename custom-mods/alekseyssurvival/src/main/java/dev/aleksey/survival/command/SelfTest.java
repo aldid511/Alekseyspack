@@ -278,6 +278,8 @@ final class SelfTest {
         Stress.relax(p, 1300);
         ticks(p, 1200);
         check("Relaxed lowers stress", b.stress < 58, b.stress);
+        check("staying up late raises stress", Stress.nightGain(18000, 30, false) >= 5, Stress.nightGain(18000, 30, false));
+        check("not by day, asleep or past the cap", Stress.nightGain(6000, 30, false) + Stress.nightGain(18000, 30, true) + Stress.nightGain(18000, 100, false) == 0);
         b.stress = 90;
         p.setSprinting(true);
         ticks(p, 20 * SurvivalConfig.SPRINT_SECONDS.get() + 5);

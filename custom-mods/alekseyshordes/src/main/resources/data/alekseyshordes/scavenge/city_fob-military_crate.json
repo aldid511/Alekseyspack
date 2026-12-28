@@ -1,0 +1,15 @@
+{
+ "rolls": "3-5",
+ "entries": [
+  {"id": "@ammo", "w": 40},
+  {"id": "#meds", "w": 16},
+  {"id": "@armor", "w": 9, "r": 1},
+  {"id": "@heavy", "w": 4, "tier": "4-6", "r": 2}
+ ],
+ "chances": [
+  {"id": "@gun", "p": 0.45},
+  {"id": "@armor", "p": 0.4},
+  {"id": "@sight", "tier": "2-6", "p": 0.15},
+  {"id": "alekseyshordes:frag_grenade", "n": "1-2", "p": 0.35}
+ ]
+}

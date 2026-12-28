@@ -1,0 +1,35 @@
+# The special places of the fixed Atlanta map.
+world alekseyshordes:atlanta
+/gamemode spectator
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/time set 3000
+gui off
+/tp @s -1010 118 2030 -145 30
+wait 700
+shot airport
+/tp @s 1195 118 2975 -160 32
+wait 700
+shot army-base
+/tp @s -170 118 1190 -150 34
+wait 700
+shot forward-base
+/tp @s 95 84 1285 170 14
+wait 500
+shot roadblock
+/tp @s 60 130 90 125 5
+wait 700
+shot tower
+/tp @s 600 92 -2520 -140 24
+wait 600
+shot checkpoint
+/tp @s -510 98 -2390 -150 26
+wait 600
+shot farm
+/tp @s 2095 92 -2370 140 24
+wait 600
+shot cabin
+/tp @s -2370 118 -510 -155 30
+wait 600
+shot prison

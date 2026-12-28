@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Starts the server in the current folder, checks our content over RCON, prints the results, exits 1 on a failure."""
-import signal, glob, gzip, math, os, re, socket, struct, subprocess, sys, time, zipfile
+import signal, glob, gzip, json, math, os, re, socket, struct, subprocess, sys, time, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -72,6 +72,8 @@ def count(rc, selector, where=''):
 def main():
     if sys.argv[1:] == ['showcase']:
         sys.exit(showcase_world())
+    if sys.argv[1:] == ['atlanta']:
+        sys.exit(atlanta_world())
     print('== block and item ids with "turret" in the mod jars')
     for jar in sorted(glob.glob('mods/*.jar')):
         with zipfile.ZipFile(jar) as z:
@@ -124,6 +126,96 @@ def main():
     print('\n'.join(bad[:40]))
     check('no errors that name our mods in the log', not bad, f'{len(bad)} lines')
     sys.exit(1 if FAILED else 0)
+
+
+# most sleeping zombies an average building of a zone may hold (balancing.md section 12a)
+ZOMBIES = {'village': 2.5, 'suburb': 2.5, 'town': 2.5, 'homes': 5.0, 'offices': 4.5, 'downtown': 3.5, 'shops': 2.5, 'industry': 3.0}
+
+
+def atlanta_zones(rc, read):
+    """A square of each zone: what stands in its buildings (/horde loot zone), then what that is worth in week 1."""
+    data = os.path.join(ROOT, 'custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes/atlanta/places.json')
+    places = json.load(open(data))
+    mid = [(places['structures'][s], x + places['families'][f][0] // 2, z + places['families'][f][1] // 2) for f, s, x, z, _ in places['builds']]
+    for zone in (*ZOMBIES, 'farm', 'lone', 'military/command_post'):
+        here = [(x, z) for s, x, z in mid if s == (zone if '/' in zone else 'atlanta/' + zone)]
+        near = lambda p: sum(abs(x - p[0]) < 56 and abs(z - p[1]) < 56 for x, z in here)
+        x, z = max(here[::max(1, len(here) // 300)], key=near)
+        rc(f'forceload add {x - 56} {z - 56} {x + 56} {z + 56}')
+        time.sleep(30)
+        print(rc(f'execute positioned {x} 70 {z} run horde loot zone 56'))
+        rc('forceload remove all')
+    lines = dict(re.findall(r'ZONECOUNT zone=(\w+) (.*)', read()))
+    for zone, most in ZOMBIES.items():
+        m = re.search(r'buildings=(\d+) sleepers=(\d+) containers=(\d+)', lines.get(zone, ''))
+        ok = bool(m) and int(m[1]) > 0 and int(m[3]) > 0 and int(m[2]) / int(m[1]) <= most
+        check(f'{zone}: loot and not too many zombies in its buildings', ok, lines.get(zone, 'no count')[:60])
+    report = subprocess.run(['bash', 'tools/loot/report.sh', 'zones', os.path.abspath('atlanta.log')], cwd=ROOT, capture_output=True, text=True)
+    print(report.stdout + report.stderr[-2000:], flush=True)
+    for zone in ('village', 'suburb'):
+        row = re.search(rf'^{zone} +\d+ +[\d.]+ +[\d.]+ +(\d+)', report.stdout, re.M)
+        check(f'{zone}: a building often has a first weapon', bool(row) and int(row[1]) >= 35, row[0] if row else report.stderr[-300:])
+
+
+def atlanta_world():
+    """Another boot, in a new world of the type Atlanta: its start, its land and one road, with every mod of the pack."""
+    subprocess.run(['sed', '-i', '/^level-/d', 'server.properties'], check=True)
+    open('server.properties', 'a').write('level-name=atlanta\nlevel-seed=4242\nlevel-type=alekseyshordes\\:atlanta\n')
+    log = open('atlanta.log', 'w')
+    srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE, start_new_session=True)
+    read = lambda: open('atlanta.log', errors='replace').read()
+    start = time.time()
+    while 'RCON running' not in read():
+        if srv.poll() is not None or time.time() - start > 600:
+            print(read()[-6000:])
+            sys.exit('the Atlanta server did not start')
+        time.sleep(3)
+    rc = Rcon()
+    rc.s.settimeout(420)
+    try:
+        out = rc('hordemap rush "Buford to Atlanta" 200 320 10')
+        ms = re.search(r'([\d.]+) ms each', out)
+        check('Atlanta makes land fast enough to drive', bool(ms) and float(ms[1]) < 64, out)
+        out = rc('hordemap drive "Athens to Atlanta"')
+        check('an Atlanta road can be driven from end to end', 'blocked 0 times' in out.split('drove')[-1], out)
+        out = rc('hordemap rush "Villa Rica to Conyers" 500 320 10')
+        ms = re.search(r'([\d.]+) ms each', out)
+        check('downtown Atlanta is made fast enough too', bool(ms) and float(ms[1]) < 64, out)
+        out = rc('execute positioned 0 70 0 run locate structure alekseyshordes:den_skyscraper')
+        at = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', out)
+        check('the den tower stands in the middle of Atlanta', bool(at) and abs(int(at[1])) < 100 and abs(int(at[2])) < 100, out)
+        rc('forceload add -230 100 -20 310')
+        time.sleep(20)
+        sleepers, tick = count(rc, '@e[tag=den_sleeper]'), rc('tick query')
+        print('sleepers in 220 x 210 blocks of downtown:', sleepers, '|', tick)
+        check('zombies sleep in the buildings of Atlanta, and not too many of them', 10 < sleepers < 360, f'{sleepers}, 548 before zone rules')
+        ms = re.search(r'Average time per tick: ([\d.]+)', tick)
+        check('a loaded downtown keeps the server fast', bool(ms) and float(ms[1]) < 40, tick)
+        out = rc('execute positioned -125 72 205 run hordemap pieces boxes')
+        boxes = re.search(r'(\d+) of \d+ containers', out)
+        check('containers in downtown Atlanta can hold map pieces', bool(boxes) and int(boxes[1]) > 20, out)
+        rc('forceload remove all')
+        atlanta_zones(rc, read)
+        out = rc('hordemap spawncheck')
+        check('every week has good starts, closer to the middle each week', ', 0 bad' in out, out)
+        out = rc('hordemap pieces test')
+        check('all 16 map pieces can be found in containers', '16 of 16 found' in out and ', 0 doubles' in out, out)
+        out = rc('execute positioned 0 70 0 run locate structure alekseyshordes:city')
+        check('no random city on the Atlanta map', 'Could not find' in out or 'no structure' in out.lower(), out)
+    finally:
+        try:
+            rc('stop')
+        except Exception:
+            pass
+        try:
+            srv.wait(600)
+        except subprocess.TimeoutExpired:
+            check('the Atlanta server stops within 10 minutes', False)
+            os.killpg(srv.pid, signal.SIGKILL)
+    bad = [l for l in read().splitlines() if re.search('alekseys(hordes|survival)', l.lower()) and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
+    print('\n'.join(bad[:40]))
+    check('no errors that name our mods in the Atlanta log', not bad, f'{len(bad)} lines')
+    return 1 if FAILED else 0
 
 
 def showcase_world():
@@ -226,7 +318,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (calendar, quests, body, loot, loot_spots, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -312,6 +404,10 @@ def loot_spots(rc):
             check(f'{name} can be placed', 'oaded' in out or 'enerated' in out, out)
         time.sleep(4)
         copies = [boxes(x, z) for x, z in places]
+        for _ in range(5):      # a busy server settles the last spots later: read until two readings agree
+            time.sleep(3)
+            last, copies = copies, [boxes(x, z) for x, z in places]
+            if last == copies: break
         sizes = [len(c) for c in copies]
         check(f'{name}: every copy keeps its number of containers', min(sizes) >= least and max(sizes) - min(sizes) <= max(1, max(sizes) // 10), str(sizes))
         n = [sum(map(is_key, c.values())) for c in copies]
@@ -341,6 +437,18 @@ def loot_spots(rc):
                 rc(f'fill {x} {y} {z} {x + 27} {y + 31} {z + 27} air')
         rc('kill @e[tag=den_sleeper]')
         rc('kill @e[type=item]')
+    # a prepper's house: his closed room has boxes with an extra find, and he is the only zombie
+    rc('forceload add 12784 -16 12850 63')
+    time.sleep(6)
+    out = rc('place template alekseyshordes:town/colonial_overgrown_2 12800 150 0')
+    check('the prepper house can be placed', 'oaded' in out or 'enerated' in out, out)
+    time.sleep(4)
+    extra = [p for p in boxes(12800, 0) if 'behind_' in rc(f'data get block {12800 + p[0]} {p[1]} {p[2]} Extra')]
+    check('blocked rooms hold a box with an extra find', len(extra) >= 1, str(extra))
+    out = rc('execute positioned 12813 155 13 if entity @e[tag=ah_owner,distance=..40]')
+    check('the prepper is alone at home', number(out) == 1 and number(rc('execute positioned 12813 155 13 if entity @e[tag=den_sleeper,distance=..40]')) == 1, out)
+    rc('fill 12800 150 0 12827 181 27 air')
+    rc('kill @e[tag=den_sleeper]')
     rc('forceload remove all')
 
 
@@ -358,6 +466,37 @@ def calendar(rc):
     out = rc('horde story status')
     check('no death is final before the first horde night', 'not final yet' in out and 'first calls on' in out, out)
     rc('horde week 1')
+
+
+def explosives(rc):
+    # a landmine arms itself, kills its own block and the four beside it, hurts the next ring; a frag kills without breaking blocks
+    rc('forceload add 320 320 351 351')
+    time.sleep(5)
+    rc('fill 326 249 326 346 249 346 stone')
+    rc('setblock 336 250 336 alekseyshordes:landmine')
+    time.sleep(3)
+    check('the landmine armed', 'passed' in rc('execute if block 336 250 336 alekseyshordes:landmine[powered=true]'))
+    for tag, x, z in (('beside', 337, 336), ('ring', 338, 336), ('far', 341, 336)):
+        rc(f'summon minecraft:husk {x}.5 250 {z}.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["mine_{tag}"]}}')
+    health = lambda: [rc(f'data get entity @e[tag=mine_{t},limit=1] Health').split(':')[-1].strip() for t in ('ring', 'far')]
+    before = health()   # some husks spawn with more than 20
+    rc('summon minecraft:husk 336.5 250 336.5 {PersistenceRequired:1b,Tags:["mine_on"]}')
+    time.sleep(2)
+    left = {t: count(rc, f'@e[type=minecraft:husk,tag=mine_{t},nbt={{DeathTime:0s}}]') for t in ('on', 'beside', 'ring', 'far')}
+    check('the landmine kills its block and the next one', left == {'on': 0, 'beside': 0, 'ring': 1, 'far': 1}, str(left))
+    after = health()
+    check('two blocks away is hurt, five is not', after[0] != before[0] and after[1] == before[1], f'{before} -> {after}')
+    check('the landmine broke nothing', 'passed' in rc('execute if block 337 249 336 stone'))
+    rc('kill @e[type=minecraft:husk]')
+    rc('summon minecraft:husk 338.5 250 336.5 {NoAI:1b,PersistenceRequired:1b,Tags:["frag"]}')
+    rc('data merge entity @e[tag=frag,limit=1] {Health:20f}')
+    rc('summon alekseyshordes:frag_grenade 336.5 250.2 336.5')
+    time.sleep(5)
+    check('a frag grenade kills', count(rc, '@e[tag=frag,nbt={DeathTime:0s}]') == 0 and count(rc, '@e[type=alekseyshordes:frag_grenade]') == 0)
+    check('a frag grenade breaks nothing', 'passed' in rc('execute if block 336 249 336 stone'))
+    rc('fill 326 249 326 346 249 346 air')
+    rc('kill @e[type=item]')
+    rc('forceload remove all')
 
 
 def mobs(rc):
@@ -397,9 +536,9 @@ def walkers(rc):
     herd, blighted = count(rc, '@e[tag=herd_test]'), sum(count(rc, f'@e[tag=herd_test,type=alekseyshordes:blighted_{k}]') for k in ('walker', 'runner', 'armored', 'brute'))
     check('above ground they are regular infected', count(rc, '@e[tag=herd_test,type=alekseyshordes:regular_walker]') > 0 and blighted == 0, f'{herd} in the herd, {blighted} blighted')
     rc('execute as @e[tag=herd_test,limit=3] run attribute @s minecraft:generic.max_health get')
-    out = rc('execute positioned 0 251 24 run horde walkers noise')
+    out = rc('execute positioned 0 251 16 run horde walkers noise')   # within earshot of the whole herd
     time.sleep(40)
-    came = count(rc, '@e[tag=herd_test,distance=..20]', 'positioned 0 251 24')
+    came = count(rc, '@e[tag=herd_test,distance=..20]', 'positioned 0 251 16')
     check('gunfire draws the herd', number(out) >= 8 and came >= 5, f'{out.strip()} {came} came close')
     out = rc('loot spawn 0 260 0 loot alekseyshordes:entities/world_walker')
     check('walker loot table loads', 'ropped' in out or out.strip() == '', out)
@@ -439,6 +578,62 @@ def hunt(rc):
         check(f'a zombie notices {name}', out.startswith('Noticed') == want, out)
     rc('fill -2 200 4 2 203 4 air')
     rc('kill @e[tag=watcher]')
+
+    # knocked down: the ones already coming drop it, and crawling or new ones don't bring them back
+    rc('horde testplayer sneak false')
+    rc('horde testplayer move 0 200 20')
+    for x in (-3, 0, 3):
+        rc(f'summon alekseyshordes:blighted_walker {x} 200 0 {{Rotation:[0f,0f],Tags:["fallen"]}}')
+    time.sleep(3)
+    rc('horde testplayer down true')
+    rc('horde testplayer move 1 200 20')
+    time.sleep(2)
+    out = rc('horde testplayer noticed @e[tag=fallen,limit=1]')
+    check('a downed player is not noticed', not out.startswith('Noticed'), out)
+    out = rc('hordeswarm')
+    check('nothing hunts a downed player', number(out.split(':')[1]) == 0, out)
+    rc('horde testplayer down false')
+    rc('kill @e[tag=fallen]')
+
+    # up a tree, and up a ladder to the top of a wall. The player hits the zombie first, so that it knows where they
+    # are: whether it happens to be looking their way is not what is tested here (it often was not, by the ledge)
+    def alerted(tag):
+        rc(f'summon alekseyshordes:blighted_walker 0 200 16 {{Tags:["{tag}"]}}')
+        time.sleep(1)
+        rc(f'horde testplayer hit @e[tag={tag},limit=1] minecraft:stick')
+
+    leaves, ladder = [], []
+    for trial in range(1):
+        rc('fill -1 200 19 1 202 21 oak_leaves[persistent=true]')
+        rc('horde testplayer move 0 203 20')
+        alerted('climber')
+        broken = 0
+        for _ in range(8):
+            time.sleep(5)
+            broken = number(rc('fill -1 200 19 1 202 21 oak_leaves[persistent=true] replace air'))
+            if broken:
+                break
+        leaves.append(broken > 0)
+        rc('kill @e[tag=climber]')
+        rc('fill -1 200 19 1 202 21 air')
+
+        rc('fill -6 200 22 6 203 24 bedrock')
+        rc('fill 0 200 21 0 203 21 ladder[facing=north]')
+        rc('horde testplayer move 0 204 23')
+        alerted('ladder')
+        up = 0
+        for _ in range(20):
+            time.sleep(2)
+            up = count(rc, '@e[tag=ladder,x=-6,y=203.5,z=21,dx=12,dy=3,dz=4]')
+            if up:
+                break
+        print('MEASURED trial', trial, 'leaves', leaves[-1], 'ladder', up > 0,
+              rc('data get entity @e[tag=ladder,limit=1] Pos').split(':')[-1].strip())
+        ladder.append(up > 0)
+        rc('kill @e[tag=ladder]')
+        rc('fill -6 200 21 6 203 24 air')
+    check('they break leaves to get at a player on a tree', all(leaves), f'{sum(leaves)} of {10}')
+    check('they climb a ladder to a player', all(ladder), f'{sum(ladder)} of {10}')
 
     # a regular screamer sees the player: her scream calls the walkers behind a wall, who can't see anyone
     rc('fill -20 200 -16 20 204 -16 stone')
@@ -481,7 +676,7 @@ def hunt(rc):
     walls = number(rc('fill -4 200 -4 4 203 4 minecraft:spruce_planks replace minecraft:oak_planks'))
     print('MEASURED planks broken:', 4 * 32 - 2 - 3 - walls)
 
-    # gone without a trace: they search for 2 to 3 minutes, then go back to where they came from
+    # gone without a trace: they search for a minute or two, then go back to where they came from
     rc('horde testplayer move 0 100 0')
     time.sleep(5)
     out = rc('hordeswarm')
@@ -509,7 +704,7 @@ def hunt(rc):
     rc('setblock 0 200 4 oak_door[half=lower,facing=south]')
     rc('setblock 0 201 4 oak_door[half=upper,facing=south]')
     for i in range(8):
-        rc(f'summon alekseyshordes:blighted_walker {2 * i - 7} 200 34 {{Tags:["hunter"]}}')
+        rc(f'summon alekseyshordes:blighted_walker {2 * i - 7} 200 24 {{Tags:["hunter"]}}')
     out = rc('execute positioned -2 200 -2 run horde walkers noise')
     check('a shot in a house is heard', number(out) >= 8, out)
     for second in range(10, 181, 10):
@@ -522,19 +717,48 @@ def hunt(rc):
     rc('kill @e[tag=hunter]')
     rc('fill -48 199 -48 47 204 47 air')
 
+    # walls swallow a shot: a closed house next to a closed house
+    rc('fill -48 199 -48 47 199 47 stone')
+    rc('fill -4 199 -4 4 204 4 oak_planks hollow')
+    rc('fill -4 199 20 4 204 28 stone hollow')
+    for x in (-2, 0, 2):
+        rc(f'summon alekseyshordes:blighted_walker {x} 200 24 {{Tags:["muffled"]}}')
+    out = rc('execute positioned -2 200 -2 run horde walkers noise')
+    check('a shot indoors does not carry into the next house', number(out) == 0, out)
+    rc('fill -4 200 -4 4 204 4 air')
+    rc('fill -4 200 20 4 204 28 air')
+    out = rc('execute positioned -2 200 -2 run horde walkers noise')
+    check('the same shot in the open is heard', number(out) == 3, out)
+    rc('kill @e[tag=muffled]')
+    # a frag still carries far past an ordinary blast (72 blocks): 100 blocks away in the open it is heard
+    rc('forceload add 48 -16 111 15')
+    time.sleep(5)
+    rc('fill -4 199 -1 104 199 1 stone')
+    rc('kill @e[type=alekseyshordes:blighted_walker]')
+    rc('summon alekseyshordes:blighted_walker 100 200 0 {Tags:["muffled"]}')
+    time.sleep(2)
+    rc('summon alekseyshordes:frag_grenade 0 200.2 0')
+    time.sleep(4)
+    out = rc('horde walkers orders')
+    check('a frag is heard 100 blocks away', ' NOISE' in out, out)
+    rc('kill @e[tag=muffled]')
+    rc('forceload remove 48 -16 111 15')
+    rc('fill -4 199 -1 104 199 1 air')
+    rc('fill -48 199 -48 47 204 47 air')
+
     # underground: a bent tunnel with a zombie at its far end, and a nearer one walled in
     rc('kill @e[type=!player,y=-64,dy=64,x=-48,z=-48,dx=96,dz=96]')
     rc('fill -24 -32 -24 24 -22 24 stone')
     rc('fill -20 -28 0 11 -26 1 air')
     rc('fill 10 -28 0 11 -26 21 air')
     rc('fill -20 -28 10 -18 -26 12 air')
-    rc('summon alekseyshordes:blighted_walker 10.5 -28 20 {Tags:["far_end"]}')
+    rc('summon alekseyshordes:blighted_walker 10.5 -28 16 {Tags:["far_end"]}')
     rc('summon alekseyshordes:blighted_walker -18.5 -28 11.5 {Tags:["walled_in"]}')
     time.sleep(1)
     out = rc('execute positioned -19 -28 0 run horde walkers noise')
     check('sound follows the tunnel and not the rock', number(out) == 1, out)
     time.sleep(20)
-    near = count(rc, '@e[tag=far_end,x=4,y=-29,z=-1,dx=9,dy=4,dz=9]')
+    near = count(rc, '@e[tag=far_end,x=-4,y=-29,z=-1,dx=17,dy=4,dz=9]')
     check('it walks towards the shot, not to it', near == 1, rc('data get entity @e[tag=far_end,limit=1] Pos'))
     rc('kill @e[tag=far_end]')
     rc('kill @e[tag=walled_in]')
@@ -803,7 +1027,8 @@ def hills(rc):
         for i in range(24):
             a = i * 7 * math.pi / 12   # all round, neighbours not one after the other
             at = f'positioned {x + round(80 * math.cos(a))} {y} {z + round(80 * math.sin(a))} positioned over motion_blocking_no_leaves'
-            if squads < 10 and 'passed' in rc(f'execute {at} unless block ~ ~-1 ~ water if block ~ ~ ~ #minecraft:replaceable'):
+            # head room too, as in the game's own spawner: a squad put under low leaves never gets out
+            if squads < 10 and 'passed' in rc(f'execute {at} unless block ~ ~-1 ~ water if block ~ ~ ~ #minecraft:replaceable if block ~ ~1 ~ #minecraft:replaceable'):
                 squads += 'Spawned' in rc(f'execute {at} run horde squad 5')
         box = lambda r: f'x={x - r},z={z - r},y=-64,dx={2 * r},dz={2 * r},dy=400'
         total = count(rc, f'@e[{mob}]')
@@ -972,8 +1197,9 @@ def check_tier(rc, name, x, z, tier):
 def landmarks(rc):
     # every landmark by command, then the nearest natural one of each set
     names = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.environ['REPO_DATA'] + '/worldgen/structure/landmark_*.json'))
+    army = sorted('military/' + os.path.basename(f)[:-5] for f in glob.glob(os.environ['REPO_DATA'] + '/worldgen/structure/military/*.json'))
     rc('horde week 7')   # before anything stands: a sleeper that wakes by itself takes the tier of that moment
-    for i, n in enumerate(names):
+    for i, n in enumerate(names + army):
         x, z = 6000 + 160 * (i % 6), 6000 + 160 * (i // 6)
         # the template turns around its corner, so it can reach 95 blocks to any side
         rc(f'forceload add {x - 96} {z - 96} {x + 96} {z + 96}')

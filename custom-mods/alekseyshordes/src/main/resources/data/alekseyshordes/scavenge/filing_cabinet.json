@@ -10,6 +10,9 @@
  ],
  "chances": [
   {"id": "@ammo", "p": 0.12},
-  {"id": "@pistol", "p": 0.02}
+  {"id": "@pistol", "p": 0.02},
+  {"id": "#melee", "tier": "0-1", "p": 0.1},
+  {"id": "@junkgun", "p": 0.08},
+  {"id": "@junkgear", "p": 0.12}
  ]
 }

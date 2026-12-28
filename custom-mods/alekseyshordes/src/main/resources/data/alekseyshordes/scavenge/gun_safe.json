@@ -9,6 +9,7 @@
   {"id": "@pistol", "p": 0.3},
   {"id": "@sight", "tier": "2-6", "p": 0.3},
   {"id": "@magazine", "tier": "1-6", "p": 0.1},
-  {"id": "@bayonet", "p": 0.15}
+  {"id": "@bayonet", "p": 0.15},
+  {"id": "alekseyshordes:frag_grenade", "p": 0.15}
  ]
 }

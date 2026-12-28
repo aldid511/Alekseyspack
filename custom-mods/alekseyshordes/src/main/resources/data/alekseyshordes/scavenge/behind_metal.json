@@ -1,0 +1,14 @@
+{
+ "rolls": "1-2",
+ "entries": [
+  {"id": "@ammo", "w": 14},
+  {"id": "#meds", "w": 6},
+  {"id": "alekseyshordes:gun_repair_kit", "w": 3, "r": 1}
+ ],
+ "chances": [
+  {"id": "@pistol", "p": 0.4},
+  {"id": "@gun", "p": 0.15},
+  {"id": "#good_melee", "tier": "0-2", "p": 0.4},
+  {"id": "@armor", "p": 0.2}
+ ]
+}

@@ -5,6 +5,7 @@
  ],
  "chances": [
   {"id": "@magazine", "tier": "1-6", "p": 0.05},
-  {"id": "alekseyshordes:bandoleer", "r": 2, "p": 0.03}
+  {"id": "alekseyshordes:bandoleer", "r": 2, "p": 0.03},
+  {"id": "alekseyshordes:frag_grenade", "p": 0.12}
  ]
 }

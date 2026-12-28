@@ -1,0 +1,14 @@
+{
+ "rolls": "3-5",
+ "entries": [
+  {"id": "@ammo", "w": 40},
+  {"id": "#meds", "w": 16},
+  {"id": "@armor", "w": 9, "r": 1},
+  {"id": "#tools", "w": 8}
+ ],
+ "chances": [
+  {"id": "@gun", "p": 0.25},
+  {"id": "@sight", "tier": "2-6", "p": 0.3},
+  {"id": "@magazine", "tier": "1-6", "p": 0.2}
+ ]
+}
