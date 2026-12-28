@@ -456,37 +456,45 @@ def hunt(rc):
     rc('horde testplayer down false')
     rc('kill @e[tag=fallen]')
 
-    # up a tree: one that can't walk to the player breaks the leaves
-    rc('fill -1 200 19 1 202 21 oak_leaves[persistent=true]')
-    rc('horde testplayer move 0 203 20')
-    rc('summon alekseyshordes:blighted_walker 0 200 16 {Rotation:[0f,0f],Tags:["climber"]}')
-    broken = 0
-    for _ in range(8):
-        time.sleep(5)
-        broken = number(rc('fill -1 200 19 1 202 21 oak_leaves[persistent=true] replace air'))
-        if broken:
-            break
-    check('they break leaves to get at a player on a tree', broken > 0, f'{broken} blocks')
-    rc('kill @e[tag=climber]')
-    rc('fill -1 200 19 1 202 21 air')
+    # up a tree, and up a ladder to the top of a wall. The player hits the zombie first, so that it knows where they
+    # are: whether it happens to be looking their way is not what is tested here (it often was not, by the ledge)
+    def alerted(tag):
+        rc(f'summon alekseyshordes:blighted_walker 0 200 16 {{Tags:["{tag}"]}}')
+        time.sleep(1)
+        rc(f'horde testplayer hit @e[tag={tag},limit=1] minecraft:stick')
 
-    # up a ladder to a player on top of a wall
-    rc('fill -6 200 22 6 203 24 bedrock')
-    rc('fill 0 200 21 0 203 21 ladder[facing=north]')
-    rc('horde testplayer move 0 204 23')
-    rc('summon alekseyshordes:blighted_walker 0 200 16 {Rotation:[0f,0f],Tags:["ladder"]}')
-    up = 0
-    for i in range(15):
-        time.sleep(2)
-        if i < 8:
-            print('MEASURED ladder', rc('data get entity @e[tag=ladder,limit=1] Pos').split(':')[-1].strip(),
-                  rc('horde testplayer noticed @e[tag=ladder,limit=1]'), rc('hordeswarm').split('.')[0])
-        up = count(rc, '@e[tag=ladder,x=-6,y=203.5,z=21,dx=12,dy=3,dz=4]')
-        if up:
-            break
-    check('they climb a ladder to a player', up > 0, rc('data get entity @e[tag=ladder,limit=1] Pos'))
-    rc('kill @e[tag=ladder]')
-    rc('fill -6 200 21 6 203 24 air')
+    leaves, ladder = [], []
+    for trial in range(10):
+        rc('fill -1 200 19 1 202 21 oak_leaves[persistent=true]')
+        rc('horde testplayer move 0 203 20')
+        alerted('climber')
+        broken = 0
+        for _ in range(8):
+            time.sleep(5)
+            broken = number(rc('fill -1 200 19 1 202 21 oak_leaves[persistent=true] replace air'))
+            if broken:
+                break
+        leaves.append(broken > 0)
+        rc('kill @e[tag=climber]')
+        rc('fill -1 200 19 1 202 21 air')
+
+        rc('fill -6 200 22 6 203 24 bedrock')
+        rc('fill 0 200 21 0 203 21 ladder[facing=north]')
+        rc('horde testplayer move 0 204 23')
+        alerted('ladder')
+        up = 0
+        for _ in range(20):
+            time.sleep(2)
+            up = count(rc, '@e[tag=ladder,x=-6,y=203.5,z=21,dx=12,dy=3,dz=4]')
+            if up:
+                break
+        print('MEASURED trial', trial, 'leaves', leaves[-1], 'ladder', up > 0,
+              rc('data get entity @e[tag=ladder,limit=1] Pos').split(':')[-1].strip())
+        ladder.append(up > 0)
+        rc('kill @e[tag=ladder]')
+        rc('fill -6 200 21 6 203 24 air')
+    check('they break leaves to get at a player on a tree', all(leaves), f'{sum(leaves)} of {10}')
+    check('they climb a ladder to a player', all(ladder), f'{sum(ladder)} of {10}')
 
     # a regular screamer sees the player: her scream calls the walkers behind a wall, who can't see anyone
     rc('fill -20 200 -16 20 204 -16 stone')
