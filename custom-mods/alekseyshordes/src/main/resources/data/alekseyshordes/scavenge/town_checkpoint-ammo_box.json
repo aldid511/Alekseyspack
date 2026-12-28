@@ -1,0 +1,10 @@
+{
+ "rolls": "2-3",
+ "entries": [
+  {"id": "@ammo", "w": 10}
+ ],
+ "chances": [
+  {"id": "@long", "tier": "2-6", "p": 0.2},
+  {"id": "@magazine", "tier": "4-6", "p": 0.15}
+ ]
+}

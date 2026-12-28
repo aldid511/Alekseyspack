@@ -11,9 +11,17 @@ import contextlib, glob, io, json, os, sys
 from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILDER = os.path.join(HERE, '..', 'minecraft-builder', 'packs', 'horde')
-sys.path[:0] = [os.path.join(BUILDER, 'designs', 'city')]
+sys.path[:0] = [os.path.join(BUILDER, 'designs', 'city'), os.path.join(BUILDER, 'designs')]
 from towers import *
 import bank_a, bank_b, bank_c, bank_d, streets, towers
+from barn_with_silo import barn_with_silo
+from corner_walkup import corner_walkup
+from factory import factory
+from low_office import low_office
+from scrapyard import scrapyard
+from small_warehouse import small_warehouse
+from tank_yard import tank_yard
+from truck_depot import truck_depot
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'town'))     # HERE is towers.py's by now
 from gen_town import DATA, bad_blocks, dump
 
@@ -28,6 +36,10 @@ SHAPES = {  # style: tiers for downtown, tiers for midtown
     'loft': ([], [((0, 5),), ((0, 4),)]),
 }
 GEAR = ['mast', 'tank', None]
+# single designs: (pool, design, sleepers inside, outside). 'edge' rows stand in the outer zone only; *_blocks fill a whole block
+EXTRA = (('mid', low_office, 6, 1), ('mid', corner_walkup, 5, 2), ('mid', small_warehouse, 4, 2),
+         ('edge', scrapyard, 3, 3), ('edge', tank_yard, 3, 3), ('edge', barn_with_silo, 2, 2),
+         ('mid_blocks', factory, 12, 6), ('mid_blocks', truck_depot, 10, 6))
 
 
 def draw(fn, seed, guests, outside, kw):
@@ -62,6 +74,9 @@ def jobs():
         out.append(('core_blocks', f'headquarters_{c}', 2, towers.tower, 8 + i, 14, 3, dict(style=('glass', 'deco', 'glass')[i], tiers=((0, 3), (8, 13 + i)), plot=(51, 51), cond=c, look=i, crates_every=2)))
     for i in range(2): out.append(('core_blocks', f'fallen_{i + 1}', 2, towers.fallen, 1 + 7 * i, 0, 6, dict(look=i)))
     for i in range(2): out.append(('mid_blocks', f'park_{i + 1}', 5, towers.park, 1 + 7 * i, 0, 6, {}))
+    for pool, fn, inside, outside in EXTRA:
+        for i, c in enumerate(CONDS):
+            out.append((pool, f'{fn.__name__}_{c}', 1 if pool.endswith('blocks') else W[c], fn, 1 + 9 * i, inside, outside, dict(cond=c)))
     return out
 
 
@@ -83,6 +98,8 @@ def pools(P):
         out['mid_blocks'].append((w, existing('landmark/' + n)[0]['element']))
     out['mid'] += [(1, e['element']) for p in ('west_b', 'care') for e in existing('town/lots_' + p) if 'playground' not in e['element']['location']]
     out['outer'] = [(e['weight'], e['element']) for p in ('houses', 'houses', 'shops_a', 'shops_b', 'care', 'west_a', 'west_b', 'east_a', 'east_b') for e in existing('town/lots_' + p)]
+    out['outer'] += out.pop('edge')
+    out['outer'] += [(w, e) for w, e in out['mid'] if any(f'city/{f.__name__}_' in e['location'] for f in (corner_walkup, small_warehouse))]
     out['lamps'] = [(3, element('town/prop_lamp')), (2, element('town/prop_lamp_broken'))]
     return out
 

@@ -22,7 +22,21 @@ public final class LootDanger {
     /** Index 0 = danger 1. */
     private static final List<TagKey<Structure>> TAGS = List.of(tag(1), tag(2), tag(3));
 
+    /** Military places with pools of their own, "<place>-<container>": the structures in tag loot_site/<place>. */
+    private static final List<String> SITES = List.of("street_roadblock", "tent_camp", "town_checkpoint",
+            "street_outpost", "command_post", "city_fob");
+
     private LootDanger() {}
+
+    /** The military place this position is part of, or null. */
+    @javax.annotation.Nullable
+    static String site(ServerLevel level, BlockPos pos) {
+        for (String s : SITES) {
+            TagKey<Structure> tag = TagKey.create(Registries.STRUCTURE, AlekseysHordes.id("loot_site/" + s));
+            if (level.structureManager().getStructureWithPieceAt(pos, tag).isValid()) return s;
+        }
+        return null;
+    }
 
     private static TagKey<Structure> tag(int n) { return TagKey.create(Registries.STRUCTURE, AlekseysHordes.id("loot_danger_" + n)); }
 
