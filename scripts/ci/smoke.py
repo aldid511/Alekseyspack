@@ -149,6 +149,10 @@ def atlanta_world():
         check('Atlanta makes land fast enough to drive', bool(ms) and float(ms[1]) < 64, out)
         out = rc('hordemap drive "Athens to Atlanta"')
         check('an Atlanta road can be driven from end to end', 'blocked 0 times' in out.split('drove')[-1], out)
+        out = rc('hordemap spawncheck')
+        check('every week has good starts, closer to the middle each week', ', 0 bad' in out, out)
+        out = rc('hordemap pieces test')
+        check('all 16 map pieces can be found in containers', '16 of 16 found' in out and ', 0 doubles' in out, out)
         out = rc('execute positioned 0 70 0 run locate structure alekseyshordes:city')
         check('no random city on the Atlanta map', 'Could not find' in out or 'no structure' in out.lower(), out)
     finally:

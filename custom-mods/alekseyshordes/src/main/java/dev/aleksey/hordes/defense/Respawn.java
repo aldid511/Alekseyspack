@@ -2,6 +2,8 @@ package dev.aleksey.hordes.defense;
 
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.ModRegistry;
+import dev.aleksey.hordes.atlanta.AtlantaSpawn;
+import dev.aleksey.hordes.story.Hardcore;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -31,7 +33,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent;
 
 /**
  * Where a player wakes up after dying: on their Spawn Bed; next to the Home Block if the bed is blocked or gone;
- * and without a bed, somewhere random 300 to 800 blocks from where they died, just outside a city, town or other
+ * and without a bed, somewhere random (on the Atlanta map without a Home Block, one of the week's starts) 300 to 800 blocks from where they died, just outside a city, town or other
  * structure. Vanilla and modded beds and respawn anchors never set a spawn point. Creative players and forced spawn
  * points (/spawnpoint) are left alone on respawn.
  */
@@ -81,6 +83,12 @@ public final class Respawn {
                 }
             }
             if (nextToHome(player, reg)) return;
+        }
+        if (AtlantaSpawn.isAtlanta(player.server.overworld()) && !Hardcore.sheltered(player)) {
+            var persisted = player.getPersistentData().getCompound(ServerPlayer.PERSISTED_NBT_TAG);
+            AtlantaSpawn.respawn(player, persisted.contains(DIED_AT) ? BlockPos.of(persisted.getLong(DIED_AT)) : null);
+            player.sendSystemMessage(Component.translatable("message.alekseyshordes.week_respawn"));
+            return;
         }
         BlockPos spot = randomSpot(player);
         if (spot == null) return; // nothing safe found: the world spawn will do

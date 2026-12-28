@@ -327,5 +327,18 @@
   "block.alekseyshordes.asphalt_yellow_slab": "Yellow-lined Asphalt Slab",
   "block.alekseyshordes.tilled_soil": "Tilled Soil",
   "block.alekseyshordes.asphalt_slab": "Asphalt Slab",
-  "generator.alekseyshordes.atlanta": "Atlanta"
+  "generator.alekseyshordes.atlanta": "Atlanta",
+  "item.alekseyshordes.map_piece": "Map Piece",
+  "item.alekseyshordes.map_piece.tooltip": "Atlanta, piece %s. Right-click to read it.",
+  "message.alekseyshordes.map.added": "Piece %s is on your map (%s of %s). Press %s to look.",
+  "message.alekseyshordes.map.known": "Piece %s is on your map already",
+  "message.alekseyshordes.map.none": "There is no map of this world",
+  "message.alekseyshordes.week_respawn": "You woke somewhere else. Place your Home Block and its Spawn Bed to choose where.",
+  "screen.alekseyshordes.map": "Atlanta: %s of %s pieces",
+  "screen.alekseyshordes.map.legend": "Red: you. Gold house: a good spot for a base.",
+  "screen.alekseyshordes.map.airport": "Airport",
+  "screen.alekseyshordes.map.army_base": "Army base",
+  "screen.alekseyshordes.map.prison": "Prison",
+  "screen.alekseyshordes.map.power_plant": "Power plant",
+  "key.alekseyshordes.map": "Atlanta map"
 }
