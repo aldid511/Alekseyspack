@@ -1,0 +1,13 @@
+{
+ "rolls": "3-4",
+ "entries": [
+  {"id": "minecraft:tnt", "w": 10, "n": "1-3", "tier": "1-6", "r": 1},
+  {"id": "@heavy", "w": 20, "tier": "4-6", "r": 1},
+  {"id": "@ammo", "w": 30}
+ ],
+ "chances": [
+  {"id": "alekseyshordes:frag_grenade", "n": "2-4", "p": 1},
+  {"id": "alekseyshordes:landmine", "n": "2-4", "p": 0.6},
+  {"id": "@launcher", "tier": "4-6", "p": 0.2}
+ ]
+}

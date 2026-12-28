@@ -7,6 +7,10 @@
     {
       "id": "alekseyshordes:city",
       "required": false
+    },
+    {
+      "id": "alekseyshordes:military/town_checkpoint",
+      "required": false
     }
   ]
 }

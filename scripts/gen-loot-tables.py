@@ -136,6 +136,46 @@ table("supply_crate_food", "3-5", [item("#food", 20), item("golden_carrot", 3, "
 table("supply_crate_utility", "3-5", [item("#parts", 20), item("#tools", 14)])
 table("supply_crate_weapons", "2-4", [item("@ammo", 30), item("@armor", 3, r=1)], [find("@gun", .22), find("@sight", .10, tier="2"), find("@bayonet", .08), frags(.20, "1-2"), mines(.12)])
 
+# ---------------------------------------------------------------- military places (loot/LootDanger.java)
+# A container standing in one of these places rolls "<place>-<container>" instead of its own pool; a container without
+# one keeps its pool. Worth of a visit: tools/loot/report.sh. Container counts are those of the designs.
+def site(place, container, rolls, entries, chances=()): table(place + "-" + container, rolls, entries, chances)
+
+
+def gun(p, tier="0"): return find("@gun", p, tier=tier)
+
+
+def junkgun(p): return find("@junkgun", p, tier="0-1")
+
+
+# street roadblock: a patrol's leftovers, open to someone with no weapon
+site("street_roadblock", "ammo_box", "2-3", [item("@ammo", 30), item("alekseyssurvival:bandage", 10, "1-2")],
+     [junkgun(.17), find("@pistol", .25, tier="2"), gun(.30, "4"), find("@armor", .06, tier="2", r=1)])
+site("street_roadblock", "military_crate", "2-3", [item("@ammo", 40), item("#meds_basic", 16)],
+     [junkgun(.17), find("@pistol", .25, tier="2"), gun(.30, "4"), find("@armor", .06, tier="2", r=1)])
+# tent camp: medicine and food, a gun only by luck
+site("tent_camp", "duffel_bag", "3-4", [item("#meds", 26), item("#food", 26), item("@ammo", 14)],
+     [find("@pistol", .06), gun(.20, "2")])
+# town checkpoint: one sure gun
+site("town_checkpoint", "military_crate", "3-4", [item("@ammo", 40), item("#meds_basic", 16), item("#tools", 8)],
+     [gun(1), find("@armor", .25, r=1), find("@sight", .20, tier="2"), find("@magazine", .20, tier="4"), frags(.15)])
+site("town_checkpoint", "ammo_box", "2-3", [item("@ammo", 10)], [find("@long", .20, tier="2"), find("@magazine", .15, tier="4")])
+# outpost: a long gun. After its climb the other crates are ammo boxes, so they carry the chance
+site("street_outpost", "ammo_box", "2-3", [item("@ammo", 10)], [find("@long", .25), find("@sight", .12, tier="2"), frags(.06)])
+site("street_outpost", "military_crate", "3-4", [item("@ammo", 40), item("#meds", 16), item("@armor", 9, r=1)],
+     [find("@long", .50), find("@sight", .25, tier="2"), frags(.20)])
+# command post: the safe
+site("command_post", "gun_safe", "2-3", [item("@ammo", 30)],
+     [gun(1), gun(.50), find(AH + "gun_repair_kit", .90, r=1), find("@sight", .60, tier="2"), find("@magazine", .35, tier="1")])
+site("command_post", "military_crate", "3-5", [item("@ammo", 40), item("#meds", 16), item("@armor", 9, r=1), item("#tools", 8)],
+     [gun(.25), find("@sight", .30, tier="2"), find("@magazine", .20, tier="1")])
+# forward operating base: several guns, armor, heavy weapons
+site("city_fob", "military_crate", "3-5", [item("@ammo", 40), item("#meds", 16), item("@armor", 9, r=1), item("@heavy", 4, tier="4", r=2)],
+     [gun(.45), find("@armor", .40), find("@sight", .15, tier="2"), frags(.35, "1-2")])
+site("city_fob", "rifle_case", "1-2", [item("@ammo", 10)], [find("@long", 1), find("@sight", .50, tier="2")])
+site("city_fob", "ordnance_crate", "3-4", [item("tnt", 10, "1-3", "1", 1), item("@heavy", 20, tier="4", r=1), item("@ammo", 30)],
+     [frags(1, "2-4"), mines(.60, "2-4"), find("@launcher", .20, tier="4")])
+
 # ---------------------------------------------------------------- guns: tier from GearTuning, week 1 and endless picked by hand, ammo and magazine from the gun pack
 H0 = {"glock_17": 20, "db_short": 14, "taurus943": 10, "m1911": 8, "p320": 8, "m1866": 6}
 ENDLESS = {"fn_evolys", "minigun", "hm50b"}

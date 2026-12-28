@@ -71,6 +71,8 @@ public final class Scavenge {
         }
         double amount = LootConfig.AMOUNT.get() * group * (restocked ? LootConfig.RESTOCK.get() : 1) * bonus;
         int dry = who == null ? 0 : saved(who).getInt(DRY);
+        String site = LootDanger.site(level, pos);
+        if (site != null && roller.tableNames().contains(site + "-" + table)) table = site + "-" + table;
         List<LootRoller.Drop> drops = roller.roll(table, new LootRoller.Context(tier(level), danger, amount, ammoOf(who), dry), new SplittableRandom(level.getRandom().nextLong()));
         // scraps never hold a gun, so they are no bad luck either
         if (who != null && !table.startsWith("scraps")) saved(who).putInt(DRY, drops.stream().anyMatch(d -> d.isGun() && d.rarity() > 0) ? 0 : dry + 1);

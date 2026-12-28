@@ -296,6 +296,17 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 | Bunker or checkpoint, 14, danger 3 | 73 | 121 | 239 | 444 | 803 | 1,413 | 2,409 | 3.6 | 396 / 996 / 935 | 22 |
 | Airdrop | 22 | 40 | 75 | 140 | 245 | 467 | 827 | 1.5 | 54 / 145 / 133 | 2 |
 
+**Military places** have pools of their own (`<place>-<container>` in `scripts/gen-loot-tables.py`), used inside the structures of tag `loot_site/<place>`; a container without one keeps its usual pool. Calculated per visit, one player; not placed or played yet.
+
+| Place | Danger | Any gun %, H0 / H3 / H5 | Guns, H0 / H3 / H5 |
+|---|---|---|---|
+| street roadblock | 0 | 50 / 58 / 80 | 0.64 / 0.80 / 1.39 |
+| tent camp | 0 | 6 / 24 / 24 | 0.06 / 0.26 / 0.26 |
+| town checkpoint | 1 | 100 / 100 / 100 | 1.40 / 1.66 / 1.64 |
+| street outpost | 2 | 85 / 87 / 87 | 1.60 / 1.62 / 1.60 |
+| command post | 2 | 100 / 100 / 100 | 2.62 / 2.59 / 2.61 |
+| city fob | 3 | 100 / 100 / 100 | 5.14 / 5.13 / 5.81 |
+
 - **Plain crates become themed ones:** in new land, most supply crates of a building turn into a container that fits their kind and the danger (`loot/LootVariety.java`): homes get dressers, fridges and trash piles, military places get military crates and ammo boxes. Towns hold about 28% food, 24% medical, 29% utility and 19% weapon crates. Change the shares there and in `tools/loot/Report.java` together.
 - **No bad luck without end:** after 12 containers without a gun, each further one that can hold a gun adds 4% for one.
 - **Ammo for your gun:** 35% of ammo stacks fit a gun the searcher carries, if this week or an earlier one has that ammo.
