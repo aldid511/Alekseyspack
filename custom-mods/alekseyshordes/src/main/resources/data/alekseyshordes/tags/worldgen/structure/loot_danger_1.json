@@ -7,6 +7,34 @@
     {
       "id": "alekseyshordes:city",
       "required": false
+    },
+    {
+      "id": "alekseyshordes:military/town_checkpoint",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:atlanta/downtown",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:atlanta/homes",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:atlanta/industry",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:atlanta/offices",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:atlanta/shops",
+      "required": false
+    },
+    {
+      "id": "alekseyshordes:atlanta/suburb",
+      "required": false
     }
   ]
 }

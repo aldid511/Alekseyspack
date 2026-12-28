@@ -31,13 +31,15 @@ RULES = [
     (r'(custom-mods/commandmenu|config/commandmenu)/', ()),
     (R + r'resources/assets/alekseyshordes/(textures|models|geo|animations|sounds)/', ()),
     (r'config/ftbquests/', ('quests',)),
+    (JAVA + r'explosive/', ('explosives',)),
     (JAVA + r'client/', ('quests',)),               # must compile, and the server must still boot
     (JAVA + r'(swarm|breach)/', ('walkers', 'hunt', 'melee', 'lag', 'horde', 'hills', 'testlab')),
     (DATA + r'(structure/landmark/|worldgen/structure/landmark_)', ('landmarks', 'showcase')),
+    (DATA + r'(structure|worldgen/template_pool|worldgen/structure)/military', ('landmarks', 'loot_spots')),
     (DATA + r'(structure|worldgen/template_pool|worldgen/structure)/town', ('towns', 'loot_spots', 'showcase')),
     (DATA + r'(structure/city/|worldgen/template_pool/city/|worldgen/structure/city\.json)', ('cities', 'den', 'loot_spots')),
     (JAVA + r'atlanta/', ('atlanta',)),
-    (DATA + r'(atlanta/|worldgen/world_preset/|worldgen/density_function/overworld/atlanta_)', ('atlanta',)),
+    (DATA + r'(atlanta/|worldgen/structure/atlanta/|worldgen/world_preset/|worldgen/density_function/overworld/atlanta_)', ('atlanta',)),
     (DATA + r'scavenge/', ('loot', 'loot_spots', 'showcase')),
     (R + r'resources/data/test_world/|scripts/ci/testlab\.json', ('testlab', 'compat')),
 ]

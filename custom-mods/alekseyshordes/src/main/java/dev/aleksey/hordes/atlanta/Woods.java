@@ -28,6 +28,7 @@ final class Woods {
         for (int k = 0; k < THICK; k++) {
             int x = x0 + random.nextInt(16), z = z0 + random.nextInt(16);
             AtlantaMap.Cover cover = map.cover(x, z);
+            if (cover == AtlantaMap.Cover.OPEN && AtlantaPlaces.get().zoneAt(x, z) != null) continue;
             boolean woods = cover == AtlantaMap.Cover.OAK || cover == AtlantaMap.Cover.PINE;
             if (!woods && (cover != AtlantaMap.Cover.OPEN || k >= open) || map.baseSpot(x, z) || map.yard(x, z)) continue;
             float kind = random.nextFloat();

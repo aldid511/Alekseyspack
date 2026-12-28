@@ -1,13 +1,19 @@
 package dev.aleksey.hordes.atlanta;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.aleksey.hordes.AlekseysHordes;
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -27,8 +33,10 @@ import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
-import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -75,11 +83,14 @@ public final class AtlantaGenerator extends NoiseBasedChunkGenerator {
         BIOMES.register(modBus);
         FUNCTIONS.register(modBus);
         RoadBlocks.register(modBus);
+        PlacedStructure.register(modBus);
     }
 
     private final Holder<NoiseGeneratorSettings> vanilla;
     private final Shape shape;
     private volatile Holder<NoiseGeneratorSettings> ours;
+    /** Our building templates by name, read once per world. */
+    private volatile Map<String, StructurePoolElement> elements;
 
     private AtlantaGenerator(BiomeSource biomes, Holder<NoiseGeneratorSettings> vanilla, Shape shape) {
         super(biomes, vanilla);
@@ -117,6 +128,26 @@ public final class AtlantaGenerator extends NoiseBasedChunkGenerator {
         };
     }
 
+    /** Vanilla's structures by chance, then the buildings the map has in this chunk. */
+    @Override
+    public void createStructures(RegistryAccess registries, ChunkGeneratorStructureState state, StructureManager structures, ChunkAccess chunk, StructureTemplateManager templates) {
+        super.createStructures(registries, state, structures, chunk, templates);
+        Map<String, StructurePoolElement> e = elements;
+        if (e == null) elements = e = AtlantaPlaces.elements(registries);
+        AtlantaPlaces.get().start(e, registries, state.getLevelSeed(), structures, chunk, templates);
+    }
+
+    @Nullable
+    @Override
+    public Pair<BlockPos, Holder<Structure>> findNearestMapStructure(ServerLevel level, HolderSet<Structure> wanted, BlockPos from, int radius, boolean skipKnown) {
+        Pair<BlockPos, Holder<Structure>> best = null;
+        for (Holder<Structure> s : wanted) {
+            BlockPos at = s.unwrapKey().map(k -> AtlantaPlaces.get().nearest(k.location(), from)).orElse(null);
+            if (at != null && (best == null || at.distSqr(from.atY(0)) < best.getFirst().distSqr(from.atY(0)))) best = Pair.of(at, s);
+        }
+        return best != null ? best : super.findNearestMapStructure(level, wanted, from, radius, skipKnown);
+    }
+
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         int free = AtlantaMap.get().free(x, z);
@@ -127,6 +158,7 @@ public final class AtlantaGenerator extends NoiseBasedChunkGenerator {
     public void buildSurface(WorldGenRegion level, StructureManager structures, RandomState random, ChunkAccess chunk) {
         super.buildSurface(level, structures, random, chunk);
         FieldPainter.paint(chunk);
+        StreetPainter.paint(chunk);
         RoadPainter.paint(chunk);
     }
 
@@ -134,6 +166,7 @@ public final class AtlantaGenerator extends NoiseBasedChunkGenerator {
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
         super.applyBiomeDecoration(level, chunk, structures);
         Wrecks.place(level, chunk, structures, this);
+        StreetProps.place(level, chunk, structures, this);
         Woods.grow(level, chunk, this);
     }
 
@@ -158,6 +191,6 @@ public final class AtlantaGenerator extends NoiseBasedChunkGenerator {
     /** Whether a plant, a tree or a lake that wants to stand here has to stay away. Things deep in the ground may stay. */
     public static boolean keepsOut(BlockPos pos, Feature<?> feature) {
         AtlantaMap map = AtlantaMap.get();
-        return pos.getY() > map.free(pos.getX(), pos.getZ()) - 8 && (feature == Feature.LAKE || map.keepClear(pos.getX(), pos.getZ(), 6)); // no lava lakes on the surface at all
+        return pos.getY() > map.free(pos.getX(), pos.getZ()) - 8 && (feature == Feature.LAKE || map.keepClear(pos.getX(), pos.getZ(), 6) || AtlantaPlaces.get().street(pos.getX(), pos.getZ())); // no lava lakes on the surface at all
     }
 }

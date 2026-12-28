@@ -39,8 +39,14 @@ final class RoadPainter {
             BlockState top = asphalt(road, g, i, x, z);
             set(chunk, p, x, free - 1, z, half ? ASPHALT : top);
             if (half) set(chunk, p, x, free, z, slab(top));
+            clear(chunk, p, x, free + (half ? 1 : 0), z);
             if (g.bridge[i]) bridge(chunk, p, road, g, i, x, z, free, half);
         }
+    }
+
+    /** Buildings nearby can push the land up a little; not onto a road. */
+    static void clear(ChunkAccess chunk, BlockPos.MutableBlockPos p, int x, int from, int z) {
+        for (int y = from; y < from + 6; y++) if (!chunk.getBlockState(p.set(x, y, z)).isAir()) set(chunk, p, x, y, z, Blocks.AIR.defaultBlockState());
     }
 
     private static BlockState asphalt(AtlantaMap.Road road, AtlantaMap.Ground g, int i, int x, int z) {

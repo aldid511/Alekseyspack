@@ -1,0 +1,26 @@
+{
+  "name": "alekseyshordes:military/town_checkpoint",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "alekseyshordes:grounded",
+        "location": "alekseyshordes:military/town_checkpoint",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "ground": 1
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "alekseyshordes:grounded",
+        "location": "alekseyshordes:military/town_checkpoint_v1",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "ground": 1
+      }
+    }
+  ]
+}

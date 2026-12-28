@@ -14,6 +14,8 @@
   {"id": "@gun", "p": 0.3},
   {"id": "@sight", "tier": "2-6", "p": 0.6},
   {"id": "@magazine", "tier": "1-6", "p": 0.5},
-  {"id": "alekseyshordes:bandoleer", "r": 2, "p": 0.15}
+  {"id": "alekseyshordes:bandoleer", "r": 2, "p": 0.15},
+  {"id": "alekseyshordes:frag_grenade", "n": "2-3", "p": 0.8},
+  {"id": "alekseyshordes:landmine", "n": "2-3", "p": 0.4}
  ]
 }

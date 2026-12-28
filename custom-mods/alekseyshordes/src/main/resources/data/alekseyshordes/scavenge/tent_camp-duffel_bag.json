@@ -1,0 +1,12 @@
+{
+ "rolls": "3-4",
+ "entries": [
+  {"id": "#meds", "w": 26},
+  {"id": "#food", "w": 26},
+  {"id": "@ammo", "w": 14}
+ ],
+ "chances": [
+  {"id": "@pistol", "p": 0.06},
+  {"id": "@gun", "tier": "2-6", "p": 0.2}
+ ]
+}

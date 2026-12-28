@@ -1,0 +1,10 @@
+{
+  "type": "alekseyshordes:landmark",
+  "biomes": "#alekseyshordes:has_landmark_any",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "alekseyshordes:military/tent_camp",
+  "radius": 12,
+  "max_slope": 7
+}

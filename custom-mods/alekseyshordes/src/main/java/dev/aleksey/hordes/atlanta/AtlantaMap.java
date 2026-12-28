@@ -236,6 +236,9 @@ public final class AtlantaMap {
     /** Whether this is one of the good places for a base, which stay flat and free of trees. */
     public boolean baseSpot(double x, double z) { return near("base_spots", x, z, 150, false); }
 
+    /** Whether the army has a post on the highway here. */
+    boolean roadblock(double x, double z) { return near("roadblocks", x, z, 26, false); }
+
     /** Pieces of road near a chunk: road number and point number in turn. */
     int[] pieces(int cx, int cz) { return near.getOrDefault(ChunkPos.asLong(cx, cz), NONE); }
 

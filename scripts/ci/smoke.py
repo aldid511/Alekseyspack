@@ -149,6 +149,18 @@ def atlanta_world():
         check('Atlanta makes land fast enough to drive', bool(ms) and float(ms[1]) < 64, out)
         out = rc('hordemap drive "Athens to Atlanta"')
         check('an Atlanta road can be driven from end to end', 'blocked 0 times' in out.split('drove')[-1], out)
+        out = rc('hordemap rush "Villa Rica to Conyers" 500 320 10')
+        ms = re.search(r'([\d.]+) ms each', out)
+        check('downtown Atlanta is made fast enough too', bool(ms) and float(ms[1]) < 64, out)
+        out = rc('execute positioned 0 70 0 run locate structure alekseyshordes:den_skyscraper')
+        at = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', out)
+        check('the den tower stands in the middle of Atlanta', bool(at) and abs(int(at[1])) < 100 and abs(int(at[2])) < 100, out)
+        rc('forceload add -230 100 -20 310')
+        time.sleep(20)
+        sleepers = count(rc, '@e[tag=den_sleeper]')
+        print('sleepers in 220 x 210 blocks of downtown:', sleepers, '|', rc('tick query'))
+        check('zombies sleep in the buildings of Atlanta', sleepers > 10, str(sleepers))
+        rc('forceload remove all')
         out = rc('hordemap spawncheck')
         check('every week has good starts, closer to the middle each week', ', 0 bad' in out, out)
         out = rc('hordemap pieces test')
@@ -271,7 +283,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (calendar, quests, body, loot, loot_spots, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -419,6 +431,37 @@ def calendar(rc):
     out = rc('horde story status')
     check('no death is final before the first horde night', 'not final yet' in out and 'first calls on' in out, out)
     rc('horde week 1')
+
+
+def explosives(rc):
+    # a landmine arms itself, kills its own block and the four beside it, hurts the next ring; a frag kills without breaking blocks
+    rc('forceload add 320 320 351 351')
+    time.sleep(5)
+    rc('fill 326 249 326 346 249 346 stone')
+    rc('setblock 336 250 336 alekseyshordes:landmine')
+    time.sleep(3)
+    check('the landmine armed', 'passed' in rc('execute if block 336 250 336 alekseyshordes:landmine[powered=true]'))
+    for tag, x, z in (('beside', 337, 336), ('ring', 338, 336), ('far', 341, 336)):
+        rc(f'summon minecraft:husk {x}.5 250 {z}.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["mine_{tag}"]}}')
+    health = lambda: [rc(f'data get entity @e[tag=mine_{t},limit=1] Health').split(':')[-1].strip() for t in ('ring', 'far')]
+    before = health()   # some husks spawn with more than 20
+    rc('summon minecraft:husk 336.5 250 336.5 {PersistenceRequired:1b,Tags:["mine_on"]}')
+    time.sleep(2)
+    left = {t: count(rc, f'@e[type=minecraft:husk,tag=mine_{t},nbt={{DeathTime:0s}}]') for t in ('on', 'beside', 'ring', 'far')}
+    check('the landmine kills its block and the next one', left == {'on': 0, 'beside': 0, 'ring': 1, 'far': 1}, str(left))
+    after = health()
+    check('two blocks away is hurt, five is not', after[0] != before[0] and after[1] == before[1], f'{before} -> {after}')
+    check('the landmine broke nothing', 'passed' in rc('execute if block 337 249 336 stone'))
+    rc('kill @e[type=minecraft:husk]')
+    rc('summon minecraft:husk 338.5 250 336.5 {NoAI:1b,PersistenceRequired:1b,Tags:["frag"]}')
+    rc('data merge entity @e[tag=frag,limit=1] {Health:20f}')
+    rc('summon alekseyshordes:frag_grenade 336.5 250.2 336.5')
+    time.sleep(5)
+    check('a frag grenade kills', count(rc, '@e[tag=frag,nbt={DeathTime:0s}]') == 0 and count(rc, '@e[type=alekseyshordes:frag_grenade]') == 0)
+    check('a frag grenade breaks nothing', 'passed' in rc('execute if block 336 249 336 stone'))
+    rc('fill 326 249 326 346 249 346 air')
+    rc('kill @e[type=item]')
+    rc('forceload remove all')
 
 
 def mobs(rc):
@@ -1033,8 +1076,9 @@ def check_tier(rc, name, x, z, tier):
 def landmarks(rc):
     # every landmark by command, then the nearest natural one of each set
     names = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.environ['REPO_DATA'] + '/worldgen/structure/landmark_*.json'))
+    army = sorted('military/' + os.path.basename(f)[:-5] for f in glob.glob(os.environ['REPO_DATA'] + '/worldgen/structure/military/*.json'))
     rc('horde week 7')   # before anything stands: a sleeper that wakes by itself takes the tier of that moment
-    for i, n in enumerate(names):
+    for i, n in enumerate(names + army):
         x, z = 6000 + 160 * (i % 6), 6000 + 160 * (i // 6)
         # the template turns around its corner, so it can reach 95 blocks to any side
         rc(f'forceload add {x - 96} {z - 96} {x + 96} {z + 96}')

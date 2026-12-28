@@ -2,6 +2,8 @@ package dev.aleksey.hordes.den;
 
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.ModEntities;
+import dev.aleksey.hordes.atlanta.AtlantaGenerator;
+import dev.aleksey.hordes.atlanta.AtlantaPlaces;
 import dev.aleksey.hordes.director.HordeState;
 import dev.aleksey.hordes.director.NightPlan;
 import dev.aleksey.hordes.landmark.CityGround;
@@ -103,6 +105,10 @@ public final class DenSites extends SavedData {
      */
     @Nullable
     public static ChunkPos nearestUncleared(ServerLevel level, BlockPos from) {
+        if (level.getChunkSource().getGenerator() instanceof AtlantaGenerator) { // the fixed map has one, in the middle of Atlanta
+            ChunkPos tower = AtlantaPlaces.get().tower();
+            return tower == null || get(level.getServer()).isCleared(tower) ? null : tower;
+        }
         StructureSet set = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).get(DENS);
         if (set == null || !(set.placement() instanceof DenPlacement place)) return null;
         DenSites sites = get(level.getServer());

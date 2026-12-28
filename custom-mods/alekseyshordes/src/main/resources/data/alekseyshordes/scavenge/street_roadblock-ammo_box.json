@@ -1,0 +1,13 @@
+{
+ "rolls": "2-3",
+ "entries": [
+  {"id": "@ammo", "w": 30},
+  {"id": "alekseyssurvival:bandage", "w": 10, "n": "1-2"}
+ ],
+ "chances": [
+  {"id": "@junkgun", "tier": "0-1", "p": 0.17},
+  {"id": "@pistol", "tier": "2-6", "p": 0.25},
+  {"id": "@gun", "tier": "4-6", "p": 0.3},
+  {"id": "@armor", "tier": "2-6", "r": 1, "p": 0.06}
+ ]
+}
