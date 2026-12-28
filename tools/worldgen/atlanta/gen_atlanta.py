@@ -10,6 +10,7 @@ data/alekseyshordes/atlanta/map.json (places and roads), places.json (every buil
 import gzip, heapq, json, math, os, struct, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import gen_paper
 import layout
 import picture as plan
 OUT = os.path.join(HERE, '..', '..', '..', 'custom-mods', 'alekseyshordes', 'src', 'main', 'resources', 'data', 'alekseyshordes', 'atlanta')
@@ -261,6 +262,7 @@ def main():
             c = lambda o: json.dumps(o, separators=(',', ':'))
             rows.append(f'"{k}":' + ('[\n' + ',\n'.join(c(o) for o in v) + ']' if isinstance(v, list) else c(v)))
         f.write('{\n' + ',\n'.join(rows) + '\n}\n')
+    gen_paper.main()   # the picture the game shows for /map
     q = np.percentile(land[(abs(X) < 4096) & (abs(Z) < 4096)], (1, 5, 25, 50, 75, 95, 99, 100)).round(1); print('land heights 1/5/25/50/75/95/99/100%', q.tolist())
     print('cover', {n: round(float((cover == k).mean()), 3) for k, n in enumerate(('open', 'oak', 'pine', 'water', 'swamp', 'town', 'field'))})
     size = [sum(np.hypot(*(q[1] - q[0])) * np.hypot(*(q[3] - q[0])) for q, _ in f) for f in farms]; before = [np.hypot(*np.subtract(q[1], q[0])) * np.hypot(*np.subtract(q[3], q[0])) for q, _ in got['fields']]

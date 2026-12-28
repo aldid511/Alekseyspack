@@ -2,7 +2,9 @@ package dev.aleksey.hordes.atlanta;
 
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.ModRegistry;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +22,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The map of Atlanta comes in 16 pieces of 2,048 blocks, four by four, numbered row by row from the north west. Certain
- * loot containers hold the pieces nobody has read yet. Reading one adds it to the map, for everybody in the world.
+ * loot containers hold the pieces nobody has read yet. Reading one uses it up and adds it to the reader's own map, so
+ * each group has one map player.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class MapPieces extends SavedData {
@@ -33,8 +36,10 @@ public final class MapPieces extends SavedData {
     private static final int PITY = 14;
     private static final String NAME = "alekseyshordes_map_pieces", KEY = "Piece";
 
-    /** One bit per piece. */
-    private int known;
+    /** One bit per piece: what each player has read. */
+    private final Map<UUID, Integer> players = new HashMap<>();
+    /** The map everybody shared up to 0.7.78. A player without an entry of their own starts with it. */
+    private int shared;
     private int dry;
 
     public static MapPieces get(MinecraftServer server) {
@@ -43,32 +48,61 @@ public final class MapPieces extends SavedData {
 
     private static MapPieces load(CompoundTag tag, HolderLookup.Provider registries) {
         MapPieces m = new MapPieces();
-        m.known = tag.getInt("Known") & ALL;
-        m.dry = tag.getInt("Dry");
+        m.read(tag);
         return m;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putInt("Known", known);
-        tag.putInt("Dry", dry);
-        return tag;
+    private void read(CompoundTag tag) {
+        players.clear();
+        shared = tag.getInt("Known") & ALL;
+        CompoundTag each = tag.getCompound("Players");
+        for (String id : each.getAllKeys()) players.put(UUID.fromString(id), each.getInt(id) & ALL);
+        dry = tag.getInt("Dry");
     }
 
-    public int known() { return known; }
-
-    public void set(MinecraftServer server, int mask) {
-        known = mask & ALL;
-        dry = 0;
+    /** Puts back what save() gave, after a test. */
+    public void restore(MinecraftServer server, CompoundTag tag) {
+        read(tag);
         setDirty();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) send(p, false);
     }
 
-    /** False if it was on the map already. */
-    public boolean learn(MinecraftServer server, int piece) {
-        if ((known & 1 << piece) != 0) return false;
-        set(server, known | 1 << piece);
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("Known", shared);
+        CompoundTag each = new CompoundTag();
+        players.forEach((id, mask) -> each.putInt(id.toString(), mask));
+        tag.put("Players", each);
+        tag.putInt("Dry", dry);
+        return tag;
+    }
+
+    public int known(UUID player) { return players.getOrDefault(player, shared); }
+
+    /** The pieces anybody has read: containers stop holding these. */
+    public int found() { return players.values().stream().reduce(shared, (a, b) -> a | b); }
+
+    public void set(MinecraftServer server, UUID player, int mask) {
+        players.put(player, mask & ALL);
+        dry = 0;
+        setDirty();
+        ServerPlayer p = server.getPlayerList().getPlayer(player);
+        if (p != null) send(p, false);
+    }
+
+    /** False if it was on that player's map already. */
+    public boolean learn(MinecraftServer server, UUID player, int piece) {
+        if ((known(player) & 1 << piece) != 0) return false;
+        set(server, player, known(player) | 1 << piece);
         return true;
+    }
+
+    /** Nobody knows any piece. For the test commands. */
+    public void forget(MinecraftServer server) {
+        players.clear();
+        shared = dry = 0;
+        setDirty();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) send(p, false);
     }
 
     /** A, B, C, D from west to east, 1 to 4 from north to south. */
@@ -94,20 +128,20 @@ public final class MapPieces extends SavedData {
         double chance = chance(table);
         if (chance == 0 || level != level.getServer().overworld() || !AtlantaSpawn.isAtlanta(level)) return ItemStack.EMPTY;
         MapPieces m = get(level.getServer());
-        int missing = COUNT - Integer.bitCount(m.known);
+        int found = m.found(), missing = COUNT - Integer.bitCount(found);
         if (missing == 0) return ItemStack.EMPTY;
         m.setDirty();
         if (random.nextDouble() >= chance && ++m.dry <= PITY) return ItemStack.EMPTY;
         m.dry = 0;
         int nth = random.nextInt(missing);
-        for (int i = 0; i < COUNT; i++) if ((m.known & 1 << i) == 0 && nth-- == 0) return stack(i);
+        for (int i = 0; i < COUNT; i++) if ((found & 1 << i) == 0 && nth-- == 0) return stack(i);
         return ItemStack.EMPTY;
     }
 
     /** Sends the player what is on the map, and with open shows it. */
     public static void send(ServerPlayer player, boolean open) {
         if (player.connection == null || !player.connection.hasChannel(MapPayload.TYPE)) return;
-        int mask = AtlantaSpawn.isAtlanta(player.server.overworld()) ? get(player.server).known : -1;
+        int mask = AtlantaSpawn.isAtlanta(player.server.overworld()) ? get(player.server).known(player.getUUID()) : -1;
         PacketDistributor.sendToPlayer(player, new MapPayload(mask, open));
     }
 

@@ -3,16 +3,13 @@ package dev.aleksey.hordes.client;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.NativeImage;
 import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.atlanta.AtlantaMap;
-import dev.aleksey.hordes.atlanta.MapPicture;
 import dev.aleksey.hordes.atlanta.MapPieces;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -24,15 +21,15 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
-/** The map of Atlanta as far as its pieces have been found. Opens with its key, or by reading a piece. */
+/** The map of Atlanta as far as its pieces have been found. Opens with /map, its key, or by reading a piece. */
 public class MapScreen extends Screen {
     static final KeyMapping KEY = new KeyMapping("key.alekseyshordes.map", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.alekseyshordes");
-    private static final ResourceLocation TEXTURE = AlekseysHordes.id("atlanta_map");
-    private static final int PIECE = MapPicture.SIZE / MapPieces.SIDE;
+    /** Drawn ahead of time by tools/worldgen/atlanta/gen_paper.py: drawing it here froze the game for 15 seconds. */
+    private static final ResourceLocation TEXTURE = AlekseysHordes.id("textures/gui/atlanta_map.png");
+    private static final int SIZE = 1024, PIECE = SIZE / MapPieces.SIDE;
     /** -1 = this world has no map. */
     private static int known = -1;
-    private static boolean painted;
 
     private MapScreen() { super(Component.translatable("screen.alekseyshordes.map", Integer.bitCount(known), MapPieces.COUNT)); }
 
@@ -47,18 +44,6 @@ public class MapScreen extends Screen {
         if (known < 0) {
             mc.player.displayClientMessage(Component.translatable("message.alekseyshordes.map.none"), true);
             return;
-        }
-        if (!painted) {
-            int[] dots = MapPicture.paint();
-            NativeImage image = new NativeImage(MapPicture.SIZE, MapPicture.SIZE, false);
-            for (int y = 0; y < MapPicture.SIZE; y++) {
-                for (int x = 0; x < MapPicture.SIZE; x++) {
-                    int c = dots[y * MapPicture.SIZE + x];
-                    image.setPixelRGBA(x, y, c & 0xFF00FF00 | (c & 255) << 16 | c >> 16 & 255); // stored blue first
-                }
-            }
-            mc.getTextureManager().register(TEXTURE, new DynamicTexture(image));
-            painted = true;
         }
         mc.setScreen(new MapScreen());
     }
@@ -85,7 +70,7 @@ public class MapScreen extends Screen {
         for (int i = 0; i < MapPieces.COUNT; i++) {
             int x = left + i % MapPieces.SIDE * cell, y = top + i / MapPieces.SIDE * cell;
             if ((known & 1 << i) != 0) {
-                g.blit(TEXTURE, x, y, cell, cell, i % MapPieces.SIDE * PIECE, i / MapPieces.SIDE * PIECE, PIECE, PIECE, MapPicture.SIZE, MapPicture.SIZE);
+                g.blit(TEXTURE, x, y, cell, cell, i % MapPieces.SIDE * PIECE, i / MapPieces.SIDE * PIECE, PIECE, PIECE, SIZE, SIZE);
             } else {
                 g.fill(x, y, x + cell, y + cell, 0xFF6B5A40);
                 g.fill(x + 1, y + 1, x + cell - 1, y + cell - 1, 0xFF85714F);

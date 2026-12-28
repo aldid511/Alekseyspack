@@ -61,11 +61,19 @@ final class AtlantaCommand {
                     return 1;
                 })))
                 .then(Commands.literal("learn").then(Commands.argument("piece", IntegerArgumentType.integer(1, MapPieces.COUNT)).executes(c -> {
-                    MapPieces.get(c.getSource().getServer()).learn(c.getSource().getServer(), IntegerArgumentType.getInteger(c, "piece") - 1);
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    MapPieces.get(p.server).learn(p.server, p.getUUID(), IntegerArgumentType.getInteger(c, "piece") - 1);
                     return status(c.getSource());
                 })))
-                .then(Commands.literal("all").executes(c -> set(c.getSource(), MapPieces.ALL)))
-                .then(Commands.literal("clear").executes(c -> set(c.getSource(), 0)))
+                .then(Commands.literal("all").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    MapPieces.get(p.server).set(p.server, p.getUUID(), MapPieces.ALL);
+                    return status(c.getSource());
+                }))
+                .then(Commands.literal("clear").executes(c -> {
+                    MapPieces.get(c.getSource().getServer()).forget(c.getSource().getServer());
+                    return status(c.getSource());
+                }))
                 .then(Commands.literal("test").executes(c -> test(c.getSource())))
                 .then(Commands.literal("boxes").executes(c -> boxes(c.getSource())));
     }
@@ -90,13 +98,10 @@ final class AtlantaCommand {
         return say(src, "map boxes: " + can + " of " + all + " containers around here can hold a piece");
     }
 
-    private static int set(CommandSourceStack src, int mask) {
-        MapPieces.get(src.getServer()).set(src.getServer(), mask);
-        return status(src);
-    }
-
+    /** Your own pieces; from the console, the pieces anybody has. */
     private static int status(CommandSourceStack src) {
-        int known = MapPieces.get(src.getServer()).known();
+        MapPieces map = MapPieces.get(src.getServer());
+        int known = src.getPlayer() == null ? map.found() : map.known(src.getPlayer().getUUID());
         List<String> found = new ArrayList<>();
         for (int i = 0; i < MapPieces.COUNT; i++) if ((known & 1 << i) != 0) found.add(MapPieces.label(i));
         return say(src, found.size() + " of " + MapPieces.COUNT + " map pieces: " + String.join(" ", found));
@@ -153,26 +158,27 @@ final class AtlantaCommand {
         ServerLevel level = src.getServer().overworld();
         if (!AtlantaSpawn.isAtlanta(level)) return fail(src, "Only in a world of the type Atlanta");
         MapPieces map = MapPieces.get(src.getServer());
-        int before = map.known();
-        map.set(src.getServer(), 0);
+        var before = map.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess());
+        map.forget(src.getServer());
+        var tester = net.minecraft.Util.NIL_UUID;
         BlockPos at = BlockPos.containing(src.getPosition().x, 250, src.getPosition().z);
         level.getChunkAt(at);
         var cabinet = BuiltInRegistries.BLOCK.get(AlekseysHordes.id("filing_cabinet"));
         int boxes = 0, doubles = 0;
-        while (map.known() != MapPieces.ALL && boxes < 600) {
+        while (map.found() != MapPieces.ALL && boxes < 600) {
             level.setBlockAndUpdate(at, cabinet.defaultBlockState());
             if (!(level.getBlockEntity(at) instanceof dev.aleksey.hordes.loot.SupplyCrateBlockEntity box)) break;
             box.fillNow(level, 0);
             boxes++;
             for (int i = 0; i < box.getContainerSize(); i++) {
                 var stack = box.getItem(i);
-                if (stack.getItem() instanceof MapPieceItem && !map.learn(src.getServer(), MapPieces.piece(stack))) doubles++;
+                if (stack.getItem() instanceof MapPieceItem && !map.learn(src.getServer(), tester, MapPieces.piece(stack))) doubles++;
             }
             level.removeBlockEntity(at); // so nothing spills
             level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
         }
-        int found = Integer.bitCount(map.known());
-        map.set(src.getServer(), before);
+        int found = Integer.bitCount(map.found());
+        map.restore(src.getServer(), before);
         return say(src, "pieces test: " + found + " of " + MapPieces.COUNT + " found in " + boxes + " filing cabinets, " + doubles + " doubles");
     }
 }

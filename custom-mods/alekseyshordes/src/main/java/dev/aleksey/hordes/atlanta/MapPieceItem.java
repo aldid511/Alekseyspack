@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-/** A torn piece of the Atlanta map. Right-click reads it onto the map. */
+/** A torn piece of the Atlanta map. Right-click reads it onto your map and uses it up. */
 public class MapPieceItem extends Item {
     public MapPieceItem(Properties props) { super(props); }
 
@@ -24,10 +24,9 @@ public class MapPieceItem extends Item {
         if (player instanceof ServerPlayer p) {
             int piece = MapPieces.piece(stack);
             MapPieces map = MapPieces.get(p.server);
-            if (map.learn(p.server, piece)) {
+            if (map.learn(p.server, p.getUUID(), piece)) {
                 stack.shrink(1);
-                p.sendSystemMessage(Component.translatable("message.alekseyshordes.map.added", MapPieces.label(piece), Integer.bitCount(map.known()), MapPieces.COUNT,
-                        Component.keybind("key.alekseyshordes.map")).withStyle(ChatFormatting.GOLD));
+                p.sendSystemMessage(Component.translatable("message.alekseyshordes.map.added", MapPieces.label(piece), Integer.bitCount(map.known(p.getUUID())), MapPieces.COUNT).withStyle(ChatFormatting.GOLD));
                 level.playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 1f);
             } else p.displayClientMessage(Component.translatable("message.alekseyshordes.map.known", MapPieces.label(piece)), true);
             MapPieces.send(p, true);
