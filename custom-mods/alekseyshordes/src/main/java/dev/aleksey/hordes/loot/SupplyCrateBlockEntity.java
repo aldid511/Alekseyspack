@@ -271,7 +271,10 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
             searching.forEach(p -> p.displayClientMessage(line, true));
         } else sound(sl, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.35f, 0.8f + sl.getRandom().nextFloat() * 0.5f);
         if (hidden.isEmpty()) finish(sl);
-        else sl.scheduleTick(worldPosition, block(), Math.max(1, (int) Math.round(SEARCH_TICKS[hidden.get(0).rarity()] / LootConfig.SEARCH_SPEED.get())));
+        else {
+            double gloves = searching.stream().mapToDouble(dev.aleksey.survival.gear.Worn::searchTime).min().orElse(1);
+            sl.scheduleTick(worldPosition, block(), Math.max(1, (int) Math.round(SEARCH_TICKS[hidden.get(0).rarity()] * gloves / LootConfig.SEARCH_SPEED.get())));
+        }
     }
 
     private void sound(ServerLevel sl, SoundEvent s, float volume, float pitch) { sl.playSound(null, worldPosition, s, SoundSource.BLOCKS, volume, pitch); }

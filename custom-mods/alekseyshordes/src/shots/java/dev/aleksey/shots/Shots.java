@@ -106,6 +106,8 @@ public final class Shots {
         else if (step.startsWith("xdo ")) xdo(step.substring(4));
         else if (step.startsWith("closed ")) wait = ClosedSlots.check(mc, step.substring(7));
         else if (step.startsWith("have ")) wait = ClosedSlots.have(mc, step.substring(5));
+        else if (step.equals("keys")) System.out.println("SHOTS KEYS " + java.util.Arrays.stream(mc.options.keyMappings).filter(k -> !k.isUnbound())
+                .map(k -> k.getTranslatedKeyMessage().getString() + "=" + k.getName()).sorted().toList());
         else if (step.startsWith("dump ")) dump = step.substring(5);
         else if (step.startsWith("shot ")) {
             try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

@@ -11,6 +11,7 @@
   {"id": "minecraft:flint_and_steel", "p": 0.04},
   {"id": "#melee", "tier": "0-1", "p": 0.2},
   {"id": "@junkgun", "p": 0.05},
-  {"id": "@junkgear", "p": 0.05}
+  {"id": "#clothes", "p": 0.035},
+  {"id": "@junkgear", "p": 0.015}
  ]
 }

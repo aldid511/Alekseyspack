@@ -46,6 +46,7 @@ use
 wait 8
 have dressed
 gui off
+keys
 /tp @s 0.5 -60 0.5 0 5
 key f5
 wait 10
@@ -64,19 +65,19 @@ have guns
 key e
 wait 20
 point inv 0
-wait 3
-xdo click 1
 wait 5
+xdo click 1
+wait 10
 point inv 27
-wait 3
-xdo click 1
 wait 5
+xdo click 1
+wait 10
 shot 2-rifle-refused
 have rifle-refused
 point inv 0
-wait 3
-xdo click 1
 wait 5
+xdo click 1
+wait 10
 xdo keydown ctrl click 1 keyup ctrl
 wait 10
 have rifle-stowed
@@ -95,7 +96,7 @@ wait 10
 /item replace entity @s hotbar.5 with alekseyssurvival:tool_bag
 wait 5
 /summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:raw_iron",count:20}}
-/summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:stone_bricks",count:30}}
+/summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:andesite",count:30}}
 /summon minecraft:item ~ ~ ~ {Item:{id:"alekseyssurvival:bandage",count:3}}
 /summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:bread",count:7}}
 wait 60
@@ -141,7 +142,7 @@ wait 10
 use
 wait 10
 have pack-on
-key z
+key j
 wait 15
 have pack-dropped
 wait 40
@@ -194,3 +195,4 @@ have before-death
 wait 40
 shot 8-dead
 have dead
+wait 20

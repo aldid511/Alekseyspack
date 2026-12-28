@@ -18,9 +18,9 @@ final class BagPanel {
     static boolean turned;
 
     final int bag, x, y, width, height;
-    private final Grid grid;
+    final Grid grid;
     private final ItemStack stack;
-    private final int rifleX, rifleY;
+    final int rifleX, rifleY;
 
     /** Rifle slots under the grid. */
     BagPanel(int bag, ItemStack stack, int x, int y) { this(bag, stack, x, y, x, y + TITLE + new Grid(stack).height * Look.CELL + 2); }

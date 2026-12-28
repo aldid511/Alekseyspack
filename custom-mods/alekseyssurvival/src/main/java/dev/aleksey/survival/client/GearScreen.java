@@ -41,6 +41,7 @@ public final class GearScreen extends InventoryScreen {
 
     @Override
     protected void init() {
+        EmiBar.aside(true);
         layout();
         super.init();
         if (getRecipeBookComponent().isVisible()) getRecipeBookComponent().toggleVisibility();
@@ -52,9 +53,14 @@ public final class GearScreen extends InventoryScreen {
     /** Bags change while the screen is open, and the window shrinks and grows with them. */
     private void layout() {
         int bags = TOP;
-        for (BagPanel b : bags(0, 0)) bags = Math.max(bags, b.y + b.height + 4);
-        rows = Math.max(bags, 146 - 80);
-        imageHeight = Math.max(rows + 82, 146);
+        int side = 146;
+        for (BagPanel b : bags(0, 0)) {
+            if (b.x > EDGE) bags = Math.max(bags, b.y + b.height + 4);
+            else side = b.y + b.height + 4;
+            if (b.rifleX == EDGE) side = Math.max(side, b.rifleY + b.grid.rifles * Look.CELL + 4);
+        }
+        rows = Math.max(bags, side - 82);
+        imageHeight = rows + 82;
         topPos = (height - imageHeight) / 2;
         int mid = EDGE + LEFT + GAP;
         for (Slot slot : menu.slots) {
@@ -98,10 +104,10 @@ public final class GearScreen extends InventoryScreen {
     }
 
     /** Adds a bag if there is one and returns its height. */
-    private int add(List<BagPanel> out, int bag, int x, int y, int rifleY) {
+    private int add(List<BagPanel> out, int bag, int x, int y, int rifleX, int rifleY) {
         ItemStack stack = GearAction.bag(player, bag);
         if (stack.isEmpty()) return 0;
-        BagPanel panel = new BagPanel(bag, stack, x, y, x + MIDDLE - BagPanel.RIFLE, rifleY);
+        BagPanel panel = new BagPanel(bag, stack, x, y, rifleX, rifleY);
         out.add(panel);
         return panel.height;
     }
@@ -109,11 +115,22 @@ public final class GearScreen extends InventoryScreen {
     private List<BagPanel> bags(int left, int top) {
         List<BagPanel> out = new ArrayList<>();
         int x = left + EDGE + LEFT + GAP, y = top + TOP;
-        if (player.getMainHandItem().getItem() instanceof WorkBagItem) y += add(out, GearAction.IN_HAND, x, y, 0) + 3;
+        int beltX = x, beltY = y, rifleX = x + MIDDLE - BagPanel.RIFLE, rifleY = y + 8;
+        boolean workBag = player.getMainHandItem().getItem() instanceof WorkBagItem;
+        if (workBag) { // it takes the rig's place; rig and rifles move under the crafting
+            y += add(out, GearAction.IN_HAND, x, y, 0, 0) + 3;
+            beltX = rifleX = left + EDGE;
+            beltY = top + 141;
+        }
         // rifle slots of the backpack beside the rig, so the biggest pack still fits a small window
         int rifles = GearAction.bag(player, Place.BACK.ordinal()).getItem() instanceof Carrier c ? c.rifleSlots() : 0;
-        int belt = Math.max(add(out, Place.BODY.ordinal(), x, y, 0), rifles > 0 ? 8 + rifles * Look.CELL : 0);
-        add(out, Place.BACK.ordinal(), x, belt == 0 ? y : y + belt + 3, y + 8);
+        int belt = add(out, Place.BODY.ordinal(), beltX, beltY, 0, 0);
+        if (workBag) rifleY = beltY + (belt == 0 ? 0 : belt + 3);
+        else {
+            belt = Math.max(belt, rifles > 0 ? 8 + rifles * Look.CELL : 0);
+            y += belt == 0 ? 0 : belt + 3;
+        }
+        add(out, Place.BACK.ordinal(), x, y, rifleX, rifleY);
         return out;
     }
 
@@ -187,6 +204,7 @@ public final class GearScreen extends InventoryScreen {
             menu.slots.get(i).x = vanillaSpots[i][0];
             menu.slots.get(i).y = vanillaSpots[i][1];
         }
+        EmiBar.aside(false);
         super.removed();
     }
 }

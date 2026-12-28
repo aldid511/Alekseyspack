@@ -11,6 +11,7 @@
   {"id": "@ammo", "p": 0.15},
   {"id": "#melee", "tier": "0-1", "p": 0.2},
   {"id": "@junkgun", "p": 0.05},
-  {"id": "@junkgear", "p": 0.12}
+  {"id": "#clothes", "p": 0.084},
+  {"id": "@junkgear", "p": 0.036}
  ]
 }

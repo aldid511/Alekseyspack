@@ -106,6 +106,20 @@ CARRY = {
 }
 write(f"{DATA}/data_maps/item/carry.json", {"values": {k: {**v, **({"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": k.split(":")[0]}]} if ":" in k and not k.startswith("minecraft") else {})} for k, v in CARRY.items()}})
 
+# ---- the work bags are made, clothes and backpacks only found. Prices and gates: balancing.md, section 5a
+def bag(name, rows, mods=(), **key):
+    write(f"{DATA}/recipe/{name}.json", {**({"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": m} for m in mods]} if mods else {}),
+          "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": rows,
+          "key": {k: {"tag": v[1:]} if v[0] == "#" else {"item": v} for k, v in key.items()}, "result": {"id": "alekseyssurvival:" + name, "count": 1}})
+
+
+WOOL, LEATHER, IRON = "#minecraft:wool", "minecraft:leather", "#c:ingots/iron"
+bag("tool_bag", ["SIS", "WLW", "WWW"], S="minecraft:string", I=IRON, W=WOOL, L=LEATHER)
+bag("ore_bag", ["SIS", "LIL", "LLL"], S="minecraft:string", I=IRON, L=LEATHER)
+bag("block_bag", ["SIS", "LWL", "WWW"], S="minecraft:string", I=IRON, W=WOOL, L=LEATHER)
+bag("builders_bag", ["LIL", "BKB", "LLL"], ["create"], L=LEATHER, I=IRON, B="#c:ingots/brass", K="alekseyssurvival:block_bag")
+bag("electronics_bag", ["CTC", "WKW", "BTB"], ["create"], C="#c:ingots/copper", T="create:electron_tube", W=WOOL, B="#c:ingots/brass", K="alekseyssurvival:tool_bag")
+
 # ---- how it looks when worn: 128 x 128, a skin at double size; right arm and leg only, the model mirrors them ----
 FABRICS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "fabrics")
 if ART:

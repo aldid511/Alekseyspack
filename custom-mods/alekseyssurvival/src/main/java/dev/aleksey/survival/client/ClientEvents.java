@@ -44,7 +44,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** Keys, camera sway, the heartbeat and the medicine animation. */
 public final class ClientEvents {
-    private static final KeyMapping SIT = key("sit", GLFW.GLFW_KEY_X), BODY = key("body", GLFW.GLFW_KEY_K), DROP_PACK = key("drop_pack", GLFW.GLFW_KEY_Z);
+    private static final KeyMapping SIT = key("sit", GLFW.GLFW_KEY_X), BODY = key("body", GLFW.GLFW_KEY_K), DROP_PACK = key("drop_pack", GLFW.GLFW_KEY_J);
 
     private ClientEvents() {}
 

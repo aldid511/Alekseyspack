@@ -20,14 +20,17 @@ public class Report {
         for (int i = 0; i < p.length; i += 2) ITEM.put(p[i], Double.parseDouble(p[i + 1]));
     }
 
+    /** Clothes and backpacks of the Survival mod (pool "clothes"): counted apart from its medicine. */
+    static final String WEAR = "(alekseyssurvival:)(.*_shirt|.*_jacket|hoodie|beanie|ball_cap|.*pants|jeans|.*_gloves|sneakers|hiking_boots|chest_rig|school_bag|duffel|.*pack)";
+
     /** More in a box: SupplyCrateBlockEntity.BONUS. */
     static double amount = 1;
 
-    record Sum(double stacks, double guns, double rounds, double meds, double food, double iron, double ahead) {}
+    record Sum(double stacks, double guns, double rounds, double meds, double food, double iron, double ahead, double wear) {}
 
     static Sum run(LootRoller r, Map<String, Integer> places, int tier, int danger, int times) {
         SplittableRandom rnd = new SplittableRandom(7);
-        double stacks = 0, guns = 0, rounds = 0, meds = 0, food = 0, iron = 0, ahead = 0;
+        double stacks = 0, guns = 0, rounds = 0, meds = 0, food = 0, iron = 0, ahead = 0, wear = 0;
         for (int i = 0; i < times; i++) for (var e : places.entrySet()) for (int k = 0; k < e.getValue(); k++)
             for (LootRoller.Drop d : r.roll(e.getKey(), new LootRoller.Context(tier, danger, amount, Set.of(), 0), rnd)) {
                 String id = d.spec().replaceAll("\\[.*", "").replace("minecraft:", "").replace("alekseyshordes:", "");
@@ -37,20 +40,21 @@ public class Report {
                     String a = d.spec().replaceAll(".*AmmoId:\"tacz:", "").replaceAll("\".*", "");
                     if (!a.equals("40mm") && !a.equals("rpg_rocket")) rounds += d.count();
                     iron += d.count() * ROUND.getOrDefault(a, tier < 2 ? .03 : .06);
-                } else if (id.startsWith("alekseyssurvival:") || id.endsWith("panacea_injector")) meds += d.count();
+                } else if (id.matches(WEAR)) wear++;
+                else if (id.startsWith("alekseyssurvival:") || id.endsWith("panacea_injector")) meds += d.count();
                 else if (id.matches("bread|baked_potato|carrot|apple|.*_soup|.*_stew|cooked_.*|golden_carrot|golden_apple|.*_rations|.*_meal|siege_feast|melon_slice|sweet_berries")) food += d.count();
                 else for (var p : ITEM.entrySet()) if (id.equals(p.getKey()) || (p.getKey().startsWith("military") || p.getKey().endsWith("_")) && id.startsWith(p.getKey())) { iron += p.getValue() * d.count(); break; }
             }
         double n = times;
-        return new Sum(stacks / n, guns / n, rounds / n, meds / n, food / n, iron / n, ahead / n);
+        return new Sum(stacks / n, guns / n, rounds / n, meds / n, food / n, iron / n, ahead / n, wear / n);
     }
 
     static void print(String name, Sum[] s) {
         System.out.println(name);
-        String[] row = {"  stacks ", "  guns   ", "  a tier ahead ", "  rounds ", "  meds   ", "  food   ", "  iron   "};
+        String[] row = {"  stacks ", "  guns   ", "  a tier ahead ", "  rounds ", "  meds   ", "  food   ", "  iron   ", "  clothes "};
         for (int i = 0; i < row.length; i++) {
             StringBuilder b = new StringBuilder(String.format("%-16s", row[i]));
-            for (Sum x : s) b.append(String.format("%8.2f", new double[] {x.stacks, x.guns, x.ahead, x.rounds, x.meds, x.food, x.iron}[i]));
+            for (Sum x : s) b.append(String.format("%8.2f", new double[] {x.stacks, x.guns, x.ahead, x.rounds, x.meds, x.food, x.iron, x.wear}[i]));
             System.out.println(b);
         }
     }
@@ -124,7 +128,7 @@ public class Report {
                         if (d.isGun()) { g++; armed = true; ir += GUN[d.gearTier()] * (1 - (d.wearMin() + d.wearMax()) / 200.0); }
                         else if (id.equals("tacz:ammo")) { ro += d.count(); ir += d.count() * .03; }
                         else if (id.matches("(stone|iron)_(sword|axe|shovel)|farmersdelight:iron_knife")) { m++; armed = true; }
-                        else if (id.startsWith("alekseyssurvival:")) me += d.count();
+                        else if (id.startsWith("alekseyssurvival:") && !id.matches(WEAR)) me += d.count();
                         else for (var p : ITEM.entrySet()) if (id.equals(p.getKey()) || (p.getKey().startsWith("military") || p.getKey().endsWith("_")) && id.startsWith(p.getKey())) { ir += p.getValue() * d.count(); break; }
                     }
                     if (!armed) without++;
@@ -168,7 +172,7 @@ public class Report {
     /** From a mix of 1,000 containers to n of them. */
     static Sum[] part(Sum[] s, int n) {
         double k = n / 1000.0;
-        return Arrays.stream(s).map(x -> new Sum(x.stacks * k, x.guns * k, x.rounds * k, x.meds * k, x.food * k, x.iron * k, x.ahead * k)).toArray(Sum[]::new);
+        return Arrays.stream(s).map(x -> new Sum(x.stacks * k, x.guns * k, x.rounds * k, x.meds * k, x.food * k, x.iron * k, x.ahead * k, x.wear * k)).toArray(Sum[]::new);
     }
 
     static Sum[] all(LootRoller r, Map<String, Integer> places, int danger) {
