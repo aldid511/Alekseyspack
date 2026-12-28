@@ -5,12 +5,12 @@ package dev.aleksey.hordes.sleep;
  * slumped, hunched and standing ones sleep light.
  */
 public enum SleepPose {
-    LYING_BACK(true, 70),
-    LYING_FACE(true, 70),
-    LYING_SIDE(true, 65),
-    SLUMPED_WALL(false, 60),
-    HUNCHED(false, 55),
-    STANDING(false, 50);
+    LYING_BACK(true, 45),
+    LYING_FACE(true, 45),
+    LYING_SIDE(true, 40),
+    SLUMPED_WALL(false, 35),
+    HUNCHED(false, 30),
+    STANDING(false, 30);
 
     public final boolean deep;
     /** Ticks it takes to get up once woken. */
