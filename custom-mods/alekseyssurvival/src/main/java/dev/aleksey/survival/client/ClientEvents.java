@@ -111,13 +111,12 @@ public final class ClientEvents {
             return sway;
         }
 
-        /** A dark, crossed-out cover over every closed slot, whatever screen it is in. */
+        /** A dark, crossed-out cover over every closed slot. In the foreground, as Mekanism and Voltaic paint their slots late. */
         @SubscribeEvent
-        public static void closedSlots(ContainerScreenEvent.Render.Background event) {
-            var screen = event.getContainerScreen();
-            for (Slot slot : screen.getMenu().slots) {
+        public static void closedSlots(ContainerScreenEvent.Render.Foreground event) {
+            for (Slot slot : event.getContainerScreen().getMenu().slots) {
                 if (!OpenSlots.closed(slot)) continue;
-                int x = screen.getGuiLeft() + slot.x, y = screen.getGuiTop() + slot.y;
+                int x = slot.x, y = slot.y;
                 event.getGuiGraphics().fill(x, y, x + 16, y + 16, 0xB0101010);
                 for (int i = 4; i < 12; i++) {
                     event.getGuiGraphics().fill(x + i, y + i, x + i + 1, y + i + 1, 0x60FFFFFF);

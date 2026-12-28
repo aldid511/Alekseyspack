@@ -24,15 +24,10 @@ if [ -n "$WANT" ]; then
     [ "$try" = 4 ] && exit 1; sleep $((try*30))
   done
 fi
-# PROBE (temporary)
-P=/tmp/probe; mkdir -p $P; cd $P
-for j in clientsort appliedenergistics2 Mekanism-1 SecurityCraft ImmersiveEngineering emi- create-1 ftb-library ftb-quests; do f="$(ls "$RUN"/mods/*"$j"*.jar | head -1)"; mkdir -p "$j"; (cd "$j" && unzip -qo "$f"); done
-echo "=== overrides of mayPlace / isActive"; for d in */; do for c in $(grep -rlE 'mayPlace|isActive' "$d" --include=*.class | grep -iE 'slot|menu|container' | head -60); do
- javap -p "$c" 2>/dev/null | grep -E '(class |boolean mayPlace\(|boolean isActive\()' | tr '\n' ' ' | grep -E 'boolean (mayPlace|isActive)\(' && echo "   in $c"; done; done
-echo "=== clientsort"; find clientsort -name '*.class' | head -150; for c in $(find clientsort -name '*.class' | grep -iE 'helper|sorter|policy|scope'); do echo "--- $c"; javap -p -c "$c" | grep -E 'Method|Field|^  [a-z]' | sed 's/^ *[0-9]*: //' | cut -c1-170; done | head -900
 cd "$MOD"
 SHOTS_SCRIPT="$STEPS" timeout 1500 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runShots --console=plain > "$RUN/game.log" 2>&1 || true
 grep -E 'SHOTS|\.java:[0-9]+: error|hotzone.*(rror|ailed)|(rror|ailed).*hotzone' "$RUN/game.log" | head -200 || true
+grep 'SHOTS CLOSED' "$RUN/game.log" || true
 grep -q 'SHOTS done' "$RUN/game.log" || { tail -150 "$RUN/game.log"; exit 1; }
 for f in "$RUN"/shots/*; do
   case "$f" in
