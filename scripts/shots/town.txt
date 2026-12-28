@@ -1,0 +1,23 @@
+# A town, a village and a farm on the fixed Atlanta map.
+world alekseyshordes:atlanta
+/gamemode spectator
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/time set 3000
+gui off
+/tp @s 2310 128 1230 -135 32
+wait 700
+shot town
+/tp @s 2505 76 1120 180 4
+wait 400
+shot main-street
+/tp @s 2560 76 1125 90 4
+wait 300
+shot side-street
+/tp @s 1900 105 2450 180 28
+wait 600
+shot village
+/tp @s -760 130 2150 180 28
+wait 700
+shot airport

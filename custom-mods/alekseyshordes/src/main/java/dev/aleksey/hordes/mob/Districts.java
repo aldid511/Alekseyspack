@@ -1,6 +1,9 @@
 package dev.aleksey.hordes.mob;
 
 import dev.aleksey.hordes.AlekseysHordes;
+import dev.aleksey.hordes.atlanta.AtlantaGenerator;
+import dev.aleksey.hordes.atlanta.AtlantaMap;
+import dev.aleksey.hordes.atlanta.AtlantaPlaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -56,6 +59,7 @@ public final class Districts {
 
     /** The place at that column. Height does not count: streets follow the land, their boxes do not. */
     public static Place at(ServerLevel level, int x, int z) {
+        if (level.getChunkSource().getGenerator() instanceof AtlantaGenerator) return onMap(x, z);
         ChunkPos chunk = new ChunkPos(x >> 4, z >> 4);
         if (level.getChunkSource().getChunkNow(chunk.x, chunk.z) == null) return NOWHERE;
         Registry<Structure> ids = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
@@ -78,6 +82,21 @@ public final class Districts {
             if (inside && kind.percent > best.percent) best = kind;
         }
         return best == Kind.WILD ? NOWHERE : new Place(best, street);
+    }
+
+    /** The same on the fixed Atlanta map, which knows its own zones. */
+    private static Place onMap(int x, int z) {
+        String zone = AtlantaPlaces.get().zoneAt(x, z);
+        if (zone == null) return NOWHERE;
+        Kind kind = switch (zone) {
+            case "downtown" -> Kind.DOWNTOWN;
+            case "offices", "army" -> Kind.MIDTOWN;
+            case "suburb" -> Kind.SUBURB;
+            case "village", "farm" -> Kind.ROADSIDE;
+            case "town", "airport", "base", "prison", "power_plant" -> Kind.TOWN;
+            default -> Kind.OUTSKIRTS;
+        };
+        return new Place(kind, AtlantaPlaces.get().street(x, z) || AtlantaMap.get().keepClear(x, z, 0));
     }
 
     /** The most crowded place at a player and {@value #LOOK} blocks to each side. */

@@ -53,6 +53,15 @@ if seed.startswith('roads-'):
     try: rcon('stop', 10)
     except Exception: pass
     sys.exit(0 if 'blocked 0 times' in drove.split('drove')[-1] else 1)
+PLACES = {'town': [('conyers', 2500, 1050, 230), ('village', 1900, 2350, 110), ('airport', -760, 1960, 345), ('farm', None, None, 90)], 'griffin': [('griffin', 500, 3300, 560)], 'marietta': [('marietta', -2500, -2350, 640)],
+          'downtown': [('downtown', 0, 0, 480)], 'outside': [('base', 1250, 2850, 130), ('prison', -2250, -650, 120), ('plant', -1750, 2020, 120), ('buford', 2550, -3150, 220), ('industry', 850, -500, 300)]}
+if seed.startswith('places-'):          # what stands on the fixed map, from above
+    for name, x, z, r in PLACES[seed[7:]]:
+        if x is None: x, z = __import__('json').load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes/atlanta/map.json')))['farmhouses'][0]
+        built(name, x, z, r)
+    try: rcon('stop', 10)
+    except Exception: pass
+    sys.exit(0)
 if seed == 'atlanta':
     do('execute positioned 0 100 0 run hordemap land 4600'); picture('hordemap-land')
     do('hordemap rush "Marietta to Griffin" 60 320 10')      # fresh land, before anything else is made

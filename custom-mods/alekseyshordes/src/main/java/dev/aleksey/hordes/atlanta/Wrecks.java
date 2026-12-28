@@ -64,6 +64,7 @@ final class Wrecks {
         double ux = dx / len, uz = dz / len, x = road.x()[point], z = road.z()[point];
         int[] around = map.pieces((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
         for (int k = 0; k < around.length; k += 2) if (around[k] != index) return; // crossings stay open
+        if (map.roadblock(x, z)) return;
         boolean city = map.cover((int) x, (int) z) == AtlantaMap.Cover.TOWN;
         if (random.nextFloat() > (city ? 0.75F : 0.4F)) return;
         Holder<StructureTemplatePool> pool = level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL).getHolder(road.highway() && random.nextFloat() < 0.35F ? BIG : SMALL).orElse(null);
@@ -79,7 +80,7 @@ final class Wrecks {
         }
         // how far it reaches across the road, and where it leaves the lane free
         double wide = (Math.abs(uz) * size.getXSpan() + Math.abs(ux) * size.getZSpan()) / 2, lane = lane(road, index, point * 8);
-        double outer = road.half() + (road.highway() ? 1 : 4) - wide, left = lane - FREE - wide, right = lane + FREE + wide, across;
+        double outer = road.half() + (road.highway() || city ? 1 : 4) - wide, left = lane - FREE - wide, right = lane + FREE + wide, across;
         boolean canLeft = left >= -outer, canRight = right <= outer;
         if (canLeft && (!canRight || random.nextBoolean())) across = left - random.nextDouble() * (left + outer);
         else if (canRight) across = right + random.nextDouble() * (outer - right);

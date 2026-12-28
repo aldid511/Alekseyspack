@@ -5,11 +5,12 @@ python3 tools/worldgen/atlanta/gen_atlanta.py [preview.png]        then: python3
 
 Positions come from picture.py (the plan Aleksey approved). This script makes the land for them and lays the roads on it:
 hills are cut, dips are filled and rivers get bridges, so that no road rises more than SLOPE. Output, read by dev.aleksey.hordes.atlanta.AtlantaMap:
-data/alekseyshordes/atlanta/map.json (places and roads) and land.bin.gz (height and cover, one value every CELL blocks).
+data/alekseyshordes/atlanta/map.json (places and roads), places.json (every building and street, see layout.py) and land.bin.gz (height and cover, one value every CELL blocks).
 """
 import gzip, heapq, json, math, os, struct, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import layout
 import picture as plan
 OUT = os.path.join(HERE, '..', '..', '..', 'custom-mods', 'alekseyshordes', 'src', 'main', 'resources', 'data', 'alekseyshordes', 'atlanta')
 
@@ -104,7 +105,7 @@ def make_farms(got, shore, road):
     return farms
 
 
-def make_land(got, roads):
+def make_land(got, roads, pads):
     hill, wood = spread(got['hill']), spread(got['wood'])
     rng = np.random.default_rng(21); from PIL import Image
     def noise(blocks):
@@ -121,6 +122,8 @@ def make_land(got, roads):
     flat += [(*plan.AIRPORT, 380, 160, 0), (*plan.BASE, 170, 100, 0), (*plan.PRISON, 170, 100, 0), (*plan.PLANT, 170, 100, 0)]
     base = land.copy(); total, share, most = np.zeros((N, N)), np.zeros((N, N)), np.zeros((N, N))
     ground = [(np.hypot(X - x, Z - z) - r, edge, y) for x, z, r, edge, y in flat] + [(np.min([inside(q) for q, _ in farm], axis=0) - 6, 70, 0) for farm in farms]
+    corners = lambda x, z, w, d: [(x - w, z - d), (x + w, z - d), (x + w, z + d), (x - w, z + d)]
+    ground += [(inside(corners(*p)), 44, 0) for p in pads]          # one level spot under everything that stands alone
     for d, edge, y in ground:           # the closest place decides, the others only soften the way there
         i, j = np.nonzero(d < edge); c = np.s_[i.min():i.max() + 1, j.min():j.max() + 1]
         w = smooth(1 - d[c] / edge); y = y or max(70, round(float(base[d <= 0].mean()))); k = w / (1.002 - w); total[c] += k * y; share[c] += k; most[c] = np.maximum(most[c], w)
@@ -136,6 +139,7 @@ def make_land(got, roads):
     for x, z, r in list(plan.CITY.values()) + [(x, z, 190) for x, z in plan.TOWN.values()] + [(x, z, 90) for x, z in plan.VILLAGE]: cover[np.hypot(X - x, Z - z) < r * 1.05] = TOWN
     for farm in farms:
         for q, _ in farm: cover[inside(q) < 10] = FIELD
+    for p in pads: near = inside(corners(*p)) < 7; cover[near & np.isin(cover, (OAK, PINE, SWAMP))] = OPEN
     cover[shore < 1] = WET
     return land, cover, dict(river=river, creek=creek, pond=pond, shore=shore), farms
 
@@ -234,8 +238,8 @@ def spans(flags):
 
 
 def main():
-    got = plan.main(None); roads = make_roads(got); land, cover, water, farms = make_land(got, roads); level(roads, land, water)
-    os.makedirs(OUT, exist_ok=True)
+    got = plan.main(None); roads = make_roads(got); places = layout.place(got, roads); land, cover, water, farms = make_land(got, roads, places.pads); level(roads, land, water)
+    os.makedirs(OUT, exist_ok=True); layout.save(places, OUT + '/places.json'); print(len(places.builds), 'buildings,', len(places.streets), 'pieces of street, no room for', places.missing)
     v = np.round(land * 16).astype(np.int64); d = np.diff(v, axis=1, prepend=0); d = np.diff(d, axis=0, prepend=0) % 65536     # neighbours are alike: small numbers pack well
     raw = struct.pack('>iii', N, CELL, HALF) + (d >> 8).astype(np.uint8).tobytes() + (d & 255).astype(np.uint8).tobytes() + cover.astype(np.uint8).tobytes()
     with open(OUT + '/land.bin.gz', 'wb') as f: f.write(gzip.compress(raw, 9, mtime=0))

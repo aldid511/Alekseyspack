@@ -22,11 +22,11 @@ permissions:
 jobs:
   map:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        seed: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[4242, 777, 90210, "atlanta", "roads-1-4", "roads-2-4", "roads-3-4", "roads-4-4"]' || '["atlanta", "roads-1-4", "roads-2-4", "roads-3-4", "roads-4-4"]') }}
+        seed: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[4242, 777, 90210, "atlanta", "roads-1-4", "roads-2-4", "roads-3-4", "roads-4-4"]' || '["atlanta", "places-town", "places-griffin", "places-downtown", "roads-1-4", "roads-2-4", "roads-3-4", "roads-4-4"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
