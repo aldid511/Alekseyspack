@@ -25,7 +25,7 @@ done
 rm -f mods/alekseyshordes-*.jar mods/alekseyssurvival-*.jar; cp "$JAR" mods/
 for j in "$(dirname "$JAR")"/../../../alekseyssurvival/build/libs/*.jar; do [ ! -e "$j" ] || cp "$j" mods/; done # built along with it
 echo "eula=true" > eula.txt
-printf 'level-seed=4242\nonline-mode=false\nenable-rcon=true\nrcon.password=smoke\nrcon.port=25575\nmax-tick-time=-1\nview-distance=6\nspawn-protection=0\n' > server.properties
+printf 'level-seed=4242\nlevel-type=alekseyshordes\\:random_land\nonline-mode=false\nenable-rcon=true\nrcon.password=smoke\nrcon.port=25575\nmax-tick-time=-1\nview-distance=6\nspawn-protection=0\n' > server.properties
 echo "-Xmx5G" > user_jvm_args.txt
 export REPO_DATA="$ROOT/custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes"
 status=0

@@ -81,14 +81,18 @@ def atlanta():
     holes = {'type': 'minecraft:squeeze', 'argument': mul(0.64, {'type': 'minecraft:interpolated', 'argument': {'type': 'minecraft:blend_density', 'argument': add(0.1171875, mul(floor, add(-0.1171875, pick(deep, 1.5625, 2.0, under))))}})}
     dump('alekseyshordes/worldgen/density_function/overworld/atlanta_ground', low(clamp(mul(0.1, land), -1.0, 1.0), low(holes, pick(deep, 1.5625, 64.0, caves + 'noodle'))))
     other = lambda n, biomes: {'type': f'minecraft:{n}', 'generator': {'type': 'minecraft:noise', 'settings': f'minecraft:{"end" if n == "the_end" else "nether"}', 'biome_source': biomes}}
-    dump('alekseyshordes/worldgen/world_preset/atlanta', {'dimensions': {
+    atlanta = {'dimensions': {
         'minecraft:overworld': {'type': 'minecraft:overworld', 'generator': {'type': 'alekseyshordes:atlanta', 'settings': 'minecraft:overworld',
             'biome_source': {'type': 'alekseyshordes:atlanta', 'open': 'minecraft:plains', 'oak': 'minecraft:forest', 'pine': 'minecraft:taiga', 'water': 'minecraft:river', 'swamp': 'minecraft:swamp',
                              'lush_caves': 'minecraft:lush_caves', 'dripstone_caves': 'minecraft:dripstone_caves', 'deep_dark': 'minecraft:deep_dark'},
             'shape': {'continents': NS + 'vanilla_continents', 'erosion': NS + 'vanilla_erosion', 'depth': mul(0.0078125, land), 'rough_ground': mul(0.05, land), 'ground': NS + 'atlanta_ground'}}},
         'minecraft:the_nether': other('the_nether', {'type': 'minecraft:multi_noise', 'preset': 'minecraft:nether'}),
-        'minecraft:the_end': other('the_end', {'type': 'minecraft:the_end'})}})
-    dump('minecraft/tags/worldgen/world_preset/normal', {'values': ['alekseyshordes:atlanta']})
+        'minecraft:the_end': other('the_end', {'type': 'minecraft:the_end'})}}
+    # Atlanta takes the place of "Default" in the world list and on servers; land made by chance, with random cities, is a type of its own
+    dump('alekseyshordes/worldgen/world_preset/atlanta', atlanta); dump('minecraft/worldgen/world_preset/normal', atlanta)
+    chance = {'type': 'minecraft:overworld', 'generator': {'type': 'minecraft:noise', 'settings': 'minecraft:overworld', 'biome_source': {'type': 'minecraft:multi_noise', 'preset': 'minecraft:overworld'}}}
+    dump('alekseyshordes/worldgen/world_preset/random_land', {'dimensions': {**atlanta['dimensions'], 'minecraft:overworld': chance}})
+    dump('minecraft/tags/worldgen/world_preset/normal', {'values': ['alekseyshordes:random_land']})
 
 
 if __name__ == '__main__': main()

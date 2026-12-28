@@ -9,7 +9,7 @@ cd "$HERE/../../custom-mods/alekseyshordes"
 mkdir -p run; echo "eula=true" > run/eula.txt
 for seed in "$@"; do
   rm -rf run/world run/hordemap-*.png
-  TYPE='minecraft\:normal'; [[ "$seed" != atlanta && "$seed" != roads-* && "$seed" != places-* ]] || TYPE='alekseyshordes\:atlanta'
+  TYPE='alekseyshordes\:random_land'; [[ "$seed" != atlanta && "$seed" != roads-* && "$seed" != places-* ]] || TYPE='alekseyshordes\:atlanta'
   printf 'level-type=%s\nlevel-seed=%s\nonline-mode=false\nenable-rcon=true\nrcon.password=smoke\nrcon.port=25575\nmax-tick-time=-1\nview-distance=6\nspawn-protection=0\n' "$TYPE" "$seed" > run/server.properties
   ./gradlew runServer --console=plain > "run/server-$seed.log" 2>&1 &
   GRADLE=$!

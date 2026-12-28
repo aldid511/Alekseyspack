@@ -68,7 +68,7 @@ public final class Shots {
             var world = steps.peek().startsWith("world ") ? ResourceKey.create(Registries.WORLD_PRESET, ResourceLocation.parse(steps.poll().substring(6))) : WorldPresets.FLAT;
             mc.createWorldOpenFlows().createFreshLevel("shots",
                     new LevelSettings("shots", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT),
-                    new WorldOptions(4242, false, false),
+                    new WorldOptions(4242, world != WorldPresets.FLAT, false),
                     reg -> reg.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(world).value().createWorldDimensions(), mc.screen);
             return;
         }

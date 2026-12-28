@@ -330,5 +330,6 @@
   "block.alekseyshordes.asphalt_yellow_slab": "Yellow-lined Asphalt Slab",
   "block.alekseyshordes.tilled_soil": "Tilled Soil",
   "block.alekseyshordes.asphalt_slab": "Asphalt Slab",
-  "generator.alekseyshordes.atlanta": "Atlanta"
+  "generator.alekseyshordes.atlanta": "Atlanta",
+  "generator.alekseyshordes.random_land": "Random land"
 }

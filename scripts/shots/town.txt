@@ -21,3 +21,18 @@ shot village
 /tp @s -760 130 2150 180 28
 wait 700
 shot airport
+/tp @s 2380 140 1160 -148 34
+wait 500
+shot town-2
+/tp @s 40 170 260 170 18
+wait 900
+shot downtown
+/tp @s 72 76 -190 0 -8
+wait 500
+shot downtown-street
+/tp @s 900 110 -330 -140 25
+wait 700
+shot industry
+/tp @s -330 105 -1010 -150 22
+wait 700
+shot suburb

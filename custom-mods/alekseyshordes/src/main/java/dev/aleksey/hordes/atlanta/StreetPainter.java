@@ -86,6 +86,7 @@ final class StreetPainter {
                 if (look.contains("cross") || look.equals("runway")) break; // nothing lies on top of these
             }
             if (on == null || look.isEmpty()) continue;
+            RoadPainter.clear(chunk, p, x, g.free[i], z);
             if (look.endsWith("way")) runway(chunk, p, on, look.equals("runway"), x, z, g.free[i] - 1);
             else column(chunk, p, TILES.get(look), on, look.startsWith("yard"), x, z, g.free[i] - 1);
         }

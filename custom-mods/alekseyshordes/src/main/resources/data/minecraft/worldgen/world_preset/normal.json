@@ -1,0 +1,58 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "minecraft:overworld",
+      "generator": {
+        "type": "alekseyshordes:atlanta",
+        "settings": "minecraft:overworld",
+        "biome_source": {
+          "type": "alekseyshordes:atlanta",
+          "open": "minecraft:plains",
+          "oak": "minecraft:forest",
+          "pine": "minecraft:taiga",
+          "water": "minecraft:river",
+          "swamp": "minecraft:swamp",
+          "lush_caves": "minecraft:lush_caves",
+          "dripstone_caves": "minecraft:dripstone_caves",
+          "deep_dark": "minecraft:deep_dark"
+        },
+        "shape": {
+          "continents": "alekseyshordes:overworld/vanilla_continents",
+          "erosion": "alekseyshordes:overworld/vanilla_erosion",
+          "depth": {
+            "type": "minecraft:mul",
+            "argument1": 0.0078125,
+            "argument2": "alekseyshordes:overworld/atlanta_land"
+          },
+          "rough_ground": {
+            "type": "minecraft:mul",
+            "argument1": 0.05,
+            "argument2": "alekseyshordes:overworld/atlanta_land"
+          },
+          "ground": "alekseyshordes:overworld/atlanta_ground"
+        }
+      }
+    },
+    "minecraft:the_nether": {
+      "type": "minecraft:the_nether",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "minecraft:nether",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:nether"
+        }
+      }
+    },
+    "minecraft:the_end": {
+      "type": "minecraft:the_end",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "minecraft:end",
+        "biome_source": {
+          "type": "minecraft:the_end"
+        }
+      }
+    }
+  }
+}
