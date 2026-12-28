@@ -2,7 +2,8 @@ package dev.aleksey.hordes.atlanta;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -13,7 +14,8 @@ public final class MapPicture {
     public static final int SIZE = 1024, BLOCKS = 8;
     private static final int[] LAND = {0xC9BC8C, 0x93A06A, 0x7C8F62, 0x6F93A6, 0x8D9474, 0xB9AF98, 0xD8C77E};
     private static final Map<String, Integer> ZONES = Map.of("downtown", 0x6E6660, "offices", 0x857C74, "shops", 0xA98F6E, "homes", 0xB39A86,
-            "suburb", 0xBFAE93, "industry", 0x8A7A6A, "park", 0x8FA66A, "army", 0x6F7048);
+            "suburb", 0xBFAE93, "industry", 0x8A7A6A, "army", 0x6F7048,
+            "town", 0xB39A86, "village", 0xBFAE93, "airport", 0x9A968C, "base", 0x6F7048, "prison", 0x8A8278, "power_plant", 0x8A7A6A);
     private static final int ROADSIDE = 0x8D8474, HIGHWAY = 0x3A3430, ROAD = 0x7A5A3A, PLACE = 0x55463C, BASE_EDGE = 0x3A2A10, BASE = 0xF2C037;
 
     private final int[] dots = new int[SIZE * SIZE];
@@ -33,20 +35,14 @@ public final class MapPicture {
                 m.dots[py * SIZE + px] = 0xFF000000 | channel(c >> 16, shade) << 16 | channel(c >> 8, shade) << 8 | channel(c, shade);
             }
         }
-        for (JsonElement e : map.data.getAsJsonArray("cities")) {
-            JsonObject city = e.getAsJsonObject();
-            for (JsonElement b : city.getAsJsonArray("blocks")) {
-                JsonArray a = b.getAsJsonArray();
-                int x = city.get("x").getAsInt() + a.get(0).getAsInt() * 64, z = city.get("z").getAsInt() + a.get(1).getAsInt() * 64;
-                m.square(x, z, 32, ROADSIDE);
-                m.square(x - 4, z - 4, 24, ZONES.getOrDefault(a.get(2).getAsString(), PLACE));
-            }
-        }
-        for (JsonElement e : map.data.getAsJsonArray("towns")) m.cluster(e.getAsJsonObject().get("x").getAsInt(), e.getAsJsonObject().get("z").getAsInt(), 3);
-        for (JsonElement e : map.data.getAsJsonArray("villages")) m.cluster(x(e), z(e), 2);
-        for (var place : map.data.getAsJsonObject("places").entrySet()) if (!place.getKey().equals("beacon")) m.square(x(place.getValue()), z(place.getValue()), 56, PLACE);
-        for (JsonElement e : map.data.getAsJsonArray("farmhouses")) m.square(x(e), z(e), 10, PLACE);
-        for (JsonElement e : map.data.getAsJsonArray("lone")) m.square(x(e), z(e), 8, PLACE);
+        AtlantaPlaces places = AtlantaPlaces.get();
+        List<int[]> streets = new ArrayList<>();
+        places.ground((name, r) -> {
+            if (name.equals("street")) streets.add(r);
+            else if (ZONES.containsKey(name)) m.rect(r, ZONES.get(name));
+        });
+        streets.forEach(r -> m.rect(r, ROADSIDE));
+        places.lots().forEach(r -> m.rect(r, PLACE));
         for (int pass = 0; pass < 2; pass++) { // highways on top
             for (AtlantaMap.Road r : map.roads) {
                 if (r.highway() != (pass == 1)) continue;
@@ -83,19 +79,21 @@ public final class MapPicture {
         }
     }
 
+    /** A rectangle of blocks, x0, z0, x1, z1; at least one dot. */
+    private void rect(int[] r, int colour) {
+        int x0 = Math.floorDiv(r[0] + half, BLOCKS), x1 = Math.max(x0 + 1, Math.floorDiv(r[2] + half, BLOCKS));
+        int z0 = Math.floorDiv(r[1] + half, BLOCKS), z1 = Math.max(z0 + 1, Math.floorDiv(r[3] + half, BLOCKS));
+        for (int py = Math.max(0, z0); py < Math.min(SIZE, z1); py++) {
+            for (int px = Math.max(0, x0); px < Math.min(SIZE, x1); px++) dots[py * SIZE + px] = 0xFF000000 | colour;
+        }
+    }
+
     /** One line of dots, reach blocks to each side. */
     private void row(int x, int z, int reach, int colour) {
         int py = Math.floorDiv(z + half, BLOCKS);
         if (py < 0 || py >= SIZE) return;
         for (int px = Math.max(0, Math.floorDiv(x - reach + half, BLOCKS)); px < Math.min(SIZE, Math.floorDiv(x + reach + half, BLOCKS)); px++) {
             dots[py * SIZE + px] = 0xFF000000 | colour;
-        }
-    }
-
-    /** A few houses: a town or a village. */
-    private void cluster(int x, int z, int reach) {
-        for (int i = -reach; i <= reach; i++) {
-            for (int j = -reach; j <= reach; j++) if (Math.abs(i) + Math.abs(j) <= reach + 1) square(x + i * 44, z + j * 44, 14, PLACE);
         }
     }
 }

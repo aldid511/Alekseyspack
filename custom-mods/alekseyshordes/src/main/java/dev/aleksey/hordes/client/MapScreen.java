@@ -102,7 +102,7 @@ public class MapScreen extends Screen {
         for (var place : data.getAsJsonObject("places").entrySet()) {
             if (place.getKey().equals("beacon")) continue;
             var at = place.getValue().getAsJsonArray();
-            name(g, Component.translatable("screen.alekseyshordes.map." + place.getKey()).getString(), at.get(0).getAsInt(), at.get(1).getAsInt(), left, top, side, half);
+            name(g, Component.translatable("screen.alekseyshordes.map." + place.getKey()).getString(), at.get(0).getAsInt(), at.get(1).getAsInt() - (place.getKey().equals("power_plant") ? 420 : 0), left, top, side, half); // clear of the airport's name
         }
         var player = minecraft.player;
         if (player != null) {

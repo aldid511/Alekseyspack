@@ -138,6 +138,10 @@ public final class Respawn {
         BlockPos from = persisted.contains(DIED_AT) ? BlockPos.of(persisted.getLong(DIED_AT)) : level.getSharedSpawnPos();
         RandomSource random = player.getRandom();
         int grounds = 0;
+        if (AtlantaSpawn.isAtlanta(level)) { // its buildings are not random structure sets; it has its own list
+            BlockPos beside = AtlantaSpawn.besideBuilding(level, from, MIN, MAX, random);
+            if (beside != null) return beside;
+        }
 
         List<Candidate> candidates = candidates(level, from);
         Collections.shuffle(candidates, new java.util.Random(random.nextLong()));

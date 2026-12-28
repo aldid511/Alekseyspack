@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -94,12 +95,39 @@ public final class AtlantaSpawn {
         return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
     }
 
-    /** The nearest open ground to a planned place: under the sky, at the height of the land, so never on a roof. */
+    /** How far a start stays from every building's lot, so nobody arrives inside a roofless ruin. */
+    private static final int CLEAR = 3;
+
+    /** Blocks from a point to the nearest building's lot, 0 inside one. */
+    public static double toBuilding(int x, int z) {
+        double best = Double.MAX_VALUE;
+        for (int[] l : AtlantaPlaces.get().lots()) best = Math.min(best, Math.hypot(Math.max(0, Math.max(l[0] - x, x - l[2] + 1)), Math.max(0, Math.max(l[1] - z, z - l[3] + 1))));
+        return best;
+    }
+
+    /** Open ground beside some building between min and max blocks from a point, or null. */
+    @Nullable
+    public static BlockPos besideBuilding(ServerLevel level, BlockPos from, int min, int max, RandomSource random) {
+        List<int[]> in = new ArrayList<>();
+        for (int[] l : AtlantaPlaces.get().lots()) {
+            double d = Math.hypot((l[0] + l[2]) / 2 - from.getX(), (l[1] + l[3]) / 2 - from.getZ());
+            if (d >= min && d <= max) in.add(l);
+        }
+        for (int i = 0; i < 6 && !in.isEmpty(); i++) {
+            int[] l = in.remove(random.nextInt(in.size()));
+            BlockPos p = spot(level, (l[0] + l[2]) / 2, (l[1] + l[3]) / 2);
+            if (p != null) return p;
+        }
+        return null;
+    }
+
+    /** The nearest open ground to a planned place: under the sky, at the height of the land, outside every building. */
     @Nullable
     public static BlockPos spot(ServerLevel level, int x, int z) {
         for (int r = 0; r <= SEARCH; r += STEP) {
             for (int dx = -r; dx <= r; dx += STEP) {
                 for (int dz = -r; dz <= r; dz += Math.abs(dx) == r ? STEP : Math.max(STEP, 2 * r)) {
+                    if (toBuilding(x + dx, z + dz) < CLEAR) continue;
                     BlockPos p = top(level, x + dx, z + dz);
                     if (open(level, p)) return p;
                 }

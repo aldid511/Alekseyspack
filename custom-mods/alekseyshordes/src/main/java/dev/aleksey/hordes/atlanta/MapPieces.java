@@ -86,10 +86,13 @@ public final class MapPieces extends SavedData {
         return Math.floorMod(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt(KEY), COUNT);
     }
 
+    /** The chance that a container of this pool holds a piece, 0 for most. */
+    public static double chance(String table) { return table.startsWith("supply_crate_") ? SUPPLY_CRATE : CHANCE.getOrDefault(table, 0.0); }
+
     /** What a container being filled adds to its loot: usually nothing. */
     public static ItemStack offer(ServerLevel level, String table, RandomSource random) {
-        Double chance = table.startsWith("supply_crate_") ? Double.valueOf(SUPPLY_CRATE) : CHANCE.get(table);
-        if (chance == null || level != level.getServer().overworld() || !AtlantaSpawn.isAtlanta(level)) return ItemStack.EMPTY;
+        double chance = chance(table);
+        if (chance == 0 || level != level.getServer().overworld() || !AtlantaSpawn.isAtlanta(level)) return ItemStack.EMPTY;
         MapPieces m = get(level.getServer());
         int missing = COUNT - Integer.bitCount(m.known);
         if (missing == 0) return ItemStack.EMPTY;

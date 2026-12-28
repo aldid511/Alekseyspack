@@ -4,7 +4,6 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.aleksey.hordes.AlekseysHordes;
-import dev.aleksey.hordes.atlanta.AtlantaMap;
 import dev.aleksey.hordes.atlanta.AtlantaSpawn;
 import dev.aleksey.hordes.atlanta.MapPieceItem;
 import dev.aleksey.hordes.atlanta.MapPieces;
@@ -67,7 +66,28 @@ final class AtlantaCommand {
                 })))
                 .then(Commands.literal("all").executes(c -> set(c.getSource(), MapPieces.ALL)))
                 .then(Commands.literal("clear").executes(c -> set(c.getSource(), 0)))
-                .then(Commands.literal("test").executes(c -> test(c.getSource())));
+                .then(Commands.literal("test").executes(c -> test(c.getSource())))
+                .then(Commands.literal("boxes").executes(c -> boxes(c.getSource())));
+    }
+
+    /** Containers in the loaded chunks around here that could hold a piece. */
+    private static int boxes(CommandSourceStack src) {
+        ServerLevel level = src.getLevel();
+        var middle = net.minecraft.core.SectionPos.of(BlockPos.containing(src.getPosition()));
+        int all = 0, can = 0;
+        for (int x = -8; x <= 8; x++) {
+            for (int z = -8; z <= 8; z++) {
+                var chunk = level.getChunkSource().getChunkNow(middle.x() + x, middle.z() + z);
+                if (chunk == null) continue;
+                for (var e : chunk.getBlockEntities().values()) {
+                    if (!(e instanceof dev.aleksey.hordes.loot.SupplyCrateBlockEntity box)
+                            || !(box.getBlockState().getBlock() instanceof dev.aleksey.hordes.loot.LootBlock block)) continue;
+                    all++;
+                    if (MapPieces.chance(block.table(box.getBlockState())) > 0) can++;
+                }
+            }
+        }
+        return say(src, "map boxes: " + can + " of " + all + " containers around here can hold a piece");
     }
 
     private static int set(CommandSourceStack src, int mask) {
@@ -98,7 +118,7 @@ final class AtlantaCommand {
         if (!AtlantaSpawn.isAtlanta(level)) return fail(src, "Only in a world of the type Atlanta");
         StringBuilder out = new StringBuilder();
         int spots = 0, bad = 0;
-        double closer = Double.MAX_VALUE;
+        double closer = Double.MAX_VALUE, farthest = 0;
         for (int week = 1; week <= 4; week++) {
             double near = Double.MAX_VALUE, far = 0;
             for (int[] at : AtlantaSpawn.starts(week)) {
@@ -109,10 +129,11 @@ final class AtlantaCommand {
                     out.append(" week ").append(week).append(" no open ground at ").append(at[0]).append(' ').append(at[1]).append(';');
                     continue;
                 }
-                double centre = Math.hypot(p.getX(), p.getZ()), structure = toStructure(p.getX(), p.getZ());
+                double centre = Math.hypot(p.getX(), p.getZ()), structure = AtlantaSpawn.toBuilding(p.getX(), p.getZ());
                 near = Math.min(near, centre);
+                farthest = Math.max(farthest, structure);
                 far = Math.max(far, centre);
-                if (!AtlantaSpawn.open(level, p) || structure > 250) {
+                if (!AtlantaSpawn.open(level, p) || structure > 200) {
                     bad++;
                     out.append(" week ").append(week).append(" bad at ").append(p.toShortString()).append(", structure ").append((int) structure).append(';');
                 }
@@ -124,25 +145,7 @@ final class AtlantaCommand {
             closer = near;
             out.append(" week ").append(week).append(": ").append((int) near).append('-').append((int) far).append(" from the middle;");
         }
-        return say(src, "spawncheck: " + spots + " starts, " + bad + " bad." + out);
-    }
-
-    /** Blocks to the nearest planned building: a city block, town, village, farmhouse or lone place. */
-    private static double toStructure(int x, int z) {
-        var data = AtlantaMap.get().data;
-        double best = Double.MAX_VALUE;
-        for (var e : data.getAsJsonArray("cities")) {
-            var city = e.getAsJsonObject();
-            for (var b : city.getAsJsonArray("blocks")) {
-                var a = b.getAsJsonArray();
-                best = Math.min(best, Math.hypot(city.get("x").getAsInt() + a.get(0).getAsInt() * 64 - x, city.get("z").getAsInt() + a.get(1).getAsInt() * 64 - z));
-            }
-        }
-        for (var e : data.getAsJsonArray("towns")) best = Math.min(best, Math.hypot(e.getAsJsonObject().get("x").getAsInt() - x, e.getAsJsonObject().get("z").getAsInt() - z));
-        for (String list : new String[] {"villages", "farmhouses", "lone"}) {
-            for (var e : data.getAsJsonArray(list)) best = Math.min(best, Math.hypot(e.getAsJsonArray().get(0).getAsInt() - x, e.getAsJsonArray().get(1).getAsInt() - z));
-        }
-        return best;
+        return say(src, "spawncheck: " + spots + " starts, " + bad + " bad, a building at most " + (int) farthest + " blocks away." + out);
     }
 
     /** Fills real containers one after another and reads what they hold until the whole map is known. Puts the map back after. */

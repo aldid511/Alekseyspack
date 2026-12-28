@@ -7,7 +7,7 @@ world alekseyshordes:atlanta
 /hordemap pieces clear
 wait 100
 /hordemap pieces give 6
-slot 1
+slot 2
 wait 40
 use
 wait 60
