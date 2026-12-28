@@ -160,6 +160,27 @@ public final class AtlantaPlaces {
     @Nullable
     public ChunkPos tower() { return tower; }
 
+    // ---- for spawning and the paper map ------------------------------------------------------------------
+
+    private volatile java.util.List<int[]> lots;
+
+    /** Every building's lot as x0, z0, x1, z1 (x1 and z1 not included). */
+    public java.util.List<int[]> lots() {
+        java.util.List<int[]> out = lots;
+        if (out == null) {
+            out = new java.util.ArrayList<>(builds.length);
+            for (Build b : builds) out.add(new int[] {b.x, b.z, b.x + lotX(b), b.z + lotZ(b)});
+            lots = out = java.util.Collections.unmodifiableList(out);
+        }
+        return out;
+    }
+
+    /** Hands over the ground: each zone's rectangles by its name, then the streets as "street". A rectangle may come twice. */
+    public void ground(java.util.function.BiConsumer<String, int[]> to) {
+        areas.values().forEach(list -> { for (Rect r : list) to.accept(zone(r).name, new int[] {r.x0, r.z0, r.x1, r.z1}); });
+        streets.values().forEach(list -> { for (Rect r : list) to.accept("street", new int[] {r.x0, r.z0, r.x1, r.z1}); });
+    }
+
     // ---- the buildings ----------------------------------------------------------------------------------
 
     /** All our building templates by name, with the right depth for basements; they are listed in the template pools. */

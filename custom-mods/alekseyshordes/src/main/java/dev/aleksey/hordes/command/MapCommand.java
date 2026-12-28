@@ -52,6 +52,7 @@ public final class MapCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("hordemap").requires(s -> s.hasPermission(2))
+                .then(AtlantaCommand.spawn()).then(AtlantaCommand.where()).then(AtlantaCommand.spawncheck()).then(AtlantaCommand.pieces())
                 .then(Commands.literal("land").executes(c -> land(c.getSource(), 3000))
                         .then(Commands.argument("radius", IntegerArgumentType.integer(200, 8000)).executes(c -> land(c.getSource(), IntegerArgumentType.getInteger(c, "radius")))))
                 .then(Commands.literal("built").executes(c -> built(c.getSource(), 200))

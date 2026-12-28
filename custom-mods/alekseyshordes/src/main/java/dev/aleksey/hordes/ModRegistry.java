@@ -61,6 +61,8 @@ public final class ModRegistry {
                     .sound(SoundType.WOOL)
                     .noOcclusion()
                     .noLootTable()));
+    public static final DeferredItem<dev.aleksey.hordes.atlanta.MapPieceItem> MAP_PIECE =
+            ITEMS.register("map_piece", () -> new dev.aleksey.hordes.atlanta.MapPieceItem(new net.minecraft.world.item.Item.Properties().stacksTo(1)));
     public static final DeferredItem<BoundBlockItem> SPAWN_BED_ITEM = ITEMS.register("spawn_bed",
             () -> new BoundBlockItem(SPAWN_BED.get(), new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 

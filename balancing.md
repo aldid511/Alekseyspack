@@ -347,3 +347,21 @@ Where a building stands decides its loot (the danger above) and how many of its 
 | army places | their own | 5.3 | 4.2 | none |
 
 Preppers in closed rooms and the den tower keep their zombies. Zombies in the streets are unchanged (section 10): downtown 400% of open country, offices and army 320%, homes, shops and industry 240%, suburb 190%, village and farm 130%.
+
+**Measured** on the CI server, one square of 112 x 112 per zone, week 1 (H0), 2026-12-28. "Weapon" is the chance one building holds a gun or melee weapon; its worth is rolled with the game's roller from the containers that stood there. Farm, outskirts and army are small samples (2 to 5 buildings).
+
+| Zone | Buildings | Zombies each | Boxes each | Weapon % | Guns each | Worth each (iron, without medicine) |
+|---|---|---|---|---|---|---|
+| village | 14 | 1.1 | 4.4 | 66 | 0.4 | 6 |
+| suburb | 13 | 1.0 | 5.6 | 83 | 0.6 | 7 |
+| town | 19 | 0.7 | 3.2 | 56 | 0.3 | 4 |
+| homes | 11 | 3.0 | 10.3 | 100 | 1.3 | 23 |
+| offices | 20 | 1.9 | 6.8 | 100 | 2.3 | 40 |
+| downtown | 23 | 1.2 | 5.4 | 100 | 1.5 | 35 |
+| shops | 18 | 0.6 | 2.9 | 50 | 0.2 | 3 |
+| industry | 17 | 0.2 | 3.2 | 92 | 0.6 | 9 |
+| farm | 3 | 3.7 | 9.7 | 100 | 1.3 | 15 |
+| outskirts | 2 | 0.0 | 5.0 | 92 | 1.2 | 10 |
+| army | 5 | 4.4 | 6.8 | 95 | 0.8 | 12 |
+
+A loaded 220 x 210 square of downtown held 232 sleepers (548 before) at 4 ms per tick, with no player there.

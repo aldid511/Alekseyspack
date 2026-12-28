@@ -209,6 +209,10 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
             hidden.add(new Hidden(f.stack(), f.rarity()));
         }
         if (!extra.isEmpty()) for (Scavenge.Found f : Scavenge.roll(sl, worldPosition, extra, danger, who, false, 1)) hidden.add(new Hidden(f.stack(), f.rarity()));
+        if (!placed && !restocked) {
+            ItemStack piece = dev.aleksey.hordes.atlanta.MapPieces.offer(sl, block().table(getBlockState()), sl.getRandom());
+            if (!piece.isEmpty()) hidden.add(new Hidden(piece, 2));
+        }
         java.util.Collections.shuffle(hidden, new java.util.Random(sl.getRandom().nextLong()));
         hidden.sort(java.util.Comparator.comparingInt(Hidden::rarity));
         setChanged();
