@@ -28,6 +28,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.entity.EntityTypeTest;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -237,6 +238,15 @@ public final class HordeDirector {
         HordeState st = HordeState.get(server);
         boolean tonight = dayTime / 24000L == st.nightDay && dayTime % 24000L >= 12000 && dayTime % 24000L < DAWN_TOD;
         return st.enabled && (st.night || tonight);
+    }
+
+    /**
+     * Zombies near the bed don't stop anyone lying down: a hit wakes the sleeper, and if nothing reaches them in time the
+     * night skips. Runs first, so the refusals below and for a boss call still see a bed with no other problem.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onSleepNearMonsters(CanPlayerSleepEvent event) {
+        if (event.getProblem() == Player.BedSleepingProblem.NOT_SAFE) event.setProblem(null);
     }
 
     /** Nobody sleeps through a horde night: beds refuse from dusk of the horde day until the night is over. */
