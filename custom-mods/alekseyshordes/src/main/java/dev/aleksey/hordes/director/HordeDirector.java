@@ -752,12 +752,6 @@ public final class HordeDirector {
         int spawned = 0;
         for (int i = 0; i < n; i++) {
             BlockPos p = ground(level, pos.getX() + rnd.nextInt(9) - 4, pos.getZ() + rnd.nextInt(9) - 4);
-            if (p == null && i == 0) {
-                var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-                System.out.println("DIAGSPAWN " + pos.toShortString() + " chunk=" + (chunk != null) + " ticking=" + level.isPositionEntityTicking(pos)
-                        + " top=" + level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) + " sky=" + level.canSeeSky(pos)
-                        + " here=" + level.getBlockState(pos) + " above=" + level.getBlockState(pos.above()) + " below=" + level.getBlockState(pos.below()));
-            }
             if (spawnMob(level, st, new UUID(0, 0), p == null ? pos : p, rnd, null, true, blighted != null ? blighted : rnd.nextDouble() < blightedShare(week))) spawned++;
         }
         return spawned;
@@ -772,22 +766,9 @@ public final class HordeDirector {
                 String line = b.describeFar();
                 if (line != null) out.add(z.kind().id + " " + line + (g.isRunning() ? "" : " (goal off)")
                         + (z.getTarget() == null ? "" : " (hunting " + z.getTarget().getName().getString() + ")"));
-                if (line != null && line.contains("no route") && out.size() <= 40) out.add(diag(level, z));
             }
         }
         return out;
-    }
-
-    private static String diag(ServerLevel level, BlightedZombie z) {
-        StringBuilder s = new StringBuilder("DIAG t=" + z.tickCount + " ground=" + z.onGround() + " ticking=" + level.isPositionEntityTicking(z.blockPosition())
-                + " pos=" + z.position() + " yield=" + dev.aleksey.hordes.breach.CrowdControl.yielding(z) + " nav=" + z.getNavigation().isDone());
-        for (int y = -1; y <= 2; y++) {
-            s.append(" | y").append(y).append(':');
-            for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
-                s.append(' ').append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(z.blockPosition().offset(dx, y, dz)).getBlock()).getPath());
-            }
-        }
-        return s.toString();
     }
 
     /** Test: remove every horde mob. */

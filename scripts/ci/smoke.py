@@ -782,7 +782,7 @@ def hills(rc):
     rc('scoreboard objectives add x1 dummy')
     rc('scoreboard objectives add z1 dummy')
     mob = 'tag=horde_night'
-    for biome, deep in (('minecraft:badlands', 0), ('minecraft:windswept_hills', 0), ('minecraft:windswept_hills', 30), ('minecraft:windswept_hills', 30), ('minecraft:windswept_hills', 30)):
+    for biome, deep in (('minecraft:badlands', 0), ('minecraft:windswept_hills', 0), ('minecraft:windswept_hills', 30)):
         m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc(f'execute positioned 3000 80 3000 run locate biome {biome}'))
         if not m:
             check(f'{biome} exists', False)
@@ -803,7 +803,8 @@ def hills(rc):
         for i in range(24):
             a = i * 7 * math.pi / 12   # all round, neighbours not one after the other
             at = f'positioned {x + round(80 * math.cos(a))} {y} {z + round(80 * math.sin(a))} positioned over motion_blocking_no_leaves'
-            if squads < 10 and 'passed' in rc(f'execute {at} unless block ~ ~-1 ~ water if block ~ ~ ~ #minecraft:replaceable'):
+            # head room too, as in the game's own spawner: a squad put under low leaves never gets out
+            if squads < 10 and 'passed' in rc(f'execute {at} unless block ~ ~-1 ~ water if block ~ ~ ~ #minecraft:replaceable if block ~ ~1 ~ #minecraft:replaceable'):
                 squads += 'Spawned' in rc(f'execute {at} run horde squad 5')
         box = lambda r: f'x={x - r},z={z - r},y=-64,dx={2 * r},dz={2 * r},dy=400'
         total = count(rc, f'@e[{mob}]')
@@ -829,9 +830,6 @@ def hills(rc):
             if far <= total // 20:
                 break
         rc('execute as @e[tag=still,limit=12] run data get entity @s Pos')
-        print(rc('horde far'), flush=True)
-        for line in open('console.log', errors='replace'):
-            if 'DIAGSPAWN' in line: print(line.strip(), flush=True)
         # breaking something in the last seconds (ah_worked close to the game time) means digging, not lost
         rc('time query gametime')
         rc('execute as @e[tag=still,limit=12] run data get entity @s NeoForgeData.ah_worked')
