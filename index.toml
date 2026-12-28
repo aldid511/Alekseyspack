@@ -297,6 +297,11 @@ hash = "88b8e547b137f1435b0e383b933062ef0085454561f6adecff585b2fb9b50dd6"
 metafile = true
 
 [[files]]
+file = "mods/create-design-n-decor.pw.toml"
+hash = "1c4ef917261df03afd366b0c34307ee0fa06374b52b8e88378ce7205ab58d4e1"
+metafile = true
+
+[[files]]
 file = "mods/create-mob-grinding.pw.toml"
 hash = "b2d349d3ceb1d5ea8d5fddd8323b78fe020ead0b95d40505bdb2b6f42d3ce2c7"
 metafile = true
@@ -324,6 +329,11 @@ metafile = true
 [[files]]
 file = "mods/electrodynamics.pw.toml"
 hash = "1705eeda24fac4cbbac19a60319568a3da9ee1db5fcba7f0a98f664972a8294a"
+metafile = true
+
+[[files]]
+file = "mods/embellishcraft.pw.toml"
+hash = "e3facebe7668a56a633cd2723c280e23a14b08d71b6af5ff51b16626e4cfb39d"
 metafile = true
 
 [[files]]
@@ -424,6 +434,11 @@ metafile = true
 [[files]]
 file = "mods/lithium.pw.toml"
 hash = "51e129832b04acd57da470fc41725bad5e101b6a6b1d4901fd8ea7a92b14e13d"
+metafile = true
+
+[[files]]
+file = "mods/mapper-base.pw.toml"
+hash = "c441eff4684eb073d9ead2b998a4da8e6f7492c5aa454b545ab54da7d4715b7a"
 metafile = true
 
 [[files]]

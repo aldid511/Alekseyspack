@@ -1,0 +1,13 @@
+name = "Mapper Base"
+filename = "mapperbase-1.21.1-7.1.1.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "e471771dc903aa9dc017e390c8e9fd4a99f4ad50"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 6557331
+project-id = 367442
