@@ -39,5 +39,14 @@
   {"code": "alekseyshordes-revive", "name": "Revive (old command)", "desc": "Clears a loss and returns the player to survival.", "run": "alekseyshordes revive {player=@s}"},
   {"code": "alekseyshordes-breach-hp", "name": "Block hit points", "desc": "Hit points left on a block.", "run": "alekseyshordes breach hp {pos=~ ~-1 ~}"},
   {"code": "blueprint-export", "name": "Copy a blueprint code", "desc": "Copies a Create schematic to the clipboard as text.", "run": "blueprint export {name=}"},
-  {"code": "blueprint-import", "name": "Import a blueprint code", "desc": "Saves the code in your clipboard as a schematic.", "run": "blueprint import {name=}"}
+  {"code": "blueprint-import", "name": "Import a blueprint code", "desc": "Saves the code in your clipboard as a schematic.", "run": "blueprint import {name=}"},
+  {"code": "atlanta-downtown", "name": "Go to downtown Atlanta", "desc": "Atlanta map only. Puts you in the air above it, so be in creative and fly.", "run": "tp @s 60 130 90"},
+  {"code": "atlanta-marietta", "name": "Go to Marietta", "desc": "Atlanta map only. Puts you in the air above it, so be in creative and fly.", "run": "tp @s -2500 130 -2350"},
+  {"code": "atlanta-athens", "name": "Go to Athens", "desc": "Atlanta map only. Puts you in the air above it, so be in creative and fly.", "run": "tp @s 3050 130 -1150"},
+  {"code": "atlanta-griffin", "name": "Go to Griffin", "desc": "Atlanta map only. Puts you in the air above it, so be in creative and fly.", "run": "tp @s 500 130 3300"},
+  {"code": "atlanta-conyers", "name": "Go to Conyers, a town", "desc": "Atlanta map only. Puts you in the air above it, so be in creative and fly.", "run": "tp @s 2500 110 1100"},
+  {"code": "atlanta-airport", "name": "Go to the airport", "desc": "Atlanta map only. Puts you in the air above it, so be in creative and fly.", "run": "tp @s -760 110 2110"},
+  {"code": "atlanta-army-base", "name": "Go to the army base", "desc": "Atlanta map only. Puts you in the air above it, so be in creative and fly.", "run": "tp @s 1250 110 2960"},
+  {"code": "atlanta-forward-base", "name": "Go to the forward base in Atlanta", "desc": "Atlanta map only. Puts you in the air above it, so be in creative and fly.", "run": "tp @s -85 110 1190"},
+  {"code": "atlanta-prison", "name": "Go to the prison", "desc": "Atlanta map only. Puts you in the air above it, so be in creative and fly.", "run": "tp @s -2250 110 -520"}
 ]}
