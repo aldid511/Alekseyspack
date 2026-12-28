@@ -1019,8 +1019,9 @@ def check_tier(rc, name, x, z, tier):
 def landmarks(rc):
     # every landmark by command, then the nearest natural one of each set
     names = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.environ['REPO_DATA'] + '/worldgen/structure/landmark_*.json'))
+    army = sorted('military/' + os.path.basename(f)[:-5] for f in glob.glob(os.environ['REPO_DATA'] + '/worldgen/structure/military/*.json'))
     rc('horde week 7')   # before anything stands: a sleeper that wakes by itself takes the tier of that moment
-    for i, n in enumerate(names):
+    for i, n in enumerate(names + army):
         x, z = 6000 + 160 * (i % 6), 6000 + 160 * (i // 6)
         # the template turns around its corner, so it can reach 95 blocks to any side
         rc(f'forceload add {x - 96} {z - 96} {x + 96} {z + 96}')
