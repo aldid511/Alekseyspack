@@ -142,7 +142,7 @@ wait 10
 use
 wait 10
 have pack-on
-key j
+key o
 wait 15
 have pack-dropped
 wait 40

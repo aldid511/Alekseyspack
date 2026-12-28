@@ -11,6 +11,7 @@ import dev.aleksey.survival.gear.WorkBagItem;
 import dev.aleksey.survival.inv.OpenSlots;
 import dev.aleksey.survival.med.MedItem;
 import dev.aleksey.survival.med.MedItems;
+import dev.aleksey.survival.med.Treatment;
 import dev.aleksey.survival.rest.Seat;
 import javax.annotation.Nullable;
 import net.minecraft.client.KeyMapping;
@@ -44,7 +45,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** Keys, camera sway, the heartbeat and the medicine animation. */
 public final class ClientEvents {
-    private static final KeyMapping SIT = key("sit", GLFW.GLFW_KEY_X), BODY = key("body", GLFW.GLFW_KEY_K), DROP_PACK = key("drop_pack", GLFW.GLFW_KEY_J);
+    private static final KeyMapping SIT = key("sit_down", GLFW.GLFW_KEY_SEMICOLON), HEAL = key("heal", GLFW.GLFW_KEY_X), BODY = key("body", GLFW.GLFW_KEY_K), DROP_PACK = key("drop_pack", GLFW.GLFW_KEY_O);
 
     private ClientEvents() {}
 
@@ -59,6 +60,7 @@ public final class ClientEvents {
             event.register(SIT);
             event.register(BODY);
             event.register(DROP_PACK);
+            event.register(HEAL);
             WorkBagItem.openScreen = () -> Minecraft.getInstance().setScreen(new GearScreen(Minecraft.getInstance().player));
         }
 
@@ -89,7 +91,8 @@ public final class ClientEvents {
             LocalPlayer p = mc.player;
             if (p == null) return;
             while (SIT.consumeClick()) PacketDistributor.sendToServer(new Seat.SitDown());
-            while (BODY.consumeClick()) if (mc.screen == null) mc.setScreen(new BodyScreen());
+            while (BODY.consumeClick()) if (mc.screen == null && !p.isCreative()) mc.setScreen(new GearScreen(p, true));
+            while (HEAL.consumeClick()) PacketDistributor.sendToServer(new Treatment.Request(-1, -1));
             while (DROP_PACK.consumeClick()) PacketDistributor.sendToServer(new GearAction(GearAction.Kind.DROP_PACK, 0, 0, 0, false));
             boolean lying = ClientBody.get("down") > 0 || ClientBody.get("passOut") > 0;
             if (lying != (p.getForcedPose() == Pose.SWIMMING)) p.setForcedPose(lying ? Pose.SWIMMING : null);
@@ -140,7 +143,36 @@ public final class ClientEvents {
         }
 
         @SubscribeEvent
-        public static void leave(ClientPlayerNetworkEvent.LoggingOut event) { ClientBody.clear(); }
+        public static void leave(ClientPlayerNetworkEvent.LoggingOut event) {
+            ClientBody.clear();
+            Treatment.Show.now = null;
+        }
+
+        /** Medicine from the body tab or the heal key: seen in the hand, though it never leaves the bag. */
+        @SubscribeEvent
+        public static void hand(net.neoforged.neoforge.client.event.RenderHandEvent event) {
+            LocalPlayer p = Minecraft.getInstance().player;
+            if (Treatment.Show.now == null || p == null) return;
+            event.setCanceled(true);
+            if (event.getHand() != InteractionHand.MAIN_HAND) return;
+            PoseStack pose = event.getPoseStack();
+            boolean right = p.getMainArm() == HumanoidArm.RIGHT;
+            pose.pushPose();
+            rub(pose, right ? 1 : -1, p.tickCount + event.getPartialTick());
+            Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(p, new ItemStack(MedItems.MEDS.get(Treatment.Show.now).get()),
+                    right ? net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND, !right,
+                    pose, event.getMultiBufferSource(), event.getPackedLight());
+            pose.popPose();
+        }
+    }
+
+    private static void rub(PoseStack pose, int side, float t) {
+        float rub = Mth.sin(t * 0.7F);
+        // Vanilla's resting hand position, then in toward the chest and down.
+        pose.translate(side * 0.56F, -0.52F, -0.72F);
+        pose.translate(-side * 0.28F, -0.12F + 0.03F * rub, 0.18F);
+        pose.mulPose(Axis.YP.rotationDegrees(side * (35F + 8F * rub)));
+        pose.mulPose(Axis.XP.rotationDegrees(-20F + 6F * Mth.cos(t * 0.7F)));
     }
 
     /** Third person: the arm works on the body (brush pose). First person: the item comes in to the chest and moves back and forth. */
@@ -155,12 +187,7 @@ public final class ClientEvents {
                                                float partialTick, float equipProcess, float swingProcess) {
             if (!player.isUsingItem() || player.getUseItem() != stack || !(stack.getItem() instanceof MedItem)) return false;
             int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-            float t = player.getTicksUsingItem() + partialTick, rub = Mth.sin(t * 0.7F);
-            // Vanilla's resting hand position, then in toward the chest and down.
-            pose.translate(side * 0.56F, -0.52F, -0.72F);
-            pose.translate(-side * 0.28F, -0.12F + 0.03F * rub, 0.18F);
-            pose.mulPose(Axis.YP.rotationDegrees(side * (35F + 8F * rub)));
-            pose.mulPose(Axis.XP.rotationDegrees(-20F + 6F * Mth.cos(t * 0.7F)));
+            rub(pose, side, player.getTicksUsingItem() + partialTick);
             return true;
         }
     };

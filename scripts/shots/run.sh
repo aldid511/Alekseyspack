@@ -26,7 +26,7 @@ if [ -n "$WANT" ]; then
 fi
 cd "$MOD"
 SHOTS_SCRIPT="$STEPS" timeout 1500 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runShots --console=plain > "$RUN/game.log" 2>&1 || true
-grep -E 'SHOTS|\.java:[0-9]+: error|hotzone.*(rror|ailed)|(rror|ailed).*hotzone' "$RUN/game.log" | head -200 || true
+grep -E 'SHOTS|\.java:[0-9]+: error|hotzone.*(rror|ailed)|(rror|ailed).*hotzone' "$RUN/game.log" | head -500 || true
 grep 'SHOTS CLOSED' "$RUN/game.log" || true
 grep -q 'SHOTS done' "$RUN/game.log" || { tail -150 "$RUN/game.log"; exit 1; }
 for f in "$RUN"/shots/*; do

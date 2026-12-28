@@ -390,7 +390,7 @@ def medbay():
          [(SURVIVAL + 'antiseptic', 4), (SURVIVAL + 'herbal_antibiotics', 4), (SURVIVAL + 'antibiotics', 4), (SURVIVAL + 'antiviral_injector', 4)]),
         ('infection 100', ['Turning'], 'you have 5 minutes: any infection medicine pulls you back',
          [(SURVIVAL + 'herbal_antibiotics', 4), (SURVIVAL + 'antibiotics', 4)]),
-        ('stress 90', ['Stress 90'], 'sit by the fire (X); drops take 25 off at once; tea, a smoke and vodka lower it slowly',
+        ('stress 90', ['Stress 90'], 'sit by the fire (;); drops take 25 off at once; tea, a smoke and vodka lower it slowly',
          [(SURVIVAL + 'calming_drops', 4), (SURVIVAL + 'poppy_tea', 4), (SURVIVAL + 'cigarette', 8), (SURVIVAL + 'packaged_cigarette', 4), (SURVIVAL + 'vodka', 4)]),
         ('stress 118', ['Stress 118'], 'two points from passing out: jump around, or take the drops',
          [(SURVIVAL + 'calming_drops', 4), (SURVIVAL + 'poppy_tea', 4)]),

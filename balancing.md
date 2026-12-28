@@ -133,6 +133,21 @@ A full matching military set stops 42% of a zombie hit. Each tier the set is beh
 Vanilla-style armor keeps only 5% of its protection against zombies, so iron, diamond and netherite armor are for mining, not for horde night.
 MekaSuit pieces (item tag `alekseyshordes:power_armor`) count as `military_h5`.
 
+### 5a. Clothes, backpacks and weight (first guesses, not playtested)
+
+Numbers: `gear/Wear.java` in the Survival mod. Without clothes a player has the hotbar and one row (18 slots). A top opens 2 to 6 slots, pants 3 to 6, so a dressed player has 26 to 30 and never all 36. Rigs (8 cells) and backpacks (9 to 45) are extra room with their own grid.
+
+| | H0 | H1 | H2 | H3 | H5 |
+|---|---|---|---|---|---|
+| Backpack, cells (rifle slots) | school bag 9 | daypack 18, duffel 24 (1), 5% slower | tourist pack 24 (1) | assault pack 30 (1) | field pack 45 (2) |
+
+- **Clothes are found, not made.** Boxes hold them empty: about 1.4 pieces in a house of 6 containers (calculated). They replace leather armor in dressers and 7 in 10 of the junk gear. The two army packs only come from military crates and airdrops, from their tier on.
+- **Protection is small:** 2 to 20% less damage and 8 to 50% fewer bleeds and infections on the part they cover; each tier the attacker is ahead halves it. A worn-out piece keeps its slots and stops protecting. Horde nights still need military armor.
+- **Work bags are made**, prices in `scripts/gen-clothes.py`: tool bag (5 wool, 1 leather, 1 iron), ore bag (5 leather, 2 iron) and block bag (4 wool, 2 leather, 1 iron) at H0, builder's bag at H1 (block bag, 5 leather, 2 brass), electronics bag at H2 (tool bag, 2 brass, 2 copper, 2 electron tubes).
+- **Weight:** worn pieces, rig, backpack and every gun count; hotbar and main rows don't. From 25 kg 7% slower, from 45 kg 20% slower and hungrier when sprinting, from 70 kg no sprinting. Never below a walk. A full stack weighs 3 kg, of blocks 6 kg, a gun 3.5 kg. Settings: `config/alekseyssurvival*.toml`, `[inventory]`.
+- **Long guns** only go in the hotbar or a rifle slot.
+- **Gloves** make searching 15 to 20% faster.
+
 ## 6. Turrets
 
 | Turret | Tier | HP | Armor | Fire rate | Needs |
@@ -290,7 +305,7 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 
 **First weapon (H0 and H1):** ordinary boxes can hold a melee weapon (stone tools, a knife, now and then iron; `MELEE_ODDS` in `scripts/gen-loot-tables.py`). About half of all small buildings hold a weapon and 9 in 10 runs of three buildings find one (calculated; before: 1 in 3). 
 
-**Junk gear** (`JUNK_ODDS`): ordinary boxes also hold beat-up starter guns (60 to 85% worn, so they jam; 4 to 12 rounds) and worn leather or chainmail (40 to 70% worn). Calculated per small building at H0: 0.33 guns and 1.0 pieces of clothing (before: 0.07 and 0.28). Worn guns do full damage; less damage from wear needs a TaCZ damage hook, not built.
+**Junk gear** (`JUNK_ODDS`): ordinary boxes also hold beat-up starter guns (60 to 85% worn, so they jam; 4 to 12 rounds) and worn leather or chainmail (40 to 70% worn; since the clothes update 7 in 10 of these are ordinary clothes instead, section 5a). Calculated per small building at H0: 0.33 guns and 1.0 pieces of clothing (before: 0.07 and 0.28). Worn guns do full damage; less damage from wear needs a TaCZ damage hook, not built.
 
 | Trip | H0 | H1 | H2 | H3 | H4 | H5 | E | Guns | Rounds, H0 / H3 / H5 | Medicine |
 |---|---|---|---|---|---|---|---|---|---|---|

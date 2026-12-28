@@ -13,7 +13,8 @@ import net.minecraft.world.effect.MobEffects;
 
 /**
  * Every medicine, by the H tier it can be made at (balancing.md, section 8). Each is one row of what it does; the
- * amounts here are the defaults of SurvivalConfig [medicine]. You never pick a part: it goes where it is needed most.
+ * amounts here are the defaults of SurvivalConfig [medicine]. From the hand it goes where it is needed most;
+ * the body tab can name a part, which then comes first.
  *
  * <p>Waiting for the disease control campus and its herbs: NERVE_INJECTOR (60 stress, 20 minutes; its icon is
  * calming_injector in the art bank), and new recipes for the antiviral injector, bone knit serum and combat stim.
@@ -103,8 +104,16 @@ public enum Med {
         return helps ? null : "nothing";
     }
 
-    public void apply(ServerPlayer p) {
+    public void apply(ServerPlayer p) { apply(p, null); }
+
+    public void apply(ServerPlayer p, @javax.annotation.Nullable dev.aleksey.survival.body.BodyPart first) {
         Body b = Body.of(p);
+        b.first = first;
+        treat(p, b);
+        b.first = null;
+    }
+
+    private void treat(ServerPlayer p, Body b) {
         MedNumbers n = numbers();
         if (row.any > 0) b.stopBleeds(Body.HEAVY, row.any);
         if (row.light > 0) b.stopBleeds(Body.LIGHT, row.light);

@@ -119,21 +119,26 @@ public final class Body implements INBTSerializable<CompoundTag> {
 
     // ---- treatments ----
 
+    /** The part a treatment starts with, if somebody chose one. Only set while a medicine is applied. */
+    public @javax.annotation.Nullable BodyPart first;
+
+    private int turn(State s) { return first != null && part(first) == s ? 0 : 1; }
+
     /** Closes up to count bleeds, worst first, ignoring any above maxLevel. */
     public void stopBleeds(int maxLevel, int count) {
         Arrays.stream(parts).filter(s -> s.bleed > NONE && s.bleed <= maxLevel)
-                .sorted(Comparator.comparingInt((State s) -> -s.bleed)).limit(count).forEach(s -> s.bleed = NONE);
+                .sorted(Comparator.comparingInt((State s) -> turn(s)).thenComparingInt(s -> -s.bleed)).limit(count).forEach(s -> s.bleed = NONE);
     }
 
     /** A tourniquet: up to count heavy bleeds become light ones. */
     public void tieOff(int count) {
-        Arrays.stream(parts).filter(s -> s.bleed == HEAVY).limit(count).forEach(s -> { s.bleed = LIGHT; s.bleedTicks = 0; });
+        Arrays.stream(parts).filter(s -> s.bleed == HEAVY).sorted(Comparator.comparingInt(this::turn)).limit(count).forEach(s -> { s.bleed = LIGHT; s.bleedTicks = 0; });
     }
 
     /** Spends HP on the most damaged parts first. Lost parts need surgery and are skipped. */
     public void healWorst(float amount) {
         List<BodyPart> order = new ArrayList<>(all(p -> !lost(p)));
-        order.sort(Comparator.comparingDouble(p -> part(p).health / p.max()));
+        order.sort(Comparator.comparingDouble(p -> turn(part(p)) + part(p).health / p.max()));
         for (BodyPart p : order) {
             float used = Math.min(amount, p.max() - part(p).health);
             part(p).health += used;
@@ -155,11 +160,11 @@ public final class Body implements INBTSerializable<CompoundTag> {
     }
 
     /** Mends up to count broken bones. */
-    public void mendBones(int count) { Arrays.stream(parts).filter(s -> s.broken).limit(count).forEach(s -> s.broken = false); }
+    public void mendBones(int count) { Arrays.stream(parts).filter(s -> s.broken).sorted(Comparator.comparingInt(this::turn)).limit(count).forEach(s -> s.broken = false); }
 
     /** Brings up to count lost parts back at a share of their HP. */
     public void restore(int count, float share) {
-        all(this::lost).stream().limit(count).forEach(p -> part(p).health = Math.max(1f, p.max() * share));
+        all(this::lost).stream().sorted(Comparator.comparingInt(p -> turn(part(p)))).limit(count).forEach(p -> part(p).health = Math.max(1f, p.max() * share));
     }
 
     /** Good as new: every part, both bars, every wait. */

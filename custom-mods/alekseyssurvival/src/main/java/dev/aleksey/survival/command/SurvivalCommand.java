@@ -1,5 +1,10 @@
 package dev.aleksey.survival.command;
 
+import dev.aleksey.survival.gear.Worn;
+import dev.aleksey.survival.gear.Wear;
+import dev.aleksey.survival.gear.Gear;
+import net.minecraft.world.item.ItemStack;
+import java.util.Map;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -37,6 +42,14 @@ public final class SurvivalCommand {
     private SurvivalCommand() {}
 
     private interface Act { String run(ServerPlayer p, Body body) throws CommandSyntaxException; }
+
+    private static final Map<String, List<Wear>> OUTFITS = new java.util.LinkedHashMap<>();
+    static {
+        OUTFITS.put("starter", List.of(Wear.T_SHIRT, Wear.SWEATPANTS, Wear.SNEAKERS, Wear.SCHOOL_BAG));
+        OUTFITS.put("worker", List.of(Wear.BALL_CAP, Wear.WORK_JACKET, Wear.JEANS, Wear.WORK_GLOVES, Wear.HIKING_BOOTS, Wear.DUFFEL));
+        OUTFITS.put("hiker", List.of(Wear.BEANIE, Wear.HOODIE, Wear.CARGO_PANTS, Wear.LEATHER_GLOVES, Wear.HIKING_BOOTS, Wear.CHEST_RIG, Wear.TOURIST_PACK));
+        OUTFITS.put("soldier", List.of(Wear.LEATHER_JACKET, Wear.CARGO_PANTS, Wear.LEATHER_GLOVES, Wear.HIKING_BOOTS, Wear.CHEST_RIG, Wear.FIELD_PACK));
+    }
 
     private static int act(CommandSourceStack src, Act act) throws CommandSyntaxException {
         ServerPlayer p = src.getPlayerOrException();
@@ -89,7 +102,24 @@ public final class SurvivalCommand {
                     MedItems.MEDS.values().forEach(i -> p.getCooldowns().removeCooldown(i.get()));
                     return "Every medicine can be taken again.";
                 })))
+                .then(literal("dress").then(argument("outfit", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(OUTFITS.keySet(), b))
+                        .executes(c -> dress(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "outfit"), c.getSource()))))
                 .then(literal("selftest").executes(c -> SelfTest.run(c.getSource()))));
+    }
+
+    /** What you wore, with everything in it, goes to your inventory or the ground. */
+    private static int dress(ServerPlayer p, String outfit, CommandSourceStack src) {
+        List<Wear> wears = OUTFITS.get(outfit);
+        if (wears == null) {
+            src.sendFailure(Component.literal("Outfits: " + String.join(", ", OUTFITS.keySet())));
+            return 0;
+        }
+        for (Wear wear : wears) {
+            ItemStack old = Worn.swap(p, wear.place, new ItemStack(Gear.CLOTHES.get(wear).get()));
+            if (!old.isEmpty() && !p.getInventory().add(old)) p.drop(old, false);
+        }
+        src.sendSuccess(() -> Component.literal("You wear the " + outfit + " outfit. Open your inventory."), false);
+        return 1;
     }
 
     private static int injure(CommandSourceStack src, String kind, String partId) throws CommandSyntaxException {

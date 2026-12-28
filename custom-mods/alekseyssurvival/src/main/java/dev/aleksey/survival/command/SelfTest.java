@@ -10,7 +10,18 @@ import dev.aleksey.survival.body.Body;
 import dev.aleksey.survival.body.BodyPart;
 import dev.aleksey.survival.body.Down;
 import dev.aleksey.survival.body.Hits;
+import dev.aleksey.survival.gear.Gear;
+import dev.aleksey.survival.gear.Grid;
+import dev.aleksey.survival.gear.Load;
+import dev.aleksey.survival.gear.Place;
+import dev.aleksey.survival.gear.Pockets;
+import dev.aleksey.survival.gear.Protection;
+import dev.aleksey.survival.gear.Wear;
+import dev.aleksey.survival.gear.Worn;
+import dev.aleksey.survival.med.Carried;
 import dev.aleksey.survival.med.Med;
+import dev.aleksey.survival.med.Need;
+import dev.aleksey.survival.med.Treatment;
 import dev.aleksey.survival.med.MedItems;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -128,7 +139,9 @@ final class SelfTest {
         zombie.setPos(at.add(1, 0, 0));
         hits(zombie);
         falls();
+        clothes(zombie);
         medicine();
+        treating();
         hearts();
         bars();
         clear(); // whoever rose in the last test keeps you from getting up alone
@@ -178,6 +191,80 @@ final class SelfTest {
         check("poison and magic only cost hearts", partsLost(b) == 0 && p.getHealth() < 20, partsLost(b), p.getHealth());
         p.discard();
     }
+
+    /** Clothes open slots and keep things out, their contents go with them, and they take a little of a hit. */
+    private void clothes(LivingEntity zombie) {
+        ServerPlayer p = player();
+        var inv = p.getInventory();
+        ItemStack stone = new ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64);
+        for (int i = 0; i < 40; i++) inv.add(stone.copy());
+        check("without clothes the hotbar and one row are open", filled(p) == 18, filled(p));
+        inv.clearContent();
+        for (Wear w : List.of(Wear.HOODIE, Wear.JEANS, Wear.CHEST_RIG, Wear.TOURIST_PACK)) Worn.swap(p, w.place, new ItemStack(Gear.CLOTHES.get(w).get()));
+        for (int i = 0; i < 40; i++) inv.add(stone.copy());
+        check("a hoodie and jeans open eight more", filled(p) == 26, filled(p));
+        ItemStack hoodie = Worn.swap(p, Place.TOP, ItemStack.EMPTY);
+        check("what is in a hoodie goes with it", filled(p) == 22 && Pockets.stream(hoodie).mapToInt(ItemStack::getCount).sum() == 256, filled(p));
+        Worn.swap(p, Place.TOP, hoodie);
+        check("and comes back with it", filled(p) == 26 && Pockets.stream(hoodie).findAny().isEmpty(), filled(p));
+        Grid pack = new Grid(Worn.get(p, Place.BACK));
+        int in = 0;
+        while (pack.insert(new ItemStack(net.minecraft.world.item.Items.BREAD, 64)).isEmpty() && in < 99) in++;
+        check("a tourist pack holds its 24 stacks", in == 24, in);
+        check("no bag goes into a bag", !new Grid(new ItemStack(Gear.CLOTHES.get(Wear.TOURIST_PACK).get())).insert(new ItemStack(Gear.CLOTHES.get(Wear.SCHOOL_BAG).get())).isEmpty());
+        pack.save(Worn.get(p, Place.BACK));
+        check("the pack's contents weigh, the pockets' don't", Load.kg(p) > 70 && Load.kg(p) < 80, Load.kg(p));
+        float bare = 0, dressed = 0;
+        for (BodyPart part : BodyPart.values()) dressed += Protection.damage(p, part, zombie);
+        for (Place place : Place.values()) Worn.setRaw(p, place, ItemStack.EMPTY);
+        for (BodyPart part : BodyPart.values()) bare += Protection.damage(p, part, zombie);
+        check("clothes take a little of the damage", bare == 7 && dressed < 6.9 && dressed > 6, bare, dressed);
+        inv.clearContent();
+        p.discard();
+    }
+
+    /** The body tab's list says the same as the medicines do, and the heal key takes the right one from the rig, never the backpack. */
+    private void treating() {
+        ServerPlayer p = player();
+        Body b = Body.of(p);
+        for (Need need : Need.values()) for (Med med : need.meds) {
+            b.reset();
+            switch (need) {
+                case HEAVY_BLEED -> b.bleed(BodyPart.CHEST, Body.HEAVY);
+                case LIGHT_BLEED -> b.bleed(BodyPart.CHEST, Body.LIGHT);
+                case LOST -> b.damage(BodyPart.LEFT_ARM, 1000);
+                case BROKEN -> b.breakBone(BodyPart.LEFT_LEG);
+                case HURT -> b.damage(BodyPart.CHEST, 10);
+                case INFECTION -> b.infection = 40;
+                case STRESS -> b.stress = 60;
+            }
+            check(med.id + " treats " + need.id, med.refusal(p) == null, med.refusal(p));
+        }
+        b.reset();
+        Worn.swap(p, Place.BODY, new ItemStack(Gear.CLOTHES.get(Wear.CHEST_RIG).get()));
+        Worn.swap(p, Place.BACK, new ItemStack(Gear.CLOTHES.get(Wear.SCHOOL_BAG).get()));
+        put(p, Place.BACK, Med.STERILE_GAUZE);
+        put(p, Place.BODY, Med.BANDAGE);
+        put(p, Place.BODY, Med.TOURNIQUET);
+        b.bleed(BodyPart.CHEST, Body.HEAVY);
+        b.bleed(BodyPart.LEFT_ARM, Body.LIGHT);
+        b.bleed(BodyPart.RIGHT_LEG, Body.LIGHT);
+        check("the heal key ties off a heavy bleed first, from the rig", Treatment.choose(p) == Med.TOURNIQUET, Treatment.choose(p));
+        new Treatment.Request(Med.BANDAGE.ordinal(), BodyPart.RIGHT_LEG.ordinal()).run(p);
+        ticks(p, Med.BANDAGE.useTicks() + 2);
+        check("a picked bandage closes the picked wound", b.part(BodyPart.RIGHT_LEG).bleed() == Body.NONE && b.part(BodyPart.LEFT_ARM).bleed() == Body.LIGHT, b.part(BodyPart.RIGHT_LEG).bleed(), b.part(BodyPart.LEFT_ARM).bleed());
+        check("and is used up", !Carried.count(p, true).containsKey(Med.BANDAGE) && Carried.count(p, true).size() == 2, Carried.count(p, true));
+        for (Place place : Place.values()) Worn.setRaw(p, place, ItemStack.EMPTY);
+        p.discard();
+    }
+
+    private static void put(ServerPlayer p, Place place, Med med) {
+        Grid grid = new Grid(Worn.get(p, place));
+        grid.insert(new ItemStack(MedItems.MEDS.get(med).get()));
+        grid.save(Worn.get(p, place));
+    }
+
+    private static int filled(ServerPlayer p) { return (int) p.getInventory().items.stream().filter(s -> !s.isEmpty()).count(); }
 
     private void falls() {
         ServerPlayer p = player();

@@ -5,6 +5,7 @@ import dev.aleksey.survival.client.ClientBody;
 import dev.aleksey.survival.gear.GearAction;
 import dev.aleksey.survival.gear.WornSync;
 import dev.aleksey.survival.med.MedItem;
+import dev.aleksey.survival.med.Treatment;
 import dev.aleksey.survival.rest.Seat;
 import io.netty.buffer.ByteBuf;
 import java.util.Map;
@@ -45,6 +46,10 @@ public record BodyPayload(CompoundTag body) implements CustomPacketPayload {
             r.playToClient(MedItem.Refused.TYPE, MedItem.Refused.CODEC, (payload, context) -> context.enqueueWork(() -> context.player().stopUsingItem()));
             r.playToClient(WornSync.TYPE, WornSync.CODEC, (payload, context) -> context.enqueueWork(() -> payload.apply(context.player().level(), context.player())));
             r.playToServer(GearAction.TYPE, GearAction.CODEC, (payload, context) -> context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer p) payload.run(p);
+            }));
+            r.playToClient(Treatment.Show.TYPE, Treatment.Show.CODEC, (payload, context) -> context.enqueueWork(payload::apply));
+            r.playToServer(Treatment.Request.TYPE, Treatment.Request.CODEC, (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof ServerPlayer p) payload.run(p);
             }));
             r.playToServer(Seat.SitDown.TYPE, Seat.SitDown.CODEC, (payload, context) -> context.enqueueWork(() -> {
