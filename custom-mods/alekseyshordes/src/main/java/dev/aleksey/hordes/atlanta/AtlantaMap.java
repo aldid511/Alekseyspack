@@ -201,17 +201,40 @@ public final class AtlantaMap {
         return outside && (c == Cover.TOWN || c == Cover.FIELD || c == Cover.OPEN) ? Cover.OAK : c;
     }
 
-    /** The field at this column, or null. grow makes it that much bigger on every side. */
+    /** The field at this column, or null. */
     @javax.annotation.Nullable
-    public Field field(double x, double z, double grow) {
-        for (Field f : fields) {
-            double a = f.a(x, z);
-            if (a <= -grow || a >= f.length + grow) continue;
-            double b = f.b(x, z);
-            if (b > -grow && b < f.deep + grow) return f;
+    static Field field(List<Field> among, double x, double z) {
+        for (Field f : among) {
+            double a = f.a(x, z), b = f.b(x, z);
+            if (a > 0 && a < f.length && b > 0 && b < f.deep) return f;
         }
         return null;
     }
+
+    /** Fields that may reach into this chunk or the blocks around it. */
+    List<Field> fieldsNear(ChunkPos pos) {
+        double x = pos.getMiddleBlockX(), z = pos.getMiddleBlockZ();
+        List<Field> out = new ArrayList<>();
+        for (Field f : fields) {
+            double a = f.a(x, z), b = f.b(x, z);
+            if (a > -14 && a < f.length + 14 && b > -14 && b < f.deep + 14) out.add(f);
+        }
+        return out;
+    }
+
+    private boolean near(String list, double x, double z, double reach, boolean square) {
+        for (JsonElement e : data.getAsJsonArray(list)) {
+            double dx = Math.abs(e.getAsJsonArray().get(0).getAsDouble() - x), dz = Math.abs(e.getAsJsonArray().get(1).getAsDouble() - z);
+            if (square ? Math.max(dx, dz) < reach : dx * dx + dz * dz < reach * reach) return true;
+        }
+        return false;
+    }
+
+    /** Whether this is ground kept free for a farmhouse and its barn. */
+    public boolean yard(double x, double z) { return near("farmhouses", x, z, data.get("yard").getAsInt(), true); }
+
+    /** Whether this is one of the good places for a base, which stay flat and free of trees. */
+    public boolean baseSpot(double x, double z) { return near("base_spots", x, z, 150, false); }
 
     /** Pieces of road near a chunk: road number and point number in turn. */
     int[] pieces(int cx, int cz) { return near.getOrDefault(ChunkPos.asLong(cx, cz), NONE); }

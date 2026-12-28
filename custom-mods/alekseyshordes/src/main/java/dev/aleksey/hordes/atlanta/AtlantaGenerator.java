@@ -134,6 +134,7 @@ public final class AtlantaGenerator extends NoiseBasedChunkGenerator {
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
         super.applyBiomeDecoration(level, chunk, structures);
         Wrecks.place(level, chunk, structures, this);
+        Woods.grow(level, chunk, this);
     }
 
     /** Ravines and cave mouths only open up in the woods, away from roads, water and places. */

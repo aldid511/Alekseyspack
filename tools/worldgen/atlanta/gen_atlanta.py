@@ -23,6 +23,8 @@ WIDTH = {'highway': 23, 'country': 9}   # paved width with shoulders
 RIVER, CREEK = 30, 9                    # half widths
 DECK = {'river': 69, 'creek': 67}       # lowest first free height of a bridge
 OPEN, OAK, PINE, WET, SWAMP, TOWN, FIELD = range(7)       # cover
+YARD = 26                               # half the width of the ground kept free for a farmhouse and its barn
+FARMS = (1, 2, 4, 4, 4, 6, 6)           # plots per farm, drawn at random; fewer where there is no room
 
 ax = np.arange(N) * CELL - HALF
 X, Z = np.meshgrid(ax, ax, indexing='ij')             # first index east, second south
@@ -75,36 +77,67 @@ def at(grid, p):
     return (grid[a, b] * (1 - g) + grid[a + 1, b] * g) * (1 - h) + (grid[a, b + 1] * (1 - g) + grid[a + 1, b + 1] * g) * h
 
 
-def make_land(got):
+def inside(q):
+    """Blocks from the edge of a rectangle (its corners) at every grid point, 0 inside, 999 far away"""
+    q = np.array(q, float); lo, hi = ((q.min(0) - 90 + HALF) // CELL).astype(int).clip(0, N), ((q.max(0) + 98 + HALF) // CELL).astype(int).clip(0, N); w = np.s_[lo[0]:hi[0], lo[1]:hi[1]]; out = np.full((N, N), 999.); u, v = q[1] - q[0], q[3] - q[0]; lu, lv = np.hypot(*u), np.hypot(*v)
+    a, b = ((X[w] - q[0][0]) * u[0] + (Z[w] - q[0][1]) * u[1]) / lu, ((X[w] - q[0][0]) * v[0] + (Z[w] - q[0][1]) * v[1]) / lv
+    out[w] = np.hypot(np.maximum(np.maximum(-a, a - lu), 0), np.maximum(np.maximum(-b, b - lv), 0)); return out
+
+
+def make_farms(got, shore, road):
+    """The fields of the picture, each grown into a farm of several plots side by side where the land is free. [[(corners, kind), ...], ...]"""
+    r = __import__('random').Random(31); taken = (shore < 30) | (road < 17) | (np.maximum(abs(X), abs(Z)) > plan.H - 60)
+    def keep(x, z, d): taken[np.hypot(X - x, Z - z) < d] = True
+    for x, z, d in plan.CITY.values(): keep(x, z, d * 1.3)
+    for ps, d in ((plan.TOWN.values(), 260), (plan.VILLAGE, 130), (plan.BASES, plan.CLEAR + 20), ((plan.AIRPORT,), 420), ((plan.BASE, plan.PRISON, plan.PLANT), 200), (got['lone'], 34)):
+        for x, z in ps: keep(x, z, d)
+    def plot(q, far):
+        d = inside(q); m = d <= 0
+        if m.sum() < 60 or (taken & m).sum() > far * m.sum(): return False
+        taken[d < 5] = True; return True
+    kind = lambda k: 1 if r.random() < .7 else k            # most of it is tilled and dry
+    farms = [[(np.array(q, float), kind(k))] for q, k in got['fields'] if plot(q, .12)]
+    for farm in farms:
+        q = farm[0][0]; u, v = q[1] - q[0], q[3] - q[0]; u, v = u * (1 + 5 / np.hypot(*u)), v * (1 + 5 / np.hypot(*v)); want = r.choice(FARMS); s = r.choice((1, -1))
+        for a, b in ((0, 1), (s, 0), (s, 1), (-s, 0), (-s, 1), (0, 2), (s, 2), (-s, 2)):
+            if len(farm) < want and plot(q + a * u + b * v, .03): farm.append((q + a * u + b * v, kind(r.randrange(6))))
+    return farms
+
+
+def make_land(got, roads):
     hill, wood = spread(got['hill']), spread(got['wood'])
     rng = np.random.default_rng(21); from PIL import Image
     def noise(blocks):
         n = 2 * HALF // blocks + 2; return np.asarray(Image.fromarray((rng.random((n, n)) * 255).astype(np.uint8)).resize((N, N), Image.BICUBIC), float) / 255
-    land = 69 + 34 * np.clip((hill - .36) / .64, 0, 1) ** 1.15 + 1.6 * (noise(48) - .5)
+    # water first: farms and hills keep away from it
+    river = distance(resample(beyond(plan.RIVER)), 360) - RIVER; creek = np.minimum(*[distance(resample(beyond(c)), 360) for c in plan.CREEK]) - CREEK; pond = lake(X, Z)
+    shore = np.minimum(np.minimum(river, creek), pond); road = distance(np.concatenate([r['line'] for r in roads]), 320); farms = make_farms(got, shore, road)
+    # wide flat land, and between it groups of real hills; along the roads they are lower, so no road needs a canyon
+    up = smooth((noise(1150) * .6 + hill * .5 - .52) / .16); rough = .55 * noise(420) + .35 * noise(200) + .1 * noise(90)
+    land = 70 + 7 * np.clip((hill - .36) / .64, 0, 1) + 1.2 * (noise(48) - .5) + up * (10 + 62 * np.clip(rough - .3, 0, 1)) * (.3 + .7 * smooth(road / 280))
     # places stand on level ground; outside the cities at the height the land has there
     flat = [(x, z, r * 1.2, 260, CITY) for x, z, r in plan.CITY.values()]
     flat += [(x, z, 230, 140, 0) for x, z in plan.TOWN.values()] + [(x, z, 125, 90, 0) for x, z in plan.VILLAGE] + [(x, z, plan.CLEAR, 100, 0) for x, z in plan.BASES]
     flat += [(*plan.AIRPORT, 380, 160, 0), (*plan.BASE, 170, 100, 0), (*plan.PRISON, 170, 100, 0), (*plan.PLANT, 170, 100, 0)]
-    base = land.copy(); total, share = np.zeros((N, N)), np.zeros((N, N))
-    for x, z, r, edge, y in flat:
-        d = np.hypot(X - x, Z - z); w = smooth(1 - (d - r) / edge); y = y or max(70, round(float(base[d < r].mean()))); total += w * y; share += w
-    m = np.minimum(share, 1); land = land * (1 - m) + np.where(share > 0, total / np.maximum(share, 1e-9), 0) * m
+    base = land.copy(); total, share, most = np.zeros((N, N)), np.zeros((N, N)), np.zeros((N, N))
+    ground = [(np.hypot(X - x, Z - z) - r, edge, y) for x, z, r, edge, y in flat] + [(np.min([inside(q) for q, _ in farm], axis=0) - 6, 70, 0) for farm in farms]
+    for d, edge, y in ground:           # the closest place decides, the others only soften the way there
+        i, j = np.nonzero(d < edge); c = np.s_[i.min():i.max() + 1, j.min():j.max() + 1]
+        w = smooth(1 - d[c] / edge); y = y or max(70, round(float(base[d <= 0].mean()))); k = w / (1.002 - w); total[c] += k * y; share[c] += k; most[c] = np.maximum(most[c], w)
+    m = most; land = land * (1 - m) + np.where(share > 0, total / np.maximum(share, 1e-9), 0) * m
     # water: a bed, and banks that climb to the land
-    river = distance(resample(beyond(plan.RIVER)), 360) - RIVER; creek = np.minimum(*[distance(resample(beyond(c)), 360) for c in plan.CREEK]) - CREEK; pond = lake(X, Z)
-    shore = np.minimum(np.minimum(river, creek), pond)
     bed = np.minimum(np.minimum(WATER - np.clip(-river * .4, 0, 9), WATER - np.clip(-creek * .5, 0, 3.5)), WATER - np.clip(-pond * .16, 0, 13))
     land = np.where(shore < 0, bed, np.minimum(np.maximum(land, WATER + 1), WATER + .3 + (shore * .2 + (shore / 34) ** 2) * (.45 + 1.1 * noise(200))))      # steep here, gentle there
     edge = smooth((np.maximum(abs(X), abs(Z)) - plan.H + 700) / 600)        # the woods close in toward the end of the map
-    kind = np.where(noise(520) > .5, PINE, OAK); cover = np.where(wood + .08 * (noise(40) - .5) + .7 * edge > .52, kind, OPEN)
-    cover[(shore < 45) & (cover == OPEN) & (noise(170) > .52)] = OAK          # trees along the banks
+    kind = np.where(noise(520) > .5, PINE, OAK); cover = np.where(wood + .08 * (noise(40) - .5) + .7 * edge + .3 * up > .5, kind, OPEN)
+    cover[(shore < 60) & (cover == OPEN) & (noise(170) > .4)] = OAK          # trees along the banks
     cover[(np.minimum(creek, pond) < 60) & (land < 68) & (noise(300) > .55)] = SWAMP
     for x, z, r, *_ in flat: cover[np.hypot(X - x, Z - z) < r] = OPEN
     for x, z, r in list(plan.CITY.values()) + [(x, z, 190) for x, z in plan.TOWN.values()] + [(x, z, 90) for x, z in plan.VILLAGE]: cover[np.hypot(X - x, Z - z) < r * 1.05] = TOWN
-    for q, _ in got['fields']:
-        q = np.array(q); u, v = q[1] - q[0], q[3] - q[0]; lu, lv = np.hypot(*u), np.hypot(*v); a, b = ((X - q[0][0]) * u[0] + (Z - q[0][1]) * u[1]) / lu, ((X - q[0][0]) * v[0] + (Z - q[0][1]) * v[1]) / lv
-        cover[(a > -10) & (a < lu + 10) & (b > -10) & (b < lv + 10)] = FIELD
+    for farm in farms:
+        for q, _ in farm: cover[inside(q) < 10] = FIELD
     cover[shore < 1] = WET
-    return land, cover, dict(river=river, creek=creek, pond=pond, shore=shore)
+    return land, cover, dict(river=river, creek=creek, pond=pond, shore=shore), farms
 
 
 def crossings(a, b):
@@ -201,7 +234,7 @@ def spans(flags):
 
 
 def main():
-    got = plan.main(None); land, cover, water = make_land(got); roads = make_roads(got); level(roads, land, water)
+    got = plan.main(None); roads = make_roads(got); land, cover, water, farms = make_land(got, roads); level(roads, land, water)
     os.makedirs(OUT, exist_ok=True)
     v = np.round(land * 16).astype(np.int64); d = np.diff(v, axis=1, prepend=0); d = np.diff(d, axis=0, prepend=0) % 65536     # neighbours are alike: small numbers pack well
     raw = struct.pack('>iii', N, CELL, HALF) + (d >> 8).astype(np.uint8).tobytes() + (d & 255).astype(np.uint8).tobytes() + cover.astype(np.uint8).tobytes()
@@ -215,7 +248,7 @@ def main():
         'hot_zones': [dict(x=p[0], z=p[1], radius=r, heart={'T': 'tower', 'B': 'bunker'}[k]) for p, r, k in plan.HOT], 'starts': {str(k): xz(v) for k, v in plan.START.items()},
         'army': {k: {'forward_base': [list(a['F'])] if 'F' in a else [], 'outposts': [list(q) for q in a['O']], 'command_posts': [list(q) for q in a['C']]} for k, a in plan.ARMY.items()},
         'base_spots': xz(plan.BASES), 'take_over': xz(plan.TAKE), 'packs': xz(plan.PACK), 'checkpoints': xz(plan.CHECKPOINT), 'roadblocks': xz(got['roadblocks']),
-        'lone': xz(got['lone']), 'farmhouses': xz(got['farmhouses']), 'fields': [dict(kind=k, corners=xz(q)) for q, k in got['fields']],
+        'lone': xz(got['lone']), 'farmhouses': xz(got['farmhouses']), 'yard': YARD, 'fields': [dict(farm=n, kind=k, corners=xz(q)) for n, farm in enumerate(farms) for q, k in farm],
         'roads': [dict(name=r['name'], kind=r['kind'], width=WIDTH[r['kind']], bridges=spans(r['bridge']),
                        points=[[round(float(x), 1), round(float(z), 1), round(float(y), 2)] for (x, z), y in zip(r['line'], r['h'])]) for r in roads]}
     with open(OUT + '/map.json', 'w') as f:       # one line per thing
@@ -226,6 +259,12 @@ def main():
         f.write('{\n' + ',\n'.join(rows) + '\n}\n')
     q = np.percentile(land[(abs(X) < 4096) & (abs(Z) < 4096)], (1, 5, 25, 50, 75, 95, 99, 100)).round(1); print('land heights 1/5/25/50/75/95/99/100%', q.tolist())
     print('cover', {n: round(float((cover == k).mean()), 3) for k, n in enumerate(('open', 'oak', 'pine', 'water', 'swamp', 'town', 'field'))})
+    size = [sum(np.hypot(*(q[1] - q[0])) * np.hypot(*(q[3] - q[0])) for q, _ in f) for f in farms]; before = [np.hypot(*np.subtract(q[1], q[0])) * np.hypot(*np.subtract(q[3], q[0])) for q, _ in got['fields']]
+    print(f"farms {len(farms)}, plots {sum(map(len, farms))}, {sum(len(f) >= 4 for f in farms)} farms of 4 plots or more, {sum(size) / sum(before):.1f} times the farmland of the picture, the largest {max(size):.0f} blocks")
+    k = 8; n = N // k * k; blocks = lambda g: g[:n, :n].reshape(n // k, k, n // k, k).swapaxes(1, 2).reshape(-1, k * k); here = blocks((np.maximum(abs(X), abs(Z)) < plan.H).astype(int)).all(1)
+    level_ = (np.ptp(blocks(land), axis=1) <= 4) & here; free = level_ & np.isin(blocks(cover), (OPEN, FIELD)).all(1)
+    print(f'plots of 64 x 64: within 4 blocks of level {level_.sum() / here.sum():.0%}, also without woods, water or town {free.sum() / here.sum():.0%} ({free.sum()}); land above 95: {float((land > 95).mean()):.0%}')
+    print('base spots, highest minus lowest', [int(np.ptp(np.round(land[np.hypot(X - x, Z - z) < plan.CLEAR]))) for x, z in plan.BASES])
     print('roads', len(roads), 'points', sum(len(r['h']) for r in roads), 'bridges', sum(len(spans(r['bridge'])) for r in roads))
     for r in roads:
         cut = r['h'] - r['raw']; b = [round(float((y - x + 1) * STEP)) for x, y in spans(r['bridge'])]

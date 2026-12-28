@@ -59,7 +59,7 @@ if seed == 'atlanta':
     do('hordemap rush "Marietta to Griffin" 900 320 10')
     built('bridge', -1400, -1374, 200)
     built('junction', 130, 1450, 160)
-    built('fields', -500, -2300, 250)
+    built('fields', 1470, 3390, 250)
     do('locate structure #minecraft:mineshaft')
     drove = do('hordemap drive "Marietta to Griffin"')
     try: rcon('stop', 10)
