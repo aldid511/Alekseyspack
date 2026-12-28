@@ -18,7 +18,8 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 
 /**
  * /hotzone: look at each hot zone effect on its own (HotZoneFx). Runs on your own game only, works in any world.
- * sky, fog, light, colors switch on and off; all, off; border puts an invisible border ahead of you; cross plays the
+ * zone downtown | other shows Aleksey's picks: their world overhead downtown, rising in front of the sun elsewhere, with
+ * an amber sun. sky, fog, light, colors switch on and off; all, off; border puts an invisible border ahead of you; cross plays the
  * crossing where you stand; ripple virus | red | shifting plays once; pulse near | far
  * is the burst of normal world when the boss dies, around you or seen from outside; eclipse looming | ring | overhead;
  * sun amber | red | violet; planet 0-100 is how near their world looks; strength 0-100; bending on | off.
@@ -45,6 +46,17 @@ public final class HotZoneCommand {
             all();
             return say(c.getSource(), "All hot zone effects on. The eclipse is in front of you.");
         }));
+        var place = Commands.literal("zone");
+        for (boolean downtown : new boolean[] {true, false}) {
+            place.then(Commands.literal(downtown ? "downtown" : "other").executes(c -> {
+                HotZoneFx.zone = null;
+                HotZoneFx.eclipse = downtown ? HotZoneFx.Eclipse.OVERHEAD : HotZoneFx.Eclipse.LOOMING;
+                HotZoneFx.sun = HotZoneFx.Sun.AMBER;
+                all();
+                return say(c.getSource(), downtown ? "The hot zone downtown." : "A hot zone outside downtown.");
+            }));
+        }
+        root.then(place);
         root.then(Commands.literal("off").executes(c -> {
             HotZoneFx.off();
             return say(c.getSource(), "Hot zone effects off.");
