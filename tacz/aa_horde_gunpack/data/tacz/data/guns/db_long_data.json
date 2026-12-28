@@ -38,10 +38,10 @@
         }
       ]
     },
-    "speed": 190,
-    "gravity": 0.15,
+    "speed": 195.0,
+    "gravity": 0.0329,
     "knockback": 0.35,
-    "friction": 0.05,
+    "friction": 0.0772,
     "ignite": false,
     "pierce": 1
   },

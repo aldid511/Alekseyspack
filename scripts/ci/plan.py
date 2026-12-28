@@ -14,7 +14,7 @@ FULL = None
 MAX_JOBS = 4
 # minutes per part, measured on run 51741048781 (2026-12-25). Only used to balance the jobs: a part that is
 # missing here still runs.
-MINUTES = dict(quests=.5, loot=.3, loot_spots=1, mobs=.2, walkers=.7, hunt=4.2, melee=.8, turrets=.1, compat=.3,
+MINUTES = dict(quests=.5, loot=.3, loot_spots=1, mobs=.2, walkers=.7, hunt=4.2, melee=.8, turrets=.1, bullets=1, compat=.3,
                lag=1.1, mining=.2, horde=2.3, hills=6.4, testlab=3, village=.1, garden=.2, landmarks=5.5, towns=2,
                cities=1.1, den=.1, showcase=3, atlanta=4)
 
@@ -41,6 +41,7 @@ RULES = [
     (JAVA + r'atlanta/', ('atlanta',)),
     (DATA + r'(atlanta/|worldgen/structure/atlanta/|worldgen/world_preset/|worldgen/density_function/overworld/atlanta_)', ('atlanta',)),
     (DATA + r'scavenge/', ('loot', 'loot_spots', 'showcase')),
+    (r'tacz/', ('bullets', 'turrets', 'compat', 'testlab')),
     (R + r'resources/data/test_world/|scripts/ci/testlab\.json', ('testlab', 'compat')),
 ]
 

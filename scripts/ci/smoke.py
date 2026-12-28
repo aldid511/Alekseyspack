@@ -318,7 +318,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, walkers, hunt, melee, turrets, bullets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -812,6 +812,54 @@ def turrets(rc):
 
 # guns, ammo, magazines and turrets whose default recipe kubejs/server_scripts/balance.js overrides
 DEFAULTS_REPLACED = 117
+
+
+def bullets(rc):
+    # the gun pack's speed, drag and drop on a flying bullet, and a turret hitting at the end of its range
+    def motion():
+        m = re.search(r'\[(.*?)\]', rc('data get entity @e[tag=shot,limit=1] Motion'))
+        return [float(v.strip(' d')) for v in m[1].split(',')] if m else None
+    rc('forceload add -96 -16 111 16')
+    time.sleep(8)
+    rc('fill -4 250 -4 45 250 4 obsidian')
+    for gun, ammo in (('glock_17', '9mm'), ('ak47', '762x39')):
+        data = json.load(open(f'{ROOT}/tacz/aa_horde_gunpack/data/tacz/data/guns/{gun}_data.json'))['bullet']
+        rc('summon zombie 38.5 251 0.5 {Tags:["aim"],NoAI:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}')
+        rc('setblock 0 250 0 barrel[facing=up]')
+        rc('summon tacz_turrets:turret 0.5 251 0.5 {Tags:["gunner"],Type:"SCRAP",HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":'
+           f'{{GunId:"tacz:{gun}",GunFireMode:"SEMI",GunCurrentAmmoCount:17,HasBulletInBarrel:1b}}}}}},{{}}],'
+           f'Inventory:{{Size:10,Items:[{{Slot:0,id:"tacz:ammo",count:60,components:{{"minecraft:custom_data":{{AmmoId:"tacz:{ammo}"}}}}}}]}}}}')
+        time.sleep(15)
+        health = re.search(r'([\d.]+)f', rc('data get entity @e[tag=aim,limit=1] Health'))
+        check(f'a {gun} turret hits a zombie 38 blocks away', health and float(health[1]) < 1000, health[1] if health else 'no zombie')
+        rc('tick rate 2')   # slow enough to catch a bullet in the air
+        end = time.time() + 40
+        while time.time() < end and not count(rc, '@e[tag=shot]'):
+            rc('tag @e[type=tacz:bullet,limit=1] add shot')
+        rc('tick freeze')
+        rc('tp @e[tag=shot] -90 300 0')   # clear of everything; this also makes it fly level
+        path = [motion()]
+        for _ in range(3):
+            rc('tick step 1')
+            time.sleep(1.2)
+            path.append(motion())
+        rc('tick unfreeze')
+        rc('tick rate 20')
+        rc('tp @e[tag=gunner] ~ ~-1000 ~')
+        rc('kill @e[tag=aim]')
+        rc('kill @e[tag=shot]')
+        time.sleep(1)
+        if None in path:
+            check(f'{gun}: caught a bullet', False, str(path))
+            continue
+        keep, speed = 1 - data['friction'], [math.hypot(m[0], m[2]) for m in path]
+        start = data['speed'] * 2 / 20
+        check(f'{gun}: real muzzle speed', any(abs(speed[0] / keep ** n / start - 1) < .02 for n in range(3)), f'{speed[0] * 20:.0f} m/s of {start * 20:.0f}')
+        check(f'{gun}: drag', all(abs(b / a - keep) < .002 for a, b in zip(speed, speed[1:])), str([round(v * 20) for v in speed]))
+        fall = [m[1] for m in path]
+        check(f'{gun}: drop', all(abs(b - (a * keep - data['gravity'])) < .002 for a, b in zip(fall, fall[1:])), str(fall))
+    rc('fill -4 250 -4 45 250 4 air')
+    rc('forceload remove all')
 
 
 def compat(rc):
