@@ -5,6 +5,8 @@ import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.WorldConfig;
 import dev.aleksey.hordes.director.HordeDirector;
 import dev.aleksey.hordes.sleep.Sleepers;
+import dev.aleksey.hordes.swarm.Muffle;
+import dev.aleksey.hordes.swarm.Senses;
 import dev.aleksey.hordes.swarm.Swarm;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -78,6 +80,11 @@ public final class Lure {
 
     /** Calls every idle world or cave zombie in earshot. Returns how many heard it. */
     public static int noise(ServerLevel level, Vec3 at, double radius) {
+        return noise(level, at, radius, 1);
+    }
+
+    /** @param walls how much of the usual {@link Muffle} cost counts: a blast goes through walls better than a shot. */
+    private static int noise(ServerLevel level, Vec3 at, double radius, double walls) {
         BlockPos to = BlockPos.containing(at);
         int n = 0;
         boolean cave = CaveSound.underground(level, to);
@@ -89,6 +96,10 @@ public final class Lure {
             if (z.getTags().contains(HordeDirector.TAG) || Sleepers.isInactive(z)) continue;
             boolean hunting = Swarm.isHunting(z);
             if (!hunting && z.getPersistentData().contains(Sleepers.KEY)) continue;
+            if (!cave) { // caves follow their tunnels instead
+                double spare = radius - Math.sqrt(z.distanceToSqr(at));
+                if (walls * Muffle.cost(level, at.add(0, 1.5, 0), z.getEyePosition(), spare / walls) > spare) continue;
+            }
             BlockPos goal = to;
             if (cave) goal = sound.towards(z.blockPosition());
             else if (CaveSound.underground(level, z.blockPosition())) goal = null;
@@ -122,7 +133,7 @@ public final class Lure {
         if (event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Projectile p)) return;
         if (!"tacz".equals(BuiltInRegistries.ENTITY_TYPE.getKey(p.getType()).getNamespace())) return;
         Entity owner = p.getOwner();
-        if (owner == null) return;
+        if (owner == null || Senses.down(owner)) return;
         boolean silenced = GunNoise.silenced(owner);
         long now = level.getGameTime();
         Long last = LAST_NOISE.get(owner.getUUID());
@@ -147,7 +158,7 @@ public final class Lure {
 
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
-        if (event.getLevel() instanceof ServerLevel level) noise(level, event.getExplosion().center(), WorldConfig.GUN_NOISE.get() * 1.5);
+        if (event.getLevel() instanceof ServerLevel level) noise(level, event.getExplosion().center(), WorldConfig.GUN_NOISE.get() * 1.5, 0.5);
     }
 
     /** Who is on the way where, for /horde walkers orders. */

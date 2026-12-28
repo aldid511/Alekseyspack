@@ -93,7 +93,7 @@ public abstract class LootBlock extends Block implements EntityBlock {
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (level instanceof ServerLevel sl && !player.isCreative() && entity(level, pos, state) instanceof SupplyCrateBlockEntity be) {
             be.roll(sl, player);
-            if (lockTicks() > 0) Lure.noise(sl, pos.getCenter(), LootConfig.SAFE_NOISE.get());
+            if (lockTicks() > 0 && !dev.aleksey.hordes.swarm.Senses.down(player)) Lure.noise(sl, pos.getCenter(), LootConfig.SAFE_NOISE.get());
         }
         return super.playerWillDestroy(level, pos, state, player);
     }

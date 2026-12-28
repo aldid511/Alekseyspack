@@ -27,10 +27,10 @@ public final class SurvivalConfig {
     public static final DoubleValue DOWN_HP, UP_HP;
 
     public static final BooleanValue STRESS_ENABLED;
-    public static final DoubleValue STRESS_SPRINT, STRESS_FIGHT, STRESS_DARK, STRESS_JUMP, CALM_SIT, CALM_ITEM, CALM_BOOST, CALM_LIGHT, CALM_SLEEP;
+    public static final DoubleValue STRESS_SPRINT, STRESS_FIGHT, STRESS_DARK, STRESS_NIGHT, STRESS_JUMP, CALM_SIT, CALM_ITEM, CALM_BOOST, CALM_LIGHT, CALM_SLEEP;
     public static final IntValue LIGHT_RANGE, HOT_MEAL, HOT_MEAL_SECONDS, SPRINT_SECONDS, SPRINT_REST;
     public static final DoubleValue STRESS_REGEN, STRESS_WEAK;
-    public static final IntValue PASS_OUT_AT, WAKE_STRESS, HORDE_WITHIN, HORDE_DISTANCE;
+    public static final IntValue NIGHT_STRESS_CAP, PASS_OUT_AT, WAKE_STRESS, HORDE_WITHIN, HORDE_DISTANCE;
     public static final DoubleValue WAKE_HEALTH;
 
     public static final BooleanValue INFECTION_ENABLED;
@@ -97,6 +97,8 @@ public final class SurvivalConfig {
         STRESS_SPRINT = num(b, "Sprinting", "sprinting", 1, 0, 100);
         STRESS_FIGHT = num(b, "Fighting, until 10 seconds after the last hit", "fighting", 1.5, 0, 100);
         STRESS_DARK = num(b, "In the dark (light 4 or less) or with zombies within 10 blocks", "darkOrZombies", 0.5, 0, 100);
+        STRESS_NIGHT = num(b, "Up at night (about 14000 to 23000) in the overworld, unless nobody can sleep", "upAtNight", 7, 0, 100);
+        NIGHT_STRESS_CAP = whole(b, "Staying up never pushes the bar past this; other things still can", "upAtNightStopsAt", 100, 0, 120);
         STRESS_JUMP = num(b, "Points per jump", "jump", 0.05, 0, 10);
         CALM_SIT = num(b, "Lost while sitting", "sitting", 2, 0, 100);
         CALM_ITEM = num(b, "Lost while Relaxed (cigarette, drink, hot meal)", "relaxed", 4, 0, 100);

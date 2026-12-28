@@ -106,13 +106,13 @@ public final class Swarm {
     private static final float BLIND_NODES = 0.25F, HUNTER_NODES = 0.5F;
     /** Ticks without seeing the player before a mob that is no {@link #hunter} gives up (20 s). */
     public static final int LOSE_TRACK = 400;
-    /** Ticks a hunter keeps searching: 2 to 3 minutes, and 1 to 1.5 in a den tower, where a player must be able to rest. */
-    private static final int SEARCH_TICKS = 2400, DEN_SEARCH_TICKS = 1200;
-    private static final int LOOK_AROUND = 1200;
+    /** Ticks a hunter keeps searching: 80 to 120 seconds, and 45 to 70 in a den tower, where a player must be able to rest. */
+    private static final int SEARCH_TICKS = 1600, DEN_SEARCH_TICKS = 900;
+    private static final int LOOK_AROUND = 600;
     /** A hunter still knows where its player is for this long after they step out of sight: it sees which way they went. */
-    private static final int GRACE = 30;
+    private static final int GRACE = 15;
     /** A hunter that has not had its player in sight for this long is searching, and can be sneaked past again. */
-    private static final int LOST_SIGHT = 100;
+    private static final int LOST_SIGHT = 60;
     /** Mobs with the player in sight tell the ones that can see them, up to this far, with this many checks per group. */
     private static final double SHARE_RANGE = 16;
     private static final int SHARE_FROM = 8, SHARE_CHECKS = 48;
@@ -287,6 +287,8 @@ public final class Swarm {
         s.ah$setPlan(null);
     }
 
+    private static final double FORGET = 16;
+
     /** A stand-in survival player for server tests with nobody connected (/horde testplayer). */
     @Nullable public static ServerPlayer testPlayer;
 
@@ -304,6 +306,11 @@ public final class Swarm {
         List<ServerPlayer> players = new ArrayList<>();
         for (ServerPlayer p : level.players()) if (p.isAlive() && !p.isSpectator() && !p.isCreative()) players.add(p);
         if (testPlayer != null && testPlayer.level() == level) players.add(testPlayer);
+        for (ServerPlayer p : players) {
+            if (!Senses.down(p)) DOWN.remove(p.getUUID());
+            else if (DOWN.add(p.getUUID())) forget(level, mobs, p);
+        }
+        players.removeIf(Senses::down);
 
         Map<ServerPlayer, List<Ranked>> groups = new HashMap<>();
         int idle = 0, inactive = 0, search = 0;
@@ -365,7 +372,7 @@ public final class Swarm {
                         s.ah$setSeen(now, player.blockPosition());
                     } else if (isHunting(r.mob)) {
                         BlockPos trail = Senses.trail(player, r.dist);
-                        if (r.dist <= Senses.loudness(player)) s.ah$setSeen(now, player.blockPosition());
+                        if (Senses.hears(r.mob, player, r.dist)) s.ah$setSeen(now, player.blockPosition());
                         else if (trail != null) s.ah$setSeen(now, trail);
                     }
                 } else if (HORDE.contains(r.mob) && (heard(s, player, r.dist, now) || s.ah$seenAt() == 0 || r.dist <= CHASE_RANGE)) {
@@ -408,6 +415,9 @@ public final class Swarm {
                     limitRange(mob, s, 1);
                     continue;
                 }
+                BlockPos believed = s.ah$known();
+                if (r.sees) ChaseUnstick.reach(mob, player, player.position());
+                else if (believed != null) ChaseUnstick.reach(mob, player, Vec3.atBottomCenterOf(believed));
                 if (plan != null && mob.getType().is(BreachEvents.BREACHERS) && (!hunter || joins(mob, s, ways.target, r.sees))) {
                     siege++;
                     s.ah$set(Role.SIEGE, close ? 1 : SIEGE_INTERVAL);
@@ -456,7 +466,8 @@ public final class Swarm {
                 pack++;
                 s.ah$set(Role.PACK, PACK_INTERVAL);
                 if (mob.getTarget() instanceof Player) mob.setTarget(null);
-                if (d <= PUSH_RANGE) {
+                // walking straight at the player would take a climber off its ladder
+                if (d <= PUSH_RANGE && !mob.onClimbable()) {
                     // Crowd: walk straight in, no route search. Bodies in front stop them, which is the point.
                     Mob walker = mob.getRootVehicle() instanceof Mob mount ? mount : mob;
                     walker.getNavigation().stop();
@@ -471,6 +482,25 @@ public final class Swarm {
         for (ServerPlayer p : level.players()) if (!groups.containsKey(p)) SIEGES.remove(p.getUUID());
         STATS.put(level, new Stats(front, pack, siege, search, unaware, idle, inactive, groups.size(), sieges,
                 System.nanoTime() - start));
+    }
+
+    /** Players who were already down on the last pass. */
+    private static final Set<java.util.UUID> DOWN = new java.util.HashSet<>();
+
+    /** A player just went down: whoever was on them drops it and goes back, rather than searching the spot. */
+    private static void forget(ServerLevel level, Set<Mob> mobs, ServerPlayer player) {
+        for (Mob mob : mobs) {
+            if (mob.isRemoved()) continue;
+            SwarmMob s = (SwarmMob) mob;
+            BlockPos known = s.ah$known();
+            if (mob.getTarget() != player && (s.ah$seenAt() == 0 || known == null || !known.closerThan(player.blockPosition(), FORGET))) continue;
+            loseTrack(mob, s);
+            free(s);
+        }
+        // bosses and others the group AI doesn't run
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(CHASE_RANGE), m -> m.getTarget() == player)) {
+            mob.setTarget(null);
+        }
     }
 
     /** Whether the mob sees (or was just hit by) the player. Line-of-sight checks are budgeted, nearest first. */

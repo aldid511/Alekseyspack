@@ -48,7 +48,7 @@ All gun names are `tacz:` ids. Refractory blocks are `alekseyshordes:refractory_
 |---|---|---|---|---|---|
 | Walker | H0 | 20 | 3 | the rest | anything |
 | Runner | H1 | 14 | 2 | 0, 20, 24, 22, 22, 24% | shotgun, or a blade |
-| Screamer | H1 | 18 | 2 | 0, 2, 2, 3, 4, 4% | kill her before her scream: it calls every zombie within 64 blocks and wakes sleepers within 32. On a horde night the rest are coming anyway |
+| Screamer | H1 | 18 | 2 | 0, 2, 2, 3, 4, 4% | kill her before her scream: it calls every zombie within 64 blocks and wakes sleepers within 32 (less through walls). On a horde night the rest are coming anyway |
 | Brute | H2 | 50 | 8 | 0, 0, 2, 10, 20, 20% | rifles: unlike the blighted one, bullets do 90% to it |
 
 They get +25% HP, +15% damage and 1 armor per tier. On a horde night that starts one tier later for walkers and runners (20 HP at H0 and H1, 40 at H5), because so many come at once; above ground it starts at H1 (section 10). In endless they grow like the rest.
@@ -211,6 +211,8 @@ The list by tier is owned by the medicine work. The tier is when a player should
 
 Recipes come from `scripts/gen-med-recipes.py`. What each medicine does is in `Med.java` of the Survival mod, and every number can be changed in `config/alekseyssurvival.toml`. Infection herbs: garlic and sage early, wolfsbane from H2. Stress: tobacco early, valerian from H2.
 
+Staying up from about 14000 to 23000 adds 7 stress a minute (about 50 a night, the same as a night's sleep takes off), never past 100. It does not count on a horde night.
+
 **Carry per player for one night (target):** bandages 4, 6, 8, 10, 12, 16 for H0 to H5; painkillers 2, 2, 4, 4, 6, 8; one infection cure from H1, two from H3; one medkit from H3, two from H4; one full-cure injector at H5, three in endless.
 
 ## 9. Gaps: where the pack disagrees today
@@ -245,12 +247,12 @@ The world follows the same tiers as the horde, one step behind the player's gear
 - HP and damage are for the walker. No blighted walk the open world (`worldBlighted` in the config, 0%); caves have the full mix of a horde's regulars, one tier up from 36 blocks down and two from 71. `biomeWalkers` brings back the older biome looks.
 - **Where:** natural ground (block tag `walker_ground`) with block light under 5, 32 to 72 blocks from every player. Never on a roof; in open country never on a floor somebody built.
 - **Villages, towns and cities** (`mob/Districts.java`, **live**) are more crowded than open country, by day and night, and there zombies also walk the paved streets, out of your sight when they appear. Percent of the table's cap: roadside 130, trailer park 160, suburb 190, town and city outskirts 240, midtown 320, downtown 400, at most 70 around one player. Week 1 downtown is 12 to 16 by day and 32 to 40 by night. `townCrowdMultiplier` scales the extra. **Early nights are milder** everywhere (`mob/WorldPlan.java` `EARLY_NIGHT`): weeks 1 to 4 climb only 40, 40, 60 and 80% of the way from the day number to the night number, so open country is 3 / 5 in week 1, 4 / 6 in week 2, 4 / 9 in week 3 and 5 / 12 in week 4 (the table's night column shows the numbers before this). **In towns they stand in packs** of 3 to 6 in the streets.
-- **Sleepers at the loot** (`tools/minecraft-builder/packs/horde/guards.py`): nearly every container has a sleeping zombie in its room, weapons usually two, one of them right beside it. They wake at 7 blocks, 3.5 if you sneak, 10 if you sprint, and from gunfire within 48. Food and tools are guarded from 4 to 6 steps away, so sneaking can work; weapons and medicine cost a fight.
+- **Sleepers at the loot** (`tools/minecraft-builder/packs/horde/guards.py`): nearly every container has a sleeping zombie in its room, weapons usually two, one of them right beside it. They wake at 7 blocks, 3.5 if you sneak, 10 if you sprint, and from gunfire within 48 (less through walls, see Noise below). Food and tools are guarded from 4 to 6 steps away, so sneaking can work; weapons and medicine cost a fight.
 - **Sleepers follow the week too:** they take the week's tier when they wake (one tier ahead at danger 3 places, section 12), with +25% HP and +15% damage per tier. Den towers keep their fixed tiers: regular infected on the low floors, more and more blighted towards the boss. They don't come back once killed.
 - **Small places keep fewer sleepers** (`guards.SMALL_HOME`, `SMALL_LANDMARK`): a house, diner, gas station or autoshop with up to 3 key boxes keeps one sleeper per box plus one (at least 2); a landmark with up to 7 keeps two per box plus 6. Bigger places keep all. **Shops and public halls in towns** (`guards.SHOP`, `gen_town.SHOPS`) keep one sleeper per key box plus one, so most of the crowd is outside; homes and offices are where they are indoors.
 - **Quiet after a fight:** each day and each night brings a player at most three times the cap in single walkers, so clearing an area pays off and turrets don't drain on an endless trickle.
 - **The mix of the week:** right after a horde night 1% are the new tier, on the third day half, from the fifth day 99%, and on the last two days all of them.
-- **Noise:** zombies within 64 blocks walk to a gunshot (96 for an explosion). About 90 shots in a row draw a herd, at most once in 6 minutes. This is the price of using guns outside.
+- **Noise:** zombies within 48 blocks walk to a gunshot (72 for an explosion). Each wall or floor on the way takes 12 off, a closed door 6, a window 4 (half that for explosions), so a shot indoors reaches its own building and about one more. About 90 shots in a row draw a herd, at most once in 6 minutes. This is the price of using guns outside.
 - **Horde night:** nothing spawns here while one runs.
 - **Infection (live):** a bar that fills by 2 for a hit that gets through from a regular infected and by 5 from a blighted, from day 4 on (`regularHit`, `blightedHit` and `fromDay` in `config/alekseyssurvival.toml`; medicine in section 8).
 - **What they carry:** 12% of walkers a player kills drop one thing: 2 to 6 rounds of 9mm (40%), string, iron nuggets, a bandage, food, a cigarette or garlic seeds. That is about 0.2 rounds a kill, a find and not an ammo supply.

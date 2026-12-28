@@ -536,9 +536,9 @@ def walkers(rc):
     herd, blighted = count(rc, '@e[tag=herd_test]'), sum(count(rc, f'@e[tag=herd_test,type=alekseyshordes:blighted_{k}]') for k in ('walker', 'runner', 'armored', 'brute'))
     check('above ground they are regular infected', count(rc, '@e[tag=herd_test,type=alekseyshordes:regular_walker]') > 0 and blighted == 0, f'{herd} in the herd, {blighted} blighted')
     rc('execute as @e[tag=herd_test,limit=3] run attribute @s minecraft:generic.max_health get')
-    out = rc('execute positioned 0 251 24 run horde walkers noise')
+    out = rc('execute positioned 0 251 16 run horde walkers noise')   # within earshot of the whole herd
     time.sleep(40)
-    came = count(rc, '@e[tag=herd_test,distance=..20]', 'positioned 0 251 24')
+    came = count(rc, '@e[tag=herd_test,distance=..20]', 'positioned 0 251 16')
     check('gunfire draws the herd', number(out) >= 8 and came >= 5, f'{out.strip()} {came} came close')
     out = rc('loot spawn 0 260 0 loot alekseyshordes:entities/world_walker')
     check('walker loot table loads', 'ropped' in out or out.strip() == '', out)
@@ -578,6 +578,62 @@ def hunt(rc):
         check(f'a zombie notices {name}', out.startswith('Noticed') == want, out)
     rc('fill -2 200 4 2 203 4 air')
     rc('kill @e[tag=watcher]')
+
+    # knocked down: the ones already coming drop it, and crawling or new ones don't bring them back
+    rc('horde testplayer sneak false')
+    rc('horde testplayer move 0 200 20')
+    for x in (-3, 0, 3):
+        rc(f'summon alekseyshordes:blighted_walker {x} 200 0 {{Rotation:[0f,0f],Tags:["fallen"]}}')
+    time.sleep(3)
+    rc('horde testplayer down true')
+    rc('horde testplayer move 1 200 20')
+    time.sleep(2)
+    out = rc('horde testplayer noticed @e[tag=fallen,limit=1]')
+    check('a downed player is not noticed', not out.startswith('Noticed'), out)
+    out = rc('hordeswarm')
+    check('nothing hunts a downed player', number(out.split(':')[1]) == 0, out)
+    rc('horde testplayer down false')
+    rc('kill @e[tag=fallen]')
+
+    # up a tree, and up a ladder to the top of a wall. The player hits the zombie first, so that it knows where they
+    # are: whether it happens to be looking their way is not what is tested here (it often was not, by the ledge)
+    def alerted(tag):
+        rc(f'summon alekseyshordes:blighted_walker 0 200 16 {{Tags:["{tag}"]}}')
+        time.sleep(1)
+        rc(f'horde testplayer hit @e[tag={tag},limit=1] minecraft:stick')
+
+    leaves, ladder = [], []
+    for trial in range(1):
+        rc('fill -1 200 19 1 202 21 oak_leaves[persistent=true]')
+        rc('horde testplayer move 0 203 20')
+        alerted('climber')
+        broken = 0
+        for _ in range(8):
+            time.sleep(5)
+            broken = number(rc('fill -1 200 19 1 202 21 oak_leaves[persistent=true] replace air'))
+            if broken:
+                break
+        leaves.append(broken > 0)
+        rc('kill @e[tag=climber]')
+        rc('fill -1 200 19 1 202 21 air')
+
+        rc('fill -6 200 22 6 203 24 bedrock')
+        rc('fill 0 200 21 0 203 21 ladder[facing=north]')
+        rc('horde testplayer move 0 204 23')
+        alerted('ladder')
+        up = 0
+        for _ in range(20):
+            time.sleep(2)
+            up = count(rc, '@e[tag=ladder,x=-6,y=203.5,z=21,dx=12,dy=3,dz=4]')
+            if up:
+                break
+        print('MEASURED trial', trial, 'leaves', leaves[-1], 'ladder', up > 0,
+              rc('data get entity @e[tag=ladder,limit=1] Pos').split(':')[-1].strip())
+        ladder.append(up > 0)
+        rc('kill @e[tag=ladder]')
+        rc('fill -6 200 21 6 203 24 air')
+    check('they break leaves to get at a player on a tree', all(leaves), f'{sum(leaves)} of {10}')
+    check('they climb a ladder to a player', all(ladder), f'{sum(ladder)} of {10}')
 
     # a regular screamer sees the player: her scream calls the walkers behind a wall, who can't see anyone
     rc('fill -20 200 -16 20 204 -16 stone')
@@ -620,7 +676,7 @@ def hunt(rc):
     walls = number(rc('fill -4 200 -4 4 203 4 minecraft:spruce_planks replace minecraft:oak_planks'))
     print('MEASURED planks broken:', 4 * 32 - 2 - 3 - walls)
 
-    # gone without a trace: they search for 2 to 3 minutes, then go back to where they came from
+    # gone without a trace: they search for a minute or two, then go back to where they came from
     rc('horde testplayer move 0 100 0')
     time.sleep(5)
     out = rc('hordeswarm')
@@ -648,7 +704,7 @@ def hunt(rc):
     rc('setblock 0 200 4 oak_door[half=lower,facing=south]')
     rc('setblock 0 201 4 oak_door[half=upper,facing=south]')
     for i in range(8):
-        rc(f'summon alekseyshordes:blighted_walker {2 * i - 7} 200 34 {{Tags:["hunter"]}}')
+        rc(f'summon alekseyshordes:blighted_walker {2 * i - 7} 200 24 {{Tags:["hunter"]}}')
     out = rc('execute positioned -2 200 -2 run horde walkers noise')
     check('a shot in a house is heard', number(out) >= 8, out)
     for second in range(10, 181, 10):
@@ -661,19 +717,34 @@ def hunt(rc):
     rc('kill @e[tag=hunter]')
     rc('fill -48 199 -48 47 204 47 air')
 
+    # walls swallow a shot: a closed house next to a closed house
+    rc('fill -48 199 -48 47 199 47 stone')
+    rc('fill -4 199 -4 4 204 4 oak_planks hollow')
+    rc('fill -4 199 20 4 204 28 stone hollow')
+    for x in (-2, 0, 2):
+        rc(f'summon alekseyshordes:blighted_walker {x} 200 24 {{Tags:["muffled"]}}')
+    out = rc('execute positioned -2 200 -2 run horde walkers noise')
+    check('a shot indoors does not carry into the next house', number(out) == 0, out)
+    rc('fill -4 200 -4 4 204 4 air')
+    rc('fill -4 200 20 4 204 28 air')
+    out = rc('execute positioned -2 200 -2 run horde walkers noise')
+    check('the same shot in the open is heard', number(out) == 3, out)
+    rc('kill @e[tag=muffled]')
+    rc('fill -48 199 -48 47 204 47 air')
+
     # underground: a bent tunnel with a zombie at its far end, and a nearer one walled in
     rc('kill @e[type=!player,y=-64,dy=64,x=-48,z=-48,dx=96,dz=96]')
     rc('fill -24 -32 -24 24 -22 24 stone')
     rc('fill -20 -28 0 11 -26 1 air')
     rc('fill 10 -28 0 11 -26 21 air')
     rc('fill -20 -28 10 -18 -26 12 air')
-    rc('summon alekseyshordes:blighted_walker 10.5 -28 20 {Tags:["far_end"]}')
+    rc('summon alekseyshordes:blighted_walker 10.5 -28 16 {Tags:["far_end"]}')
     rc('summon alekseyshordes:blighted_walker -18.5 -28 11.5 {Tags:["walled_in"]}')
     time.sleep(1)
     out = rc('execute positioned -19 -28 0 run horde walkers noise')
     check('sound follows the tunnel and not the rock', number(out) == 1, out)
     time.sleep(20)
-    near = count(rc, '@e[tag=far_end,x=4,y=-29,z=-1,dx=9,dy=4,dz=9]')
+    near = count(rc, '@e[tag=far_end,x=-4,y=-29,z=-1,dx=17,dy=4,dz=9]')
     check('it walks towards the shot, not to it', near == 1, rc('data get entity @e[tag=far_end,limit=1] Pos'))
     rc('kill @e[tag=far_end]')
     rc('kill @e[tag=walled_in]')

@@ -10,11 +10,14 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -31,6 +34,8 @@ public final class Stress {
     public static final int WORN = 50, TIRED = 75, PUNISHED = 100, MORTAL = 110;
     public static final int MAX = 120;
     private static final int FIGHT_TICKS = 200;
+    /** When staying up starts and stops to count: time to get to bed after dark. */
+    private static final int LATE = 14000, DAWN = 23000;
     private static final int[] WARN_AT = {TIRED, PUNISHED, MORTAL};
 
     private Stress() {}
@@ -75,7 +80,19 @@ public final class Stress {
                 p.getBoundingBox().inflate(10), e -> e.isAlive() && (e.getType().is(Hits.INFECTS) || e.getType().is(Hits.INFECTS_A_LITTLE))).isEmpty()) {
             g += SurvivalConfig.STRESS_DARK.get();
         }
+        ServerLevel level = p.serverLevel();
+        if (level.dimension() == Level.OVERWORLD && level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)
+                && !SurvivalHooks.get().noSleepTonight(p)) {
+            g += nightGain(level.getDayTime(), body.stress, p.isSleeping());
+        }
         return (float) g;
+    }
+
+    /** Points a minute for staying up this late. */
+    public static float nightGain(long dayTime, float stress, boolean sleeping) {
+        long time = dayTime % 24000L;
+        if (sleeping || time < LATE || time >= DAWN || stress >= SurvivalConfig.NIGHT_STRESS_CAP.get()) return 0f;
+        return SurvivalConfig.STRESS_NIGHT.get().floatValue();
     }
 
     private static float calm(ServerPlayer p, Body body) {
