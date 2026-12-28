@@ -18,6 +18,7 @@ public class AlekseysHordes {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, dev.aleksey.hordes.loot.LootConfig.SPEC, "alekseyshordes-loot.toml");
         dev.aleksey.survival.SurvivalHooks.set(new dev.aleksey.hordes.survival.BodyHooks());
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, dev.aleksey.hordes.explosive.ExplosivesConfig.SPEC, "alekseyshordes-explosives.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, dev.aleksey.hordes.melee.MeleeConfig.SPEC, "alekseyshordes-melee.toml");
         ModRegistry.register(modBus);
         ModEntities.register(modBus);
         dev.aleksey.hordes.den.DenSites.register(modBus);
