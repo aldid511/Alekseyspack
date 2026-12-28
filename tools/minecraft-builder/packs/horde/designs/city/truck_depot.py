@@ -373,6 +373,15 @@ def _build_repair_hall(g, cond, seed):
                 g.set(x, 5, z1, B('iron_trapdoor', half='top', facing='south', open=False, powered=False) if x % 2 else _slab('smooth_stone', 'top'), 'trim')
         g.sign((bx0 + bx1) // 2, 8, z1 + 1, 'south', ['', f'BAY {i + 1}', 'HEIGHT 4M', ''], 'spruce', 'yellow')
 
+    # Roller doors left half down (bay 1) and nearly down (bay 3), with a red and white drip bar in front of every bay
+    for bx0, bx1, low in ((6, 12, 5), (26, 32, 4)):
+        for x in range(bx0, bx1 + 1):
+            for y in range(low, 7):
+                g.set(x, y, z1, 'light_gray_concrete' if y % 2 else 'iron_block', 'trim')
+    for bx0, bx1 in ((6, 12), (16, 22), (26, 32)):
+        for x in range(bx0, bx1 + 1):
+            g.set(x, 7, z1 + 2, 'red_concrete' if x % 2 else 'white_concrete', 'trim')
+
     # Three sunken inspection pits (y=0 pit floor, y=1 open channel, stairs at north end)
     for px0 in (8, 18, 28):
         px1 = px0 + 1
@@ -682,6 +691,15 @@ def _build_dispatch_office(g, cond, seed):
     g.furn(45, 2, 28, 'quartz_block')
     g.furn(45, 3, 28, 'light_blue_stained_glass')
     g.rug(39, 2, 25, 44, 27, 'gray')
+    # Drivers' lockers and dispatch files along the north wall, a parts shelf and waiting bench on the west side
+    for x in (40, 41, 42, 43):
+        g.furn(x, 2, 20, B('barrel', facing='south', open=False) if x % 2 else 'cartography_table')
+        g.furn(x, 3, 20, B('barrel', facing='south', open=x == 43))
+    g.furn(36, 2, 20, 'composter'); g.furn(36, 3, 20, B('lantern', hanging=False, waterlogged=False))
+    for z in (23, 24, 25):
+        g.seat(36, 2, z, 'east', 'spruce')
+    g.table(44, 2, 22)
+    g.seat(43, 2, 22, 'east', 'spruce')
     room(g, 'lounge', 38, 2, 25, 45, 28)
 
     # Side Room C: Driver Rest Room (36..41, z=12..18, 6x7 = 42 cells)
