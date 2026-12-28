@@ -13,9 +13,20 @@ import java.util.Map;
 public final class MapPicture {
     public static final int SIZE = 1024, BLOCKS = 8;
     private static final int[] LAND = {0xC9BC8C, 0x93A06A, 0x7C8F62, 0x6F93A6, 0x8D9474, 0xB9AF98, 0xD8C77E};
-    private static final Map<String, Integer> ZONES = Map.of("downtown", 0x6E6660, "offices", 0x857C74, "shops", 0xA98F6E, "homes", 0xB39A86,
-            "suburb", 0xBFAE93, "industry", 0x8A7A6A, "army", 0x6F7048,
-            "town", 0xB39A86, "village", 0xBFAE93, "airport", 0x9A968C, "base", 0x6F7048, "prison", 0x8A8278, "power_plant", 0x8A7A6A);
+    private static final Map<String, Integer> ZONES = Map.ofEntries(
+            Map.entry("downtown", 0x6E6660),
+            Map.entry("offices", 0x857C74),
+            Map.entry("shops", 0xA98F6E),
+            Map.entry("homes", 0xB39A86),
+            Map.entry("suburb", 0xBFAE93),
+            Map.entry("industry", 0x8A7A6A),
+            Map.entry("army", 0x6F7048),
+            Map.entry("town", 0xB39A86),
+            Map.entry("village", 0xBFAE93),
+            Map.entry("airport", 0x9A968C),
+            Map.entry("base", 0x6F7048),
+            Map.entry("prison", 0x8A8278),
+            Map.entry("power_plant", 0x8A7A6A));
     private static final int ROADSIDE = 0x8D8474, HIGHWAY = 0x3A3430, ROAD = 0x7A5A3A, PLACE = 0x55463C, BASE_EDGE = 0x3A2A10, BASE = 0xF2C037;
 
     private final int[] dots = new int[SIZE * SIZE];
