@@ -766,9 +766,22 @@ public final class HordeDirector {
                 String line = b.describeFar();
                 if (line != null) out.add(z.kind().id + " " + line + (g.isRunning() ? "" : " (goal off)")
                         + (z.getTarget() == null ? "" : " (hunting " + z.getTarget().getName().getString() + ")"));
+                if (line != null && line.contains("no route") && out.size() <= 40) out.add(diag(level, z));
             }
         }
         return out;
+    }
+
+    private static String diag(ServerLevel level, BlightedZombie z) {
+        StringBuilder s = new StringBuilder("DIAG t=" + z.tickCount + " ground=" + z.onGround() + " ticking=" + level.isPositionEntityTicking(z.blockPosition())
+                + " pos=" + z.position() + " yield=" + dev.aleksey.hordes.breach.CrowdControl.yielding(z) + " nav=" + z.getNavigation().isDone());
+        for (int y = -1; y <= 2; y++) {
+            s.append(" | y").append(y).append(':');
+            for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+                s.append(' ').append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(z.blockPosition().offset(dx, y, dz)).getBlock()).getPath());
+            }
+        }
+        return s.toString();
     }
 
     /** Test: remove every horde mob. */
