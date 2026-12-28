@@ -146,7 +146,7 @@ def swap(palette, blocks, name=''):
             walls = sum(s.name(_add(p, d)) == block for d in SIDES.values())
             if walls == 0 and any(s.deck(_add(q, d)) for q in column for d in SIDES.values()):
                 put(p, 'alekseyshordes:rusted_iron_bars', north='false', south='false', east='false', west='false', waterlogged='false')
-        elif block == 'minecraft:gray_concrete' and s.air(below) and s.air(above):
+        elif block == 'minecraft:gray_concrete' and p[1] > 1 and s.air(below) and s.air(above):
             for axis, d in (('x', (1, 0, 0)), ('z', (0, 0, 1))):
                 if s.name(_add(p, d)) == block or s.name(_add(p, d, -1)) == block:
                     put(p, E + 'bolted_steel_beam' if _roll(p) < 20 else E + 'steel_beam', axis=axis)
