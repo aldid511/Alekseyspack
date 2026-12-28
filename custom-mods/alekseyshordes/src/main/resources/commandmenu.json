@@ -1,4 +1,4 @@
-{"tab": "More", "order": 50, "roots": ["horde", "hordecity", "hordeden", "hordekit", "hordemap", "hordeshowcase", "hordesleep", "hordeswarm", "hordetest", "hordevillage", "alekseyshordes", "blueprint", "hotzone", "scene"], "entries": [
+{"tab": "More", "order": 50, "roots": ["map", "horde", "hordecity", "hordeden", "hordekit", "hordemap", "hordeshowcase", "hordesleep", "hordeswarm", "hordetest", "hordevillage", "alekseyshordes", "blueprint", "hotzone", "scene"], "entries": [
   {"code": "horde-give-landmines", "name": "Give landmines", "desc": "16 landmines. Right-click a block to place one; while running, or into the air, it drops at your feet.", "run": "give @s alekseyshordes:landmine 16"},
   {"code": "horde-give-grenades", "name": "Give frag grenades", "desc": "8 frag grenades. Right-click to throw; they go off after 2.5 seconds and hurt you too.", "run": "give @s alekseyshordes:frag_grenade 8"},
   {"code": "horde-place-army", "name": "Place an army place", "desc": "Builds one of the six army places where you stand. Use flat ground.", "run": "place structure alekseyshordes:military/{name=street_roadblock|tent_camp|town_checkpoint|street_outpost|command_post|city_fob}"},
@@ -40,11 +40,12 @@
   {"code": "alekseyshordes-breach-hp", "name": "Block hit points", "desc": "Hit points left on a block.", "run": "alekseyshordes breach hp {pos=~ ~-1 ~}"},
   {"code": "blueprint-export", "name": "Copy a blueprint code", "desc": "Copies a Create schematic to the clipboard as text.", "run": "blueprint export {name=}"},
   {"code": "blueprint-import", "name": "Import a blueprint code", "desc": "Saves the code in your clipboard as a schematic.", "run": "blueprint import {name=}"},
-  {"code": "map-pieces", "name": "Map pieces found", "desc": "Which of the 16 pieces are on the map.", "run": "hordemap pieces"},
-  {"code": "map-pieces-open", "name": "Open the Atlanta map", "desc": "Same as pressing N.", "run": "hordemap pieces open"},
+  {"code": "map", "name": "Open your Atlanta map", "desc": "Shows the pieces you have read. Also the N key.", "run": "map"},
+  {"code": "map-pieces", "name": "Map pieces found", "desc": "Which of the 16 pieces are on your map.", "run": "hordemap pieces"},
+  {"code": "map-pieces-open", "name": "Open the Atlanta map", "desc": "Same as /map.", "run": "hordemap pieces open"},
   {"code": "map-pieces-give", "name": "Give a map piece", "desc": "The item, to read by right-clicking.", "run": "hordemap pieces give {piece=1}"},
-  {"code": "map-pieces-all", "name": "Reveal the whole map", "desc": "All 16 pieces, for everybody.", "run": "hordemap pieces all"},
-  {"code": "map-pieces-clear", "name": "Forget the map", "desc": "Back to no pieces.", "run": "hordemap pieces clear"},
+  {"code": "map-pieces-all", "name": "Reveal the whole map", "desc": "All 16 pieces, on your map.", "run": "hordemap pieces all"},
+  {"code": "map-pieces-clear", "name": "Forget the map", "desc": "Everybody back to no pieces.", "run": "hordemap pieces clear"},
   {"code": "map-pieces-test", "name": "Test: find all map pieces", "desc": "Fills filing cabinets until the whole map is found, then puts the map back.", "run": "hordemap pieces test"},
   {"code": "map-pieces-boxes", "name": "Boxes that can hold a piece", "desc": "Counts them in the loaded area around you.", "run": "hordemap pieces boxes"},
   {"code": "map-spawn", "name": "Go to a week's start", "desc": "A starting place of week 1 to 4.", "run": "hordemap spawn {week=1|2|3|4}"},

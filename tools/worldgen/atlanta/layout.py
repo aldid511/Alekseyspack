@@ -341,8 +341,12 @@ def draw(path, x, z, radius):
     def box(x0, z0, x1, z1): return np.s_[max(0, z0 - z + radius):max(0, z1 - z + radius), max(0, x0 - x + radius):max(0, x1 - x + radius)]
     for a in P['areas']:
         if P['zones'][a[0]][1]: img[box(*a[1:])] = (112, 112, 110)
-    for t in P['streets']: img[box(*t[1:])] = (84, 84, 86)
     gx, gz = np.meshgrid(np.arange(n) + x - radius + .5, np.arange(n) + z - radius + .5)
+    for f in M['fields']:
+        q = np.array(f['corners'], float); u, v = q[1] - q[0], q[3] - q[0]
+        a, b = ((gx - q[0, 0]) * u[0] + (gz - q[0, 1]) * u[1]) / (u @ u), ((gx - q[0, 0]) * v[0] + (gz - q[0, 1]) * v[1]) / (v @ v); m = (a >= 0) & (a <= 1) & (b >= 0) & (b <= 1)
+        img[m] = (150, 112, 80); img[m & ((np.minimum(a, 1 - a) * np.hypot(*u) < 1.5) | (np.minimum(b, 1 - b) * np.hypot(*v) < 1.5))] = (92, 66, 44)
+    for t in P['streets']: img[box(*t[1:])] = (84, 84, 86)
     for r in reversed(M['roads']):
         half = r['width'] / 2
         for (a, b, _), (c, d, _) in zip(r['points'], r['points'][1:]):

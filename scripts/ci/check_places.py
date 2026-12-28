@@ -24,4 +24,15 @@ for what, s, ps, far in [('checkpoint', 'military/town_checkpoint', M['checkpoin
                          ('army base', 'landmark_military_base', [M['places']['army_base']], 100), ('airport', 'atlanta/airport', [M['places']['airport']], 320), ('tower', 'den_skyscraper', [M['places']['beacon']], 90)]:
     bad += [f'no {what} at {p}' for p in ps if not near(s, p, far)]
 bad += [f'something stands on the base spot {x}, {z}' for x, z in M['base_spots'] if grid[x - 100 + E:x + 100 + E, z - 100 + E:z + 100 + E].any()]
+# farm fields keep off every city, town and village: their land and their houses
+lived = [a[1:] for a in P['areas'] if P['zones'][a[0]][0] not in ('farm', 'airport', 'base', 'prison', 'power_plant')]
+for f, s, x, z, turn in P['builds']:
+    w, d, _ = P['families'][f]; w, d = (d, w) if turn % 2 else (w, d)
+    if P['structures'][s] in ('atlanta/town', 'atlanta/village'): lived.append([x, z, x + w, z + d])
+B = np.array(lived, float)
+for f in M['fields']:
+    q = np.array(f['corners'], float); u, v = q[1] - q[0], q[3] - q[0]; p = q[0] + u * np.linspace(0, 1, int(np.hypot(*u) / 3) + 2)[:, None, None] + v * np.linspace(0, 1, int(np.hypot(*v) / 3) + 2)[None, :, None]
+    lo, hi = q.min(0) - 30, q.max(0) + 30
+    if any(np.hypot(np.maximum(np.maximum(a - p[..., 0], p[..., 0] - c), 0), np.maximum(np.maximum(b - p[..., 1], p[..., 1] - d), 0)).min() < 30 for a, b, c, d in B[(B[:, 0] < hi[0]) & (B[:, 2] > lo[0]) & (B[:, 1] < hi[1]) & (B[:, 3] > lo[1])]):
+        bad.append(f"a field at {q.mean(0).round().astype(int).tolist()} crowds a city, town or village")
 print(len(P['builds']), 'buildings,', len(P['streets']), 'pieces of street'); print('\n'.join(bad) or 'all places are fine'); sys.exit(bool(bad))

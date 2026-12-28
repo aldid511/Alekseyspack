@@ -10,7 +10,9 @@ data/alekseyshordes/atlanta/map.json (places and roads), places.json (every buil
 import gzip, heapq, json, math, os, struct, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import gen_paper
 import layout
+import fields
 import picture as plan
 OUT = os.path.join(HERE, '..', '..', '..', 'custom-mods', 'alekseyshordes', 'src', 'main', 'resources', 'data', 'alekseyshordes', 'atlanta')
 
@@ -105,7 +107,8 @@ def make_farms(got, shore, road):
     return farms
 
 
-def make_land(got, roads, pads):
+def make_land(got, roads, places):
+    pads = places.pads
     hill, wood = spread(got['hill']), spread(got['wood'])
     rng = np.random.default_rng(21); from PIL import Image
     def noise(blocks):
@@ -113,6 +116,7 @@ def make_land(got, roads, pads):
     # water first: farms and hills keep away from it
     river = distance(resample(beyond(plan.RIVER)), 360) - RIVER; creek = np.minimum(*[distance(resample(beyond(c)), 360) for c in plan.CREEK]) - CREEK; pond = lake(X, Z)
     shore = np.minimum(np.minimum(river, creek), pond); road = distance(np.concatenate([r['line'] for r in roads]), 320); farms = make_farms(got, shore, road)
+    farms = fields.clear(farms, [a[:5] for a in places.areas], [(s, x, z, x + places.size(f, t)[0], z + places.size(f, t)[1]) for f, s, x, z, t in places.builds])
     # wide flat land, and between it groups of real hills; along the roads they are lower, so no road needs a canyon
     up = smooth((noise(1150) * .6 + hill * .5 - .52) / .16); rough = .55 * noise(420) + .35 * noise(200) + .1 * noise(90)
     land = 70 + 7 * np.clip((hill - .36) / .64, 0, 1) + 1.2 * (noise(48) - .5) + up * (10 + 62 * np.clip(rough - .3, 0, 1)) * (.3 + .7 * smooth(road / 280))
@@ -238,7 +242,7 @@ def spans(flags):
 
 
 def main():
-    got = plan.main(None); roads = make_roads(got); places = layout.place(got, roads); land, cover, water, farms = make_land(got, roads, places.pads); level(roads, land, water)
+    got = plan.main(None); roads = make_roads(got); places = layout.place(got, roads); land, cover, water, farms = make_land(got, roads, places); level(roads, land, water)
     os.makedirs(OUT, exist_ok=True); layout.save(places, OUT + '/places.json'); print(len(places.builds), 'buildings,', len(places.streets), 'pieces of street, no room for', places.missing)
     v = np.round(land * 16).astype(np.int64); d = np.diff(v, axis=1, prepend=0); d = np.diff(d, axis=0, prepend=0) % 65536     # neighbours are alike: small numbers pack well
     raw = struct.pack('>iii', N, CELL, HALF) + (d >> 8).astype(np.uint8).tobytes() + (d & 255).astype(np.uint8).tobytes() + cover.astype(np.uint8).tobytes()
@@ -261,6 +265,7 @@ def main():
             c = lambda o: json.dumps(o, separators=(',', ':'))
             rows.append(f'"{k}":' + ('[\n' + ',\n'.join(c(o) for o in v) + ']' if isinstance(v, list) else c(v)))
         f.write('{\n' + ',\n'.join(rows) + '\n}\n')
+    gen_paper.main()   # the picture the game shows for /map
     q = np.percentile(land[(abs(X) < 4096) & (abs(Z) < 4096)], (1, 5, 25, 50, 75, 95, 99, 100)).round(1); print('land heights 1/5/25/50/75/95/99/100%', q.tolist())
     print('cover', {n: round(float((cover == k).mean()), 3) for k, n in enumerate(('open', 'oak', 'pine', 'water', 'swamp', 'town', 'field'))})
     size = [sum(np.hypot(*(q[1] - q[0])) * np.hypot(*(q[3] - q[0])) for q, _ in f) for f in farms]; before = [np.hypot(*np.subtract(q[1], q[0])) * np.hypot(*np.subtract(q[3], q[0])) for q, _ in got['fields']]

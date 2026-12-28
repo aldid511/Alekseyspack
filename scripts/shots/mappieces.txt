@@ -18,7 +18,7 @@ shot map-first-piece
 /hordemap pieces learn 11
 /hordemap pieces learn 2
 wait 20
-key n
+/map
 wait 40
 shot map-five-pieces
 /hordemap pieces all
