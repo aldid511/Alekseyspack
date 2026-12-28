@@ -58,6 +58,7 @@ public final class AtlantaPlaces {
     /** The den tower sits one block deeper than other buildings, as in the older cities. */
     private static final String TOWER = "den_skyscraper";
     private static final Rect[] NONE = {};
+    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
 
     private static final class Holder { static final AtlantaPlaces PLACES = new AtlantaPlaces(); }
 
@@ -188,7 +189,7 @@ public final class AtlantaPlaces {
             String name = all[random.nextInt(all.length)];
             StructurePoolElement e = elements.get(name);
             if (e == null) {
-                AlekseysHordes.LOGGER.error("Atlanta map: no template pool holds {}", name);
+                LOG.error("Atlanta map: no template pool holds {}", name);
                 continue;
             }
             Rotation turn = Rotation.values()[b.turn]; // NONE, CLOCKWISE_90, ... : south, west, north, east
@@ -204,7 +205,7 @@ public final class AtlantaPlaces {
         found.forEach((id, pieces) -> {
             Structure s = known.get(structures[id]);
             if (s == null) {
-                AlekseysHordes.LOGGER.error("Atlanta map: no structure {}", structures[id]);
+                LOG.error("Atlanta map: no structure {}", structures[id]);
                 return;
             }
             manager.setStartForStructure(SectionPos.bottomOf(chunk), s, new StructureStart(s, chunk.getPos(), 0, pieces.build()), chunk);
