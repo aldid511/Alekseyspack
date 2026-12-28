@@ -130,6 +130,13 @@ public final class SidePanels {
     }
 
     /** Our screens instead of vanilla's inventory and chests. */
+    /** FTB's row of buttons sits in the upper left corner, on top of what you wear: not while you search a box. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void noButtons(ScreenEvent.Init.Post event) {
+        if (!(event.getScreen() instanceof LootingScreen)) return;
+        for (var widget : java.util.List.copyOf(event.getListenersList())) if (widget.getClass().getName().startsWith("dev.ftb.")) event.removeListener(widget);
+    }
+
     @SubscribeEvent
     public static void open(ScreenEvent.Opening event) {
         Player p = Minecraft.getInstance().player;

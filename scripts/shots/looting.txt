@@ -56,7 +56,7 @@ have closed
 /setblock 0 -60 2 minecraft:air
 /setblock 1 -60 2 minecraft:air
 /setblock 0 -60 2 alekseyshordes:dresser
-wait 10
+wait 160
 use
 wait 10
 shot 4-searching
