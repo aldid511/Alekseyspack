@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "alekseyshordes:block/canvas_wall"
+    },
+    "facing=east": {
+      "model": "alekseyshordes:block/canvas_wall",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "alekseyshordes:block/canvas_wall",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "alekseyshordes:block/canvas_wall",
+      "y": 270
+    }
+  }
+}

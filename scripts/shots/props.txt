@@ -1,0 +1,86 @@
+# Three sample buildings before and after the smaller props (builds/props_sample.py). Flat world, spectator.
+/gamemode spectator
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/time set 3000
+gui off
+/effect give @s minecraft:night_vision infinite 0 true
+/tp @s 13 -31 13
+wait 100
+/place template alekseyshordes:sample/warehouse_before 0 -61 0
+wait 100
+/tp @s 61 -31 13
+wait 100
+/place template alekseyshordes:sample/warehouse_after 48 -61 0
+wait 100
+/tp @s 32 -45 40 145 20
+wait 300
+shot warehouse-before-outside
+/tp @s 12.5 -59 14.5 131 3
+wait 200
+shot warehouse-before-close1
+/tp @s 17 -58 25 125 12
+wait 200
+shot warehouse-before-close2
+/tp @s 80 -45 40 145 20
+wait 300
+shot warehouse-after-outside
+/tp @s 60.5 -59 14.5 131 3
+wait 200
+shot warehouse-after-close1
+/tp @s 65 -58 25 125 12
+wait 200
+shot warehouse-after-close2
+/tp @s 13 -31 73
+wait 100
+/place template alekseyshordes:sample/house_before 0 -61 60
+wait 100
+/tp @s 61 -31 73
+wait 100
+/place template alekseyshordes:sample/house_after 48 -61 60
+wait 100
+/tp @s 30 -50 92 141 21
+wait 300
+shot house-before-outside
+/tp @s 10.5 -59 72.8 97 10
+wait 200
+shot house-before-close1
+/tp @s 8.5 -59 68 90 12
+wait 200
+shot house-before-close2
+/tp @s 78 -50 92 141 21
+wait 300
+shot house-after-outside
+/tp @s 58.5 -59 72.8 97 10
+wait 200
+shot house-after-close1
+/tp @s 56.5 -59 68 90 12
+wait 200
+shot house-after-close2
+/tp @s 13 -31 133
+wait 100
+/place template alekseyshordes:sample/camp_before 0 -61 120
+wait 100
+/tp @s 61 -31 133
+wait 100
+/place template alekseyshordes:sample/camp_after 48 -61 120
+wait 100
+/tp @s 28 -48 153 144 27
+wait 300
+shot camp-before-outside
+/tp @s 19 -59 137 153 7
+wait 200
+shot camp-before-close1
+/tp @s 16 -60 129 180 6
+wait 200
+shot camp-before-close2
+/tp @s 76 -48 153 144 27
+wait 300
+shot camp-after-outside
+/tp @s 67 -59 137 153 7
+wait 200
+shot camp-after-close1
+/tp @s 64 -60 129 180 6
+wait 200
+shot camp-after-close2

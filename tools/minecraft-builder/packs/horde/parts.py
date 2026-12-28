@@ -1,4 +1,5 @@
 """Reusable pieces for modern ruins: road surfaces, vehicles, barricades, furniture."""
+import os
 from kit import AIR, B, DIRS, Kit, ORDER, turn
 
 ASPHALT = [B('gray_concrete')] * 14 + [B('gray_concrete_powder')] * 2 + [B('cyan_terracotta')]
@@ -307,6 +308,9 @@ def hesco(g, x, z, w, d, h=2, y=1):
 def army_tent(L=9, seed=1, color='green', side=3, torn=0.12, floor=None):
     """Ridge tent, 7 wide, open at the south end. Origin: middle of the south doorway."""
     g = Kit('tent', seed); W = B(color + ('_terracotta' if color == 'green' else '_wool'))
+    # CANVAS=1: thin canvas sheets of our own in place of full blocks (builds/props_sample.py)
+    cloth = 'alekseyshordes:' + ('' if color == 'green' else 'white_') + 'canvas_' if os.environ.get('CANVAS') else None
+    def sheet(x, y, z, kind, facing): g.set(x, y, z, B(cloth + kind, facing=facing) if cloth else W)
     for z in range(-L + 1, 1):
         post = z in (0, -L + 1)
         for x in range(-3, 4):
@@ -314,17 +318,17 @@ def army_tent(L=9, seed=1, color='green', side=3, torn=0.12, floor=None):
         hole = lambda: not post and g.noise(z * 3 + x, x + 9, z, 2.5) < torn
         for x in (-3, 3):
             for y in (1, 2):
-                if not hole(): g.set(x, y, z, W)
+                if not hole(): sheet(x, y, z, 'wall', 'east' if x < 0 else 'west')
         for x, y in ((-2, 3), (2, 3), (-1, 4), (1, 4), (0, 4)):
-            if not hole(): g.set(x, y, z, W)
+            if not hole(): sheet(x, y, z, 'top' if x == 0 else 'slope', 'east' if x <= 0 else 'west')
         if z == -L + 1:
             for x in range(-2, 3):
                 for y in (1, 2, 3):
-                    if not (abs(x) == 2 and y == 3): g.set(x, y, z, W)
+                    if not (abs(x) == 2 and y == 3): sheet(x, y, z, 'wall', 'north')
         if z == 0:
             for x in (-2, 2):
-                for y in (1, 2): g.set(x, y, z, W)
-            g.set(-1, 3, 0, W); g.set(1, 3, 0, W)
+                for y in (1, 2): sheet(x, y, z, 'wall', 'south')
+            sheet(-1, 3, 0, 'wall', 'south'); sheet(1, 3, 0, 'wall', 'south')
     for z in (-1, -L + 2): 
         for y in (1, 2, 3): g.set(0, y, z, B('spruce_fence')) if z != -1 else None
     return g

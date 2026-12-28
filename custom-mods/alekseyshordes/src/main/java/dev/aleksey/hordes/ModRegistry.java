@@ -283,6 +283,7 @@ public final class ModRegistry {
         dev.aleksey.hordes.loot.LootRegistry.register(modBus);
         BLOCKS.register(modBus);
         dev.aleksey.hordes.loot.ScrapBlocks.BLOCKS.register(modBus);
+        dev.aleksey.hordes.scenery.CanvasBlock.BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         TABS.register(modBus);
