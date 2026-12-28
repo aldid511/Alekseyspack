@@ -782,7 +782,7 @@ def hills(rc):
     rc('scoreboard objectives add x1 dummy')
     rc('scoreboard objectives add z1 dummy')
     mob = 'tag=horde_night'
-    for biome, deep in (('minecraft:badlands', 0), ('minecraft:windswept_hills', 0), ('minecraft:windswept_hills', 30)):
+    for biome, deep in (('minecraft:badlands', 0), ('minecraft:windswept_hills', 0), ('minecraft:windswept_hills', 30), ('minecraft:windswept_hills', 30), ('minecraft:windswept_hills', 30)):
         m = re.search(r'\[(-?\d+), [^,]+, (-?\d+)\]', rc(f'execute positioned 3000 80 3000 run locate biome {biome}'))
         if not m:
             check(f'{biome} exists', False)
@@ -829,6 +829,9 @@ def hills(rc):
             if far <= total // 20:
                 break
         rc('execute as @e[tag=still,limit=12] run data get entity @s Pos')
+        print(rc('horde far'), flush=True)
+        for line in open('console.log', errors='replace'):
+            if 'DIAGSPAWN' in line: print(line.strip(), flush=True)
         # breaking something in the last seconds (ah_worked close to the game time) means digging, not lost
         rc('time query gametime')
         rc('execute as @e[tag=still,limit=12] run data get entity @s NeoForgeData.ah_worked')

@@ -752,6 +752,12 @@ public final class HordeDirector {
         int spawned = 0;
         for (int i = 0; i < n; i++) {
             BlockPos p = ground(level, pos.getX() + rnd.nextInt(9) - 4, pos.getZ() + rnd.nextInt(9) - 4);
+            if (p == null && i == 0) {
+                var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+                System.out.println("DIAGSPAWN " + pos.toShortString() + " chunk=" + (chunk != null) + " ticking=" + level.isPositionEntityTicking(pos)
+                        + " top=" + level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) + " sky=" + level.canSeeSky(pos)
+                        + " here=" + level.getBlockState(pos) + " above=" + level.getBlockState(pos.above()) + " below=" + level.getBlockState(pos.below()));
+            }
             if (spawnMob(level, st, new UUID(0, 0), p == null ? pos : p, rnd, null, true, blighted != null ? blighted : rnd.nextDouble() < blightedShare(week))) spawned++;
         }
         return spawned;
