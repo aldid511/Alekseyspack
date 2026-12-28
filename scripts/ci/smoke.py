@@ -823,14 +823,14 @@ def bullets(rc):
     time.sleep(8)
     rc('fill -4 250 -4 45 250 4 obsidian')
     rc('fill 46 235 -15 46 275 15 obsidian')   # stops the misses, which would wait at the edge of the loaded land
-    for gun, ammo in (('glock_17', '9mm'), ('ak47', '762x39')):
+    for gun, ammo, mag in (('glock_17', '9mm', 17), ('ak47', '762x39', 30)):
         data = json.load(open(f'{ROOT}/tacz/aa_horde_gunpack/data/tacz/data/guns/{gun}_data.json'))['bullet']
         rc('summon zombie 38.5 251 0.5 {Tags:["aim"],NoAI:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}')
         rc('setblock 0 250 0 barrel[facing=up]')
         rc('summon tacz_turrets:turret 0.5 251 0.5 {Tags:["gunner"],Type:"SCRAP",HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":'
-           f'{{GunId:"tacz:{gun}",GunFireMode:"SEMI",GunCurrentAmmoCount:17,HasBulletInBarrel:1b}}}}}},{{}}],'
+           f'{{GunId:"tacz:{gun}",GunFireMode:"SEMI",GunCurrentAmmoCount:{mag},HasBulletInBarrel:1b}}}}}},{{}}],'
            f'Inventory:{{Size:10,Items:[{{Slot:0,id:"tacz:ammo",count:60,components:{{"minecraft:custom_data":{{AmmoId:"tacz:{ammo}"}}}}}}]}}}}')
-        time.sleep(15)
+        time.sleep(6)   # not longer: an empty magazine takes minutes to reload at tick rate 2
         health = re.search(r'([\d.]+)f', rc('data get entity @e[tag=aim,limit=1] Health'))
         check(f'a {gun} turret hits a zombie 38 blocks away', health and float(health[1]) < 1000, health[1] if health else 'no zombie')
         rc('kill @e[type=tacz:bullet]')
