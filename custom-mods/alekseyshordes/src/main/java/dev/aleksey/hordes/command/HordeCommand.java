@@ -19,6 +19,33 @@ import net.minecraft.server.level.ServerLevel;
  * /horde week n sets the week of the NEXT night (next evening); weeks 1 and 2 have none. /horde night start begins the night right now.
  */
 public final class HordeCommand {
+
+    /** One full swing of an item by the test player, aimed at the target's head, torso, arm or leg. */
+    private static int testHit(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, String part)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var fake = dev.aleksey.hordes.swarm.Swarm.testPlayer;
+        if (fake == null || !(net.minecraft.commands.arguments.EntityArgument.getEntity(c, "target") instanceof net.minecraft.world.entity.LivingEntity t)) return 0;
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "item"));
+        var stack = new net.minecraft.world.item.ItemStack(item);
+        fake.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        double dx = t.getX() - fake.getX(), dz = t.getZ() - fake.getZ(), flat = Math.sqrt(dx * dx + dz * dz);
+        double side = part.equals("arm") ? t.getBbWidth() * 0.65 : 0;
+        double height = switch (part) {
+            case "torso", "arm" -> t.getBbHeight() * 0.55;
+            case "leg" -> t.getBbHeight() * 0.2;
+            default -> t.getEyeHeight();
+        };
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz) + Math.atan2(side, flat));
+        fake.setYRot(yaw);
+        fake.setYHeadRot(yaw);
+        fake.setXRot((float) Math.toDegrees(Math.atan2(fake.getEyeY() - (t.getY() + height), Math.max(0.1, flat - t.getBbWidth() / 2))));
+        float before = t.getHealth();
+        t.hurt(t.damageSources().playerAttack(fake), dev.aleksey.hordes.melee.Melee.itemDamage(stack));
+        float after = Math.max(0, t.getHealth());
+        c.getSource().sendSuccess(() -> Component.literal("Hit " + before + " -> " + after), false);
+        return 1;
+    }
+
     private HordeCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
@@ -164,19 +191,10 @@ public final class HordeCommand {
                             return yes ? 1 : 0;
                         })))
                         .then(Commands.literal("hit").then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.entity())
-                                .then(Commands.argument("item", net.minecraft.commands.arguments.ResourceLocationArgument.id()).executes(c -> {
-                            // one full swing of this item by the test player
-                            var fake = dev.aleksey.hordes.swarm.Swarm.testPlayer;
-                            if (fake == null || !(net.minecraft.commands.arguments.EntityArgument.getEntity(c, "target") instanceof net.minecraft.world.entity.LivingEntity t)) return 0;
-                            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "item"));
-                            var stack = new net.minecraft.world.item.ItemStack(item);
-                            fake.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
-                            float before = t.getHealth();
-                            t.hurt(t.damageSources().playerAttack(fake), dev.aleksey.hordes.melee.Melee.itemDamage(stack));
-                            float after = Math.max(0, t.getHealth());
-                            c.getSource().sendSuccess(() -> Component.literal("Hit " + before + " -> " + after), false);
-                            return 1;
-                        }))))
+                                .then(Commands.argument("item", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                                        .executes(c -> testHit(c, "head"))
+                                        .then(Commands.argument("part", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                                .executes(c -> testHit(c, com.mojang.brigadier.arguments.StringArgumentType.getString(c, "part")))))))
                         .then(Commands.literal("stats").executes(c -> {
                             String stats = dev.aleksey.hordes.swarm.TargetChoice.takeStats();
                             c.getSource().sendSuccess(() -> Component.literal(stats), false);

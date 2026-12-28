@@ -1158,6 +1158,20 @@ def melee(rc):
         rc('kill @e[tag=victim]')
         time.sleep(1.5)
 
+    # where the swing is aimed: a netherite axe does 25 to the head, 0.7 of it to the torso, half to an arm or a leg
+    rc('horde testplayer move 0 200 2')
+    for part, want in (('torso', 2.5), ('arm', 7.5), ('leg', 7.5)):
+        rc('summon alekseyshordes:regular_walker 0 200 0 {NoAI:1b,Rotation:[0f,0f],Tags:["victim"]}')
+        time.sleep(0.5)
+        for slot in ('head', 'chest', 'legs', 'feet'):
+            rc(f'item replace entity @e[tag=victim,limit=1] armor.{slot} with air')
+        time.sleep(0.5)
+        out = rc(f'horde testplayer hit @e[tag=victim,limit=1] minecraft:netherite_axe {part}')
+        got = re.search(r'-> ([\d.]+)', out)
+        check(f'a netherite axe to the {part}', bool(got) and abs(float(got[1]) - want) < 0.1, out)
+        rc('kill @e[tag=victim]')
+        time.sleep(1.5)
+
     # sleepers: sneaking up behind one, and killing it without waking the room
     rc('horde testplayer sneak true')
     rc('horde testplayer move 0 200 -12')

@@ -33,7 +33,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /**
  * Melee against zombies: tools and weapons hit by family and H tier, a hit from behind on a zombie that has not
- * noticed anyone is a quiet kill, and each family has its own noise. Numbers are in balancing.md, "Melee".
+ * noticed anyone is a quiet kill, each family has its own noise, and damage depends on the part aimed at ({@link Aim}). Numbers are in balancing.md, "Melee".
  * Only damage to zombies changes; everything else keeps the item's own damage.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
@@ -113,10 +113,16 @@ public final class Melee {
         if (!source.is(DamageTypes.PLAYER_ATTACK) || !(source.getDirectEntity() instanceof Player player)) return;
         ItemStack weapon = player.getMainHandItem();
         Family family = family(weapon);
-        if (family == null) return;
+        Aim.Part part = Aim.part(player, z);
+        float share = (float) part.share();
+        if (MeleeConfig.SHOW_HIT.get()) show(player, part);
+        if (family == null) {
+            event.setAmount(event.getAmount() * share);
+            return;
+        }
         int tier = tier(weapon);
         // scale rather than set, so swing charge, combos and enchantments still count; never weaker than the item itself
-        float amount = event.getAmount() * Math.max(1f, family.damage(tier) / itemDamage(weapon));
+        float amount = event.getAmount() * Math.max(1f, family.damage(tier) / itemDamage(weapon)) * share;
         int zombieClass = ZombieMatrix.zombieClass(z);
 
         if (!z.getTags().contains(HordeDirector.TAG) && Swarm.unaware(z) && Sleepers.behind(z, player)) {
@@ -139,6 +145,23 @@ public final class Melee {
             armorCounts(event, PICK_ARMOR);
         }
         event.setAmount(amount);
+    }
+
+    /** The parts one swing hit, so that a second zombie in the arc does not hide the first. */
+    private static final java.util.Map<Player, java.util.EnumSet<Aim.Part>> SWING = new java.util.WeakHashMap<>();
+    private static final java.util.Map<Player, Long> SWUNG = new java.util.WeakHashMap<>();
+
+    private static void show(Player player, Aim.Part part) {
+        long now = player.level().getGameTime();
+        var parts = SWING.computeIfAbsent(player, p -> java.util.EnumSet.noneOf(Aim.Part.class));
+        if (!Long.valueOf(now).equals(SWUNG.put(player, now))) parts.clear();
+        parts.add(part);
+        var text = Component.empty();
+        for (Aim.Part p : parts) {
+            if (!text.getSiblings().isEmpty()) text.append(", ");
+            text.append(Component.translatable(p.key()));
+        }
+        player.displayClientMessage(text, true);
     }
 
     private static void armorCounts(LivingIncomingDamageEvent event, float share) {
