@@ -37,8 +37,8 @@ public final class SidePanels {
         for (Place place : new Place[] {Place.BODY, Place.BACK}) {
             ItemStack bag = GearAction.bag(p, place.ordinal());
             if (bag.isEmpty()) continue;
-            int width = new BagPanel(place.ordinal(), bag, 0, 0, false).width;
-            BagPanel panel = new BagPanel(place.ordinal(), bag, Math.max(3, s.getGuiLeft() - width - 6), y, false);
+            int width = new BagPanel(place.ordinal(), bag, 0, 0).width;
+            BagPanel panel = new BagPanel(place.ordinal(), bag, Math.max(3, s.getGuiLeft() - width - 6), y);
             out.add(panel);
             y += panel.height + 8;
         }

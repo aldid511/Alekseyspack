@@ -1,0 +1,196 @@
+# Clothes on the character, rifle slot, weight, work bags, dropping the pack and dying. Whole pack. "SHOTS HAVE" lines say what the server holds.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule sendCommandFeedback false
+/time set 6000
+/weather clear
+/gamemode survival
+/clear
+/tp @s 0.5 -60 0.5 0 -40
+# look 1: hoodie, jeans, sneakers, beanie, rig, field pack
+/item replace entity @s hotbar.0 with alekseyssurvival:hoodie
+/item replace entity @s hotbar.1 with alekseyssurvival:jeans
+/item replace entity @s hotbar.2 with alekseyssurvival:sneakers
+/item replace entity @s hotbar.3 with alekseyssurvival:beanie
+/item replace entity @s hotbar.4 with alekseyssurvival:chest_rig
+/item replace entity @s hotbar.5 with alekseyssurvival:field_pack
+/item replace entity @s hotbar.6 with alekseyssurvival:work_gloves
+wait 20
+slot 1
+wait 5
+use
+wait 8
+slot 2
+wait 5
+use
+wait 8
+slot 3
+wait 5
+use
+wait 8
+slot 4
+wait 5
+use
+wait 8
+slot 5
+wait 5
+use
+wait 8
+slot 6
+wait 5
+use
+wait 8
+slot 7
+wait 5
+use
+wait 8
+have dressed
+gui off
+/tp @s 0.5 -60 0.5 0 5
+key f5
+wait 10
+shot 1-back
+key f5
+wait 10
+shot 1-front
+key f5
+gui on
+# a rifle: refused by the main rows, taken by the rifle slot with ctrl-click
+/item replace entity @s hotbar.0 with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:ak47",GunFireMode:"AUTO",GunCurrentAmmoCount:30}]
+/item replace entity @s hotbar.1 with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:glock_17",GunFireMode:"SEMI",GunCurrentAmmoCount:17}]
+/item replace entity @s hotbar.2 with minecraft:cobblestone 64
+wait 10
+have guns
+key e
+wait 20
+point inv 0
+wait 3
+xdo click 1
+wait 5
+point inv 27
+wait 3
+xdo click 1
+wait 5
+shot 2-rifle-refused
+have rifle-refused
+point inv 0
+wait 3
+xdo click 1
+wait 5
+xdo keydown ctrl click 1 keyup ctrl
+wait 10
+have rifle-stowed
+shot 3-rifle-stowed
+# the pistol fits the main rows
+point inv 1
+wait 3
+xdo keydown shift click 1 keyup shift
+wait 8
+have pistol-moved
+xdo key Escape
+wait 10
+# work bags: ore and blocks go to their bags first, then building out of the bag
+/item replace entity @s hotbar.3 with alekseyssurvival:ore_bag
+/item replace entity @s hotbar.4 with alekseyssurvival:block_bag
+/item replace entity @s hotbar.5 with alekseyssurvival:tool_bag
+wait 5
+/summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:raw_iron",count:20}}
+/summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:stone_bricks",count:30}}
+/summon minecraft:item ~ ~ ~ {Item:{id:"alekseyssurvival:bandage",count:3}}
+/summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:bread",count:7}}
+wait 60
+have picked-up
+slot 5
+/tp @s 0.5 -60 0.5 0 50
+wait 15
+use
+wait 8
+have built
+shot 4-built
+/tp @s 0.5 -60 0.5 0 -60
+wait 10
+use
+wait 20
+shot 5-bag-open
+xdo key Escape
+wait 10
+# weight: eight rifles in the hotbar and rows
+/item replace entity @s hotbar.0 with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:m249",GunFireMode:"AUTO",GunCurrentAmmoCount:75}]
+/item replace entity @s hotbar.5 with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:m249",GunFireMode:"AUTO",GunCurrentAmmoCount:75}]
+/item replace entity @s hotbar.6 with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:m249",GunFireMode:"AUTO",GunCurrentAmmoCount:75}]
+wait 25
+have heavy
+/item replace entity @s hotbar.7 with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:m249",GunFireMode:"AUTO",GunCurrentAmmoCount:75}]
+/item replace entity @s hotbar.8 with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:m249",GunFireMode:"AUTO",GunCurrentAmmoCount:75}]
+/item replace entity @s hotbar.1 with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:m249",GunFireMode:"AUTO",GunCurrentAmmoCount:75}]
+/item replace entity @s hotbar.2 with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:m249",GunFireMode:"AUTO",GunCurrentAmmoCount:75}]
+wait 25
+have overloaded
+key e
+wait 20
+shot 6-overloaded
+xdo key Escape
+wait 10
+/clear
+wait 25
+have cleared
+# drop the pack with its key, then other outfits
+/item replace entity @s hotbar.0 with alekseyssurvival:tourist_pack
+slot 1
+wait 10
+use
+wait 10
+have pack-on
+key z
+wait 15
+have pack-dropped
+wait 40
+/kill @e[type=item]
+/clear
+/item replace entity @s hotbar.0 with alekseyssurvival:work_jacket
+/item replace entity @s hotbar.1 with alekseyssurvival:cargo_pants
+/item replace entity @s hotbar.2 with alekseyssurvival:hiking_boots
+/item replace entity @s hotbar.3 with alekseyssurvival:ball_cap
+/item replace entity @s hotbar.4 with alekseyssurvival:tourist_pack
+/item replace entity @s hotbar.5 with alekseyssurvival:leather_gloves
+/item replace entity @s hotbar.6 with minecraft:bread 9
+wait 10
+slot 1
+wait 5
+use
+wait 8
+slot 2
+wait 5
+use
+wait 8
+slot 3
+wait 5
+use
+wait 8
+slot 4
+wait 5
+use
+wait 8
+slot 5
+wait 5
+use
+wait 8
+slot 6
+wait 5
+use
+wait 8
+gui off
+/tp @s 0.5 -60 0.5 0 5
+key f5
+wait 10
+shot 7-back
+key f5
+wait 10
+shot 7-front
+key f5
+gui on
+have before-death
+/kill @s
+wait 40
+shot 8-dead
+have dead

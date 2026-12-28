@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -64,6 +65,14 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(AlekseysSurvival.SEAT.get(), NoopRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void shapes(EntityRenderersEvent.RegisterLayerDefinitions event) { ClothesLayer.definitions(event); }
+
+        @SubscribeEvent
+        public static void layers(EntityRenderersEvent.AddLayers event) {
+            for (var skin : event.getSkins()) if (event.getSkin(skin) instanceof PlayerRenderer r) r.addLayer(new ClothesLayer(r, event.getEntityModels()));
         }
 
         @SubscribeEvent

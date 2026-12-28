@@ -1,5 +1,6 @@
 package dev.aleksey.survival.client;
 
+import dev.aleksey.survival.gear.Carrier;
 import dev.aleksey.survival.gear.GearAction;
 import dev.aleksey.survival.gear.Load;
 import dev.aleksey.survival.gear.Place;
@@ -96,18 +97,23 @@ public final class GearScreen extends InventoryScreen {
         return new int[2];
     }
 
+    /** Adds a bag if there is one and returns its height. */
+    private int add(List<BagPanel> out, int bag, int x, int y, int rifleY) {
+        ItemStack stack = GearAction.bag(player, bag);
+        if (stack.isEmpty()) return 0;
+        BagPanel panel = new BagPanel(bag, stack, x, y, x + MIDDLE - BagPanel.RIFLE, rifleY);
+        out.add(panel);
+        return panel.height;
+    }
+
     private List<BagPanel> bags(int left, int top) {
         List<BagPanel> out = new ArrayList<>();
         int x = left + EDGE + LEFT + GAP, y = top + TOP;
-        int[] which = player.getMainHandItem().getItem() instanceof WorkBagItem ? new int[] {GearAction.IN_HAND, Place.BODY.ordinal(), Place.BACK.ordinal()}
-                : new int[] {Place.BODY.ordinal(), Place.BACK.ordinal()};
-        for (int bag : which) {
-            ItemStack stack = GearAction.bag(player, bag);
-            if (stack.isEmpty()) continue;
-            BagPanel panel = new BagPanel(bag, stack, x, y, stack.getItem() instanceof dev.aleksey.survival.gear.Carrier c && c.gridWidth() <= 4);
-            out.add(panel);
-            y += panel.height + 3;
-        }
+        if (player.getMainHandItem().getItem() instanceof WorkBagItem) y += add(out, GearAction.IN_HAND, x, y, 0) + 3;
+        // rifle slots of the backpack beside the rig, so the biggest pack still fits a small window
+        int rifles = GearAction.bag(player, Place.BACK.ordinal()).getItem() instanceof Carrier c ? c.rifleSlots() : 0;
+        int belt = Math.max(add(out, Place.BODY.ordinal(), x, y, 0), rifles > 0 ? 8 + rifles * Look.CELL : 0);
+        add(out, Place.BACK.ordinal(), x, belt == 0 ? y : y + belt + 3, y + 8);
         return out;
     }
 

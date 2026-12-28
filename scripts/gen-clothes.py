@@ -105,4 +105,138 @@ CARRY = {
     "tacz:attachment": {"kg": 0.3},
 }
 write(f"{DATA}/data_maps/item/carry.json", {"values": {k: {**v, **({"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": k.split(":")[0]}]} if ":" in k and not k.startswith("minecraft") else {})} for k, v in CARRY.items()}})
+
+# ---- how it looks when worn: 128 x 128, a skin at double size; right arm and leg only, the model mirrors them ----
+FABRICS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "fabrics")
+if ART:
+    os.makedirs(FABRICS, exist_ok=True)
+    for f in os.listdir(f"{ART}/04-clothing-fabrics/out"):
+        if f.endswith(".png") and f != "preview.png": shutil.copyfile(f"{ART}/04-clothing-fabrics/out/{f}", f"{FABRICS}/{f}")
+
+import numpy as np
+from PIL import Image
+
+PARTS = {"head": (0, 0, 8, 8, 8), "body": (16, 16, 8, 12, 4), "arm": (40, 16, 4, 12, 4), "leg": (0, 16, 4, 12, 4)}
+
+
+class Skin:
+    def __init__(self): self.px = np.zeros((128, 128, 4), np.uint8)
+
+    def cloth(self, fabric, tint=1.0):
+        """The fabric over the whole sheet, darker or lighter."""
+        t = np.asarray(Image.open(f"{FABRICS}/{fabric}.png").convert("RGB")).astype(float)
+        return np.clip(np.tile(t, (4, 4, 1)) * tint, 0, 255).astype(np.uint8)
+
+    def rect(self, cloth, x, y, w, h, shade=True):
+        """In skin pixels (halves allowed). shade = darker towards the lower edge and at both sides, like a fold."""
+        x0, y0, x1, y1 = (int(round(v * 2)) for v in (x, y, x + w, y + h))
+        c = cloth[y0:y1, x0:x1].astype(float) if isinstance(cloth, np.ndarray) else np.tile(np.array(cloth, float), (y1 - y0, x1 - x0, 1))
+        if shade and y1 - y0 > 2 and x1 - x0 > 2:
+            c *= np.linspace(1.06, 0.86, y1 - y0)[:, None, None]
+            c[:, 0] *= 0.82; c[:, -1] *= 0.82; c[-1] *= 0.75
+        self.px[y0:y1, x0:x1, :3] = np.clip(c, 0, 255); self.px[y0:y1, x0:x1, 3] = 255
+
+    def wrap(self, part, cloth, top, rows, cap=False, base=False):
+        """Around a part from row top on, rows high; cap = also its upper face, base = also its lower one."""
+        u, v, w, h, d = PARTS[part]
+        for x, width in ((u, d), (u + d, w), (u + d + w, d), (u + 2 * d + w, w)): self.rect(cloth, x, v + d + top, width, rows)
+        if cap: self.rect(cloth, u + d, v, w, d)
+        if base: self.rect(cloth, u + d + w, v, w, d)
+
+    def front(self, part, cloth, x, y, w, h, back=False, shade=True):
+        u, v, pw, ph, d = PARTS[part]
+        self.rect(cloth, (u + 2 * d + pw if back else u + d) + x, v + d + y, w, h, shade)
+
+
+def dark(c, f): return np.clip(c.astype(float) * f, 0, 255).astype(np.uint8)
+
+
+def top(fabric, tint=1.0, sleeve=11, zipper=None, collar=False, bands=None, hood=False, pocket=False):
+    s = Skin(); c = s.cloth(fabric, tint)
+    s.wrap("body", c, 0, 12, cap=True); s.wrap("arm", c, 0, sleeve, cap=True)
+    s.wrap("body", dark(c, 0.8), 11, 1); s.wrap("arm", dark(c, 0.8), sleeve - 1, 1)
+    s.front("body", (28, 24, 22), 2.5, 0, 3, 1, shade=False)
+    if collar: s.wrap("body", dark(c, 0.75), 0, 1); s.front("body", (28, 24, 22), 3, 0, 2, 1.5, shade=False)
+    if zipper: s.front("body", zipper, 3.75, 1, 0.5, 11, shade=False)
+    if pocket: s.front("body", dark(c, 0.85), 1.5, 7, 5, 3.5)
+    if hood: s.front("body", dark(c, 0.85), 1, 0, 6, 3, back=True)
+    if bands:
+        for y in (5, 8.5): s.wrap("body", np.full((128, 128, 3), bands, np.uint8), y, 1)
+        s.wrap("arm", np.full((128, 128, 3), bands, np.uint8), 6, 1)
+    return s
+
+
+def pants(fabric, tint=1.0, belt=None, cargo=False, knee=False):
+    s = Skin(); c = s.cloth(fabric, tint)
+    s.wrap("leg", c, 0, 11, cap=True); s.wrap("leg", dark(c, 0.8), 10, 1)
+    if belt: s.wrap("leg", np.full((128, 128, 3), belt, np.uint8), 0, 1)
+    if cargo:
+        s.rect(dark(c, 0.86), 0.5, 24, 3, 3.5); s.rect(dark(c, 0.7), 0.5, 24, 3, 0.5, shade=False)
+    if knee: s.front("leg", dark(c, 1.35), 1, 4.5, 2, 1.5)
+    return s
+
+
+def shoes(fabric, tint, high, sole, lace):
+    s = Skin(); c = s.cloth(fabric, tint)
+    s.wrap("leg", c, 12 - high, high, base=True); s.wrap("leg", np.full((128, 128, 3), sole, np.uint8), 11, 1, base=True)
+    for y in range(1, high - 1): s.front("leg", lace, 1, 12 - high + y - 0.5, 2, 0.5, shade=False)
+    return s
+
+
+def gloves(fabric, tint):
+    s = Skin(); c = s.cloth(fabric, tint)
+    s.wrap("arm", c, 9, 3, base=True); s.wrap("arm", dark(c, 0.7), 9, 0.5)
+    return s
+
+
+def hat(fabric, tint, rows, rim, brim=False):
+    s = Skin(); c = s.cloth(fabric, tint)
+    s.wrap("head", c, 0, rows, cap=True); s.wrap("head", dark(c, rim), rows - 1, 1)
+    if brim: s.front("head", dark(c, 0.6), 0, rows - 0.5, 8, 1)
+    return s
+
+
+def rig(fabric, tint):
+    s = Skin(); c = s.cloth(fabric, tint)
+    for back in (False, True):
+        for x in (1, 5.5): s.front("body", c, x, 0, 1.5, 7, back=back)
+    s.wrap("body", dark(c, 0.85), 6, 3)
+    for i in range(4): s.front("body", dark(c, 1.15), i * 2 + 0.25, 5.5, 1.5, 4)
+    return s
+
+
+def pack(name, fabric, tint, strap=0.65):
+    """Backpacks: the boxes of client/Packs.java."""
+    java = open(os.path.join(ROOT, "java/dev/aleksey/survival/client/Packs.java")).read()
+    w, h, d, _, roll = re.search(rf"Wear\.{name.upper()}, new Shape\((\d+), (\d+), (\d+), (-?\d+), (\w+)\)", java).groups()
+    w, h, d = int(w), int(h), int(d)
+    s = Skin(); c = s.cloth(fabric, tint)
+
+    def box(u, v, w, h, d, c):
+        s.rect(c, u + d, v, w, d); s.rect(dark(c, 0.7), u + d + w, v, w, d)
+        for x, width in ((u, d), (u + d, w), (u + d + w, d), (u + 2 * d + w, w)): s.rect(c, x, v + d, width, h)
+    box(0, 0, w, h, d, c)
+    for x in (1, w - 2): s.rect(dark(c, strap), 2 * d + w + x, d, 1, h, shade=False)     # straps down the outside
+    s.rect(dark(c, 0.6), 2 * d + w, d + 2.5, w, 0.5, shade=False)                        # the lid's seam
+    box(0, 24, w - 2, h // 2 - 1, 2, dark(c, 0.92))
+    s.rect(dark(c, 0.55), 2 * 2 + w - 2, 24 + 2 + 1, w - 2, 0.5, shade=False)
+    if roll == "true": box(0, 44, w + 2, 3, 3, s.cloth("olive_cloth", 1.1) if fabric != "olive_cloth" else s.cloth("khaki", 0.8))
+    return s
+
+
+WORN = {
+    "beanie": hat("grey_fleece", 0.42, 4, 1.35), "ball_cap": hat("prison_orange", 0.8, 3, 0.8, brim=True),
+    "t_shirt": top("white_cotton", 0.92, sleeve=5), "hoodie": top("grey_fleece", 0.8, hood=True, pocket=True),
+    "denim_jacket": top("blue_denim", 0.95, zipper=(70, 80, 95), collar=True), "leather_jacket": top("brown_leather", 0.8, zipper=(150, 140, 120), collar=True),
+    "work_jacket": top("work_orange", 0.95, zipper=(60, 50, 40), collar=True, bands=(190, 192, 185)),
+    "chest_rig": rig("olive_cloth", 0.85),
+    "sweatpants": pants("grey_fleece", 0.95), "jeans": pants("blue_denim", 0.72, belt=(58, 40, 28), knee=True), "cargo_pants": pants("khaki", 0.85, belt=(60, 50, 36), cargo=True),
+    "work_gloves": gloves("khaki", 0.95), "leather_gloves": gloves("brown_leather", 0.9),
+    "sneakers": shoes("white_cotton", 0.85, 2, (150, 146, 138), (120, 116, 108)), "hiking_boots": shoes("brown_leather", 0.75, 4, (45, 36, 30), (150, 44, 36)),
+    "school_bag": pack("school_bag", "blue_denim", 0.9), "duffel": pack("duffel", "olive_cloth", 0.6), "daypack": pack("daypack", "grey_fleece", 0.62),
+    "tourist_pack": pack("tourist_pack", "work_orange", 0.85), "assault_pack": pack("assault_pack", "khaki", 0.9), "field_pack": pack("field_pack", "olive_cloth", 0.9),
+}
+os.makedirs(f"{ASSETS}/textures/clothes", exist_ok=True)
+for item in CLOTHES: Image.fromarray(WORN[item].px).save(f"{ASSETS}/textures/clothes/{item}.png")
+
 print(len(CLOTHES), "clothes and backpacks,", len(BAGS), "work bags")

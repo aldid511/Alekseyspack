@@ -42,7 +42,7 @@ final class ClosedSlots {
             StringBuilder s = new StringBuilder("SHOTS HAVE " + name + ": ");
             for (int i = 0; i < 41; i++) if (!p.getInventory().getItem(i).isEmpty()) s.append(i).append('=').append(told(p.getInventory().getItem(i))).append(", ");
             for (Place place : Place.values()) if (place.vanilla == null) s.append(place.id()).append('=').append(told(Worn.get(p, place))).append(", ");
-            System.out.println(s + "hand=" + told(p.containerMenu.getCarried()) + String.format(", %.1f kg, swept %d", Load.kg(p), OpenSlots.swept));
+            System.out.println(s + "hand=" + told(p.containerMenu.getCarried()) + String.format(", %.1f kg %s, speed %.4f, swept %d", Load.kg(p), Load.level(p), p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED), OpenSlots.swept));
         });
         return 5;
     }

@@ -12,7 +12,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** One bag's grid on the screen: draws it, and turns clicks into GearAction. Works in any screen with an open menu. */
 final class BagPanel {
-    private static final int RIFLE = 90, TITLE = 8;
+    static final int RIFLE = 86;
+    private static final int TITLE = 8;
     /** Turned with R while something is in the hand. */
     static boolean turned;
 
@@ -21,18 +22,21 @@ final class BagPanel {
     private final ItemStack stack;
     private final int rifleX, rifleY;
 
-    /** rifleRight: rifle slots beside the grid instead of under it. */
-    BagPanel(int bag, ItemStack stack, int x, int y, boolean rifleRight) {
+    /** Rifle slots under the grid. */
+    BagPanel(int bag, ItemStack stack, int x, int y) { this(bag, stack, x, y, x, y + TITLE + new Grid(stack).height * Look.CELL + 2); }
+
+    BagPanel(int bag, ItemStack stack, int x, int y, int rifleX, int rifleY) {
         this.bag = bag;
         this.stack = stack;
         this.x = x;
         this.y = y;
         grid = new Grid(stack);
+        this.rifleX = rifleX;
+        this.rifleY = rifleY;
         int w = grid.width * Look.CELL, h = grid.height * Look.CELL;
-        rifleX = rifleRight ? x + w + 4 : x;
-        rifleY = y + TITLE + (rifleRight ? 0 : h + 2);
-        width = grid.rifles == 0 ? w : rifleRight ? w + 4 + RIFLE : Math.max(w, RIFLE);
-        height = TITLE + (grid.rifles == 0 ? h : rifleRight ? Math.max(h, grid.rifles * Look.CELL) : h + 2 + grid.rifles * Look.CELL);
+        boolean under = grid.rifles > 0 && rifleX == x && rifleY > y;
+        width = under ? Math.max(w, RIFLE) : w;
+        height = TITLE + (under ? h + 2 + grid.rifles * Look.CELL : h);
     }
 
     /** The cell under the mouse as {x, y}; y = -1 for a rifle slot. */
@@ -43,7 +47,7 @@ final class BagPanel {
         return mx >= rifleX && mx < rifleX + RIFLE && r >= 0 && r < grid.rifles ? new int[] {r, -1} : null;
     }
 
-    boolean over(double mx, double my) { return mx >= x && my >= y && mx < x + width && my < y + height; }
+    boolean over(double mx, double my) { return mx >= x && my >= y && mx < x + width && my < y + height || cell(mx, my) != null; }
 
     @Nullable Placed hovered(double mx, double my) {
         int[] c = cell(mx, my);
