@@ -370,15 +370,18 @@ def explosives(rc):
     check('the landmine armed', 'passed' in rc('execute if block 336 250 336 alekseyshordes:landmine[powered=true]'))
     for tag, x, z in (('beside', 337, 336), ('ring', 338, 336), ('far', 341, 336)):
         rc(f'summon minecraft:husk {x}.5 250 {z}.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["mine_{tag}"]}}')
+    health = lambda: [rc(f'data get entity @e[tag=mine_{t},limit=1] Health').split(':')[-1].strip() for t in ('ring', 'far')]
+    before = health()   # some husks spawn with more than 20
     rc('summon minecraft:husk 336.5 250 336.5 {PersistenceRequired:1b,Tags:["mine_on"]}')
     time.sleep(2)
     left = {t: count(rc, f'@e[type=minecraft:husk,tag=mine_{t},nbt={{DeathTime:0s}}]') for t in ('on', 'beside', 'ring', 'far')}
     check('the landmine kills its block and the next one', left == {'on': 0, 'beside': 0, 'ring': 1, 'far': 1}, str(left))
-    ring, far = (rc(f'data get entity @e[tag=mine_{t},limit=1] Health') for t in ('ring', 'far'))
-    check('two blocks away is hurt, five is not', '20.0f' not in ring and '20.0f' in far, f'{ring} / {far}')
+    after = health()
+    check('two blocks away is hurt, five is not', after[0] != before[0] and after[1] == before[1], f'{before} -> {after}')
     check('the landmine broke nothing', 'passed' in rc('execute if block 337 249 336 stone'))
     rc('kill @e[type=minecraft:husk]')
     rc('summon minecraft:husk 338.5 250 336.5 {NoAI:1b,PersistenceRequired:1b,Tags:["frag"]}')
+    rc('data merge entity @e[tag=frag,limit=1] {Health:20f}')
     rc('summon alekseyshordes:frag_grenade 336.5 250.2 336.5')
     time.sleep(5)
     check('a frag grenade kills', count(rc, '@e[tag=frag,nbt={DeathTime:0s}]') == 0 and count(rc, '@e[type=alekseyshordes:frag_grenade]') == 0)
