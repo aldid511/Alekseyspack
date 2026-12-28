@@ -2,6 +2,8 @@ package dev.aleksey.survival.body;
 
 import dev.aleksey.survival.AlekseysSurvival;
 import dev.aleksey.survival.client.ClientBody;
+import dev.aleksey.survival.gear.GearAction;
+import dev.aleksey.survival.gear.WornSync;
 import dev.aleksey.survival.med.MedItem;
 import dev.aleksey.survival.rest.Seat;
 import io.netty.buffer.ByteBuf;
@@ -41,6 +43,10 @@ public record BodyPayload(CompoundTag body) implements CustomPacketPayload {
             var r = event.registrar("1").optional();
             r.playToClient(TYPE, CODEC, (payload, context) -> context.enqueueWork(() -> ClientBody.update(payload.body())));
             r.playToClient(MedItem.Refused.TYPE, MedItem.Refused.CODEC, (payload, context) -> context.enqueueWork(() -> context.player().stopUsingItem()));
+            r.playToClient(WornSync.TYPE, WornSync.CODEC, (payload, context) -> context.enqueueWork(() -> payload.apply(context.player().level(), context.player())));
+            r.playToServer(GearAction.TYPE, GearAction.CODEC, (payload, context) -> context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer p) payload.run(p);
+            }));
             r.playToServer(Seat.SitDown.TYPE, Seat.SitDown.CODEC, (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof ServerPlayer p) Seat.onGround(p);
             }));

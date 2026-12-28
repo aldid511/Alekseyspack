@@ -1,5 +1,10 @@
 package dev.aleksey.shots;
 
+import dev.aleksey.survival.gear.GridContents;
+import dev.aleksey.survival.gear.Load;
+import dev.aleksey.survival.gear.Place;
+import dev.aleksey.survival.gear.Pockets;
+import dev.aleksey.survival.gear.Worn;
 import dev.aleksey.survival.inv.OpenSlots;
 import java.util.ArrayList;
 import java.util.List;
@@ -8,6 +13,7 @@ import java.util.TreeSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -27,6 +33,26 @@ final class ClosedSlots {
     static int index(Slot slot) {
         if (slot.container instanceof Inventory) return slot.getContainerSlot();
         return slot instanceof SlotItemHandler s && s.getItemHandler().getClass().getSimpleName().startsWith("Player") ? s.getSlotIndex() : -1;
+    }
+
+    static int have(Minecraft mc, String name) {
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            Player p = server.getPlayerList().getPlayers().getFirst();
+            StringBuilder s = new StringBuilder("SHOTS HAVE " + name + ": ");
+            for (int i = 0; i < 41; i++) if (!p.getInventory().getItem(i).isEmpty()) s.append(i).append('=').append(told(p.getInventory().getItem(i))).append(", ");
+            for (Place place : Place.values()) if (place.vanilla == null) s.append(place.id()).append('=').append(told(Worn.get(p, place))).append(", ");
+            System.out.println(s + "hand=" + told(p.containerMenu.getCarried()) + String.format(", %.1f kg, swept %d", Load.kg(p), OpenSlots.swept));
+        });
+        return 5;
+    }
+
+    private static String told(ItemStack stack) {
+        if (stack.isEmpty()) return "-";
+        StringBuilder s = new StringBuilder(stack.getCount() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
+        for (var in : GridContents.of(stack).items()) s.append(" [").append(in.x()).append(' ').append(in.y()).append(' ').append(told(in.stack())).append(']');
+        Pockets.stream(stack).forEach(in -> s.append(" (").append(told(in)).append(')'));
+        return s.toString();
     }
 
     static int check(Minecraft mc, String name) {

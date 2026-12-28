@@ -21,6 +21,15 @@ public interface SurvivalHooks {
     /** H tier of whatever hit you. */
     default int attackerTier(Entity attacker) { return 1; }
 
+    /** A gun of any kind: it always counts as weight. */
+    default boolean gun(ItemStack stack) { return false; }
+
+    /** A gun too long for the main rows and for a bag's cells: hotbar or a rifle slot only. */
+    default boolean longGun(ItemStack stack) { return false; }
+
+    /** False for what must never vanish into a bag, such as a Home Block. */
+    default boolean storable(ItemStack stack) { return true; }
+
     /** In a boss arena, where passing out knocks you down instead of carrying you away. */
     default boolean inArena(ServerPlayer p) { return false; }
 

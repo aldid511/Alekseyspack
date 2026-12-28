@@ -42,7 +42,8 @@ public final class SurvivalConfig {
     public static final Map<Med, MedNumbers> MEDS = new EnumMap<>(Med.class);
     public static final DoubleValue SURGERY_SHARE;
 
-    public static final BooleanValue CLOSED_SLOTS;
+    public static final BooleanValue CLOSED_SLOTS, GUNS_WEIGH;
+    public static final DoubleValue MEDIUM_KG, HEAVY_KG, OVERLOADED_KG, MEDIUM_SLOW, HEAVY_SLOW, HEAVY_HUNGER;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -145,6 +146,13 @@ public final class SurvivalConfig {
         b.pop();
         b.comment("Inventory").push("inventory");
         CLOSED_SLOTS = b.comment("You start with the hotbar and one row; clothes open the other two. False = all slots, as in vanilla").define("closedSlots", true);
+        GUNS_WEIGH = b.comment("Guns count as weight wherever you carry them. Everything else in the hotbar and main rows never does").define("gunsWeigh", true);
+        MEDIUM_KG = num(b, "From this many kg on you are a little slower", "mediumKg", 25, 0, 10000);
+        HEAVY_KG = num(b, "From this many kg on you are much slower and sprinting makes you hungry", "heavyKg", 45, 0, 10000);
+        OVERLOADED_KG = num(b, "From this many kg on you cannot sprint", "overloadedKg", 70, 0, 10000);
+        MEDIUM_SLOW = num(b, "How much slower with a medium load", "mediumSlowdown", 0.07, 0, 0.9);
+        HEAVY_SLOW = num(b, "How much slower with a heavy load or more", "heavySlowdown", 0.2, 0, 0.9);
+        HEAVY_HUNGER = num(b, "Extra exhaustion per second of sprinting with a heavy load", "heavyHunger", 0.3, 0, 10);
         b.pop();
         SPEC = b.build();
     }

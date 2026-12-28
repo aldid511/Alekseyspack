@@ -27,6 +27,10 @@ public final class GearTuning {
     /** Extra gun damage per H tier a gun is above the mob it hits (+25% per tier). */
     public static final double GUN_BONUS_PER_TIER = 0.25;
     /** H tier of each TaCZ default gun id (pistols/shotguns H1, SMGs H2, rifles H3, DMRs/LMGs H4, heavy snipers H5). Unknown guns count as H1. */
+    /** Pistols and the smallest others: they fit the main inventory rows and bags. Every other gun is long (hotbar or rifle slot). */
+    public static final java.util.Set<String> SMALL_GUNS = java.util.Set.of("tacz:cz75", "tacz:deagle", "tacz:deagle_golden", "tacz:glock_17", "tacz:hk_mk23", "tacz:m1911",
+            "tacz:p320", "tacz:rhino357", "tacz:taurus500", "tacz:taurus943", "tacz:timeless50", "tacz:m9a4", "tacz:b93r", "tacz:tec_9", "tacz:db_short", "tacz:uzi");
+
     public static final Map<String, Integer> GUN_TIERS = Map.ofEntries(
             Map.entry("tacz:cz75", 1),
             Map.entry("tacz:db_long", 1),

@@ -1,6 +1,7 @@
 package dev.aleksey.survival;
 
 import dev.aleksey.survival.body.Body;
+import dev.aleksey.survival.gear.Gear;
 import dev.aleksey.survival.med.MedItems;
 import dev.aleksey.survival.rest.Seat;
 import java.util.function.Supplier;
@@ -48,6 +49,7 @@ public class AlekseysSurvival {
         EFFECTS.register(modBus);
         ENTITIES.register(modBus);
         MedItems.register(modBus);
+        Gear.register(modBus);
     }
 
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(MODID, path); }

@@ -1,0 +1,186 @@
+package dev.aleksey.survival.client;
+
+import dev.aleksey.survival.gear.GearAction;
+import dev.aleksey.survival.gear.Load;
+import dev.aleksey.survival.gear.Place;
+import dev.aleksey.survival.gear.WorkBagItem;
+import dev.aleksey.survival.gear.Worn;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * The inventory: you and what you wear on the left with the 2x2 crafting under it, rig, backpack and the main rows on the
+ * right. It is still vanilla's inventory menu with its slots moved, so EMI, Client Sort and the like keep working.
+ */
+public final class GearScreen extends InventoryScreen {
+    private static final int LEFT = 100, MIDDLE = 9 * Look.CELL, GAP = 8, EDGE = 6, TOP = 6;
+    /** Our worn places and vanilla's armor and offhand slots, left column then right column. */
+    private static final Place[][] COLUMNS = {{Place.HEAD, Place.TOP, Place.BODY, Place.PANTS}, {Place.GLOVES, Place.BACK, Place.SHOES}};
+
+    private final Player player;
+    private final int[][] vanillaSpots;
+    private int rows;
+
+    public GearScreen(Player player) {
+        super(player);
+        this.player = player;
+        vanillaSpots = menu.slots.stream().map(s -> new int[] {s.x, s.y}).toArray(int[][]::new);
+        imageWidth = EDGE + LEFT + GAP + MIDDLE + EDGE;
+        imageHeight = 226;
+    }
+
+    @Override
+    protected void init() {
+        layout();
+        super.init();
+        if (getRecipeBookComponent().isVisible()) getRecipeBookComponent().toggleVisibility();
+        renderables.removeIf(w -> w instanceof ImageButton);
+        children().removeIf(w -> w instanceof ImageButton);
+        leftPos = (width - imageWidth) / 2;
+    }
+
+    /** Bags change while the screen is open, and the window shrinks and grows with them. */
+    private void layout() {
+        int bags = TOP;
+        for (BagPanel b : bags(0, 0)) bags = Math.max(bags, b.y + b.height + 4);
+        rows = Math.max(bags, 146 - 80);
+        imageHeight = Math.max(rows + 82, 146);
+        topPos = (height - imageHeight) / 2;
+        int mid = EDGE + LEFT + GAP;
+        for (Slot slot : menu.slots) {
+            int i = slot.index;
+            if (i == 0) spot(slot, EDGE + 74, 101 + 9);
+            else if (i < 5) spot(slot, EDGE + 8 + (i - 1) % 2 * Look.CELL, 101 + (i - 1) / 2 * Look.CELL);
+            else if (i < 9) {
+                Place place = List.of(Place.HEAD, Place.BODY, Place.PANTS, Place.SHOES).get(i - 5);
+                int[] at = place(place);
+                spot(slot, at[0], at[1]);
+            } else if (i < 45) {
+                // the open row right above the hotbar, then what the top opens, then what the pants open
+                int row = i >= 36 ? 3 : (i - 9) / 9;
+                spot(slot, mid + (i % 9) * Look.CELL, rows + 4 + row * Look.CELL + (row == 3 ? 3 : 0));
+            } else spot(slot, EDGE + LEFT - Look.CELL, TOP + 8 + 3 * Look.CELL);
+        }
+    }
+
+    private static void spot(Slot slot, int x, int y) {
+        slot.x = x + 1;
+        slot.y = y + 1;
+    }
+
+    /** Corner of a worn place, from the window's corner. */
+    private static int[] place(Place place) {
+        for (int c = 0; c < 2; c++) for (int r = 0; r < COLUMNS[c].length; r++)
+            if (COLUMNS[c][r] == place) return new int[] {c == 0 ? EDGE : EDGE + LEFT - Look.CELL, TOP + 8 + r * Look.CELL};
+        throw new IllegalArgumentException(place.id());
+    }
+
+    List<BagPanel> bags() { return bags(leftPos, topPos); }
+
+    /** Middle of "place top" or "bag 1 X Y" on the screen, for the pictures test. */
+    public int[] spot(String[] what) {
+        if (what[0].equals("place")) {
+            int[] at = place(Place.valueOf(what[1].toUpperCase(Locale.ROOT)));
+            return new int[] {leftPos + at[0] + 9, topPos + at[1] + 9};
+        }
+        for (BagPanel b : bags()) if (b.bag == Integer.parseInt(what[1])) return new int[] {b.x + Integer.parseInt(what[2]) * Look.CELL + 9, b.y + 8 + Integer.parseInt(what[3]) * Look.CELL + 9};
+        return new int[2];
+    }
+
+    private List<BagPanel> bags(int left, int top) {
+        List<BagPanel> out = new ArrayList<>();
+        int x = left + EDGE + LEFT + GAP, y = top + TOP;
+        int[] which = player.getMainHandItem().getItem() instanceof WorkBagItem ? new int[] {GearAction.IN_HAND, Place.BODY.ordinal(), Place.BACK.ordinal()}
+                : new int[] {Place.BODY.ordinal(), Place.BACK.ordinal()};
+        for (int bag : which) {
+            ItemStack stack = GearAction.bag(player, bag);
+            if (stack.isEmpty()) continue;
+            BagPanel panel = new BagPanel(bag, stack, x, y, stack.getItem() instanceof dev.aleksey.survival.gear.Carrier c && c.gridWidth() <= 4);
+            out.add(panel);
+            y += panel.height + 3;
+        }
+        return out;
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        layout();
+        super.render(g, mouseX, mouseY, partialTick);
+        if (!menu.getCarried().isEmpty()) return;
+        for (Place place : Place.values()) {
+            if (!over(place, mouseX, mouseY)) continue;
+            ItemStack worn = Worn.get(player, place);
+            if (!worn.isEmpty() && place.vanilla == null) g.renderTooltip(font, worn, mouseX, mouseY);
+            else if (worn.isEmpty()) g.renderTooltip(font, place.title(), mouseX, mouseY);
+        }
+    }
+
+    private boolean over(Place place, double mx, double my) {
+        int[] at = place(place);
+        double x = mx - leftPos - at[0], y = my - topPos - at[1];
+        return x >= 0 && y >= 0 && x < Look.CELL && y < Look.CELL;
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {}
+
+    @Override
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        Look.panel(g, leftPos, topPos, imageWidth, imageHeight);
+        for (Slot slot : menu.slots) Look.cell(g, leftPos + slot.x - 1, topPos + slot.y - 1, Look.CELL, Look.CELL);
+        for (Place place : Place.values()) {
+            int x = leftPos + place(place)[0], y = topPos + place(place)[1];
+            Look.cell(g, x, y, Look.CELL, Look.CELL);
+            ItemStack worn = Worn.get(player, place);
+            if (worn.isEmpty()) {
+                Component name = place.title();
+                Look.label(g, Component.literal(name.getString().substring(0, Math.min(3, name.getString().length()))), x + 3, y + 6, Look.LINE);
+            }
+            if (place.vanilla != null) continue;
+            if (!worn.isEmpty()) Look.item(g, worn, x, y, Look.CELL, Look.CELL, false);
+            if (over(place, mouseX, mouseY)) g.fill(x + 1, y + 1, x + 17, y + 17, menu.getCarried().isEmpty() || Worn.fits(player, place, menu.getCarried()) ? Look.HOVER : Look.NO);
+        }
+        int x0 = leftPos + EDGE + Look.CELL + 2, x1 = leftPos + EDGE + LEFT - Look.CELL - 2, y0 = topPos + TOP + 8;
+        g.fill(x0, y0, x1, y0 + 76, 0xFF0A0B0C);
+        renderEntityInInventoryFollowsMouse(g, x0, y0, x1, y0 + 76, 32, 0.0625f, mouseX, mouseY, player);
+        Look.label(g, Component.translatable("screen.alekseyssurvival.crafting"), leftPos + EDGE + 8, topPos + 93, Look.DIM);
+        g.drawString(font, "→", leftPos + EDGE + 54, topPos + 101 + 14, Look.DIM, false);
+        weight(g);
+        for (BagPanel panel : bags()) panel.draw(g, mouseX, mouseY, menu.getCarried());
+    }
+
+    private void weight(GuiGraphics g) {
+        Load.Level level = Load.level(player);
+        Component text = Component.translatable("screen.alekseyssurvival.load." + level.name().toLowerCase(Locale.ROOT), String.format(Locale.ROOT, "%.1f", Load.kg(player)));
+        Look.label(g, text, leftPos + EDGE, topPos + TOP, level == Load.Level.LIGHT ? Look.DIM : level == Load.Level.MEDIUM ? Look.ACCENT : Look.BAD);
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        for (Place place : Place.values()) {
+            if (place.vanilla != null || !over(place, mx, my) || button > 1) continue;
+            PacketDistributor.sendToServer(new GearAction(GearAction.Kind.WEAR, place.ordinal(), 0, 0, false));
+            return true;
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+
+    /** The slots belong to the menu, which lives on: give them back as they were. */
+    @Override
+    public void removed() {
+        for (int i = 0; i < vanillaSpots.length && i < menu.slots.size(); i++) {
+            menu.slots.get(i).x = vanillaSpots[i][0];
+            menu.slots.get(i).y = vanillaSpots[i][1];
+        }
+        super.removed();
+    }
+}

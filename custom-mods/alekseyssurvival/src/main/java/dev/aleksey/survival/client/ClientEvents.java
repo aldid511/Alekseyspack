@@ -6,6 +6,8 @@ import com.mojang.math.Axis;
 import dev.aleksey.survival.AlekseysSurvival;
 import dev.aleksey.survival.bars.Stress;
 import dev.aleksey.survival.body.BodyPart;
+import dev.aleksey.survival.gear.GearAction;
+import dev.aleksey.survival.gear.WorkBagItem;
 import dev.aleksey.survival.inv.OpenSlots;
 import dev.aleksey.survival.med.MedItem;
 import dev.aleksey.survival.med.MedItems;
@@ -41,7 +43,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** Keys, camera sway, the heartbeat and the medicine animation. */
 public final class ClientEvents {
-    private static final KeyMapping SIT = key("sit", GLFW.GLFW_KEY_X), BODY = key("body", GLFW.GLFW_KEY_K);
+    private static final KeyMapping SIT = key("sit", GLFW.GLFW_KEY_X), BODY = key("body", GLFW.GLFW_KEY_K), DROP_PACK = key("drop_pack", GLFW.GLFW_KEY_Z);
 
     private ClientEvents() {}
 
@@ -55,6 +57,8 @@ public final class ClientEvents {
         public static void keys(RegisterKeyMappingsEvent event) {
             event.register(SIT);
             event.register(BODY);
+            event.register(DROP_PACK);
+            WorkBagItem.openScreen = () -> Minecraft.getInstance().setScreen(new GearScreen(Minecraft.getInstance().player));
         }
 
         @SubscribeEvent
@@ -77,6 +81,7 @@ public final class ClientEvents {
             if (p == null) return;
             while (SIT.consumeClick()) PacketDistributor.sendToServer(new Seat.SitDown());
             while (BODY.consumeClick()) if (mc.screen == null) mc.setScreen(new BodyScreen());
+            while (DROP_PACK.consumeClick()) PacketDistributor.sendToServer(new GearAction(GearAction.Kind.DROP_PACK, 0, 0, 0, false));
             boolean lying = ClientBody.get("down") > 0 || ClientBody.get("passOut") > 0;
             if (lying != (p.getForcedPose() == Pose.SWIMMING)) p.setForcedPose(lying ? Pose.SWIMMING : null);
             if (ClientBody.get("stress") >= Stress.MORTAL && p.isAlive() && !mc.isPaused() && p.tickCount % 24 == 0) {

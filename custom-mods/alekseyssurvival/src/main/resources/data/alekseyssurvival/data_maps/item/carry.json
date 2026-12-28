@@ -1,0 +1,31 @@
+{
+  "values": {
+    "tacz:modern_kinetic_gun": {
+      "kg": 3.5,
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "tacz"
+        }
+      ]
+    },
+    "tacz:ammo": {
+      "kg": 0.012,
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "tacz"
+        }
+      ]
+    },
+    "tacz:attachment": {
+      "kg": 0.3,
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "tacz"
+        }
+      ]
+    }
+  }
+}

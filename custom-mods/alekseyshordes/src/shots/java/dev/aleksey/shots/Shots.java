@@ -46,7 +46,7 @@ import org.lwjgl.opengl.GL11;
  * Steps, one per line, in the file named by -Dshots.script: "/command", "wait TICKS", "shot NAME", "gui on|off", "key x" (press it),
  * "world ID" (first step only: this world type instead of a flat one), "slot 1-9", "use" (right-click), "click TEXT" (press the button with that text; a screen stays open for a "shot" or "click"),
  * "point inv N" / "point menu N" / "point gui X Y" (real mouse onto that slot of yours, of the menu, or that spot of the screen),
- * "xdo ARGS" (real keys and clicks through xdotool, such as "xdo keydown shift click 1 keyup shift"), "closed NAME" (tries to get
+ * "xdo ARGS" (real keys and clicks through xdotool, such as "xdo keydown shift click 1 keyup shift"), "have NAME" (prints what you carry, by the server), "point place top" / "point bag N X Y" (gear screen), "closed NAME" (tries to get
  * items into closed inventory slots of the open screen; ClosedSlots), and
  * "dump NAME" (picture, normal sky, depth and camera, to try shaders on outside the game). It quits at the end.
  */
@@ -84,7 +84,7 @@ public final class Shots {
         ClosedSlots.report = () -> {};
         // Closed before a command or a right-click; a wait leaves it open, or a screen that opens quickly is gone before its "shot".
         boolean onScreen = !steps.isEmpty() && (steps.peek().startsWith("shot ") || steps.peek().startsWith("click ")
-                || steps.peek().startsWith("point ") || steps.peek().startsWith("xdo ") || steps.peek().startsWith("closed ")
+                || steps.peek().startsWith("point ") || steps.peek().startsWith("xdo ") || steps.peek().startsWith("closed ") || steps.peek().startsWith("have ")
                 || steps.peek().startsWith("wait ") && !(mc.screen instanceof PauseScreen));
         if (mc.screen != null && !onScreen) mc.setScreen(null);
         if (steps.isEmpty()) {
@@ -105,6 +105,7 @@ public final class Shots {
         else if (step.startsWith("point ")) point(mc, step.substring(6));
         else if (step.startsWith("xdo ")) xdo(step.substring(4));
         else if (step.startsWith("closed ")) wait = ClosedSlots.check(mc, step.substring(7));
+        else if (step.startsWith("have ")) wait = ClosedSlots.have(mc, step.substring(5));
         else if (step.startsWith("dump ")) dump = step.substring(5);
         else if (step.startsWith("shot ")) {
             try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
@@ -136,6 +137,10 @@ public final class Shots {
         if (w[0].equals("gui")) {
             x = Integer.parseInt(w[1]);
             y = Integer.parseInt(w[2]);
+        } else if (w[0].equals("place") || w[0].equals("bag")) {
+            int[] at = mc.screen instanceof dev.aleksey.survival.client.GearScreen gear ? gear.spot(w) : new int[2];
+            x = at[0];
+            y = at[1];
         } else {
             if (!(mc.screen instanceof AbstractContainerScreen<?> screen)) {
                 System.out.println("SHOTS no slots to point at on " + mc.screen);

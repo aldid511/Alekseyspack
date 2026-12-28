@@ -2,7 +2,9 @@ package dev.aleksey.hordes.survival;
 
 import dev.aleksey.hordes.ModEntities;
 import dev.aleksey.hordes.defense.DefenseRegistry;
+import dev.aleksey.hordes.defense.HomeRules;
 import dev.aleksey.hordes.gear.GearDamage;
+import dev.aleksey.hordes.gear.GearScaling;
 import dev.aleksey.hordes.gear.GearTuning;
 import dev.aleksey.hordes.gear.MilitaryArmorItem;
 import dev.aleksey.hordes.mob.BlightedZombie;
@@ -48,6 +50,15 @@ public final class BodyHooks implements SurvivalHooks {
         if (stack.getItem() instanceof MilitaryArmorItem m) return m.tier();
         return stack.is(GearDamage.POWER_ARMOR) ? GearTuning.POWER_ARMOR_TIER : -1;
     }
+
+    @Override
+    public boolean gun(ItemStack stack) { return GearScaling.gunTier(stack) >= 0; }
+
+    @Override
+    public boolean longGun(ItemStack stack) { return GearScaling.longGun(stack); }
+
+    @Override
+    public boolean storable(ItemStack stack) { return !HomeRules.isBound(stack); }
 
     @Override
     public int attackerTier(Entity attacker) { return attacker instanceof Zombie z ? GearDamage.mobTier(z) : 1; }
