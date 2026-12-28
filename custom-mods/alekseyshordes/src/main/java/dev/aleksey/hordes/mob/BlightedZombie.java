@@ -41,7 +41,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * Den sleepers: the den state (persistent data {@link Sleepers#KEY}) is mirrored to the client, where the
  * mob plays its own sleep pose animation, and on waking blends from it back to standing over the get-up time.
  */
-public class BlightedZombie extends Zombie implements GeoEntity {
+public class BlightedZombie extends Zombie implements GeoEntity, dev.aleksey.survival.world.LiesDown {
     private static final int ALERT_COOLDOWN = 200;
     /** 0 = awake; 1-6 = asleep in SleepPose ordinal+1; 11-16 = getting up from that pose. */
     private static final EntityDataAccessor<Byte> SLEEP = SynchedEntityData.defineId(BlightedZombie.class, EntityDataSerializers.BYTE);
@@ -54,7 +54,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
 
     private final BlightedKind kind;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final RawAnimation idle, walk, run;
+    private final RawAnimation idle, walk, run, fallen;
     private final RawAnimation[] sleepAnims = new RawAnimation[SLEEP_ANIMS.length];
 
     @Nullable private LivingEntity attackTarget;
@@ -69,6 +69,7 @@ public class BlightedZombie extends Zombie implements GeoEntity {
         this.idle = RawAnimation.begin().thenLoop(anim("idle"));
         this.walk = RawAnimation.begin().thenLoop(anim("walk"));
         this.run = RawAnimation.begin().thenLoop(anim(kind == BlightedKind.RUNNER || kind == BlightedKind.REGULAR_RUNNER || kind == BlightedKind.STEED ? "run" : "walk"));
+        this.fallen = RawAnimation.begin().thenPlayAndHold(anim("death"));
         for (int i = 0; i < SLEEP_ANIMS.length; i++) sleepAnims[i] = RawAnimation.begin().thenLoop(anim(SLEEP_ANIMS[i]));
     }
 
@@ -337,10 +338,21 @@ public class BlightedZombie extends Zombie implements GeoEntity {
 
     // ---------------------------------------------------------------- animation
 
+    /** Only on the client, for the model of a dead one (survival's Corpse): 0 = alive, 1 = falls over, 2 = lies there. */
+    private int down;
+
+    @Override
+    public void lieDown(boolean already) { down = already ? 2 : 1; }
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "base", 4, state -> {
             if (isDeadOrDying()) return PlayState.STOP;
+            if (down > 0) {
+                state.getController().transitionLength(down == 2 ? 0 : 2);
+                state.getController().setAnimationSpeed(down == 2 ? 100 : 1);
+                return state.setAndContinue(fallen);
+            }
             int sleep = entityData.get(SLEEP);
             if (sleep >= 1 && sleep <= 6) {
                 state.getController().transitionLength(4);

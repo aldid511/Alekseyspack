@@ -54,6 +54,7 @@ public class AlekseysSurvival {
         MedItems.register(modBus);
         Gear.register(modBus);
         dev.aleksey.survival.food.Foods.register(modBus);
+        dev.aleksey.survival.world.Things.register(modBus);
     }
 
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(MODID, path); }

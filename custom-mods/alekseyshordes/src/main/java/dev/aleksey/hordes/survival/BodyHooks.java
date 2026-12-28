@@ -7,6 +7,8 @@ import dev.aleksey.hordes.gear.GearDamage;
 import dev.aleksey.hordes.gear.GearScaling;
 import dev.aleksey.hordes.gear.GearTuning;
 import dev.aleksey.hordes.gear.MilitaryArmorItem;
+import dev.aleksey.hordes.infection.Revenant;
+import dev.aleksey.hordes.loot.Scavenge;
 import dev.aleksey.hordes.mob.BlightedZombie;
 import dev.aleksey.hordes.mob.GravewardenEntity;
 import dev.aleksey.hordes.mob.WorldSpawner;
@@ -14,12 +16,16 @@ import dev.aleksey.hordes.mob.WorldWalkers;
 import dev.aleksey.hordes.sleep.Sleepers;
 import dev.aleksey.hordes.swarm.SwarmMob;
 import dev.aleksey.survival.SurvivalHooks;
+import dev.aleksey.survival.gear.Carrier;
+import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
@@ -62,6 +68,32 @@ public final class BodyHooks implements SurvivalHooks {
 
     @Override
     public int attackerTier(Entity attacker) { return attacker instanceof Zombie z ? GearDamage.mobTier(z) : 1; }
+
+    /** What a dead zombie was: its tier, and whether it was a soldier. */
+    @Override
+    public @Nullable CompoundTag dead(LivingEntity mob) {
+        if (!(mob instanceof Zombie z)) return null;
+        CompoundTag about = new CompoundTag();
+        about.putInt("Tier", GearDamage.mobTier(z));
+        if (z.getTags().contains(Revenant.TAG)) return null;
+        about.putBoolean("Soldier", z instanceof BlightedZombie b && switch (b.kind()) {
+            case ARMORED, CAPTAIN, JUGGERNAUT -> true;
+            default -> false;
+        });
+        return about;
+    }
+
+    /** Pools dead_* of scripts/gen-loot-tables.py. Its clothes are worn; with a bag on its back it carried more. */
+    @Override
+    public List<ItemStack> searchDead(ServerLevel level, BlockPos at, CompoundTag about, @Nullable ServerPlayer who) {
+        int tier = about.getInt("Tier");
+        List<ItemStack> out = new ArrayList<>(Scavenge.body(level, "dead_clothes", tier, who));
+        for (ItemStack piece : out) if (piece.isDamageableItem()) piece.setDamageValue(piece.getMaxDamage() * (30 + level.random.nextInt(60)) / 100);
+        String pockets = about.getBoolean("Soldier") ? "dead_soldier" : "dead_pockets";
+        int rolls = out.stream().anyMatch(Carrier::is) ? 4 : 1;
+        for (int i = 0; i < rolls; i++) out.addAll(Scavenge.body(level, pockets, tier, who));
+        return out;
+    }
 
     @Override
     public boolean inArena(ServerPlayer p) {

@@ -4,6 +4,7 @@ import dev.aleksey.survival.gear.GearAction;
 import dev.aleksey.survival.gear.PocketCraft;
 import dev.aleksey.survival.gear.Place;
 import dev.aleksey.survival.gear.Worn;
+import dev.aleksey.survival.world.SearchMenu;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
@@ -26,17 +27,30 @@ public class LootingScreen extends ContainerScreen implements Spots {
     private static final int MID = EDGE + LEFT + GAP, BOX = MID + WIDE + GAP;
     private static final Place[][] COLUMNS = {{Place.HEAD, Place.TOP, Place.BODY, Place.PANTS}, {Place.GLOVES, Place.BACK, Place.SHOES}};
 
+    /** Over the boxes while something is still searched, and over the question of the trash can. */
+    private static final int VEIL = 0x90303030, BACKING = 0xC0101010, FOUND = 0xFFE8E0C8;
+
     private final Player player;
+    /** What is searched wears something or can be thrown away; null for a chest. */
+    private final SearchMenu search;
+    /** Its bags are on a page of their own when all of it is too tall for the window. */
+    private boolean paged, bagsPage;
+    private boolean asking;
+    private int looseY;
 
     public LootingScreen(ChestMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         player = inv.player;
+        search = menu instanceof SearchMenu s ? s : null;
         imageWidth = BOX + WIDE + EDGE;
     }
 
     /** Upper left corner of the searched box's slots on the screen. */
     protected final int boxX() { return leftPos + BOX; }
-    protected final int boxY() { return topPos + TOP + 8; }
+    protected final int boxY() { return topPos + looseY; }
+
+    /** Things are still turning up. */
+    protected boolean searching() { return search != null && search.searching(); }
 
     @Override
     protected void init() {
@@ -54,16 +68,83 @@ public class LootingScreen extends ContainerScreen implements Spots {
     private void layout() {
         int rows = 146 - 82, box = menu.getRowCount() * 9;
         for (BagPanel b : BagPanel.column(player, 0, TOP)) rows = Math.max(rows, b.y + b.height + 4);
-        imageHeight = Math.max(rows + 82, TOP + 8 + menu.getRowCount() * Look.CELL + EDGE);
+        int right = TOP + 8, loose = menu.getRowCount() * Look.CELL, bags = 0;
+        if (search != null && search.shown != 0) right += Look.CELL + 5;
+        for (BagPanel b : theirs(0, 0)) bags = Math.max(bags, b.y + b.height + 5);
+        paged = bags > 0 && loose > 0 && right + bags + loose + EDGE > height;
+        if (!paged) bagsPage = false;
+        looseY = paged ? right : right + bags;
+        boolean showLoose = !(paged && bagsPage);
+        imageHeight = Math.max(rows + 82, (paged ? right + Math.max(bags, loose) : looseY + loose) + EDGE);
         topPos = (height - imageHeight) / 2;
         for (Slot slot : menu.slots) {
             int i = slot.index - box, row = i / 9;
-            slot.x = 1 + (i < 0 ? BOX : MID) + slot.index % 9 * Look.CELL;
-            slot.y = 1 + (i < 0 ? TOP + 8 + slot.index / 9 * Look.CELL : rows + 4 + row * Look.CELL + (row == 3 ? 3 : 0));
+            if (row >= 4 && i >= 0) {
+                slot.x = 1 + BOX + piece(slot.index - box - 36) * Look.CELL;
+                slot.y = 1 + TOP + 8;
+                continue;
+            }
+            slot.x = i < 0 && !showLoose ? -2000 : 1 + (i < 0 ? BOX : MID) + slot.index % 9 * Look.CELL;
+            slot.y = 1 + (i < 0 ? looseY + slot.index / 9 * Look.CELL : rows + 4 + row * Look.CELL + (row == 3 ? 3 : 0));
         }
     }
 
-    List<BagPanel> bags() { return BagPanel.column(player, leftPos + MID, topPos + TOP); }
+    /** Column of a worn piece: a body shows all its places, a dropped bag only itself. */
+    private int piece(int place) { return search != null && Integer.bitCount(search.shown) == 1 ? 0 : place; }
+
+    private List<BagPanel> theirs(int x, int y) { return search == null || search.shown == 0 ? List.of() : BagPanel.column(player, GearAction.THEIRS, x, y); }
+
+    List<BagPanel> bags() {
+        List<BagPanel> out = new java.util.ArrayList<>(BagPanel.column(player, leftPos + MID, topPos + TOP));
+        if (!paged || bagsPage) out.addAll(theirs(leftPos + BOX, topPos + TOP + 8 + Look.CELL + 4));
+        return out;
+    }
+
+    private Component pageName() { return Component.translatable("screen.alekseyssurvival." + (bagsPage ? "to_pockets" : "to_bags")); }
+
+    private boolean overPage(double mx, double my) {
+        int x = leftPos + BOX + WIDE - Look.labelWidth(pageName());
+        return paged && mx >= x - 2 && mx < leftPos + BOX + WIDE + 2 && my >= topPos + 2 && my < topPos + TOP + 7;
+    }
+
+    private boolean overTrash(double mx, double my) {
+        int x = leftPos + BOX + WIDE - 10;
+        return search != null && search.trashable && mx >= x - 2 && mx < x + 11 && my >= topPos + 2 && my < topPos + TOP + 7;
+    }
+
+    /** A little bin with a lid. */
+    private void trashCan(GuiGraphics g, boolean lit) {
+        int x = leftPos + BOX + WIDE - 9, y = topPos + 3, c = lit ? Look.BAD : Look.DIM;
+        g.fill(x, y + 1, x + 9, y + 2, c);
+        g.fill(x + 3, y, x + 6, y + 1, c);
+        g.fill(x + 1, y + 3, x + 8, y + 10, c);
+        g.fill(x + 3, y + 4, x + 4, y + 9, Look.PANEL);
+        g.fill(x + 5, y + 4, x + 6, y + 9, Look.PANEL);
+    }
+
+    /** A line on a dark strip in the middle of the box. */
+    private void across(GuiGraphics g, int veil, String text, int width) {
+        int x = boxX(), y = boxY(), h = Math.max(18, menu.getRowCount() * Look.CELL), cx = x + WIDE / 2, ty = y + h / 2 - 4;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
+        g.fill(x, y, x + WIDE, y + h, veil);
+        g.fill(cx - width / 2 - 4, ty - 3, cx + width / 2 + 4, ty + 11, BACKING);
+        g.drawString(font, text, cx - width / 2, ty, FOUND);
+        g.pose().popPose();
+    }
+
+    private void throwAway() {
+        asking = false;
+        PacketDistributor.sendToServer(new GearAction(GearAction.Kind.TRASH, 0, 0, 0, false));
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (!asking) return super.keyPressed(key, scan, mods);
+        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || key == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) throwAway();
+        else asking = false;
+        return true;
+    }
 
     private static int[] place(Place place) {
         for (int c = 0; c < 2; c++) for (int r = 0; r < COLUMNS[c].length; r++)
@@ -83,6 +164,17 @@ public class LootingScreen extends ContainerScreen implements Spots {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         layout();
         super.render(g, mouseX, mouseY, partialTick);
+        if (searching() && !(paged && bagsPage)) {
+            String word = Component.translatable("screen.alekseyssurvival.searching").getString();
+            // the dots count up; the word stays put
+            across(g, VEIL, word + ".".repeat((int) (System.currentTimeMillis() / 400 % 4)), font.width(word + "..."));
+        }
+        if (asking) {
+            String ask = Component.translatable("screen.alekseyssurvival.trash_sure").getString();
+            across(g, 0xC0401010, ask, font.width(ask));
+            return;
+        }
+        if (overTrash(mouseX, mouseY)) g.renderTooltip(font, Component.translatable("screen.alekseyssurvival.trash"), mouseX, mouseY);
         if (!menu.getCarried().isEmpty() || ItemMenu.showing(this)) return;
         for (Place place : Place.values()) {
             if (!over(place(place), mouseX, mouseY)) continue;
@@ -100,7 +192,14 @@ public class LootingScreen extends ContainerScreen implements Spots {
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         Look.panel(g, leftPos, topPos, imageWidth, imageHeight);
         Look.label(g, title, leftPos + BOX, topPos + TOP + 1, Look.ACCENT);
-        for (Slot slot : menu.slots) Look.cell(g, leftPos + slot.x - 1, topPos + slot.y - 1, Look.CELL, Look.CELL);
+        for (Slot slot : menu.slots) {
+            if (slot.x < 0 || !slot.isActive() && search != null && slot.index >= search.firstPiece()) continue;
+            Look.cell(g, leftPos + slot.x - 1, topPos + slot.y - 1, Look.CELL, Look.CELL);
+            int place = search == null ? -1 : slot.index - search.firstPiece();
+            if (place >= 0 && place < Place.values().length && !slot.hasItem()) Look.placeName(g, Place.values()[place], leftPos + slot.x - 1, topPos + slot.y - 1);
+        }
+        if (paged) Look.label(g, pageName(), leftPos + BOX + WIDE - Look.labelWidth(pageName()), topPos + TOP + 1, overPage(mouseX, mouseY) ? Look.ACCENT : Look.TEXT);
+        if (search != null && search.trashable) trashCan(g, asking || overTrash(mouseX, mouseY));
         for (Place place : Place.values()) {
             Look.place(g, player, place, leftPos + place(place)[0], topPos + place(place)[1], over(place(place), mouseX, mouseY), menu.getCarried());
         }
@@ -120,6 +219,20 @@ public class LootingScreen extends ContainerScreen implements Spots {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (asking) {
+            boolean yes = mx >= boxX() && mx < boxX() + WIDE && my >= boxY() && my < boxY() + menu.getRowCount() * Look.CELL;
+            asking = false;
+            if (yes) throwAway();
+            return true;
+        }
+        if (overTrash(mx, my)) {
+            asking = true;
+            return true;
+        }
+        if (overPage(mx, my)) {
+            bagsPage = !bagsPage;
+            return true;
+        }
         if (button > 1) return super.mouseClicked(mx, my, button);
         for (Place place : Place.values()) {
             if (!over(place(place), mx, my)) continue;
@@ -137,6 +250,8 @@ public class LootingScreen extends ContainerScreen implements Spots {
 
     @Override
     public int[] spot(String[] what) {
+        if (what[0].equals("trash")) return new int[] {leftPos + BOX + WIDE - 5, topPos + 7};
+        if (what[0].equals("page")) return new int[] {leftPos + BOX + WIDE - 8, topPos + 9};
         int[] at = what[0].equals("place") ? place(Place.valueOf(what[1].toUpperCase(Locale.ROOT))) : what[0].equals("craft") ? craft(Integer.parseInt(what[1])) : null;
         return at == null ? BagPanel.spot(bags(), what) : new int[] {leftPos + at[0] + 9, topPos + at[1] + 9};
     }

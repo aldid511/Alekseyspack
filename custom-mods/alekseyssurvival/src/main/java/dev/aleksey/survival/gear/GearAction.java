@@ -3,6 +3,8 @@ package dev.aleksey.survival.gear;
 import dev.aleksey.survival.AlekseysSurvival;
 import dev.aleksey.survival.gear.GridContents.Placed;
 import dev.aleksey.survival.med.Treatment;
+import dev.aleksey.survival.world.SearchMenu;
+import dev.aleksey.survival.world.Searched;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -36,11 +38,15 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
         /** The piece worn at place bag goes to the inventory. */
         TAKE_OFF,
         /** On field x of your own 2x2 crafting beside another screen; y = button (PocketCraft). */
-        CRAFT
+        CRAFT,
+        /** Everything in the open pile, for good. */
+        TRASH
     }
 
     /** Which bag: a worn place, or this for the one in the main hand. */
     public static final int IN_HAND = 100, SLOT = 101, WORN = 102;
+    /** Plus a place: the bag that the opened body wears there. */
+    public static final int THEIRS = 200;
 
     public static final Type<GearAction> TYPE = new Type<>(AlekseysSurvival.id("gear"));
     public static final StreamCodec<ByteBuf, GearAction> CODEC = StreamCodec.composite(
@@ -52,6 +58,10 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
     public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
     public static ItemStack bag(net.minecraft.world.entity.player.Player p, int bag) {
+        if (bag >= THEIRS) {
+            ItemStack theirs = p.containerMenu instanceof SearchMenu m && bag - THEIRS < Searched.PIECES && m.stillValid(p) ? m.pieces.getItem(bag - THEIRS) : ItemStack.EMPTY;
+            return Carrier.is(theirs) ? theirs : ItemStack.EMPTY;
+        }
         ItemStack stack = bag == IN_HAND ? p.getMainHandItem() : bag >= 0 && bag < Place.values().length ? Worn.get(p, Place.values()[bag]) : ItemStack.EMPTY;
         return Carrier.is(stack) ? stack : ItemStack.EMPTY;
     }
@@ -64,6 +74,9 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
             case DROP_PACK -> dropPack(p);
             case STOW -> stow(p, menu);
             case USE, EQUIP, DROP -> fromMenu(p, menu);
+            case TRASH -> {
+                if (menu instanceof SearchMenu m && m.what != null && m.trashable && m.stillValid(p)) m.what.trash();
+            }
             case CRAFT -> PocketCraft.click(p, menu, x, y);
             case TAKE_OFF -> {
                 if (bag >= 0 && bag < Place.values().length) giveBack(p, Worn.swap(p, Place.values()[bag], ItemStack.EMPTY));

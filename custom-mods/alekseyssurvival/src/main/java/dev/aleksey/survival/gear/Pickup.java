@@ -24,7 +24,7 @@ public final class Pickup {
         return stack.isEmpty() || !Carrier.is(bag) ? stack : into(bag, stack);
     }
 
-    static ItemStack into(ItemStack bag, ItemStack stack) {
+    public static ItemStack into(ItemStack bag, ItemStack stack) {
         Grid grid = new Grid(bag);
         ItemStack left = grid.insert(stack);
         if (left.getCount() != stack.getCount()) grid.save(bag);

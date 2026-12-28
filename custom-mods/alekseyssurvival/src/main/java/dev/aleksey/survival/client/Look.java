@@ -41,10 +41,15 @@ final class Look {
         cell(g, x, y, CELL, CELL);
         ItemStack worn = Worn.get(player, place);
         if (worn.isEmpty()) {
-            String name = place.title().getString();
-            label(g, Component.literal(name.substring(0, Math.min(3, name.length()))), x + 3, y + 6, LINE);
+            placeName(g, place, x, y);
         } else if (!(place.vanilla != null && Minecraft.getInstance().screen instanceof GearScreen)) item(g, worn, x, y, CELL, CELL, false); // vanilla draws its own slots
         if (hover) g.fill(x + 1, y + 1, x + 17, y + 17, held.isEmpty() || Worn.fits(player, place, held) ? HOVER : NO);
+    }
+
+    /** The start of its name, on an empty place. */
+    static void placeName(GuiGraphics g, Place place, int x, int y) {
+        String name = place.title().getString();
+        label(g, Component.literal(name.substring(0, Math.min(3, name.length()))), x + 3, y + 6, LINE);
     }
 
     static void weight(GuiGraphics g, Player player, int x, int y) {

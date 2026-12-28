@@ -67,7 +67,11 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(AlekseysSurvival.SEAT.get(), NoopRenderer::new);
+            event.registerEntityRenderer(dev.aleksey.survival.world.Things.CORPSE.get(), CorpseRenderer::new);
         }
+
+        @SubscribeEvent
+        public static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) { event.register(dev.aleksey.survival.world.SearchMenu.TYPE.get(), LootingScreen::new); }
 
         @SubscribeEvent
         public static void shapes(EntityRenderersEvent.RegisterLayerDefinitions event) { ClothesLayer.definitions(event); }

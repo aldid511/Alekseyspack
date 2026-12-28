@@ -2,7 +2,7 @@
   "required": true,
   "package": "dev.aleksey.survival.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["FoodDataMixin", "InventoryMixin", "PlayerMixin", "SlotMixin"],
+  "mixins": ["FoodDataMixin", "InventoryMixin", "LivingEntityMixin", "PlayerMixin", "SlotMixin"],
   "client": ["CapeLayerMixin", "CustomHeadLayerMixin", "LocalPlayerMixin"],
   "injectors": {"defaultRequire": 1}
 }

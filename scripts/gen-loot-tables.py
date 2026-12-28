@@ -93,6 +93,15 @@ table("melee", "1", MELEE)
 table("clothes", "1", CLOTHES)
 
 
+# On dead zombies (survival/BodyHooks.java). Few of them wear anything worth taking, far fewer than boxes hold, because it always comes off.
+# DEAD_CLOTHES = chance per zombie. Pockets: about half are empty. A zombie with a bag rolls its pockets 4 times.
+DEAD_CLOTHES = .10
+table("dead_clothes", "0", [item("#clothes", 1)], [find("#clothes", DEAD_CLOTHES)])
+table("dead_pockets", "0-1", [item(S + "cigarette", 14, "1-2"), item(S + "bandage", 9), item("@ammo", 7), item(S + "canned_beans", 5), item(S + "canned_peaches", 4), item("glass_bottle", 6), item("book", 3),
+                              item("torch", 5, "1-2"), item(S + "painkillers", 3), item("create:cogwheel", 4, "1-2"), item("create:shaft", 4, "1-3"), item("#meds_basic", 3)])
+table("dead_soldier", "0-2", [item("@ammo", 24), item(S + "bandage", 8, "1-2"), item(S + "cigarette", 8, "1-2"), item("#meds", 5), item(S + "canned_meat", 4)], [find(AH + "frag_grenade", .04)])
+
+
 def packs(p): return [find(S + "assault_pack", p, tier="3", r=2), find(S + "field_pack", round(p / 2, 3), tier="5", r=3), find(S + "chest_rig", p, r=1)]
 
 def mines(p, n="1-2"): return find(AH + "landmine", p, n)

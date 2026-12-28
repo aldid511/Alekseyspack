@@ -43,9 +43,17 @@ final class ClosedSlots {
             for (int i = 0; i < 41; i++) if (!p.getInventory().getItem(i).isEmpty()) s.append(i).append('=').append(told(p.getInventory().getItem(i))).append(", ");
             for (Place place : Place.values()) if (place.vanilla == null) s.append(place.id()).append('=').append(told(Worn.get(p, place))).append(", ");
             for (var e : p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(12))) s.append("ground=").append(told(e.getItem())).append(", ");
+            for (var b : p.level().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, p.getBoundingBox().inflate(12))) if (b instanceof dev.aleksey.survival.world.Searched box) s.append(box(b.getType().toShortString(), box));
+            s.append(String.format("tick %.2f ms, ", server.getAverageTickTimeNanos() / 1e6));
             System.out.println(s + "hand=" + told(p.containerMenu.getCarried()) + String.format(", %.1f kg %s, speed %.4f, swept %d", Load.kg(p), Load.level(p), p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED), OpenSlots.swept));
         });
         return 5;
+    }
+
+    private static String box(String name, dev.aleksey.survival.world.Searched box) {
+        StringBuilder s = new StringBuilder(name).append('{');
+        for (var part : List.of(box.pieces(), box.loose())) for (int i = 0; i < part.getContainerSize(); i++) if (!part.getItem(i).isEmpty()) s.append(told(part.getItem(i))).append("; ");
+        return s.append("}, ").toString();
     }
 
     private static String told(ItemStack stack) {

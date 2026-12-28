@@ -207,5 +207,13 @@
   "menu.alekseyssurvival.stow": "To rig or backpack",
   "menu.alekseyssurvival.to_inventory": "To inventory",
   "menu.alekseyssurvival.half": "Take half",
-  "menu.alekseyssurvival.drop": "Drop"
+  "menu.alekseyssurvival.drop": "Drop",
+  "container.alekseyssurvival.body": "Body",
+  "container.alekseyssurvival.body_of": "Body of %s",
+  "screen.alekseyssurvival.searching": "Searching",
+  "screen.alekseyssurvival.to_bags": "Bags >",
+  "screen.alekseyssurvival.to_pockets": "< Pockets",
+  "screen.alekseyssurvival.trash": "Destroy all of it",
+  "screen.alekseyssurvival.trash_sure": "Destroy all? Enter or click",
+  "entity.alekseyssurvival.body": "Body"
 }

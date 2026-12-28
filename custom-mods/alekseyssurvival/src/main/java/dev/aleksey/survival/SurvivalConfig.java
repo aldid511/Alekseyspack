@@ -45,6 +45,9 @@ public final class SurvivalConfig {
     public static final BooleanValue CLOSED_SLOTS, ITEM_MENU, GUNS_WEIGH;
     public static final DoubleValue MEDIUM_KG, HEAVY_KG, OVERLOADED_KG, MEDIUM_SLOW, HEAVY_SLOW, HEAVY_HUNGER;
 
+    public static final BooleanValue BODIES;
+    public static final IntValue MAX_BODIES, BODY_MINUTES;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("Hearts and body parts. HP numbers: 2 = one heart").push("body");
@@ -154,6 +157,11 @@ public final class SurvivalConfig {
         MEDIUM_SLOW = num(b, "How much slower with a medium load", "mediumSlowdown", 0.07, 0, 0.9);
         HEAVY_SLOW = num(b, "How much slower with a heavy load or more", "heavySlowdown", 0.2, 0, 0.9);
         HEAVY_HUNGER = num(b, "Extra exhaustion per second of sprinting with a heavy load", "heavyHunger", 0.3, 0, 10);
+        b.pop();
+        b.comment("What lies around in the world").push("world");
+        BODIES = b.comment("The dead leave a body you search. False: their things fall to the ground").define("bodies", true);
+        MAX_BODIES = whole(b, "Bodies per world at most; the oldest go first, never one with a player's things", "maxBodies", 60, 1, 1000);
+        BODY_MINUTES = whole(b, "Minutes a body lies there, counted again from each time it is searched", "bodyMinutes", 10, 1, 1000);
         b.pop();
         SPEC = b.build();
     }

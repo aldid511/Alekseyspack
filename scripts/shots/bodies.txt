@@ -1,0 +1,245 @@
+# Bodies: who leaves one, how they lie, searching one, swapping clothes with it, a player's own body, and what many of them cost.
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/gamerule doImmediateRespawn true
+/time set 6000
+/weather clear
+/clear
+/tp @s 0.5 -60 0.5 0 35
+slot 9
+/summon alekseyshordes:regular_walker -2 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_brute 1 -60 6 {NoAI:1b}
+/summon alekseyshordes:blighted_armored 4 -60 6 {NoAI:1b}
+/summon minecraft:cow -4 -60 7 {NoAI:1b}
+/summon minecraft:zombie 6 -60 8 {NoAI:1b}
+/summon minecraft:sheep -6 -60 6 {NoAI:1b,Color:14b}
+wait 40
+/execute as @e[type=!player] run damage @s 1000 minecraft:player_attack by @p
+wait 6
+shot 1-falling
+wait 60
+shot 2-lying
+have after-kill
+/survival selftest
+wait 100
+/kill @e[type=!player]
+/gamemode survival
+/survival dress soldier
+/give @s alekseyssurvival:bandage 5
+/give @s minecraft:oak_log 20
+# a zombie dressed by hand, right in front
+/summon minecraft:zombie 0.5 -60 2.2 {NoAI:1b,Rotation:[90f,0f],ArmorItems:[{},{},{id:"alekseyssurvival:daypack",count:1},{id:"alekseyssurvival:beanie",count:1}],ArmorDropChances:[2f,2f,2f,2f]}
+wait 10
+/execute as @e[type=zombie] run damage @s 1000 minecraft:player_attack by @p
+wait 30
+/tp @s 0.5 -60 0.5 0 45
+wait 5
+use
+wait 8
+shot 3-search-start
+wait 80
+shot 4-search-done
+have searched
+# take the beanie: head is the first place after 9 loose slots and 36 of the player
+point menu 45
+wait 5
+xdo click 1
+wait 8
+point place head
+wait 5
+xdo click 1
+wait 8
+shot 5-beanie-on
+have beanie-on
+# my jacket goes onto the body, what is in its pockets turns up in the body's slots
+point place top
+wait 5
+xdo click 1
+wait 8
+point menu 46
+wait 5
+xdo click 1
+wait 8
+shot 6-jacket-on-body
+have jacket-on-body
+xdo key Escape
+wait 10
+# my own body
+/kill @e[type=!player]
+/tp @s 0.5 -60 0.5 0 45
+have before-death
+/kill @s
+wait 60
+/tp @s 0.5 -60 -2.5 0 40
+wait 10
+shot 7-my-body
+have after-death
+use
+wait 20
+shot 8-in-my-body
+xdo key Escape
+/gamemode creative
+/kill @e[type=!player]
+wait 100
+have empty-world
+/summon alekseyshordes:regular_walker -7 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker -6 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker -5 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker -4 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker -3 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker -2 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker -1 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker 0 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker 1 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker 2 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker 3 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker 4 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker 5 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker 6 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker 7 -60 4 {NoAI:1b}
+/summon alekseyshordes:regular_walker -7 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker -6 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker -5 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker -4 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker -3 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker -2 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker -1 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker 0 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker 1 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker 2 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker 3 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker 4 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker 5 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker 6 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker 7 -60 5 {NoAI:1b}
+/summon alekseyshordes:regular_walker -7 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker -6 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker -5 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker -4 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker -3 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker -2 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker -1 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker 0 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker 1 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker 2 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker 3 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker 4 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker 5 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker 6 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker 7 -60 6 {NoAI:1b}
+/summon alekseyshordes:regular_walker -7 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker -6 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker -5 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker -4 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker -3 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker -2 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker -1 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker 0 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker 1 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker 2 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker 3 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker 4 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker 5 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker 6 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker 7 -60 7 {NoAI:1b}
+/summon alekseyshordes:regular_walker -7 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker -6 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker -5 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker -4 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker -3 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker -2 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker -1 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker 0 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker 1 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker 2 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker 3 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker 4 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker 5 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker 6 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker 7 -60 8 {NoAI:1b}
+/summon alekseyshordes:regular_walker -7 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker -6 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker -5 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker -4 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker -3 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker -2 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker -1 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker 0 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker 1 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker 2 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker 3 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker 4 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker 5 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker 6 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker 7 -60 9 {NoAI:1b}
+/summon alekseyshordes:regular_walker -7 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker -6 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker -5 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker -4 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker -3 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker -2 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker -1 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker 0 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker 1 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker 2 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker 3 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker 4 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker 5 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker 6 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker 7 -60 10 {NoAI:1b}
+/summon alekseyshordes:regular_walker -7 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker -6 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker -5 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker -4 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker -3 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker -2 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker -1 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker 0 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker 1 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker 2 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker 3 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker 4 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker 5 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker 6 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker 7 -60 11 {NoAI:1b}
+/summon alekseyshordes:regular_walker -7 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker -6 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker -5 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker -4 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker -3 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker -2 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker -1 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker 0 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker 1 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker 2 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker 3 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker 4 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker 5 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker 6 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker 7 -60 12 {NoAI:1b}
+/summon alekseyshordes:regular_walker -7 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker -6 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker -5 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker -4 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker -3 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker -2 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker -1 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker 0 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker 1 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker 2 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker 3 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker 4 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker 5 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker 6 -60 13 {NoAI:1b}
+/summon alekseyshordes:regular_walker 7 -60 13 {NoAI:1b}
+wait 100
+/tp @s 0.5 -56 -2.5 0 35
+wait 60
+have 150-alive
+shot 9-alive
+/execute as @e[type=alekseyshordes:regular_walker] run damage @s 1000 minecraft:player_attack by @p
+wait 5
+have just-killed
+wait 100
+have 60-bodies
+shot 10-bodies

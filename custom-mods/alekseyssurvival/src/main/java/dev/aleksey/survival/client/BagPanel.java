@@ -5,6 +5,7 @@ import dev.aleksey.survival.gear.GearAction;
 import dev.aleksey.survival.gear.Grid;
 import dev.aleksey.survival.gear.GridContents.Placed;
 import dev.aleksey.survival.gear.Place;
+import dev.aleksey.survival.world.Searched;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -45,18 +46,23 @@ final class BagPanel {
     }
 
     /** Rig on top with the backpack's rifle slots beside it, so the biggest pack still fits a small window; the backpack under them. */
-    static List<BagPanel> column(Player player, int x, int y) {
+    static List<BagPanel> column(Player player, int x, int y) { return column(player, 0, x, y); }
+
+    /** first = 0 for your own, GearAction.THEIRS for what the opened body wears. */
+    static List<BagPanel> column(Player player, int first, int x, int y) {
         List<BagPanel> out = new ArrayList<>();
-        ItemStack rig = GearAction.bag(player, Place.BODY.ordinal()), pack = GearAction.bag(player, Place.BACK.ordinal());
+        ItemStack rig = GearAction.bag(player, first + Place.BODY.ordinal()), pack = GearAction.bag(player, first + Place.BACK.ordinal());
+        ItemStack other = first == 0 ? ItemStack.EMPTY : GearAction.bag(player, first + Searched.OTHER);
+        if (!other.isEmpty()) out.add(new BagPanel(first + Searched.OTHER, other, x, y));
         int belt = 0;
         if (!rig.isEmpty()) {
-            out.add(new BagPanel(Place.BODY.ordinal(), rig, x, y, 0, 0));
+            out.add(new BagPanel(first + Place.BODY.ordinal(), rig, x, y, 0, 0));
             belt = out.getFirst().height;
         }
         if (pack.isEmpty()) return out;
         int rifles = ((Carrier) pack.getItem()).rifleSlots();
         if (rifles > 0) belt = Math.max(belt, TITLE + rifles * Look.CELL);
-        out.add(new BagPanel(Place.BACK.ordinal(), pack, x, belt == 0 ? y : y + belt + 3, x + 9 * Look.CELL - RIFLE, y + TITLE));
+        out.add(new BagPanel(first + Place.BACK.ordinal(), pack, x, belt == 0 ? y : y + belt + 3, x + 9 * Look.CELL - RIFLE, y + TITLE));
         return out;
     }
 

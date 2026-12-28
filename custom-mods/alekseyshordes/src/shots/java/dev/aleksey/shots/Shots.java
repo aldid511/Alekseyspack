@@ -120,6 +120,7 @@ public final class Shots {
 
     private static void use(Minecraft mc) {
         if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+        else if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit) mc.gameMode.interact(mc.player, hit.getEntity(), InteractionHand.MAIN_HAND);
         else mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
     }
 
@@ -139,7 +140,7 @@ public final class Shots {
         if (w[0].equals("gui")) {
             x = Integer.parseInt(w[1]);
             y = Integer.parseInt(w[2]);
-        } else if (List.of("place", "bag", "tab", "line", "med", "option", "craft").contains(w[0])) {
+        } else if (List.of("place", "bag", "tab", "line", "med", "option", "craft", "trash", "page").contains(w[0])) {
             int[] at = w[0].equals("option") ? dev.aleksey.survival.client.SidePanels.option(Integer.parseInt(w[1])) : mc.screen instanceof dev.aleksey.survival.client.Spots gear ? gear.spot(w) : new int[2];
             x = at[0];
             y = at[1];

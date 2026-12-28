@@ -18,6 +18,11 @@ import dev.aleksey.survival.gear.Pockets;
 import dev.aleksey.survival.gear.Protection;
 import dev.aleksey.survival.gear.Wear;
 import dev.aleksey.survival.gear.Worn;
+import dev.aleksey.survival.gear.Pickup;
+import dev.aleksey.survival.inv.OpenSlots;
+import dev.aleksey.survival.world.Corpse;
+import dev.aleksey.survival.world.Searched;
+import dev.aleksey.survival.world.Things;
 import dev.aleksey.survival.med.Carried;
 import dev.aleksey.survival.med.Med;
 import dev.aleksey.survival.med.Need;
@@ -44,6 +49,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
@@ -148,6 +154,7 @@ final class SelfTest {
         ground(zombie);
         passingOut();
         saving();
+        bodies();
         zombie.discard();
         clear();
     }
@@ -425,6 +432,94 @@ final class SelfTest {
                 e -> e.getType().is(Hits.INFECTS) || e.getType().is(Hits.INFECTS_A_LITTLE)).size();
         boolean hooked = net.neoforged.fml.ModList.get().isLoaded("alekseyshordes");
         check("beside a horde", !hooked || horde >= 4 && p.position().distanceTo(before) > 1, horde, p.position());
+        p.discard();
+    }
+
+    private <T extends net.minecraft.world.entity.Entity> List<T> near(Class<T> type) { return level.getEntitiesOfClass(type, new AABB(at, at).inflate(12)); }
+
+    /** Every item in there, also inside bags and pockets: "3 minecraft:dirt". */
+    private static java.util.Map<String, Integer> count(Iterable<ItemStack> stacks) {
+        java.util.Map<String, Integer> out = new java.util.TreeMap<>();
+        for (ItemStack s : stacks) {
+            if (s.isEmpty()) continue;
+            out.merge(s.getItem().toString(), s.getCount(), Integer::sum);
+            List<ItemStack> in = new ArrayList<>(Pockets.stream(s).toList());
+            dev.aleksey.survival.gear.GridContents.of(s).items().forEach(p -> in.add(p.stack()));
+            count(in).forEach((k, n) -> out.merge(k, n, Integer::sum));
+        }
+        return out;
+    }
+
+    private static java.util.Map<String, Integer> count(Searched box) {
+        List<ItemStack> all = new ArrayList<>();
+        for (var part : List.of(box.pieces(), box.loose())) for (int i = 0; i < part.getContainerSize(); i++) all.add(part.getItem(i));
+        return count(all);
+    }
+
+    private static java.util.Map<String, Integer> count(ServerPlayer p) {
+        List<ItemStack> all = new ArrayList<>();
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) all.add(p.getInventory().getItem(i));
+        for (Place place : Place.values()) if (place.vanilla == null) all.add(Worn.get(p, place));
+        return count(all);
+    }
+
+    /** The dead leave a body with everything in it, once. */
+    private void bodies() {
+        near(Corpse.class).forEach(net.minecraft.world.entity.Entity::discard);
+        near(ItemEntity.class).forEach(net.minecraft.world.entity.Entity::discard);
+        ServerPlayer p = player();
+        Mob z = EntityType.ZOMBIE.create(level);
+        z.setPos(at);
+        z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Gear.CLOTHES.get(Wear.BEANIE).get()));
+        z.setDropChance(net.minecraft.world.entity.EquipmentSlot.HEAD, 2);
+        level.addFreshEntity(z);
+        z.hurt(p.damageSources().playerAttack(p), 1000);
+        List<Corpse> bodies = near(Corpse.class);
+        check("a dead zombie leaves one body and nothing on the ground", bodies.size() == 1 && near(ItemEntity.class).isEmpty(), bodies.size(), near(ItemEntity.class).size());
+        if (bodies.isEmpty()) return;
+        Corpse body = bodies.getFirst();
+        check("with its hat on", body.pieces().getItem(Place.HEAD.ordinal()).is(Gear.CLOTHES.get(Wear.BEANIE).get()));
+        z.tick();
+        check("and is gone itself", z.isRemoved());
+        body.findAll();
+        CompoundTag saved = body.saveWithoutId(new CompoundTag());
+        Corpse again = Things.CORPSE.get().create(level);
+        again.load(saved);
+        check("a body is saved with what is in it", count(again).equals(count(body)) && !count(body).isEmpty(), count(again), count(body));
+        body.discard();
+
+        ServerPlayer dead = player();
+        ItemStack pack = new ItemStack(Gear.CLOTHES.get(Wear.FIELD_PACK).get()), hoodie = new ItemStack(Gear.CLOTHES.get(Wear.HOODIE).get());
+        Pickup.into(pack, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+        Worn.swap(dead, Place.BACK, pack);
+        Worn.swap(dead, Place.TOP, hoodie);
+        for (int i = 0; i < 36; i++) if (!OpenSlots.closed(dead, i)) dead.getInventory().items.set(i, new ItemStack(net.minecraft.world.item.Items.DIRT, i + 1));
+        dead.getInventory().offhand.set(0, new ItemStack(net.minecraft.world.item.Items.SHIELD));
+        var had = count(dead);
+        dead.kill();
+        bodies = near(Corpse.class);
+        check("a dead player leaves one body", bodies.size() == 1 && near(ItemEntity.class).isEmpty(), bodies.size(), near(ItemEntity.class).size());
+        if (!bodies.isEmpty()) {
+            body = bodies.getFirst();
+            check("with everything they had, once", count(body).equals(had), count(body), had);
+            check("that stays", body.isKept());
+            // a jacket with full pockets put onto a body: the pockets lie open, and nothing is lost
+            ItemStack jacket = new ItemStack(Gear.CLOTHES.get(Wear.WORK_JACKET).get());
+            jacket.set(Gear.POCKETS.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 5))));
+            body.pieces().setItem(Place.TOP.ordinal(), jacket);
+            check("pockets of a piece on a body lie open", count(body).getOrDefault("minecraft:gold_ingot", 0) == 5 && Pockets.stream(jacket).findAny().isEmpty(), count(body));
+        }
+        for (int i = 0; i < SurvivalConfig.MAX_BODIES.get() + 20; i++) {
+            Mob m = EntityType.ZOMBIE.create(level);
+            m.setPos(at);
+            level.addFreshEntity(m);
+            m.hurt(p.damageSources().playerAttack(p), 1000);
+            m.tick();
+        }
+        check("no more bodies than allowed", near(Corpse.class).size() <= SurvivalConfig.MAX_BODIES.get(), near(Corpse.class).size());
+        check("but never a player's", bodies.isEmpty() || !bodies.getFirst().isRemoved());
+        near(Corpse.class).forEach(net.minecraft.world.entity.Entity::discard);
+        near(ItemEntity.class).forEach(net.minecraft.world.entity.Entity::discard);
         p.discard();
     }
 
