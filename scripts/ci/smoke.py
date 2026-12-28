@@ -72,6 +72,8 @@ def count(rc, selector, where=''):
 def main():
     if sys.argv[1:] == ['showcase']:
         sys.exit(showcase_world())
+    if sys.argv[1:] == ['atlanta']:
+        sys.exit(atlanta_world())
     print('== block and item ids with "turret" in the mod jars')
     for jar in sorted(glob.glob('mods/*.jar')):
         with zipfile.ZipFile(jar) as z:
@@ -124,6 +126,45 @@ def main():
     print('\n'.join(bad[:40]))
     check('no errors that name our mods in the log', not bad, f'{len(bad)} lines')
     sys.exit(1 if FAILED else 0)
+
+
+def atlanta_world():
+    """Another boot, in a new world of the type Atlanta: its start, its land and one road, with every mod of the pack."""
+    subprocess.run(['sed', '-i', '/^level-/d', 'server.properties'], check=True)
+    open('server.properties', 'a').write('level-name=atlanta\nlevel-seed=4242\nlevel-type=alekseyshordes\\:atlanta\n')
+    log = open('atlanta.log', 'w')
+    srv = subprocess.Popen(['bash', 'run.sh', 'nogui'], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.PIPE, start_new_session=True)
+    read = lambda: open('atlanta.log', errors='replace').read()
+    start = time.time()
+    while 'RCON running' not in read():
+        if srv.poll() is not None or time.time() - start > 600:
+            print(read()[-6000:])
+            sys.exit('the Atlanta server did not start')
+        time.sleep(3)
+    rc = Rcon()
+    rc.s.settimeout(420)
+    try:
+        out = rc('hordemap rush "Buford to Atlanta" 200 320 10')
+        ms = re.search(r'([\d.]+) ms each', out)
+        check('Atlanta makes land fast enough to drive', bool(ms) and float(ms[1]) < 64, out)
+        out = rc('hordemap drive "Athens to Atlanta"')
+        check('an Atlanta road can be driven from end to end', 'blocked 0 times' in out.split('drove')[-1], out)
+        out = rc('execute positioned 0 70 0 run locate structure alekseyshordes:city')
+        check('no random city on the Atlanta map', 'Could not find' in out or 'no structure' in out.lower(), out)
+    finally:
+        try:
+            rc('stop')
+        except Exception:
+            pass
+        try:
+            srv.wait(600)
+        except subprocess.TimeoutExpired:
+            check('the Atlanta server stops within 10 minutes', False)
+            os.killpg(srv.pid, signal.SIGKILL)
+    bad = [l for l in read().splitlines() if re.search('alekseys(hordes|survival)', l.lower()) and re.search(r'/ERROR\]|Exception|Couldn.t parse|Failed to', l)]
+    print('\n'.join(bad[:40]))
+    check('no errors that name our mods in the Atlanta log', not bad, f'{len(bad)} lines')
+    return 1 if FAILED else 0
 
 
 def showcase_world():
