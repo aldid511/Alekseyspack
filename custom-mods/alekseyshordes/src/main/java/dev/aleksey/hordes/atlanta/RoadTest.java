@@ -80,7 +80,8 @@ public final class RoadTest {
                     narrowest = Math.min(narrowest, reached);
                 }
                 if (at != null) {
-                    double here = Arrays.stream(at).filter(v -> !Double.isNaN(v)).min().orElse(0);
+                    double[] open = Arrays.stream(at).filter(v -> !Double.isNaN(v)).sorted().toArray();
+                    double here = open[open.length / 2];
                     if (length >= 8 && window[(length - 8) % 9] > 0) steepest = Math.max(steepest, Math.abs(here - window[(length - 8) % 9]));
                     window[length % 9] = here;
                 } else window[length % 9] = 0;
