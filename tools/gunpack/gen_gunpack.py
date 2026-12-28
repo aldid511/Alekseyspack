@@ -14,6 +14,7 @@ guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.j
     own models and icons by reference. Names and tooltips are in the mod's lang file, because a lang file in this
     pack could hide TaCZ's.
   * Headshots: H4+ guns get head_shot_multiplier of at least HEAD_HEAVY; shotguns at least HEAD_SHOTGUN.
+    The guns in HEAD_EARLY get their own multiplier.
 
 Usage: python3 tools/gunpack/gen_gunpack.py <tacz_default_gun_dir> <out_dir>
   tacz_default_gun_dir = the folder holding the *_data.json files (device: .../tacz/tacz_default_gun/data/tacz/data/guns)
@@ -32,6 +33,8 @@ import sys
 FALLOFF = [1.0, 0.6, 0.35, 0.2]
 SLOW_MPS = 600
 HEAD_HEAVY = 2.0
+# Early pistol-calibre guns that felt weak next to melee (played 0.7.78): a headshot boost, body damage unchanged.
+HEAD_EARLY = {"m1866": 2.5, "p320": 2.25, "glock_17": 2.25}
 HEAD_SHOTGUN = 1.8
 HEAVY_TIER = 4
 SHOTGUN_CLOSE_BLOCKS = 4
@@ -234,6 +237,8 @@ def apply_rules(gun, tier, gun_id):
                     step["damage"] = round(step["damage"] * FALLOFF[min(i, len(FALLOFF) - 1)] / FALLOFF[0], 3)
     if not explosive:
         bullet["pierce"], extra["armor_ignore"] = penetration(gun_id, gun["ammo"])
+    if gun_id in HEAD_EARLY:
+        extra["head_shot_multiplier"] = HEAD_EARLY[gun_id]
     if tier >= HEAVY_TIER:
         extra["head_shot_multiplier"] = max(extra.get("head_shot_multiplier", 1.0), HEAD_HEAVY)
     if pellets > 1:

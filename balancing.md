@@ -168,6 +168,7 @@ Turrets alone against the big hordes (current settings, live cap 100, first 2 mi
 - These are single runs, so expect them to vary. Nights with a player in the fort are not measured yet.
 - Modern, Industrial, Basic and Tactical were not tested. They copy the tested turret of their tier.
 - **Player against turrets (calculated, not measured):** a player who fires half the time and hits half the time out-damaged a fort's turrets about 6 times at H0 and H1, 4 times at H2 and 2 times at H3. With 24% turret damage it is about 3, 2 and 1.5 times, and about even at H4 and H5. Turrets gain most at H0 to H2 because the gap is there.
+- **Early headshots (first guess, not played):** `m1866` x2.5 (was x1.75), `p320` x2.25 (was x1.75), `glock_17` x2.25 (was x1.5); body damage unchanged. Calculated on a walker at H0: `m1866` 1 headshot within 12 blocks, 2 to 36; `p320` 1 within 20, 3 beyond; `glock_17` 2 within 18, 3 to 45.
 - **On-tier guns feel right (played 2026-12-23):** Aleksey tested the `ump45` in week 5 (then week 3) and called it more balanced; the `ak74m`, a tier ahead, was too strong. So mob HP stays, and the tier bonus went from +50% to +25%. Body shots on a walker: `ump45` 3, `ak74m` 3 (10 damage a shot each; the rifle still pierces armor and one more zombie).
 - A player's guns are not affected by these settings.
 - A turret takes ammo and power **from the one block it stands on**. On a barrel it reloads itself; on an energy cube it is powered and lives on the 10 ammo stacks inside it.

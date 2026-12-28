@@ -28,7 +28,7 @@
     "tracer_count_interval": 0,
     "extra_damage": {
       "armor_ignore": 0.122,
-      "head_shot_multiplier": 1.5,
+      "head_shot_multiplier": 2.25,
       "damage_adjust": [
         {
           "distance": 18,
