@@ -3,7 +3,7 @@ package dev.aleksey.hordes.atlanta;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,7 +35,7 @@ final class FieldPainter {
                 BlockState s = FENCE;
                 for (Direction d : Direction.Plane.HORIZONTAL) {
                     int nx = x + d.getStepX(), nz = z + d.getStepZ();
-                    if (fence(map, nx, nz) && map.free(nx, nz) == free) s = s.setValue(CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(d), true);
+                    if (fence(map, nx, nz) && map.free(nx, nz) == free) s = s.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d), true);
                 }
                 chunk.setBlockState(p.set(x, free, z), s, false);
                 continue;
