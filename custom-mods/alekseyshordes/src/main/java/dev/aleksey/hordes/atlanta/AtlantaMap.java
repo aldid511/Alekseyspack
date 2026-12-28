@@ -36,6 +36,12 @@ public final class AtlantaMap {
     /** One road: points about 8 blocks apart with the height of its surface. bridge[k]: the piece from point k on. */
     public record Road(String name, boolean highway, float half, float[] x, float[] z, float[] height, boolean[] bridge) {
         public int points() { return x.length; }
+
+        /** How wide the road's banks are at a point: narrow at the end of a bridge, so the deck does not end in a long wall. */
+        double side(int point) {
+            for (int k = 0; k < 5; k++) if (point - k >= 0 && bridge[point - k] || point + 1 + k < bridge.length && bridge[point + 1 + k]) return 4 + (SIDE - 4) * k / 5.0;
+            return SIDE;
+        }
     }
 
     /** A farm field: a corner, the direction along its rows with the length, and the direction away from its road with the depth. */
@@ -237,7 +243,7 @@ public final class AtlantaMap {
             for (int k = 0; k < pieces.length; ) {
                 int r = pieces[k];
                 Road o = roads.get(r);
-                double best = Double.MAX_VALUE, side = 0, along = 0, height = 0;
+                double best = Double.MAX_VALUE, side = 0, along = 0, height = 0, banks = SIDE;
                 boolean bridge = false;
                 for (; k < pieces.length && pieces[k] == r; k += 2) {
                     int p = pieces[k + 1];
@@ -250,6 +256,7 @@ public final class AtlantaMap {
                     along = (p + t) * 8;
                     height = o.height[p] + t * (o.height[p + 1] - o.height[p]);
                     bridge = o.bridge[p] && o.bridge[p + 1];
+                    banks = o.side(p);
                 }
                 double d = Math.sqrt(best), out = d - o.half;
                 if (out > VERGE + SIDE) continue;
@@ -257,7 +264,7 @@ public final class AtlantaMap {
                 sum += w * height;
                 weights += w;
                 if (!bridge) {
-                    double t = Math.clamp(1 - (out - VERGE) / SIDE, 0, 1);
+                    double t = Math.clamp(1 - (out - VERGE) / banks, 0, 1);
                     open *= 1 - t * t * (3 - 2 * t);
                     sumLand += w * height;
                     weightsLand += w;
