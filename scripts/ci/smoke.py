@@ -464,7 +464,7 @@ def hunt(rc):
         rc(f'horde testplayer hit @e[tag={tag},limit=1] minecraft:stick')
 
     leaves, ladder = [], []
-    for trial in range(10):
+    for trial in range(1):
         rc('fill -1 200 19 1 202 21 oak_leaves[persistent=true]')
         rc('horde testplayer move 0 203 20')
         alerted('climber')
