@@ -835,11 +835,12 @@ def bullets(rc):
         check(f'a {gun} turret hits a zombie 38 blocks away', health and float(health[1]) < 1000, health[1] if health else 'no zombie')
         rc('kill @e[type=tacz:bullet]')
         rc('tick rate 2')   # slow enough to catch a bullet in the air
-        end = time.time() + 40
-        while time.time() < end and not count(rc, '@e[tag=shot]'):
-            rc('tp @e[type=tacz:bullet,limit=1] -90 300 0')   # out of the target's way at once, a rifle bullet is there in 2 ticks
-            rc('tag @e[type=tacz:bullet,limit=1,x=-96,y=290,z=-16,dx=206,dy=20,dz=32] add shot')
+        end = time.time() + 60
+        # one command per try: a rifle bullet reaches the target in 2 ticks
+        while time.time() < end and 'eleported' not in rc('execute as @e[type=tacz:bullet,limit=1] run tp @s -90 300 0'):
+            pass
         rc('tick freeze')
+        rc('tag @e[type=tacz:bullet,limit=1,x=-96,y=290,z=-16,dx=206,dy=20,dz=32] add shot')
         rc('tp @e[tag=shot] -90 300 0')   # this also makes it fly level
         path = [motion()]
         for _ in range(3):
