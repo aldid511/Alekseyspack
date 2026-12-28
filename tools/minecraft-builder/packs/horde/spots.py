@@ -39,7 +39,7 @@ TOWER_BOXES = {
 GOOD_GUNS = ('weapons', 'military_crate', 'gun_safe', 'rifle_case', 'ordnance_crate')
 _NOT_FLAT = ('stairs', 'fence', 'wall', 'pane', 'bars', 'door', 'gate', 'leaves', 'farmland', 'path', 'bed', 'chest', 'campfire', 'cauldron', 'hopper', 'composter',
              'lantern', 'chain', 'rod', 'pot', 'head', 'skull', 'anvil', 'candle', 'water', 'lava', 'grindstone', 'stonecutter', 'lectern', 'brewing_stand', 'bell', 'cactus',
-             'cake', 'detector', 'conduit', 'snow', 'magma_block', 'enchanting_table', 'log', 'jigsaw',
+             'cake', 'glass', 'detector', 'conduit', 'snow', 'magma_block', 'enchanting_table', 'log', 'jigsaw',
              # litter lying on a floor: a box on top of it would float
              'plate', 'fan', 'coral', 'bush', 'flower', 'daisy', 'bluet', 'dandelion', 'poppy', 'tulip', 'short_grass', 'tall_grass', 'fern', 'mushroom',
              'sapling', 'dripstone', 'hook', 'wire')

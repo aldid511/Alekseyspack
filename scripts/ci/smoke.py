@@ -312,6 +312,10 @@ def loot_spots(rc):
             check(f'{name} can be placed', 'oaded' in out or 'enerated' in out, out)
         time.sleep(4)
         copies = [boxes(x, z) for x, z in places]
+        for _ in range(5):      # a busy server settles the last spots later: read until two readings agree
+            time.sleep(3)
+            last, copies = copies, [boxes(x, z) for x, z in places]
+            if last == copies: break
         sizes = [len(c) for c in copies]
         check(f'{name}: every copy keeps its number of containers', min(sizes) >= least and max(sizes) - min(sizes) <= max(1, max(sizes) // 10), str(sizes))
         n = [sum(map(is_key, c.values())) for c in copies]
