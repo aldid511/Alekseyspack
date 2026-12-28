@@ -822,6 +822,7 @@ def bullets(rc):
     rc('forceload add -96 -16 111 16')
     time.sleep(8)
     rc('fill -4 250 -4 45 250 4 obsidian')
+    rc('fill 46 235 -15 46 275 15 obsidian')   # stops the misses, which would wait at the edge of the loaded land
     for gun, ammo in (('glock_17', '9mm'), ('ak47', '762x39')):
         data = json.load(open(f'{ROOT}/tacz/aa_horde_gunpack/data/tacz/data/guns/{gun}_data.json'))['bullet']
         rc('summon zombie 38.5 251 0.5 {Tags:["aim"],NoAI:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}')
@@ -832,6 +833,7 @@ def bullets(rc):
         time.sleep(15)
         health = re.search(r'([\d.]+)f', rc('data get entity @e[tag=aim,limit=1] Health'))
         check(f'a {gun} turret hits a zombie 38 blocks away', health and float(health[1]) < 1000, health[1] if health else 'no zombie')
+        rc('kill @e[type=tacz:bullet]')
         rc('tick rate 2')   # slow enough to catch a bullet in the air
         end = time.time() + 40
         while time.time() < end and not count(rc, '@e[tag=shot]'):
@@ -859,6 +861,7 @@ def bullets(rc):
         fall = [m[1] for m in path]
         check(f'{gun}: drop', all(abs(b - (a * keep - data['gravity'])) < .002 for a, b in zip(fall, fall[1:])), str(fall))
     rc('fill -4 250 -4 45 250 4 air')
+    rc('fill 46 235 -15 46 275 15 air')
     rc('forceload remove all')
 
 
