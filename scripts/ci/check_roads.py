@@ -10,8 +10,8 @@ def main():
     m = json.load(open(DATA)); roads = m['roads']; bad = []
     P = [np.array(r['points']) for r in roads]
     for r, p in zip(roads, P):
-        # height every block, rounded to half blocks like in the game
-        d = np.r_[0, np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))]; h = np.round(np.interp(np.arange(0, d[-1]), d, p[:, 2]) * 2) / 2
+        # height every block, in half blocks like AtlantaMap.halves
+        d = np.r_[0, np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))]; h = np.interp(np.arange(0, d[-1]), d, p[:, 2]); f = h % 1; h = np.floor(h) + np.where(f < .3, 0, np.where(f <= .7, .5, 1))
         if len(h) > 8 and (rise := abs(h[8:] - h[:-8]).max()) > 1: bad.append(f"{r['name']}: rises {rise} in 8 blocks")
         if (step := abs(np.diff(h)).max()) > .5: bad.append(f"{r['name']}: a step of {step}")
         if max(np.diff(d)) > 9: bad.append(f"{r['name']}: points {max(np.diff(d)):.1f} apart")

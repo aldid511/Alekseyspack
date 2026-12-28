@@ -26,6 +26,7 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.neoforged.bus.api.IEventBus;
@@ -154,8 +155,8 @@ public final class AtlantaGenerator extends NoiseBasedChunkGenerator {
     }
 
     /** Whether a plant, a tree or a lake that wants to stand here has to stay away. Things deep in the ground may stay. */
-    public static boolean keepsOut(BlockPos pos) {
+    public static boolean keepsOut(BlockPos pos, Feature<?> feature) {
         AtlantaMap map = AtlantaMap.get();
-        return map.keepClear(pos.getX(), pos.getZ(), 6) && pos.getY() > map.free(pos.getX(), pos.getZ()) - 8;
+        return pos.getY() > map.free(pos.getX(), pos.getZ()) - 8 && (feature == Feature.LAKE || map.keepClear(pos.getX(), pos.getZ(), 6)); // no lava lakes on the surface at all
     }
 }

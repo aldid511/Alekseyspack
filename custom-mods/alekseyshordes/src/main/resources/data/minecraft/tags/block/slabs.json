@@ -1,5 +1,8 @@
 {
   "values": [
-    "alekseyshordes:asphalt_slab"
+    "alekseyshordes:asphalt_slab",
+    "alekseyshordes:asphalt_patch_slab",
+    "alekseyshordes:asphalt_white_slab",
+    "alekseyshordes:asphalt_yellow_slab"
   ]
 }

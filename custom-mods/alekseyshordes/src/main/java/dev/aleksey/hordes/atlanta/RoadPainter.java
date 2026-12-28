@@ -1,6 +1,7 @@
 package dev.aleksey.hordes.atlanta;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -35,8 +36,9 @@ final class RoadPainter {
             AtlantaMap.Road road = map.roads.get(g.road[i]);
             int free = g.surface[i] >> 1;
             boolean half = (g.surface[i] & 1) != 0;
-            set(chunk, p, x, free - 1, z, half ? ASPHALT : asphalt(road, g, i, x, z));
-            if (half) set(chunk, p, x, free, z, RoadBlocks.ASPHALT_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+            BlockState top = asphalt(road, g, i, x, z);
+            set(chunk, p, x, free - 1, z, half ? ASPHALT : top);
+            if (half) set(chunk, p, x, free, z, slab(top));
             if (g.bridge[i]) bridge(chunk, p, road, g, i, x, z, free, half);
         }
     }
@@ -55,6 +57,12 @@ final class RoadPainter {
         }
         if (r > 0.97F) return CRACKS[0];
         return noise(x, z, 9, 6) > 0.62 ? PATCH : ASPHALT;
+    }
+
+    private static BlockState slab(BlockState full) {
+        Block b = full == PATCH ? RoadBlocks.PATCH_SLAB.get() : full == WHITE ? RoadBlocks.WHITE_SLAB.get() : full == YELLOW ? RoadBlocks.YELLOW_SLAB.get() : full == CRACKS[0] ? Blocks.TUFF_SLAB
+                : full == CRACKS[1] ? Blocks.COBBLED_DEEPSLATE_SLAB : full == STONE ? Blocks.ANDESITE_SLAB : RoadBlocks.ASPHALT_SLAB.get();
+        return b.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
     }
 
     private static void bridge(ChunkAccess chunk, BlockPos.MutableBlockPos p, AtlantaMap.Road road, AtlantaMap.Ground g, int i, int x, int z, int free, boolean half) {

@@ -12,7 +12,7 @@ shot highway
 /tp @s -1330 104 -1450 41 24
 wait 400
 shot bridge
-/tp @s -1395 66 -1330 150 -8
+/tp @s -1372 72 -1350 118 0
 wait 200
 shot under-bridge
 /tp @s 190 112 1370 38 34

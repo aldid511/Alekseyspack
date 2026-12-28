@@ -165,6 +165,12 @@ public final class AtlantaMap {
         }
     }
 
+    /** A road's height in half blocks. Half steps only where they are needed, so level stretches stay whole blocks. scripts/ci/check_roads.py does the same. */
+    static short halves(double height) {
+        double whole = Math.floor(height), rest = height - whole;
+        return (short) (2 * whole + (rest < 0.3 ? 0 : rest <= 0.7 ? 1 : 2));
+    }
+
     /** Beyond its edge the map goes on as its own mirror image. */
     private double fold(double v) {
         if (v >= -half && v <= half) return v;
@@ -234,13 +240,9 @@ public final class AtlantaMap {
         for (int i = 0; i < 256; i++) {
             double x = (cx << 4) + (i >> 4) + 0.5, z = (cz << 4) + (i & 15) + 0.5, wild = wild(x, z);
             g.edge[i] = 99;
-            if (pieces == null) {
-                g.free[i] = (short) Math.round(wild);
-                continue;
-            }
             // every road near here has a say in the height, by how close its edge is, so roads that meet share one surface
             double sum = 0, weights = 0, sumLand = 0, weightsLand = 0, open = 1, top = 0;
-            for (int k = 0; k < pieces.length; ) {
+            for (int k = 0; pieces != null && k < pieces.length; ) {
                 int r = pieces[k];
                 Road o = roads.get(r);
                 double best = Double.MAX_VALUE, side = 0, along = 0, height = 0, banks = SIDE;
@@ -281,10 +283,11 @@ public final class AtlantaMap {
                 g.along[i] = (float) along;
                 g.bridge[i] = bridge;
             }
+            wild += (RoadPainter.noise((cx << 4) + (i >> 4), (cz << 4) + (i & 15), 5, 31) - 0.5) * 0.9 * Math.clamp(Math.abs(wild - WATER) / 2, 0, 1); // no clean contour lines
             double height = weightsLand > 0 ? wild * open + sumLand / weightsLand * (1 - open) : wild;
             if (g.surface[i] != 0) {
                 g.anyRoad = true;
-                g.surface[i] = (short) Math.round(sum / weights * 2);
+                g.surface[i] = halves(sum / weights);
                 if (weightsLand > 0 && !g.bridge[i]) height = g.surface[i] >> 1;
             }
             g.free[i] = (short) Math.round(height);

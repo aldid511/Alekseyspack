@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "alekseyshordes:block/asphalt_patch_slab"
+    },
+    "type=top": {
+      "model": "alekseyshordes:block/asphalt_patch_slab_top"
+    },
+    "type=double": {
+      "model": "minecraft:block/cyan_terracotta"
+    }
+  }
+}
