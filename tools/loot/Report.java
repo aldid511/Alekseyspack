@@ -62,6 +62,7 @@ public class Report {
         }
         LootRoller r = new LootRoller(files);
         if (!r.brokenReferences().isEmpty()) throw new IllegalStateException("broken: " + r.brokenReferences());
+        if (a.length > 2 && a[1].equals("zones")) { zones(r, Path.of(a[2])); return; }
         System.out.println("                " + "      H0      H1      H2      H3      H4      H5       E");
         if (a.length > 1) for (String t : new TreeSet<>(r.tableNames())) print(t, all(r, Map.of(t, 1), Integer.parseInt(a[1])));
         print("one house (kitchen, fridge, bathroom, bedroom, garage, trash)", all(r, Map.of("kitchen_cabinet", 1, "fridge", 1, "medicine_cabinet", 1, "dresser", 1, "tool_chest", 1, "trash_pile", 1), 0));
@@ -91,6 +92,50 @@ public class Report {
         site(r, "street_outpost", 2, "ammo_box 4 ration_crate 1");
         site(r, "command_post", 2, "gun_safe 1 military_crate 2 ammo_box 1 medical_chest 1");
         site(r, "city_fob", 3, "ammo_box 5 military_crate 3 rifle_case 1 ordnance_crate 2 gun_safe 1 medical_chest 1 ration_crate 1");
+    }
+
+    /**
+     * The ZONECOUNT lines a server wrote (/horde loot zone, loot/ZoneCount) as what an average building there is worth in
+     * week 1 (H0). "weapon %" is the chance that one building holds a gun or a melee weapon.
+     */
+    static void zones(LootRoller r, Path log) throws Exception {
+        System.out.printf("%-10s %9s %8s %8s %8s %7s %7s %7s %7s %8s%n", "zone", "buildings", "zombies", "boxes", "weapon%", "guns", "melee", "rounds", "meds", "iron");
+        Set<String> done = new HashSet<>();
+        for (String line : Files.readAllLines(log)) {
+            int at = line.indexOf("ZONECOUNT ");
+            if (at < 0) continue;
+            Map<String, String> f = new HashMap<>();
+            for (String part : line.substring(at + 10).trim().split(" ")) { int eq = part.indexOf('='); f.put(part.substring(0, eq), part.substring(eq + 1)); }
+            int buildings = Integer.parseInt(f.get("buildings"));
+            if (buildings == 0 || !done.add(f.get("zone"))) continue;
+            double guns = 0, melee = 0, rounds = 0, meds = 0, iron = 0, none = 0;
+            SplittableRandom rnd = new SplittableRandom(5);
+            for (String pool : f.getOrDefault("pools", "").split(",")) {
+                if (pool.isEmpty()) continue;
+                int colon = pool.lastIndexOf(':'), mark = pool.lastIndexOf('@');
+                int boxes = Integer.parseInt(pool.substring(colon + 1)), danger = pool.charAt(mark + 1) - '0';
+                double more = pool.substring(mark, colon).endsWith("+") ? 1.6 : 1;
+                int times = 4000, without = 0;
+                double g = 0, m = 0, ro = 0, me = 0, ir = 0;
+                for (int i = 0; i < times; i++) {
+                    boolean armed = false;
+                    for (LootRoller.Drop d : r.roll(pool.substring(0, mark), new LootRoller.Context(0, danger, more, Set.of(), 0), rnd)) {
+                        String id = d.spec().replaceAll("\\[.*", "").replace("minecraft:", "").replace("alekseyshordes:", "");
+                        if (d.isGun()) { g++; armed = true; ir += GUN[d.gearTier()] * (1 - (d.wearMin() + d.wearMax()) / 200.0); }
+                        else if (id.equals("tacz:ammo")) { ro += d.count(); ir += d.count() * .03; }
+                        else if (id.matches("(stone|iron)_(sword|axe|shovel)|farmersdelight:iron_knife")) { m++; armed = true; }
+                        else if (id.startsWith("alekseyssurvival:")) me += d.count();
+                        else for (var p : ITEM.entrySet()) if (id.equals(p.getKey()) || (p.getKey().startsWith("military") || p.getKey().endsWith("_")) && id.startsWith(p.getKey())) { ir += p.getValue() * d.count(); break; }
+                    }
+                    if (!armed) without++;
+                }
+                guns += g / times * boxes; melee += m / times * boxes; rounds += ro / times * boxes; meds += me / times * boxes; iron += ir / times * boxes;
+                none += boxes * Math.log(Math.max(without, 1) / (double) times);
+            }
+            System.out.printf("%-10s %9d %8.1f %8.1f %8.0f %7.2f %7.2f %7.1f %7.1f %8.1f%n", f.get("zone"), buildings,
+                    Integer.parseInt(f.get("sleepers")) / (double) buildings, Integer.parseInt(f.get("containers")) / (double) buildings,
+                    100 * (1 - Math.exp(none / buildings)), guns / buildings, melee / buildings, rounds / buildings, meds / buildings, iron / buildings);
+        }
     }
 
     /** What a whole visit is worth, and how often it gives a gun at all. */

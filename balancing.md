@@ -279,7 +279,7 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 1. **Loot is made things, not resources.** Boxes hold guns, ammo, attachments, medicine, armor, food and mod parts. Ores, ingots, coal, gunpowder and other raw resources come from mining and machines. Create's basic parts are common (tool chests, parts crates); electron tubes, precision mechanisms, steel components and circuits are rare and only from their H tier on. No Nether or End materials.
 2. **Gear stays in the week's tier.** 65% of guns and armor are of the week's tier, 25% one below, 10% two below. A tier ahead only in danger 2 (4%) and danger 3 (10%), and that gun is 60 to 90% worn. Never ahead of H5. Materials, medicine and attachments follow the gates in sections 3, 4 and 8.
 3. **Loot fits the place.** Every container has its own pool: food in kitchens, medicine in bathrooms and hospitals, guns in safes, rifle cases and military crates.
-4. **Danger pays.** Danger 0 is homes and shops, 1 landmarks, 2 police, fire stations, field hospitals, supermarkets and crash sites, 3 military places, the big hospital, the power plant and den towers (structure tags `loot_danger_1` to `_3`). Each step gives 12% more stacks, 30% more chance for the extra finds, and more weight on uncommon (+30%), rare (+60%) and epic (+100%) items. More than 1,500 blocks from spawn counts one step higher, up to 2.
+4. **Danger pays.** Danger 0 is homes and shops, 1 landmarks, 2 police, fire stations, field hospitals, supermarkets and crash sites, 3 military places, the big hospital, the power plant and den towers (structure tags `loot_danger_1` to `_3`). Each step gives 12% more stacks, 30% more chance for the extra finds, and more weight on uncommon (+30%), rare (+60%) and epic (+100%) items. More than 1,500 blocks from spawn counts one step higher, up to 2 (not on the Atlanta map, where the zone decides; section 12a).
 
 **Worth of a trip, in iron-equivalent (section 3 prices), with guns, rounds and medicine found**
 
@@ -325,3 +325,25 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 - **Airdrops:** two a week from week 1 on, 4 and 2 days before the week ends (from week 3 on that is the horde night), in the morning, 150 to 300 blocks from a player. The place is announced, it smokes until searched, and a herd of the week's size waits there.
 
 `config/alekseyshordes-loot.toml` scales amount, restock, group bonus, search speed, safe noise and airdrops. In the game: `/horde loot list <container> [tier] [danger]`, `/horde loot row`, `/horde loot open <radius>`, `/horde loot refill <radius>`, `/horde loot where <radius>`, `/horde loot newweek <radius>`, `/horde loot theme <radius> [danger]`, `/horde loot airdrop`.
+
+## 12a. Zones of the Atlanta map
+
+Where a building stands decides its loot (the danger above) and how many of its design's sleeping zombies are there (`sleep/ZoneSleepers.java`, **live**). "Empty" is the share of buildings with nobody inside; the count is per building on average. **Calculated** from the templates with `tools/worldgen/atlanta/zone_report.py`; what a server really holds and what it is worth in week 1: `/horde loot zone <radius>`, then `tools/loot/report.sh zones <log>` (the CI server test does both and checks ceilings). Not playtested.
+
+| Zone | Loot danger | Zombies per building, design | Now | Empty |
+|---|---|---|---|---|
+| outskirts (lone places) | 0 | 8.2 | 3.4 | 30% |
+| farm | 0 | 4.7 | 2.3 | 20% |
+| village | 0 | 2.4 | 0.9 | 30% |
+| town | 0 | 2.7 | 1.0 | 25% |
+| suburb | 0 | 2.6 | 1.1 | 30% |
+| homes (city) | 0 | 7.4 | 2.8 | 15% |
+| shops | 0 | 4.6 | 1.0 | 30% |
+| industry | 1 | 7.8 | 1.4 | 30% |
+| offices | 1 | 5.6 | 2.5 | 10% |
+| downtown | 2 | 5.3 | 1.9 | 10% |
+| airport | 1 | 7.1 | 2.3 | 20% |
+| landmarks | their own | 24.3 | 9.7 | none |
+| army places | their own | 5.3 | 4.2 | none |
+
+Preppers in closed rooms and the den tower keep their zombies. Zombies in the streets are unchanged (section 10): downtown 400% of open country, offices and army 320%, homes, shops and industry 240%, suburb 190%, village and farm 130%.

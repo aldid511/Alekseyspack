@@ -39,6 +39,10 @@
     {
       "id": "alekseyshordes:military/command_post",
       "required": false
+    },
+    {
+      "id": "alekseyshordes:atlanta/downtown",
+      "required": false
     }
   ]
 }

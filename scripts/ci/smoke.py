@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Starts the server in the current folder, checks our content over RCON, prints the results, exits 1 on a failure."""
-import signal, glob, gzip, math, os, re, socket, struct, subprocess, sys, time, zipfile
+import signal, glob, gzip, json, math, os, re, socket, struct, subprocess, sys, time, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -128,6 +128,35 @@ def main():
     sys.exit(1 if FAILED else 0)
 
 
+# most sleeping zombies an average building of a zone may hold (balancing.md section 12a)
+ZOMBIES = {'village': 2.5, 'suburb': 2.5, 'town': 2.5, 'homes': 5.0, 'offices': 4.5, 'downtown': 3.5, 'shops': 2.5, 'industry': 3.0}
+
+
+def atlanta_zones(rc, read):
+    """A square of each zone: what stands in its buildings (/horde loot zone), then what that is worth in week 1."""
+    data = os.path.join(ROOT, 'custom-mods/alekseyshordes/src/main/resources/data/alekseyshordes/atlanta/places.json')
+    places = json.load(open(data))
+    mid = [(places['structures'][s], x + places['families'][f][0] // 2, z + places['families'][f][1] // 2) for f, s, x, z, _ in places['builds']]
+    for zone in (*ZOMBIES, 'farm', 'lone', 'military/command_post'):
+        here = [(x, z) for s, x, z in mid if s == (zone if '/' in zone else 'atlanta/' + zone)]
+        near = lambda p: sum(abs(x - p[0]) < 56 and abs(z - p[1]) < 56 for x, z in here)
+        x, z = max(here[::max(1, len(here) // 300)], key=near)
+        rc(f'forceload add {x - 56} {z - 56} {x + 56} {z + 56}')
+        time.sleep(30)
+        print(rc(f'execute positioned {x} 70 {z} run horde loot zone 56'))
+        rc('forceload remove all')
+    lines = dict(re.findall(r'ZONECOUNT zone=(\w+) (.*)', read()))
+    for zone, most in ZOMBIES.items():
+        m = re.search(r'buildings=(\d+) sleepers=(\d+) containers=(\d+)', lines.get(zone, ''))
+        ok = bool(m) and int(m[1]) > 0 and int(m[3]) > 0 and int(m[2]) / int(m[1]) <= most
+        check(f'{zone}: loot and not too many zombies in its buildings', ok, lines.get(zone, 'no count')[:60])
+    report = subprocess.run(['bash', 'tools/loot/report.sh', 'zones', os.path.abspath('atlanta.log')], cwd=ROOT, capture_output=True, text=True)
+    print(report.stdout + report.stderr[-2000:], flush=True)
+    for zone in ('village', 'suburb'):
+        row = re.search(rf'^{zone} +\d+ +[\d.]+ +[\d.]+ +(\d+)', report.stdout, re.M)
+        check(f'{zone}: a building often has a first weapon', bool(row) and int(row[1]) >= 35, row[0] if row else report.stderr[-300:])
+
+
 def atlanta_world():
     """Another boot, in a new world of the type Atlanta: its start, its land and one road, with every mod of the pack."""
     subprocess.run(['sed', '-i', '/^level-/d', 'server.properties'], check=True)
@@ -157,10 +186,13 @@ def atlanta_world():
         check('the den tower stands in the middle of Atlanta', bool(at) and abs(int(at[1])) < 100 and abs(int(at[2])) < 100, out)
         rc('forceload add -230 100 -20 310')
         time.sleep(20)
-        sleepers = count(rc, '@e[tag=den_sleeper]')
-        print('sleepers in 220 x 210 blocks of downtown:', sleepers, '|', rc('tick query'))
-        check('zombies sleep in the buildings of Atlanta', sleepers > 10, str(sleepers))
+        sleepers, tick = count(rc, '@e[tag=den_sleeper]'), rc('tick query')
+        print('sleepers in 220 x 210 blocks of downtown:', sleepers, '|', tick)
+        check('zombies sleep in the buildings of Atlanta, and not too many of them', 10 < sleepers < 360, f'{sleepers}, 548 before zone rules')
+        ms = re.search(r'Average time per tick: ([\d.]+)', tick)
+        check('a loaded downtown keeps the server fast', bool(ms) and float(ms[1]) < 40, tick)
         rc('forceload remove all')
+        atlanta_zones(rc, read)
         out = rc('execute positioned 0 70 0 run locate structure alekseyshordes:city')
         check('no random city on the Atlanta map', 'Could not find' in out or 'no structure' in out.lower(), out)
     finally:

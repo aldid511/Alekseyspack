@@ -13,14 +13,6 @@
       "required": false
     },
     {
-      "id": "alekseyshordes:atlanta/downtown",
-      "required": false
-    },
-    {
-      "id": "alekseyshordes:atlanta/homes",
-      "required": false
-    },
-    {
       "id": "alekseyshordes:atlanta/industry",
       "required": false
     },
@@ -29,11 +21,7 @@
       "required": false
     },
     {
-      "id": "alekseyshordes:atlanta/shops",
-      "required": false
-    },
-    {
-      "id": "alekseyshordes:atlanta/suburb",
+      "id": "alekseyshordes:atlanta/airport",
       "required": false
     }
   ]

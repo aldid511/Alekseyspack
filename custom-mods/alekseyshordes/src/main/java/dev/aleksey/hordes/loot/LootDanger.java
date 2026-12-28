@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 /**
  * How dangerous a place is, 0 to 3: more and better loot. 0 = homes and shops, 1 = ordinary landmarks, 2 = police and
  * hospitals, 3 = military places and den towers. Comes from the structure tags loot_danger_1 to _3; far from spawn
- * everything counts one step higher, up to 2.
+ * everything counts one step higher, up to 2 (not on the Atlanta map).
  */
 public final class LootDanger {
     public static final int MAX = 3;
@@ -45,6 +45,8 @@ public final class LootDanger {
         for (int d = MAX; d > 0 && danger == 0; d--) {
             if (level.structureManager().getStructureWithPieceAt(pos, TAGS.get(d - 1)).isValid()) danger = d;
         }
+        // the Atlanta map says how dangerous a place is by what stands there, not by how far it is
+        if (level.getChunkSource().getGenerator() instanceof dev.aleksey.hordes.atlanta.AtlantaGenerator) return danger;
         boolean far = pos.distSqr(level.getSharedSpawnPos()) > (double) FAR * FAR;
         return far && danger < 2 ? danger + 1 : danger;
     }

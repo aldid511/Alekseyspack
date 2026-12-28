@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * list = what a container can hold and how often, row = one of each in front of you, open = fill all containers around you
  * at once, refill = make them unsearched again, where = list them, newweek = treat
  * the buildings here as if a horde night had passed, theme = turn plain supply
- * crates into themed containers as new land does, airdrop = land one here, check = pool entries that don't exist.
+ * crates into themed containers as new land does, zone = count buildings, sleeping zombies and containers around you (ZoneCount), airdrop = land one here, check = pool entries that don't exist.
  */
 public final class LootCommand {
     private static final int SAMPLES = 3000, LINES = 40;
@@ -67,6 +67,8 @@ public final class LootCommand {
                         .executes(c -> each(c, be -> LootVariety.settle(c.getSource().getLevel(), be.getBlockPos(), LootDanger.at(c.getSource().getLevel(), be.getBlockPos()))))
                         .then(Commands.argument("danger", IntegerArgumentType.integer(0, LootDanger.MAX))
                                 .executes(c -> each(c, be -> LootVariety.settle(c.getSource().getLevel(), be.getBlockPos(), IntegerArgumentType.getInteger(c, "danger")))))))
+                .then(Commands.literal("zone").then(Commands.argument("radius", IntegerArgumentType.integer(8, 160))
+                        .executes(c -> ZoneCount.report(c.getSource(), IntegerArgumentType.getInteger(c, "radius")))))
                 .then(Commands.literal("airdrop").executes(c -> {
                     ServerLevel level = c.getSource().getLevel();
                     if (Airdrops.get(level).land(level, BlockPos.containing(c.getSource().getPosition()).relative(facing(c.getSource()), 6))) return 1;

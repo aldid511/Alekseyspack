@@ -106,6 +106,11 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
         setChanged();
     }
 
+    boolean hasBonus() { return bonus; }
+
+    /** The extra pool of a box in a blocked room, or null. */
+    String extra() { return extra.isEmpty() ? null : extra; }
+
     void setBonus() {
         bonus = true;
         setChanged();

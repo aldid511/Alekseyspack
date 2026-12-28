@@ -487,7 +487,11 @@ public final class Sleepers {
         if (!s.needsPose.isEmpty()) {
             List<Mob> list = new ArrayList<>(s.needsPose);
             s.needsPose.clear();
-            for (Mob m : list) if (m.isAlive()) sleep(level, m);
+            for (Mob m : list) {
+                if (!m.isAlive()) continue;
+                if (ZoneSleepers.surplus(level, m)) m.discard();
+                else sleep(level, m);
+            }
         }
         if (!s.needsRider.isEmpty()) {
             List<Mob> list = new ArrayList<>(s.needsRider);
