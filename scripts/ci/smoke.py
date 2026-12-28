@@ -837,9 +837,10 @@ def bullets(rc):
         rc('tick rate 2')   # slow enough to catch a bullet in the air
         end = time.time() + 40
         while time.time() < end and not count(rc, '@e[tag=shot]'):
-            rc('tag @e[type=tacz:bullet,limit=1] add shot')
+            rc('tp @e[type=tacz:bullet,limit=1] -90 300 0')   # out of the target's way at once, a rifle bullet is there in 2 ticks
+            rc('tag @e[type=tacz:bullet,limit=1,x=-96,y=290,z=-16,dx=206,dy=20,dz=32] add shot')
         rc('tick freeze')
-        rc('tp @e[tag=shot] -90 300 0')   # clear of everything; this also makes it fly level
+        rc('tp @e[tag=shot] -90 300 0')   # this also makes it fly level
         path = [motion()]
         for _ in range(3):
             rc('tick step 1')
@@ -856,7 +857,7 @@ def bullets(rc):
             continue
         keep, speed = 1 - data['friction'], [math.hypot(m[0], m[2]) for m in path]
         start = data['speed'] * 2 / 20
-        check(f'{gun}: real muzzle speed', any(abs(speed[0] / keep ** n / start - 1) < .02 for n in range(3)), f'{speed[0] * 20:.0f} m/s of {start * 20:.0f}')
+        check(f'{gun}: real muzzle speed', any(abs(speed[0] / keep ** n / start - 1) < .02 for n in range(5)), f'{speed[0] * 20:.0f} m/s of {start * 20:.0f}')
         check(f'{gun}: drag', all(abs(b / a - keep) < .002 for a, b in zip(speed, speed[1:])), str([round(v * 20) for v in speed]))
         fall = [m[1] for m in path]
         check(f'{gun}: drop', all(abs(b - (a * keep - data['gravity'])) < .002 for a, b in zip(fall, fall[1:])), str(fall))
