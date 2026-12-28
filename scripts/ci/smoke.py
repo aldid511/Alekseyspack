@@ -730,6 +730,20 @@ def hunt(rc):
     out = rc('execute positioned -2 200 -2 run horde walkers noise')
     check('the same shot in the open is heard', number(out) == 3, out)
     rc('kill @e[tag=muffled]')
+    # a frag still carries far past an ordinary blast (72 blocks): 100 blocks away in the open it is heard
+    rc('forceload add 48 -16 111 15')
+    time.sleep(5)
+    rc('fill -4 199 -1 104 199 1 stone')
+    rc('kill @e[type=alekseyshordes:blighted_walker]')
+    rc('summon alekseyshordes:blighted_walker 100 200 0 {Tags:["muffled"]}')
+    time.sleep(2)
+    rc('summon alekseyshordes:frag_grenade 0 200.2 0')
+    time.sleep(4)
+    out = rc('horde walkers orders')
+    check('a frag is heard 100 blocks away', ' NOISE' in out, out)
+    rc('kill @e[tag=muffled]')
+    rc('forceload remove 48 -16 111 15')
+    rc('fill -4 199 -1 104 199 1 air')
     rc('fill -48 199 -48 47 204 47 air')
 
     # underground: a bent tunnel with a zombie at its far end, and a nearer one walled in
