@@ -40,23 +40,35 @@
       "head_shot_multiplier": 1.5,
       "damage_adjust": [
         {
-          "distance": 30,
-          "damage": 9
+          "distance": 41,
+          "damage": 9.0
         },
         {
-          "distance": 60,
-          "damage": 7.5
+          "distance": 86,
+          "damage": 8.1
+        },
+        {
+          "distance": 135,
+          "damage": 7.2
+        },
+        {
+          "distance": 189,
+          "damage": 6.3
+        },
+        {
+          "distance": 251,
+          "damage": 5.4
         },
         {
           "distance": "infinite",
-          "damage": 6
+          "damage": 4.5
         }
       ]
     },
-    "speed": 250,
-    "gravity": 0.15,
+    "speed": 357.5,
+    "gravity": 0.0314,
     "knockback": 0,
-    "friction": 0.02,
+    "friction": 0.0432,
     "ignite": {
       "entity": false,
       "block": false

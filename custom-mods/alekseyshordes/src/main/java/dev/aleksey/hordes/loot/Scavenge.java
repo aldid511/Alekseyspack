@@ -73,7 +73,7 @@ public final class Scavenge {
         int dry = who == null ? 0 : saved(who).getInt(DRY);
         String site = LootDanger.site(level, pos);
         if (site != null && roller.tableNames().contains(site + "-" + table)) table = site + "-" + table;
-        List<LootRoller.Drop> drops = roller.roll(table, new LootRoller.Context(tier(level), danger, amount, ammoOf(who), dry), new SplittableRandom(level.getRandom().nextLong()));
+        List<LootRoller.Drop> drops = roller.roll(table, new LootRoller.Context(tier(level), danger, amount, ammoOf(who), dry, HordeState.get(level.getServer()).week), new SplittableRandom(level.getRandom().nextLong()));
         // scraps never hold a gun, and a blocked room's extra pool comes with a box that counts already
         if (who != null && !table.startsWith("scraps") && !table.startsWith("behind_")) saved(who).putInt(DRY, drops.stream().anyMatch(d -> d.isGun() && d.rarity() > 0) ? 0 : dry + 1);
         List<Found> out = new ArrayList<>();

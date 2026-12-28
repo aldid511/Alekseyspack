@@ -1,0 +1,13 @@
+name = "The One Probe"
+filename = "theoneprobe-1.21_neo-12.0.10.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/Eyw0UxEx/versions/CvWuH0At/theoneprobe-1.21_neo-12.0.10.jar"
+hash-format = "sha512"
+hash = "13f43d88e5fc6180dace23bf564598aaa4d0995a9094883dfa46483bb308da72b7950c3bb26b395d681a114e8b0c6f9744a3a3374f2905060f9fe4bacb9bd82d"
+
+[update]
+[update.modrinth]
+mod-id = "Eyw0UxEx"
+version = "CvWuH0At"

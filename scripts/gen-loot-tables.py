@@ -214,6 +214,8 @@ AMMO = [ammo(("9mm", 20, "10-22"), ("12g", 12, "5-11"), ("45acp", 6, "8-16"), ("
         ammo(("308", 20, "25-55"), ("762x39", 14, "35-75"), ("556x45", 10, "35-75"), ("762x54", 8, "20-45"), ("792x57", 3, "8-20")),
         ammo(("762x54", 20, "35-75"), ("50bmg", 12, "6-14"), ("338", 8, "8-18"), ("308", 10, "30-60"), ("30_06", 3, "10-20")),
         ammo(("308", 20, "45-90"), ("50bmg", 14, "8-18"), ("762x54", 12, "45-90"), ("338", 6, "10-20"))]
+# Share of a normal stack that ammo has, by calendar week from week 1 (balancing.md section 12). Later weeks: full stacks.
+AMMO_BY_WEEK = [0.7]
 HEAVY = [{"id": "40mm", "tier": 4, "w": 10, "n": "1-3"}, {"id": "rpg_rocket", "tier": 5, "w": 8, "n": "1-2"}]
 # balancing.md section 4: sights from H2, muzzles from H3; ammo types and magazine levels by tier
 SIGHTS = [("sight_rmr_dot", 2, 12), ("sight_t2", 2, 12), ("laser_compact", 2, 8), ("scope_acog_ta31", 3, 8), ("muzzle_brake_cyclone_d2", 3, 8), ("muzzle_silencer_ursus", 3, 6), ("grip_magpul_afg", 3, 6),
@@ -227,7 +229,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT): os.remove(os.path.join(OUT, f))
     parts = lambda rows: [{"id": i, "tier": t, "w": w} for i, t, w in rows]
-    files = dict(T); files["_gear"] = {"guns": guns(), "ammo": AMMO, "heavy": HEAVY, "sights": parts(SIGHTS), "magazines": parts(MAGAZINES), "bayonets": parts(BAYONETS)}
+    files = dict(T); files["_gear"] = {"guns": guns(), "ammo": AMMO, "ammo_by_week": AMMO_BY_WEEK, "heavy": HEAVY, "sights": parts(SIGHTS), "magazines": parts(MAGAZINES), "bayonets": parts(BAYONETS)}
     for name, v in files.items():
         text = json.dumps(v, indent=1)
         text = re.sub(r"\{\s+([^{}\[\]]*?)\s+\}", lambda m: "{" + re.sub(r"\s*\n\s*", " ", m[1]) + "}", text)     # one entry per line

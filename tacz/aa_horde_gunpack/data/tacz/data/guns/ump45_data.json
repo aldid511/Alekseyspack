@@ -3,7 +3,7 @@
   "ammo": "tacz:45acp",
   "rpm": 660,
   "bullet": {
-    "life": 0.55,
+    "life": 0.85,
     "bullet_amount": 1,
     "damage": 10,
     "tracer_count_interval": 0,
@@ -12,23 +12,27 @@
       "head_shot_multiplier": 1.5,
       "damage_adjust": [
         {
-          "distance": 30,
+          "distance": 60,
           "damage": 10.0
         },
         {
-          "distance": 55,
-          "damage": 4.2
+          "distance": 133,
+          "damage": 9.0
+        },
+        {
+          "distance": 223,
+          "damage": 8.0
         },
         {
           "distance": "infinite",
-          "damage": 1.925
+          "damage": 7.0
         }
       ]
     },
-    "speed": 190,
-    "gravity": 0.15,
+    "speed": 142.5,
+    "gravity": 0.0272,
     "knockback": 0.1,
-    "friction": 0.02,
+    "friction": 0.0111,
     "ignite": false,
     "pierce": 2
   },

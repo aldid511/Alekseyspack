@@ -4,7 +4,10 @@ Reads TaCZ's default gun data (JSON5 with // comments), writes a folder pack tha
 guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.java):
 
   * Shotguns (bullet_amount > 1): 125% out to 4 blocks, then falling by a step per block from 100% at 4 to 50% at 8, 15% beyond.
-  * Slow bullets (real muzzle velocity below SLOW_MPS): each step's damage is scaled by FALLOFF[i] / FALLOFF[0].
+  * Speed, drag and drop: the real muzzle velocity of the gun (MUZZLE_MPS) and the real bullet of the cartridge
+    (CALIBERS), fitted to TaCZ's speed, friction and gravity by ballistics.py.
+  * Damage at range (not shotguns) follows the energy the bullet has left: TaCZ's close damage until a tenth of the
+    energy is gone, then a tenth less, and so on, out to DAMAGE_BLOCKS.
   * Armor piercing (extra_damage.armor_ignore) and penetration (bullet.pierce) come from the real bullet mass,
     diameter and muzzle velocity in CALIBERS and MUZZLE_MPS, not from the gun tier. Explosive rounds are left alone.
     pierce is the total number of zombies one bullet can hit: 1 stops in the first, 3 passes through two into a third.
@@ -14,13 +17,14 @@ guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.j
     own models and icons by reference. Names and tooltips are in the mod's lang file, because a lang file in this
     pack could hide TaCZ's.
   * Headshots: H4+ guns get head_shot_multiplier of at least HEAD_HEAVY; shotguns at least HEAD_SHOTGUN.
+    The guns in HEAD_EARLY get their own multiplier.
 
 Usage: python3 tools/gunpack/gen_gunpack.py <tacz_default_gun_dir> <out_dir>
   tacz_default_gun_dir = the folder holding the *_data.json files (device: .../tacz/tacz_default_gun/data/tacz/data/guns)
   out_dir              = tacz/aa_horde_gunpack. The name MUST sort before tacz_default_gun: when two packs hold the
                          same file, TaCZ uses the first pack in folder order (DelegatingPackResources). Layout matches
                          the default pack: gunpack.meta.json plus data/tacz/data/{guns,attachments}/<id>_data.json.
-Run with -I so nothing in the current folder can shadow a module.
+Run with -I so nothing in the current folder can shadow a module (it still finds ballistics.py next to it).
 """
 import copy
 import json
@@ -29,9 +33,14 @@ import os
 import re
 import sys
 
-FALLOFF = [1.0, 0.6, 0.35, 0.2]
-SLOW_MPS = 600
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))    # -I leaves the script's own folder out
+import ballistics
+
+DAMAGE_BLOCKS = 300
+MIN_REACH = 200
 HEAD_HEAVY = 2.0
+# Early pistol-calibre guns that felt weak next to melee (played 0.7.78): a headshot boost, body damage unchanged.
+HEAD_EARLY = {"m1866": 2.5, "p320": 2.25, "glock_17": 2.25}
 HEAD_SHOTGUN = 1.8
 HEAVY_TIER = 4
 SHOTGUN_CLOSE_BLOCKS = 4
@@ -39,34 +48,39 @@ SHOTGUN_MID_BLOCKS = 8
 SHOTGUN_CLOSE_MULT = 1.25
 SHOTGUN_FAR_MULT = 0.15
 
-# Real ammo: bullet mass (g), bullet diameter (mm), AP factor. The factor is 1 for ordinary ball; 5.7 and 4.6 fire
-# hard-cored bullets designed to defeat body armor, so their energy counts for more against armor.
+# The cartridge. Real bullet: mass (g), diameter (mm), AP factor, drag table and ballistic coefficient (lb/in2).
+# The AP factor is 1 for ordinary ball; 5.7 and 4.6 fire hard-cored bullets designed to defeat body armor, so their
+# energy counts for more against armor. Where the coefficients come from:
+#   SIG = SIG Sauer ballistics data 2024; SCHV = 196800revolutionsperminute.blogspot.com, "A comparison of SCHV
+#   cartridges"; Lapua = catalog 2024; Hawks = chuckhawks.com rifle trajectory table; Buddy = ballistic-buddy.com;
+#   Hornady = worked out from the speeds at 0, 50 and 100 yards on hornady.com; est. = no published figure found.
 CALIBERS = {
-    "tacz:12g": (3.5, 8.4, 1.0),         # one 00 buckshot pellet
-    "tacz:22wmr": (2.6, 5.7, 1.0),
-    "tacz:45acp": (14.9, 11.5, 1.0),
-    "tacz:9mm": (8.0, 9.03, 1.0),
-    "tacz:357mag": (10.2, 9.07, 1.0),
-    "tacz:50ae": (19.4, 12.7, 1.0),
-    "tacz:500mag": (25.9, 12.7, 1.0),
-    "tacz:45_70": (26.2, 11.6, 1.0),
-    "tacz:57x28": (2.02, 5.7, 3.0),
-    "tacz:46x30": (2.0, 4.65, 2.5),
-    "tacz:300blk": (8.1, 7.82, 1.0),
-    "tacz:762x39": (7.97, 7.9, 1.0),
-    "tacz:545x39": (3.43, 5.6, 1.0),
-    "tacz:556x45": (4.0, 5.7, 1.0),
-    "tacz:58x42": (4.6, 6.0, 1.0),
-    "tacz:308": (9.5, 7.82, 1.0),
-    "tacz:30_06": (9.7, 7.82, 1.0),
-    "tacz:762x54": (9.6, 7.92, 1.0),
-    "tacz:792x57": (12.8, 8.2, 1.0),
-    "tacz:338": (16.2, 8.6, 1.0),
-    "tacz:50bmg": (42.8, 12.95, 1.0),
+    "tacz:12g": (3.5, 8.4, 1.0, "GS", 0.071),          # one 00 buckshot pellet: a plain sphere
+    "tacz:22wmr": (2.6, 5.7, 1.0, "G1", 0.100),        # Hawks, 40 gr
+    "tacz:45acp": (14.9, 11.5, 1.0, "G1", 0.205),      # SIG, 230 gr FMJ
+    "tacz:9mm": (8.0, 9.03, 1.0, "G1", 0.165),         # SIG, 124 gr FMJ
+    "tacz:357mag": (10.2, 9.07, 1.0, "G1", 0.145),     # SIG 125 gr FMJ (.115), scaled to 158 gr by weight
+    "tacz:50ae": (19.4, 12.7, 1.0, "G1", 0.120),       # Hornady, 300 gr XTP
+    "tacz:500mag": (25.9, 12.7, 1.0, "G1", 0.164),     # Hornady 300 gr FTX (.123), scaled to 400 gr by weight
+    "tacz:45_70": (26.2, 11.6, 1.0, "G1", 0.214),      # Hawks, 405 gr
+    "tacz:57x28": (2.02, 5.7, 3.0, "G1", 0.155),       # est., 31 gr
+    "tacz:46x30": (2.0, 4.65, 2.5, "G1", 0.180),       # est., 31 gr
+    "tacz:300blk": (8.1, 7.82, 1.0, "G1", 0.313),      # SIG, 125 gr FMJ
+    "tacz:762x39": (7.97, 7.9, 1.0, "G7", 0.156),      # SCHV, M43
+    "tacz:545x39": (3.43, 5.6, 1.0, "G7", 0.168),      # SCHV, 7N6
+    "tacz:556x45": (4.0, 5.7, 1.0, "G7", 0.151),       # SCHV, M855
+    "tacz:58x42": (4.6, 6.0, 1.0, "G7", 0.191),        # SCHV, DBP-10
+    "tacz:308": (9.5, 7.82, 1.0, "G1", 0.398),         # Buddy, M80 147 gr
+    "tacz:30_06": (9.7, 7.82, 1.0, "G1", 0.400),       # SIG, 150 gr
+    "tacz:762x54": (9.6, 7.92, 1.0, "G1", 0.390),      # est. from M80, 148 gr
+    "tacz:792x57": (12.8, 8.2, 1.0, "G1", 0.426),      # Hawks, 200 gr
+    "tacz:338": (16.2, 8.6, 1.0, "G1", 0.625),         # Lapua, 250 gr Lock Base
+    "tacz:50bmg": (42.8, 12.95, 1.0, "G1", 0.670),     # est., M33 660 gr
 }
 
-# Approximate real muzzle velocity (m/s) of each gun with its usual barrel. Guns marked "est." are fictional or have
-# no published figure, so theirs is estimated from the caliber and barrel length.
+# The gun: approximate real muzzle velocity (m/s) of each gun with its usual barrel. Guns marked "est." are fictional or have
+# no published figure, so theirs is estimated from the caliber and barrel length. A gun that gets a second cartridge
+# needs a second speed here: the speed belongs to the barrel and the cartridge together.
 MUZZLE_MPS = {
     "aa12": 380, "db_long": 390, "db_short": 340, "m1014": 385, "m1897": 385, "m870": 385, "spas_12": 385,
     "taurus943": 330,
@@ -193,11 +207,23 @@ def write_bayonets(src, out):
 
 def penetration(gun_id, ammo):
     """(pierce, armor_ignore) of a gun from its caliber and real muzzle velocity."""
-    mass, dia, ap_factor = CALIBERS[ammo]
+    mass, dia, ap_factor, _, _ = CALIBERS[ammo]
     energy = 0.5 * mass / 1000 * MUZZLE_MPS[gun_id] ** 2
     pierce = next(n for limit, n in PIERCE_STEPS if energy / dia >= limit)
     density = energy / (math.pi * dia * dia / 4) * ap_factor
     return pierce, round(density / (density + AP_HALF), 3)
+
+
+def range_damage(close, muzzle, model, bc):
+    """TaCZ's damage steps for a bullet that does `close` damage up close, from the energy it has left."""
+    flight = ballistics.real_flight(muzzle, model, bc, DAMAGE_BLOCKS)
+    steps, tenths = [], 10
+    for blocks, (speed, _) in enumerate(flight):
+        left = 10 * (speed / muzzle) ** 2
+        while left < tenths - 1:
+            steps.append({"distance": blocks, "damage": round(close * tenths / 10, 3)})
+            tenths -= 1
+    return steps + [{"distance": "infinite", "damage": round(close * tenths / 10, 3)}]
 
 
 def fmj_rules(att):
@@ -226,14 +252,20 @@ def apply_rules(gun, tier, gun_id):
                 steps.append({"distance": d, "damage": round(base * mult, 3)})
             steps.append({"distance": "infinite", "damage": round(base * SHOTGUN_FAR_MULT, 3)})
             extra["damage_adjust"] = steps
-    elif not explosive and MUZZLE_MPS[gun_id] < SLOW_MPS:
-        steps = extra.get("damage_adjust")
-        if isinstance(steps, list):
-            for i, step in enumerate(steps):
-                if "damage" in step:
-                    step["damage"] = round(step["damage"] * FALLOFF[min(i, len(FALLOFF) - 1)] / FALLOFF[0], 3)
     if not explosive:
+        muzzle, (_, _, _, model, bc) = MUZZLE_MPS[gun_id], CALIBERS[gun["ammo"]]
+        bullet["speed"] = round(muzzle / ballistics.SPEED_SETTING, 1)
+        bullet["friction"], bullet["gravity"] = ballistics.fit(muzzle, model, bc)
+        if pellets == 1:
+            steps = extra.get("damage_adjust")
+            close = steps[0]["damage"] if steps else bullet["damage"]
+            extra["damage_adjust"] = range_damage(close, muzzle, model, bc)
+            # TaCZ removes a bullet after `life` seconds: long enough to reach MIN_REACH blocks
+            ticks = math.log(1 - MIN_REACH * bullet["friction"] / (muzzle / 20)) / math.log(1 - bullet["friction"])
+            bullet["life"] = max(bullet["life"], math.ceil(ticks + 1) / 20)
         bullet["pierce"], extra["armor_ignore"] = penetration(gun_id, gun["ammo"])
+    if gun_id in HEAD_EARLY:
+        extra["head_shot_multiplier"] = HEAD_EARLY[gun_id]
     if tier >= HEAVY_TIER:
         extra["head_shot_multiplier"] = max(extra.get("head_shot_multiplier", 1.0), HEAD_HEAVY)
     if pellets > 1:

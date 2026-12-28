@@ -51,6 +51,10 @@ public final class MapCommand {
     private MapCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        d.register(Commands.literal("map").executes(c -> { // for every player: the Atlanta map, as far as their pieces go
+            dev.aleksey.hordes.atlanta.MapPieces.send(c.getSource().getPlayerOrException(), true);
+            return 1;
+        }));
         d.register(Commands.literal("hordemap").requires(s -> s.hasPermission(2))
                 .then(AtlantaCommand.spawn()).then(AtlantaCommand.where()).then(AtlantaCommand.spawncheck()).then(AtlantaCommand.pieces())
                 .then(Commands.literal("land").executes(c -> land(c.getSource(), 3000))

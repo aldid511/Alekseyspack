@@ -35,23 +35,39 @@
           "damage": 16.0
         },
         {
-          "distance": 30,
-          "damage": 8.4
+          "distance": 31,
+          "damage": 14.4
         },
         {
           "distance": 50,
-          "damage": 4.2
+          "damage": 12.8
+        },
+        {
+          "distance": 74,
+          "damage": 11.2
+        },
+        {
+          "distance": 111,
+          "damage": 9.6
+        },
+        {
+          "distance": 172,
+          "damage": 8.0
+        },
+        {
+          "distance": 275,
+          "damage": 6.4
         },
         {
           "distance": "infinite",
-          "damage": 2.0
+          "damage": 4.8
         }
       ]
     },
-    "speed": 170,
-    "gravity": 0.15,
+    "speed": 224.0,
+    "gravity": 0.0308,
     "knockback": 0.1,
-    "friction": 0.03,
+    "friction": 0.0512,
     "ignite": false,
     "pierce": 2,
     "explosion": {

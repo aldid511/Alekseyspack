@@ -318,7 +318,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, walkers, hunt, melee, turrets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, walkers, hunt, melee, turrets, bullets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -814,6 +814,59 @@ def turrets(rc):
 DEFAULTS_REPLACED = 117
 
 
+def bullets(rc):
+    # the gun pack's speed, drag and drop on a flying bullet, and a turret hitting at the end of its range
+    def motion():
+        m = re.search(r'\[(.*?)\]', rc('data get entity @e[tag=shot,limit=1] Motion'))
+        return [float(v.strip(' d')) for v in m[1].split(',')] if m else None
+    rc('forceload add -96 -16 111 16')
+    time.sleep(8)
+    rc('fill -4 250 -4 45 250 4 obsidian')
+    rc('fill 46 235 -15 46 275 15 obsidian')   # stops the misses, which would wait at the edge of the loaded land
+    for gun, ammo, mag in (('glock_17', '9mm', 17), ('ak47', '762x39', 30)):
+        data = json.load(open(f'{ROOT}/tacz/aa_horde_gunpack/data/tacz/data/guns/{gun}_data.json'))['bullet']
+        rc('summon zombie 38.5 251 0.5 {Tags:["aim"],NoAI:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}')
+        rc('setblock 0 250 0 barrel[facing=up]')
+        rc('summon tacz_turrets:turret 0.5 251 0.5 {Tags:["gunner"],Type:"SCRAP",HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":'
+           f'{{GunId:"tacz:{gun}",GunFireMode:"SEMI",GunCurrentAmmoCount:{mag},HasBulletInBarrel:1b}}}}}},{{}}],'
+           f'Inventory:{{Size:10,Items:[{{Slot:0,id:"tacz:ammo",count:60,components:{{"minecraft:custom_data":{{AmmoId:"tacz:{ammo}"}}}}}}]}}}}')
+        time.sleep(6)   # not longer: an empty magazine takes minutes to reload at tick rate 2
+        health = re.search(r'([\d.]+)f', rc('data get entity @e[tag=aim,limit=1] Health'))
+        check(f'a {gun} turret hits a zombie 38 blocks away', health and float(health[1]) < 1000, health[1] if health else 'no zombie')
+        rc('kill @e[type=tacz:bullet]')
+        rc('tick rate 2')   # slow enough to catch a bullet in the air
+        end = time.time() + 60
+        # one command per try: a rifle bullet reaches the target in 2 ticks
+        while time.time() < end and 'eleported' not in rc('execute as @e[type=tacz:bullet,limit=1] run tp @s -90 300 0'):
+            pass
+        rc('tick freeze')
+        rc('tag @e[type=tacz:bullet,limit=1,x=-96,y=290,z=-16,dx=206,dy=20,dz=32] add shot')
+        rc('tp @e[tag=shot] -90 300 0')   # this also makes it fly level
+        path = [motion()]
+        for _ in range(3):
+            rc('tick step 1')
+            time.sleep(1.2)
+            path.append(motion())
+        rc('tick unfreeze')
+        rc('tick rate 20')
+        rc('tp @e[tag=gunner] ~ ~-1000 ~')
+        rc('kill @e[tag=aim]')
+        rc('kill @e[tag=shot]')
+        time.sleep(1)
+        if None in path:
+            check(f'{gun}: caught a bullet', False, str(path))
+            continue
+        keep, speed = 1 - data['friction'], [math.hypot(m[0], m[2]) for m in path]
+        start = data['speed'] * 2 / 20
+        check(f'{gun}: real muzzle speed', any(abs(speed[0] / keep ** n / start - 1) < .02 for n in range(5)), f'{speed[0] * 20:.0f} m/s of {start * 20:.0f}')
+        check(f'{gun}: drag', all(abs(b / a - keep) < .002 for a, b in zip(speed, speed[1:])), str([round(v * 20) for v in speed]))
+        fall = [m[1] for m in path]
+        check(f'{gun}: drop', all(abs(b - (a * keep - data['gravity'])) < .002 for a, b in zip(fall, fall[1:])), str(fall))
+    rc('fill -4 250 -4 45 250 4 air')
+    rc('fill 46 235 -15 46 275 15 air')
+    rc('forceload remove all')
+
+
 def compat(rc):
     # other mods our code reaches by name
     log = open('console.log', errors='replace').read()
@@ -1155,6 +1208,20 @@ def melee(rc):
         out = rc(f'horde testplayer hit @e[tag=victim,limit=1] minecraft:{item}')
         got = re.search(r'-> ([\d.]+)', out)
         check(name, bool(got) and abs(float(got[1]) - want) < 0.1, out)
+        rc('kill @e[tag=victim]')
+        time.sleep(1.5)
+
+    # where the swing is aimed: a netherite axe does 25 to the head, 0.7 of it to the torso, half to an arm or a leg
+    rc('horde testplayer move 0 200 2')
+    for part, want in (('torso', 2.5), ('arm', 7.5), ('leg', 7.5)):
+        rc('summon alekseyshordes:regular_walker 0 200 0 {NoAI:1b,Rotation:[0f,0f],Tags:["victim"]}')
+        time.sleep(0.5)
+        for slot in ('head', 'chest', 'legs', 'feet'):
+            rc(f'item replace entity @e[tag=victim,limit=1] armor.{slot} with air')
+        time.sleep(0.5)
+        out = rc(f'horde testplayer hit @e[tag=victim,limit=1] minecraft:netherite_axe {part}')
+        got = re.search(r'-> ([\d.]+)', out)
+        check(f'a netherite axe to the {part}', bool(got) and abs(float(got[1]) - want) < 0.1, out)
         rc('kill @e[tag=victim]')
         time.sleep(1.5)
 

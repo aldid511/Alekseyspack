@@ -33,8 +33,11 @@ public final class LootRoller {
     private static final double DRY_STEP = 0.04;
 
     /** What the searcher and the place add to a roll. amount scales the number of stacks (config, group size, restock). */
-    public record Context(int tier, int danger, double amount, Set<String> wantedAmmo, int dry) {
+    public record Context(int tier, int danger, double amount, Set<String> wantedAmmo, int dry, int week) {
         public Context(int tier, int danger) { this(tier, danger, 1, Set.of(), 0); }
+
+        /** No calendar week (week 0): full ammo stacks. */
+        public Context(int tier, int danger, double amount, Set<String> wantedAmmo, int dry) { this(tier, danger, amount, wantedAmmo, dry, 0); }
     }
 
     /** One stack to hand out. spec is a /give item, rarity 0 to 3, wear the percent range of a gun (0, 0 for others). */
@@ -59,6 +62,7 @@ public final class LootRoller {
     private final List<Gun> guns = new ArrayList<>();
     private final List<List<Part>> ammo = new ArrayList<>();
     private final Map<String, List<Part>> parts = new HashMap<>();
+    private final List<Double> ammoByWeek = new ArrayList<>();
     private final Map<String, String> gunAmmo = new HashMap<>();
 
     /** files: name without folder and .json. */
@@ -78,6 +82,7 @@ public final class LootRoller {
                     g.get("ammo").getAsString(), g.get("mag").getAsInt(), g.get("mode").getAsString()));
             gunAmmo.put(g.get("id").getAsString(), g.get("ammo").getAsString());
         }
+        for (JsonElement e : o.getAsJsonArray("ammo_by_week")) ammoByWeek.add(e.getAsDouble());
         for (JsonElement e : o.getAsJsonArray("ammo")) ammo.add(parts(e.getAsJsonArray()));
         for (String k : List.of("heavy", "sights", "magazines", "bayonets")) parts.put(k, parts(o.getAsJsonArray(k)));
     }
@@ -178,7 +183,7 @@ public final class LootRoller {
             case "@long" -> gun(out, c, rnd, g -> g.kind().equals("long"));
             case "@launcher" -> gun(out, c, rnd, g -> g.kind().equals("launcher"));
             case "@armor" -> armor(out, c, rnd);
-            case "@junkgun" -> junkGun(out, rnd);
+            case "@junkgun" -> junkGun(out, c, rnd);
             case "@junkgear" -> junkGear(out, rnd);
             case "@heavy" -> {
                 Part p = part("heavy", c.tier(), rnd);
@@ -229,11 +234,11 @@ public final class LootRoller {
         boolean ahead = gun.tier() > c.tier();
         int low = ahead ? 60 : Math.max(0, 40 - 12 * c.danger());
         out.add(new Drop(spec, 1, ahead ? 3 : gun.tier() == c.tier() ? 2 : 1, gun.tier(), low, low + 30));
-        if (!gun.kind().equals("launcher")) out.add(plain(ammoSpec(gun.ammo()), Math.max(3, Math.min(60, between(gun.mag() / 2, gun.mag() * 3 / 2, rnd))), 0));
+        if (!gun.kind().equals("launcher")) out.add(rounds(gun.ammo(), Math.max(3, Math.min(60, between(gun.mag() / 2, gun.mag() * 3 / 2, rnd))), c));
     }
 
     /** A beat-up starter gun with a few rounds: it jams, but it arms one more player. */
-    private void junkGun(List<Drop> out, RandomGenerator rnd) {
+    private void junkGun(List<Drop> out, Context c, RandomGenerator rnd) {
         List<Gun> ok = guns.stream().filter(g -> g.tier() == 0 && !g.kind().equals("launcher")).toList();
         if (ok.isEmpty()) return;
         Gun gun = ok.get(rnd.nextInt(ok.size()));
@@ -241,7 +246,7 @@ public final class LootRoller {
         String spec = "tacz:modern_kinetic_gun[custom_data={GunId:\"tacz:" + gun.id() + "\",GunFireMode:\"" + gun.mode() + "\",GunCurrentAmmoCount:" + loaded
                 + ",HasBulletInBarrel:" + (loaded > 0 ? "1b" : "0b") + "}]";
         out.add(new Drop(spec, 1, 0, 0, JUNK_GUN_WORN, JUNK_GUN_WORN + 25));
-        out.add(plain(ammoSpec(gun.ammo()), between(4, 12, rnd), 0));
+        out.add(rounds(gun.ammo(), between(4, 12, rnd), c));
     }
 
     /** Worn clothes to equip a group with: leather, now and then chainmail. */
@@ -259,7 +264,13 @@ public final class LootRoller {
             if (!fits.isEmpty()) pool = fits;
         }
         Part p = pick(pool, rnd);
-        out.add(plain(ammoSpec(p.id()), between(p.min(), p.max(), rnd), 0));
+        out.add(rounds(p.id(), between(p.min(), p.max(), rnd), c));
+    }
+
+    /** A stack of rounds, smaller in the first calendar weeks. */
+    private Drop rounds(String id, int count, Context c) {
+        double share = c.week() >= 1 && c.week() <= ammoByWeek.size() ? ammoByWeek.get(c.week() - 1) : 1;
+        return plain(ammoSpec(id), Math.max(1, (int) Math.round(count * share)), 0);
     }
 
     private static void armor(List<Drop> out, Context c, RandomGenerator rnd) {

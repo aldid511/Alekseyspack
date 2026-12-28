@@ -5,7 +5,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 > **Balance:** read [`balancing.md`](balancing.md) before touching any recipe, loot, mob stat, block HP, armor, gun, turret or medicine number. It says what a player should have at each tier (H0-H5, endless); the pack is balanced to it, not the other way round.
 
 ## 1. Stack & Pinned Versions
-- **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — TaCZ & TaCZ Turrets, Create + Create Big Cannons, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, EnhancedAI — are anchored on `1.21.1` NeoForge).
+- **Minecraft:** `1.21.1` (do **not** migrate to `26.x`; core Horde mods — TaCZ & TaCZ Turrets, Create, Immersive Engineering, Electrodynamics/Ballistix, Mekanism, EnhancedAI — are anchored on `1.21.1` NeoForge).
 - **Mod Loader:** NeoForge `21.1.268` (pinned in `pack.toml` and `custom-mods/alekseyshordes/gradle.properties`).
 - **Java / Build:** Java `21`, Gradle `8.14.3`, `net.neoforged.moddev` `2.0.150`, GeckoLib `4.9.6`.
 - **Pack Manager:** `packwiz` (`pack.toml` and `index.toml` live at the **repository root**).
@@ -41,6 +41,7 @@ Canonical engineering & orchestration guide for AI coding agents (Antigravity, O
 | `custom-mods/alekseyshordes/.../structure/military/*.nbt`, `worldgen/template_pool/military/**`, `worldgen/structure/military/**` | `tools/minecraft-builder/packs/horde/designs/military/*.py` | `python3 tools/structures/gen_military.py` |
 | Shape of the overworld (sea, flatness, rivers), vanilla village spacing, surface lava lakes: `data/minecraft/worldgen/{density_function/overworld,structure_set/villages,placed_feature}`, `data/alekseyshordes/worldgen/density_function/**` | `tools/worldgen/gen_terrain.py`; level ground under cities: `landmark/CityGround.java` | `python3 tools/worldgen/gen_terrain.py`, then look at the "World map" workflow (`scripts/worldmap`) |
 | The Atlanta map `data/alekseyshordes/atlanta/{map.json,places.json,land.bin.gz}` | positions: `tools/worldgen/atlanta/picture.py`; which building stands where, streets: `layout.py` next to it; land and road heights: `tools/worldgen/atlanta/gen_atlanta.py`; its caves and world preset: `gen_terrain.py` | `python3 tools/worldgen/atlanta/gen_atlanta.py`, then `python3 scripts/ci/check_roads.py` and `check_places.py` |
+| The paper map `assets/alekseyshordes/textures/gui/atlanta_map.png` | `tools/worldgen/atlanta/gen_paper.py` (reads the map data above) | `python3 tools/worldgen/atlanta/gen_paper.py` (`gen_atlanta.py` runs it too) |
 | Loot containers: `models/block/loot/**`, `textures/block/loot/**`, their block states and item models, `supply_crate*_open`; loot pools `data/alekseyshordes/scavenge/**` | `scripts/gen-loot-containers.py`; `scripts/gen-loot-tables.py`; where loot can stand: `tools/minecraft-builder/packs/horde/spots.py` (runs in every structure generator) | run the script; `tools/loot/report.sh` prints what the pools are worth |
 | Medicine crop assets, `data/alekseyshordes/agricraft/**`; medicine and crate item art | `scripts/gen-med-crops.py`; `scripts/gen-gritty-art.py` | run the script |
 | `index.toml` & `pack.toml` `[index] hash` | `.packwizignore` + tracked pack files | `packwiz refresh` + `preserve.py` |
