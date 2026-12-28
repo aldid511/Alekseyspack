@@ -63,5 +63,32 @@ def main():
         {'type': 'minecraft:rarity_filter', 'chance': 200}, {'type': 'minecraft:in_square'}, {'type': 'minecraft:heightmap', 'heightmap': 'WORLD_SURFACE_WG'},
         {'type': 'alekseyshordes:outside_cities'}, {'type': 'minecraft:biome'}]})
 
+    atlanta()
+
+
+def atlanta():
+    """World preset alekseyshordes:atlanta: the fixed map (atlanta/gen_atlanta.py). Its ground is exact; below it vanilla's caves go on."""
+    add, mul, low, high = [lambda a, b, t=t: {'type': 'minecraft:' + t, 'argument1': a, 'argument2': b} for t in ('add', 'mul', 'min', 'max')]
+    pick = lambda value, below, then, other: {'type': 'minecraft:range_choice', 'input': value, 'min_inclusive': -1000000.0, 'max_exclusive': below, 'when_in_range': then, 'when_out_of_range': other}
+    clamp = lambda v, a, b: {'type': 'minecraft:clamp', 'input': v, 'min': a, 'max': b}
+    noise3 = lambda n, y: {'type': 'minecraft:noise', 'noise': 'minecraft:' + n, 'xz_scale': 1.0, 'y_scale': y}
+    deep, caves, land = mul(0.11, NS + 'atlanta_land'), 'minecraft:overworld/caves/', NS + 'atlanta_land'
+    dump('alekseyshordes/worldgen/density_function/overworld/atlanta_land', {'type': 'alekseyshordes:atlanta_land'})
+    # vanilla's cave formula with our depth in it; the top 14 blocks (0.11 * 14 = 1.56) stay whole
+    cheese = add(mul(4.0, {'type': 'minecraft:square', 'argument': noise3('cave_layer', 8.0)}), add(clamp(add(0.27, noise3('cave_cheese', 2 / 3)), -1.0, 1.0), clamp(add(1.5, mul(-0.64, deep)), 0.0, 0.5)))
+    under = high(low(low(cheese, caves + 'entrances'), add(caves + 'spaghetti_2d', caves + 'spaghetti_roughness_function')), pick(caves + 'pillars', 0.03, -1000000.0, caves + 'pillars'))
+    floor = {'type': 'minecraft:y_clamped_gradient', 'from_y': -64, 'to_y': -40, 'from_value': 0.0, 'to_value': 1.0}
+    holes = {'type': 'minecraft:squeeze', 'argument': mul(0.64, {'type': 'minecraft:interpolated', 'argument': {'type': 'minecraft:blend_density', 'argument': add(0.1171875, mul(floor, add(-0.1171875, pick(deep, 1.5625, 2.0, under))))}})}
+    dump('alekseyshordes/worldgen/density_function/overworld/atlanta_ground', low(clamp(mul(0.1, land), -1.0, 1.0), low(holes, pick(deep, 1.5625, 64.0, caves + 'noodle'))))
+    other = lambda n, biomes: {'type': f'minecraft:{n}', 'generator': {'type': 'minecraft:noise', 'settings': f'minecraft:{"end" if n == "the_end" else "nether"}', 'biome_source': biomes}}
+    dump('alekseyshordes/worldgen/world_preset/atlanta', {'dimensions': {
+        'minecraft:overworld': {'type': 'minecraft:overworld', 'generator': {'type': 'alekseyshordes:atlanta', 'settings': 'minecraft:overworld',
+            'biome_source': {'type': 'alekseyshordes:atlanta', 'open': 'minecraft:plains', 'oak': 'minecraft:forest', 'pine': 'minecraft:taiga', 'water': 'minecraft:river', 'swamp': 'minecraft:swamp',
+                             'lush_caves': 'minecraft:lush_caves', 'dripstone_caves': 'minecraft:dripstone_caves', 'deep_dark': 'minecraft:deep_dark'},
+            'shape': {'continents': NS + 'vanilla_continents', 'erosion': NS + 'vanilla_erosion', 'depth': mul(0.0078125, land), 'rough_ground': mul(0.05, land), 'ground': NS + 'atlanta_ground'}}},
+        'minecraft:the_nether': other('the_nether', {'type': 'minecraft:multi_noise', 'preset': 'minecraft:nether'}),
+        'minecraft:the_end': other('the_end', {'type': 'minecraft:the_end'})}})
+    dump('minecraft/tags/worldgen/world_preset/normal', {'values': ['alekseyshordes:atlanta']})
+
 
 if __name__ == '__main__': main()

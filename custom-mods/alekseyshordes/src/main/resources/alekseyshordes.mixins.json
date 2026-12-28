@@ -6,6 +6,7 @@
   "mixins": [
     "CarverMixin",
     "ChunkMapMixin",
+    "ConfiguredFeatureMixin",
     "MobMixin",
     "RandomStateMixin",
     "TaczHitboxMixin"

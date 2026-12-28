@@ -321,5 +321,7 @@
   "entity.alekseyshordes.regular_brute": "Brute",
   "item.alekseyshordes.regular_brute_spawn_egg": "Brute Spawn Egg",
   "entity.alekseyshordes.regular_screamer": "Screamer",
-  "item.alekseyshordes.regular_screamer_spawn_egg": "Screamer Spawn Egg"
+  "item.alekseyshordes.regular_screamer_spawn_egg": "Screamer Spawn Egg",
+  "block.alekseyshordes.asphalt_slab": "Asphalt Slab",
+  "generator.alekseyshordes.atlanta": "Atlanta"
 }

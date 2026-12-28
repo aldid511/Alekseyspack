@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run by run.sh: waits for the server, has it draw its maps over RCON and prints numbers and pictures."""
 import base64, os, re, socket, struct, subprocess, sys, time
-seed, log, run = sys.argv[1:]
+seed, log, run = sys.argv[1:4]
 DIR = {}
 
 
@@ -17,7 +17,7 @@ def rcon(cmd, wait=600):
 
 def do(cmd):
     t = time.time()
-    try: out = rcon(cmd, 240)
+    try: out = rcon(cmd, 480)
     except TimeoutError:        # show what the server is busy with, then give up
         for pid in subprocess.run(['pgrep', '-f', 'neoforge'], capture_output=True, text=True).stdout.split():
             stack = subprocess.run(['jstack', pid], capture_output=True, text=True).stdout
@@ -43,6 +43,21 @@ for _ in range(300):
     time.sleep(1)
 else: sys.exit('the server did not start in time')
 time.sleep(3)
+def built(name, x, z, radius):
+    do(f'execute positioned {x} 100 {z} run hordemap built {radius}')
+    os.rename(f'{run}/hordemap-built.png', f'{run}/{name}.png'); picture(name)
+
+
+if seed == 'atlanta':
+    do('execute positioned 0 100 0 run hordemap land 4600'); picture('hordemap-land')
+    do('hordemap rush "Marietta to Griffin" 60 320 10')      # fresh land, before anything else is made
+    do('hordemap rush "Marietta to Griffin" 900 320 10')
+    built('bridge', -1400, -1374, 200)
+    built('junction', 130, 1450, 160)
+    drove = do('hordemap drive "Marietta to Griffin"' if '--all' not in sys.argv else 'hordemap drive all')
+    try: rcon('stop', 10)
+    except Exception: pass
+    sys.exit(0 if 'blocked 0 times' in drove.split('drove')[-1] else 1)
 do('execute positioned 0 100 0 run hordemap land 2500')
 picture('hordemap-land')
 if seed == '777':       # one whole city, from above

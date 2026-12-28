@@ -24,6 +24,7 @@ public class AlekseysHordes {
         dev.aleksey.hordes.landmark.LandmarkStructure.register(modBus);
         dev.aleksey.hordes.landmark.CityStructure.register(modBus);
         dev.aleksey.hordes.landmark.CityPlacement.register(modBus);
+        dev.aleksey.hordes.atlanta.AtlantaGenerator.register(modBus);
     }
 
     public static ResourceLocation id(String path) {
