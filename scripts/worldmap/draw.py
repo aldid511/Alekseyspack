@@ -48,13 +48,20 @@ def built(name, x, z, radius):
     os.rename(f'{run}/hordemap-built.png', f'{run}/{name}.png'); picture(name)
 
 
+if seed.startswith('roads-'):
+    drove = do(f'hordemap drive "{seed[6:].replace("-", "/")}"')
+    try: rcon('stop', 10)
+    except Exception: pass
+    sys.exit(0 if 'blocked 0 times' in drove.split('drove')[-1] else 1)
 if seed == 'atlanta':
     do('execute positioned 0 100 0 run hordemap land 4600'); picture('hordemap-land')
     do('hordemap rush "Marietta to Griffin" 60 320 10')      # fresh land, before anything else is made
     do('hordemap rush "Marietta to Griffin" 900 320 10')
     built('bridge', -1400, -1374, 200)
     built('junction', 130, 1450, 160)
-    drove = do('hordemap drive "Marietta to Griffin"' if '--all' not in sys.argv else 'hordemap drive all')
+    built('fields', -500, -2300, 250)
+    do('locate structure #minecraft:mineshaft')
+    drove = do('hordemap drive "Marietta to Griffin"')
     try: rcon('stop', 10)
     except Exception: pass
     sys.exit(0 if 'blocked 0 times' in drove.split('drove')[-1] else 1)

@@ -27,10 +27,15 @@ public final class RoadTest {
     /** @param stops where nothing could get through: x, z */
     public record Result(String road, int length, int chunks, List<int[]> stops, double steepest, int narrowest) {}
 
-    /** Roads of the map whose name holds this text, or all for "all". */
+    /** Roads of the map whose name holds this text, or all for "all", or every fourth from the third on for "3/4". */
     public static List<Integer> find(String name) {
         List<Integer> out = new ArrayList<>();
         AtlantaMap map = AtlantaMap.get();
+        if (name.matches("\\d{1,2}/\\d{1,2}")) {
+            int slash = name.indexOf('/'), every = Integer.parseInt(name.substring(slash + 1));
+            for (int r = Integer.parseInt(name.substring(0, slash)) - 1; r >= 0 && every > 0 && r < map.roads.size(); r += every) out.add(r);
+            return out;
+        }
         for (int r = 0; r < map.roads.size(); r++) if (name.equals("all") || map.roads.get(r).name().contains(name)) out.add(r);
         return out;
     }

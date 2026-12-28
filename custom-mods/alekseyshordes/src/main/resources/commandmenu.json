@@ -21,6 +21,7 @@
   {"code": "hordekit", "name": "Full combat kit", "desc": "Armor, guns and meds of a tier.", "run": "hordekit {tier=1|2|3|4|5}"},
   {"code": "hordemap-land", "name": "Land map, default size", "desc": "Map picture from the seed, radius 3000. The game pauses.", "run": "hordemap land"},
   {"code": "hordemap-built", "name": "Block map, default size", "desc": "Top view of real blocks, radius 200.", "run": "hordemap built"},
+  {"code": "hordemap-drive", "name": "Drive a road", "desc": "Atlanta map: looks for a free way along a road, or all. Makes the land first, so it takes a while.", "run": "hordemap drive {road=Buford|Athens|Conyers|Griffin|ring|bypass|all}"},
   {"code": "hordeshowcase-list", "name": "List showcase buildings", "desc": "Buildings of one part of the showcase.", "run": "hordeshowcase list {part=landmarks|city|town|streets|other}"},
   {"code": "hordeshowcase-tp", "name": "Go to a building", "desc": "Teleports in front of it. here means the nearest.", "run": "hordeshowcase tp {name=here}"},
   {"code": "hordeshowcase-loot", "name": "Loot of a building", "desc": "Lists what its containers hold. here means the nearest.", "run": "hordeshowcase loot {name=here}"},
