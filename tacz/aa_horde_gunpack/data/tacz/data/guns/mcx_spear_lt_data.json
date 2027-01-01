@@ -8,7 +8,7 @@
     60
   ],
   "bolt": "closed_bolt",
-  "rpm": 1000,
+  "rpm": 650,
   "script": "tacz:xmag_reload_logic",
   "script_param": {
     "reload_feed": 1.32,
@@ -31,7 +31,7 @@
   "bullet": {
     "life": 1.1,
     "bullet_amount": 1,
-    "damage": 8,
+    "damage": 9,
     "tracer_count_interval": 0,
     "extra_damage": {
       "armor_ignore": 0.376,
@@ -39,27 +39,27 @@
       "damage_adjust": [
         {
           "distance": 40,
-          "damage": 8.0
+          "damage": 9.0
         },
         {
           "distance": 83,
-          "damage": 7.2
+          "damage": 8.1
         },
         {
           "distance": 131,
-          "damage": 6.4
+          "damage": 7.2
         },
         {
           "distance": 185,
-          "damage": 5.6
+          "damage": 6.3
         },
         {
           "distance": 248,
-          "damage": 4.8
+          "damage": 5.4
         },
         {
           "distance": "infinite",
-          "damage": 4.0
+          "damage": 4.5
         }
       ]
     },

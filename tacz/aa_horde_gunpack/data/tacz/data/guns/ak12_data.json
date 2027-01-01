@@ -29,7 +29,7 @@
   "can_crawl": true,
   "can_slide": true,
   "bolt": "closed_bolt",
-  "rpm": 660,
+  "rpm": 700,
   "bullet": {
     "life": 0.8,
     "bullet_amount": 1,
@@ -108,29 +108,29 @@
       {
         "time": 0,
         "value": [
-          0.45,
-          0.45
+          0.35,
+          0.35
         ]
       },
       {
         "time": 0.1,
         "value": [
-          0.45,
-          0.45
+          0.35,
+          0.35
         ]
       },
       {
         "time": 0.45,
         "value": [
-          -0.175,
-          -0.175
+          -0.1361,
+          -0.1361
         ]
       },
       {
         "time": 0.6,
         "value": [
-          0,
-          0
+          0.0,
+          0.0
         ]
       }
     ],

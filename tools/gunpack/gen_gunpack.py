@@ -3,7 +3,9 @@
 Reads TaCZ's default gun data (JSON5 with // comments), writes a folder pack that overrides only the
 guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.java):
 
-  * Shotguns (bullet_amount > 1): 125% out to 4 blocks, then falling by a step per block from 100% at 4 to 50% at 8, 15% beyond.
+  * Shotguns (bullet_amount > 1): the SHOTGUN_FALLOFF steps (hard hitting to 12 blocks, gone by 18), and each pellet
+    passes through one zombie into a second.
+  * Assault rifles: the M4A1 is the yardstick and stays as TaCZ has it; AR_CHARACTER sets the others apart from it.
   * Speed, drag and drop: the real muzzle velocity of the gun (MUZZLE_MPS) and the real bullet of the cartridge
     (CALIBERS), fitted to TaCZ's speed, friction and gravity by ballistics.py.
   * Damage at range (not shotguns) follows the energy the bullet has left: TaCZ's close damage until a tenth of the
@@ -43,10 +45,22 @@ HEAD_HEAVY = 2.0
 HEAD_EARLY = {"m1866": 2.5, "p320": 2.25, "glock_17": 2.25}
 HEAD_SHOTGUN = 1.8
 HEAVY_TIER = 4
-SHOTGUN_CLOSE_BLOCKS = 4
-SHOTGUN_MID_BLOCKS = 8
-SHOTGUN_CLOSE_MULT = 1.25
-SHOTGUN_FAR_MULT = 0.15
+# (up to this many blocks, share of TaCZ's close damage). Sharp but late (played 0.7.79: too weak past a few blocks).
+SHOTGUN_FALLOFF = [(5, 1.25), (12, 1.0), (14, 0.8), (16, 0.55), (18, 0.35), ("infinite", 0.15)]
+# Zombies one buckshot pellet can hit. Real pellet energy would give 1; 2 is for the play target of 2-3 kills in 1-2 shots.
+SHOTGUN_PIERCE = 2
+
+# Assault rifles that should feel different from the M4A1 (7 damage, 800 rpm, 0.55 up / 0.35 sideways kick, 0.2 weight
+# on the aim time). Only the listed fields change. pitch and yaw are the biggest kick of the recoil curve.
+AR_CHARACTER = {
+    "ak12": {"rpm": 700, "pitch": 0.35},                                   # the tame modern AK
+    "hk416d": {"damage": 7.5, "rpm": 750, "pitch": 0.45},                  # heavier, steadier M4
+    "mk18": {"damage": 7, "rpm": 850, "pitch": 0.75, "aim_time": 0.14},    # short M4: quick to aim, jumpy
+    "scar_l": {"damage": 8.5, "rpm": 625, "pitch": 0.35},                  # slow, flat shooting
+    "aug": {"damage": 7.5, "rpm": 700, "pitch": 0.3},                      # accurate bullpup
+    "type_81": {"rpm": 550, "pitch": 0.35},                                # an AK that kicks little and fires slowly
+    "mcx_spear_lt": {"damage": 9, "rpm": 650},                             # heavy .300 rounds, no bullet hose
+}
 
 # The cartridge. Real bullet: mass (g), diameter (mm), AP factor, drag table and ballistic coefficient (lb/in2).
 # The AP factor is 1 for ordinary ball; 5.7 and 4.6 fire hard-cored bullets designed to defeat body armor, so their
@@ -233,6 +247,13 @@ def fmj_rules(att):
     return a
 
 
+def set_kick(curve, peak):
+    """Scale a recoil curve so that its biggest kick is `peak`."""
+    now = max(abs(v) for key in curve for v in key["value"])
+    for key in curve:
+        key["value"] = [round(v * peak / now, 4) for v in key["value"]]
+
+
 def apply_rules(gun, tier, gun_id):
     g = copy.deepcopy(gun)
     bullet = g.setdefault("bullet", {})
@@ -240,18 +261,19 @@ def apply_rules(gun, tier, gun_id):
     pellets = bullet.get("bullet_amount", 1)
     explosive = gun["ammo"] in EXPLOSIVE_AMMO
     if pellets > 1:
-        # Shotguns: very strong up close, gone within a few blocks.
-        steps = extra.get("damage_adjust")
-        if isinstance(steps, list) and steps and "damage" in steps[0]:
-            base = steps[0]["damage"]
-            # 125% out to 4 blocks, then one step per block falling linearly from 100% at 4 to 50% at 8.
-            steps = [{"distance": SHOTGUN_CLOSE_BLOCKS, "damage": round(base * SHOTGUN_CLOSE_MULT, 3)}]
-            span = SHOTGUN_MID_BLOCKS - SHOTGUN_CLOSE_BLOCKS
-            for d in range(SHOTGUN_CLOSE_BLOCKS + 1, SHOTGUN_MID_BLOCKS + 1):
-                mult = 1.0 - 0.5 * (d - SHOTGUN_CLOSE_BLOCKS) / span
-                steps.append({"distance": d, "damage": round(base * mult, 3)})
-            steps.append({"distance": "infinite", "damage": round(base * SHOTGUN_FAR_MULT, 3)})
-            extra["damage_adjust"] = steps
+        base = bullet["damage"]      # TaCZ's close damage
+        extra["damage_adjust"] = [{"distance": d, "damage": round(base * m, 3)} for d, m in SHOTGUN_FALLOFF]
+    character = AR_CHARACTER.get(gun_id, {})
+    if "rpm" in character:
+        g["rpm"] = character["rpm"]
+    if "aim_time" in character:
+        g["aim_time"] = character["aim_time"]
+    for axis in ("pitch", "yaw"):
+        if axis in character:
+            set_kick(g["recoil"][axis], character[axis])
+    if "damage" in character:
+        bullet["damage"] = character["damage"]
+        extra["damage_adjust"] = [{"distance": "infinite", "damage": character["damage"]}]    # range steps come below
     if not explosive:
         muzzle, (_, _, _, model, bc) = MUZZLE_MPS[gun_id], CALIBERS[gun["ammo"]]
         bullet["speed"] = round(muzzle / ballistics.SPEED_SETTING, 1)
@@ -264,6 +286,8 @@ def apply_rules(gun, tier, gun_id):
             ticks = math.log(1 - MIN_REACH * bullet["friction"] / (muzzle / 20)) / math.log(1 - bullet["friction"])
             bullet["life"] = max(bullet["life"], math.ceil(ticks + 1) / 20)
         bullet["pierce"], extra["armor_ignore"] = penetration(gun_id, gun["ammo"])
+        if pellets > 1:
+            bullet["pierce"] = SHOTGUN_PIERCE
     if gun_id in HEAD_EARLY:
         extra["head_shot_multiplier"] = HEAD_EARLY[gun_id]
     if tier >= HEAVY_TIER:
@@ -273,7 +297,21 @@ def apply_rules(gun, tier, gun_id):
     return g
 
 
+def retune(out):
+    """Apply the gun rules again to a pack this script already wrote, for when TaCZ's files are not at hand. Every rule
+    gives the same result on its own output; FMJ and the bayonets are left as they are (FMJ would compound)."""
+    tiers = load_tiers()
+    dst = os.path.join(out, "data", "tacz", "data", "guns")
+    for name in sorted(os.listdir(dst)):
+        gun_id = name[:-len("_data.json")]
+        gun = read_json5(os.path.join(dst, name))
+        write_json(os.path.join(dst, name), apply_rules(gun, tiers.get(gun_id, 1), gun_id))
+    print(f"retuned {out}")
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--retune":
+        return retune(sys.argv[2])
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     src, out = sys.argv[1], sys.argv[2]

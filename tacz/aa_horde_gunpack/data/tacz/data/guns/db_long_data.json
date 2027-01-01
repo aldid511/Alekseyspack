@@ -13,24 +13,24 @@
       "head_shot_multiplier": 1.8,
       "damage_adjust": [
         {
-          "distance": 4,
+          "distance": 5,
           "damage": 45.0
         },
         {
-          "distance": 5,
-          "damage": 31.5
+          "distance": 12,
+          "damage": 36.0
         },
         {
-          "distance": 6,
-          "damage": 27.0
+          "distance": 14,
+          "damage": 28.8
         },
         {
-          "distance": 7,
-          "damage": 22.5
+          "distance": 16,
+          "damage": 19.8
         },
         {
-          "distance": 8,
-          "damage": 18.0
+          "distance": 18,
+          "damage": 12.6
         },
         {
           "distance": "infinite",
@@ -43,7 +43,7 @@
     "knockback": 0.35,
     "friction": 0.0772,
     "ignite": false,
-    "pierce": 1
+    "pierce": 2
   },
   "ammo_amount": 2,
   "bolt": "open_bolt",

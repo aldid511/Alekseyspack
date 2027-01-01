@@ -8,7 +8,7 @@
     60
   ],
   "bolt": "closed_bolt",
-  "rpm": 750,
+  "rpm": 850,
   "script": "tacz:xmag_reload_logic",
   "script_param": {
     "reload_feed": 1.4,
@@ -31,7 +31,7 @@
   "bullet": {
     "life": 0.75,
     "bullet_amount": 1,
-    "damage": 7.5,
+    "damage": 7,
     "tracer_count_interval": 0,
     "extra_damage": {
       "armor_ignore": 0.431,
@@ -39,27 +39,27 @@
       "damage_adjust": [
         {
           "distance": 41,
-          "damage": 7.5
+          "damage": 7.0
         },
         {
           "distance": 85,
-          "damage": 6.75
+          "damage": 6.3
         },
         {
           "distance": 134,
-          "damage": 6.0
+          "damage": 5.6
         },
         {
           "distance": 188,
-          "damage": 5.25
+          "damage": 4.9
         },
         {
           "distance": 250,
-          "damage": 4.5
+          "damage": 4.2
         },
         {
           "distance": "infinite",
-          "damage": 3.75
+          "damage": 3.5
         }
       ]
     },
@@ -83,7 +83,7 @@
   },
   "draw_time": 0.3,
   "put_away_time": 0.43,
-  "aim_time": 0.2,
+  "aim_time": 0.14,
   "sprint_time": 0.18,
   "weight": 3.5,
   "movement_speed": {
@@ -101,29 +101,29 @@
       {
         "time": 0,
         "value": [
-          0.55,
-          0.55
+          0.6875,
+          0.6875
         ]
       },
       {
         "time": 0.15,
         "value": [
-          0.6,
-          0.6
+          0.75,
+          0.75
         ]
       },
       {
         "time": 0.22,
         "value": [
-          -0.125,
-          -0.125
+          -0.1562,
+          -0.1562
         ]
       },
       {
         "time": 0.32,
         "value": [
-          0,
-          0
+          0.0,
+          0.0
         ]
       }
     ],

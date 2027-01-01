@@ -18,7 +18,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 /**
  * Special abilities of the new Blighted kinds, driven from BlightedZombie.aiStep (server) with a tiny state in the
  * mob's persistent data: "ab_cd" cooldown ticks and "ab_t" ticks since the ability started (0 = idle).
- * Spitter spits acid, bloater bursts (also on death), screamer and captain buff nearby allies. Numbers are drafts.
+ * Spitter spits acid, the steed warns and then charges, bloater bursts (also on death), screamer and captain buff nearby allies. Numbers are drafts.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class Abilities {
@@ -273,9 +273,37 @@ public final class Abilities {
         }
     }
 
-    // ---- steed (warband lancer): a charge whose lance reaches 2 blocks deep ----------------------------------------
+    // ---- steed (warband lancer): a warned charge whose lance reaches 2 blocks deep ---------------------------------
+    private static final int CHARGE_WARNING = 30, CHARGE_TICKS = 40;
+
     private static void charge(BlightedZombie z, ServerLevel level, CompoundTag d, int t, int cd) {
         LivingEntity target = z.getTarget();
+        if (t > 0 && t <= CHARGE_WARNING) {
+            d.putInt(T, t + 1);
+            if (target == null || !target.isAlive()) {
+                d.putInt(T, 0);
+                z.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                return;
+            }
+            z.getNavigation().stop();
+            z.getLookControl().setLookAt(target, 30f, 30f);
+            // Dust at the hooves and a line of sparks along the way it is about to come.
+            level.sendParticles(ParticleTypes.POOF, z.getX(), z.getY() + 0.2, z.getZ(), 3, 0.6, 0.1, 0.6, 0.02);
+            if (t % 5 == 0) {
+                level.sendParticles(ParticleTypes.ANGRY_VILLAGER, z.getX(), z.getY() + z.getBbHeight() + 0.3, z.getZ(), 3, 0.4, 0.2, 0.4, 0);
+                net.minecraft.world.phys.Vec3 way = target.position().subtract(z.position());
+                for (int i = 1; i < way.length(); i++) {
+                    net.minecraft.world.phys.Vec3 at = z.position().add(way.normalize().scale(i));
+                    level.sendParticles(ParticleTypes.CRIT, at.x, at.y + 0.3, at.z, 2, 0.1, 0.05, 0.1, 0);
+                }
+            }
+            if (t == CHARGE_WARNING) {
+                z.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                z.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, CHARGE_TICKS + 5, 2, true, false));
+                level.playSound(null, z.blockPosition(), net.minecraft.sounds.SoundEvents.HORSE_GALLOP, net.minecraft.sounds.SoundSource.HOSTILE, 2.0f, 0.7f);
+            }
+            return;
+        }
         if (t > 0) {
             d.putInt(T, t + 1);
             if (target != null && t % 5 == 0) z.getNavigation().moveTo(target, 1.7);
@@ -289,13 +317,17 @@ public final class Abilities {
                 BlockPos q = BlockPos.containing(z.getX() + look.x * (1.5 + i), z.getY() + 0.5, z.getZ() + look.z * (1.5 + i));
                 BlockDamage.splash(level, q, 30f);
             }
-            if (t >= 40) { d.putInt(T, 0); d.putInt(CD, 160); }
+            if (t >= CHARGE_WARNING + CHARGE_TICKS) { d.putInt(T, 0); d.putInt(CD, 160); }
             return;
         }
         if (cd > 0 || target == null || !target.isAlive()) return;
         double dist = z.distanceTo(target);
         if (dist >= 5 && dist <= 14 && z.hasLineOfSight(target)) {
-            z.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 45, 2, true, false));
+            // It stops and rears up first, so there is time to get out of the way.
+            z.play("trample");
+            z.getNavigation().stop();
+            z.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, CHARGE_WARNING, 6, true, false));
+            level.playSound(null, z.blockPosition(), net.minecraft.sounds.SoundEvents.HORSE_ANGRY, net.minecraft.sounds.SoundSource.HOSTILE, 3.0f, 0.6f);
             d.putInt(T, 1);
         }
     }
@@ -336,7 +368,7 @@ public final class Abilities {
             z.getNavigation().stop();
             d.putInt(T, t + 1);
             if (t == SCREAM_AT) {
-                level.playSound(null, z.blockPosition(), net.minecraft.sounds.SoundEvents.GHAST_SCREAM, net.minecraft.sounds.SoundSource.HOSTILE, 3.0f, 0.75f);
+                shriek(z, level);
                 Lure.noise(level, z.position(), dev.aleksey.hordes.WorldConfig.SCREAM_RANGE.get());
                 dev.aleksey.hordes.sleep.Sleepers.noise(level, z.position(), SCREAM_WAKES, z);
             }
@@ -349,6 +381,15 @@ public final class Abilities {
         d.putInt(T, 1);
     }
 
+    /**
+     * A scream the player can't miss. A sound can't be set louder than full volume: a high volume keeps it near full
+     * farther out, and a second scream on top adds to it. How far zombies hear it is separate (Lure, Sleepers).
+     */
+    private static void shriek(BlightedZombie z, ServerLevel level) {
+        level.playSound(null, z.blockPosition(), net.minecraft.sounds.SoundEvents.GHAST_SCREAM, net.minecraft.sounds.SoundSource.HOSTILE, 8.0f, 0.75f);
+        level.playSound(null, z.blockPosition(), net.minecraft.sounds.SoundEvents.ENDERMAN_SCREAM, net.minecraft.sounds.SoundSource.HOSTILE, 8.0f, 0.6f);
+    }
+
     // ---- screamer / captain: periodic buff for allies near a hunt ----------------------------------------------
     private static void buffer(BlightedZombie z, ServerLevel level, CompoundTag d, int t, int cd, String anim, int hitTick,
                                int cooldown, double radius, int buffTicks, int amplifier) {
@@ -356,7 +397,10 @@ public final class Abilities {
             z.getNavigation().stop();
             d.putInt(T, t + 1);
             if (t == hitTick) {
-                if (z.kind() == BlightedKind.SCREAMER) Rally.call(level, z);
+                if (z.kind() == BlightedKind.SCREAMER) {
+                    shriek(z, level);
+                    Rally.call(level, z);
+                }
                 for (BlightedZombie ally : level.getEntitiesOfClass(BlightedZombie.class, z.getBoundingBox().inflate(radius))) {
                     if (ally == z) continue;
                     ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, buffTicks, amplifier));
