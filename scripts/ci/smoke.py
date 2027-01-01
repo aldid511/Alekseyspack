@@ -886,14 +886,8 @@ def compat(rc):
     rc('data modify block 20 200 20 Items set value []')
     rc('fill 20 200 20 20 201 20 air')
     rc('fill 0 200 0 6 200 6 obsidian')
-    for i in range(60):   # TEMPORARY: looking for a rare crash
-        rc('summon alekseyshordes:blighted_walker 3 201 3 {Tags:["den_sleeper","tmp"],PersistenceRequired:1b,NoAI:1b}')
-        rc('kill @e[tag=tmp]')
-        rc('summon item 3 201 2 {Item:{id:"minecraft:dirt",count:1}}')
-        rc('setblock 5 201 5 ballistix:emp')
-        rc('setblock 5 202 5 redstone_block')
-        time.sleep(4)
-        rc('fill 5 201 5 5 202 5 air')
+    jar = glob.glob('mods/*allistix*.jar')   # TEMPORARY
+    print(jar, subprocess.run(['javap', '-p', '-c', '-cp', jar[0], 'ballistix.common.blast.tier3.BlastEMP'], capture_output=True, text=True).stdout, flush=True)
     rc('summon alekseyshordes:blighted_walker 3 201 3 {Tags:["den_sleeper","emp_test"],PersistenceRequired:1b,NoAI:1b}')
     time.sleep(1)
     before = count(rc, '@e[tag=emp_test,tag=den_asleep]')
