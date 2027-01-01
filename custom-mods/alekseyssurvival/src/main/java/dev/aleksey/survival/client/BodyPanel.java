@@ -1,6 +1,7 @@
 package dev.aleksey.survival.client;
 
 import dev.aleksey.survival.bars.Stress;
+import dev.aleksey.survival.body.Body;
 import dev.aleksey.survival.body.BodyPart;
 import dev.aleksey.survival.med.Carried;
 import dev.aleksey.survival.med.Med;
@@ -81,9 +82,12 @@ final class BodyPanel {
             g.fill(x + 46, ly + 3, x + 90, ly + 7, 0xFF000000);
             g.fill(x + 46, ly + 3, x + 46 + Math.round(44 * share), ly + 7, health > 0.7f ? 0xFF7F9A80 : health > 0.35f ? 0xFFC8963C : 0xFFC04038);
             Look.label(g, Component.literal(percent + (i == STRESS ? "" : "%")), x + 93, ly + 2, Look.DIM);
+            if (i == INFECTION && ClientBody.get("immune") < 100) Look.label(g, Component.translatable("hud.alekseyssurvival.immune", ClientBody.get("immune")), x + 115, ly + 2, Look.BAD);
+            if (i == STRESS && !ClientBody.text("calm").isEmpty()) Look.label(g, Component.literal("▼ ").append(Component.translatable("hud.alekseyssurvival.calm." + ClientBody.text("calm"))), x + 115, ly + 2, Look.DIM);
             if (bad) continue;
             Component wrong = Component.literal("");
             for (Need n : needs(i)) if (n != Need.HURT) wrong = wrong.getString().isEmpty() ? word(n) : wrong.copy().append(", ").append(word(n));
+            if (wrong.getString().isEmpty() && percent < Body.BAD) wrong = Component.translatable("screen.alekseyssurvival.bad");
             Look.label(g, wrong, x + 115, ly + 2, Look.BAD);
         }
         if (line < 0) {
@@ -138,6 +142,14 @@ final class BodyPanel {
     void tooltip(GuiGraphics g, int mx, int my) {
         Med med = med(mx, my);
         if (med != null) g.renderTooltip(Minecraft.getInstance().font, stack(med, 1), mx, my);
+        if (med != null || mx < x || mx >= x + 162) return;
+        for (int i = 0; i <= STRESS; i++) {
+            if (my < lineY(i) || my >= lineY(i) + LINE) continue;
+            Component what = i == INFECTION ? Component.translatable("screen.alekseyssurvival.about.infection", ClientBody.get("immune"))
+                    : i == STRESS ? Component.translatable("screen.alekseyssurvival.about.stress")
+                    : ClientBody.trouble(BodyPart.values()[i]) > 0 ? BodyHud.effect(BodyPart.values()[i]) : null;
+            if (what != null) g.renderTooltip(Minecraft.getInstance().font, Minecraft.getInstance().font.split(what, 190), mx, my);
+        }
     }
 
     boolean click(double mx, double my) {

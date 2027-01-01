@@ -98,7 +98,7 @@ public enum Med {
                 || row.bones > 0 && b.broken() || row.restores && b.lost()
                 || SurvivalConfig.get(n.parts()) > 0 && b.hurt()
                 || SurvivalConfig.get(n.hearts()) > 0 && p.getHealth() < Hearts.limit(p, b) - 0.5f
-                || SurvivalConfig.get(n.pain()) > 0 && b.painkiller < 200 && (b.limping() || b.lost())
+                || SurvivalConfig.get(n.pain()) > 0 && b.painkiller < 200 && b.trouble()
                 || SurvivalConfig.get(n.infection()) > 0 && b.infection >= 1
                 || SurvivalConfig.get(n.stress()) > 0 && b.stress >= 1 || row.relaxes && b.stress >= 1;
         return helps ? null : "nothing";
@@ -117,7 +117,7 @@ public enum Med {
         b.painkiller = Math.max(b.painkiller, (int) (SurvivalConfig.get(n.pain()) * 20));
         if (SurvivalConfig.get(n.infection()) > 0) Infection.cure(p, (float) SurvivalConfig.get(n.infection()));
         if (SurvivalConfig.get(n.stress()) > 0) Stress.add(p, (float) -SurvivalConfig.get(n.stress()));
-        if (row.relaxes) Stress.relax(p, 180 * 20);
+        if (row.relaxes) Stress.relax(p, 30 * 20);
         if (this == COMBAT_STIM) {
             if (b.down()) Down.standUp(p, b, SurvivalConfig.UP_HP.get().floatValue());
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 15 * 20, 0));

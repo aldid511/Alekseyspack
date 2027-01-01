@@ -291,7 +291,29 @@ final class SelfTest {
         b.breakBone(BodyPart.LEFT_LEG);
         ticks(p, 1);
         double limp = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-        check("a broken leg only slows you", limp < speed && limp > speed * 0.7, speed, limp);
+        check("a broken leg slows you by about a third, no more", limp < speed * 0.75 && limp > speed * 0.65, speed, limp);
+        b.painkiller = 100;
+        ticks(p, 1);
+        double eased = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        check("painkillers ease the limp", eased > speed * 0.85 && eased < speed, speed, eased);
+        b.reset();
+        b.damage(BodyPart.LEFT_LEG, 1000);
+        b.damage(BodyPart.RIGHT_LEG, 1000);
+        ticks(p, 1);
+        double crawl = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        check("two lost legs still walk", crawl > speed * 0.4, speed, crawl);
+        b.reset();
+        double mining = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_BREAK_SPEED);
+        b.damage(BodyPart.LEFT_ARM, BodyPart.LEFT_ARM.max() * 0.6f);
+        ticks(p, 1);
+        double weak = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_BREAK_SPEED);
+        b.damage(BodyPart.LEFT_ARM, 1000);
+        ticks(p, 1);
+        double lost = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_BREAK_SPEED);
+        check("a badly hurt arm mines slower, a lost one much slower", weak < mining * 0.85 && lost < mining * 0.55, mining, weak, lost);
+        b.reset();
+        ticks(p, 1);
+        check("and healed it is as fast as before", p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_BREAK_SPEED) == mining);
         p.discard();
     }
 
@@ -340,6 +362,12 @@ final class SelfTest {
         b.bleed(BodyPart.CHEST, Body.HEAVY);
         ticks(p, 400);
         check("a heavy bleed drains them", p.getHealth() < 7 && p.getHealth() > 4, p.getHealth());
+        float chest = b.part(BodyPart.CHEST).health();
+        check("and the part that bleeds", chest < 30 && chest > 28, chest);
+        b.damage(BodyPart.CHEST, chest - 2);
+        p.setHealth(10);
+        ticks(p, 200);
+        check("but never takes the part", b.part(BodyPart.CHEST).health() == 1, b.part(BodyPart.CHEST).health());
         b.reset();
         b.damage(BodyPart.CHEST, 100);
         p.setHealth(10);
@@ -364,13 +392,26 @@ final class SelfTest {
         b.sinceFight = 100000;
         Stress.relax(p, 1300);
         ticks(p, 1200);
-        check("Relaxed lowers stress", b.stress < 58, b.stress);
+        check("Relaxed lowers stress by about 24 a minute", b.stress < 40 && b.stress > 30, b.stress);
+        p.removeEffect(AlekseysSurvival.RELAXED);
+        smoke(p, "cigarette", SurvivalConfig.NICOTINE_LIMIT.get());
+        check("a few cigarettes are fine, and add up", !p.hasEffect(AlekseysSurvival.NICOTINE_SICK) && p.getEffect(AlekseysSurvival.RELAXED).getDuration() == 600 * SurvivalConfig.NICOTINE_LIMIT.get());
+        smoke(p, "cigarette", 1);
+        check("one more makes you sick", p.hasEffect(AlekseysSurvival.NICOTINE_SICK));
+        b.stress = 0;
+        float immune = Infection.immuneShare(p, b);
+        smoke(p, "vodka", SurvivalConfig.ALCOHOL_LIMIT.get() + 1);
+        check("too much vodka makes you drunk and halves the immune system", p.hasEffect(AlekseysSurvival.DRUNK) && immune == 1 && Infection.immuneShare(p, b) == 0.5f, immune);
+        p.removeAllEffects();
         check("staying up late raises stress", Stress.nightGain(18000, 30, false) >= 5, Stress.nightGain(18000, 30, false));
         check("not by day, asleep or past the cap", Stress.nightGain(6000, 30, false) + Stress.nightGain(18000, 30, true) + Stress.nightGain(18000, 100, false) == 0);
         b.stress = 90;
         p.setSprinting(true);
         ticks(p, 20 * SurvivalConfig.SPRINT_SECONDS.get() + 5);
-        check("from 75 a sprint ends", !p.isSprinting());
+        check("below 100 stress leaves your sprint alone", p.isSprinting());
+        b.stress = 104;
+        ticks(p, 20 * SurvivalConfig.SPRINT_SECONDS.get() + 5);
+        check("from 100 a sprint ends", !p.isSprinting());
         b.stress = 112;
         ticks(p, 40);
         check("at 110 three hearts are gone", p.getHealth() <= 14, p.getHealth());
@@ -380,6 +421,11 @@ final class SelfTest {
         check("a full infection kills", !p.isAlive(), p.getHealth());
         check("and you rise", p.getPersistentData().getBoolean(Down.RISES));
         p.discard();
+    }
+
+    private static void smoke(ServerPlayer p, String id, int times) {
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(AlekseysSurvival.id(id));
+        for (int i = 0; i < times; i++) new ItemStack(item).finishUsingItem(p.level(), p);
     }
 
     private void ground(LivingEntity zombie) {
@@ -435,6 +481,7 @@ final class SelfTest {
         b.bleed(BodyPart.LEFT_LEG, Body.HEAVY);
         b.stress = 42;
         b.waits.put("bandage", 77);
+        b.doses.put("nicotine", 2.5f);
         CompoundTag saved = p.saveWithoutId(new CompoundTag());
         ServerPlayer q = player();
         q.load(saved);

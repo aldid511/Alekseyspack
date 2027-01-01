@@ -69,6 +69,7 @@ public final class SurvivalCommand {
                 .then(literal("heal").executes(c -> act(c.getSource(), (p, b) -> {
                     if (b.down()) Down.standUp(p, b, p.getMaxHealth());
                     b.reset();
+                    for (var ill : List.of(AlekseysSurvival.NICOTINE_SICK, AlekseysSurvival.DRUNK, AlekseysSurvival.RELAXED)) p.removeEffect(ill);
                     p.setForcedPose(null);
                     p.setHealth(p.getMaxHealth());
                     p.getFoodData().setFoodLevel(20);

@@ -236,6 +236,10 @@ Recipes come from `scripts/gen-med-recipes.py`. What each medicine does is in `M
 
 Staying up from about 14000 to 23000 adds 7 stress a minute (about 50 a night, the same as a night's sleep takes off), never past 100. It does not count on a horde night.
 
+**Injuries outweigh stress.** Each injured part has an effect by how bad it is: lost in full, broken 0.75, badly hurt (under half its HP) 0.4. Lost leg: 40% slower; lost arm: 35% slower swings, 50% slower mining, the aim drifts 2 degrees; chest: hearts come back slower; stomach: up to 4 times as hungry; head: dizzy and dark. Two lost legs still walk at half speed: injuries never stop you. Painkillers stop the shaking and leave 35% of the slowdown. A heavy bleed takes 0.3 HP a second from its part, but never the last one.
+
+**Stress** below 100 only weakens the immune system (3/4 from 50, half from 75) and slows healing a little from 75. It falls by 0.5 a minute at rest, 4 sitting, 3 more near your own light. A cigarette or hot meal takes off 12 in 30 seconds, a packaged cigarette or vodka 24 in 60, double when sitting. The 4th cigarette or 3rd drink at once makes you ill; the body clears one every 5 minutes.
+
 **Carry per player for one night (target):** bandages 4, 6, 8, 10, 12, 16 for H0 to H5; painkillers 2, 2, 4, 4, 6, 8; one infection cure from H1, two from H3; one medkit from H3, two from H4; one full-cure injector at H5, three in endless.
 
 ## 9. Gaps: where the pack disagrees today

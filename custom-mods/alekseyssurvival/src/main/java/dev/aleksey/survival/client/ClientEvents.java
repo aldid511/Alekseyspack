@@ -108,24 +108,52 @@ public final class ClientEvents {
             if (event.getEntity().getVehicle() instanceof Seat && (in.forwardImpulse != 0 || in.leftImpulse != 0 || in.jumping)) in.shiftKeyDown = true;
         }
 
+        private static float sway, swayTime, swayYaw, swayPitch;
+        private static long lastFrame;
+
         @SubscribeEvent
-        public static void sway(ViewportEvent.ComputeCameraAngles event) {
-            float amount = swayDegrees();
-            if (amount <= 0f) return;
-            double t = System.currentTimeMillis() % 1000000 / 700.0;
-            event.setYaw(event.getYaw() + (float) Math.sin(t) * amount);
-            event.setPitch(event.getPitch() + (float) Math.cos(t * 1.3) * amount * 0.6f);
+        public static void camera(ViewportEvent.ComputeCameraAngles event) {
+            Minecraft mc = Minecraft.getInstance();
+            LocalPlayer p = mc.player;
+            if (p == null || mc.getCameraEntity() != p) return;
+            drift(mc, p);
+            limp(event, p);
         }
 
-        /** Piece 2 of the plan adds broken arms, concussion and pain here. */
-        private static float swayDegrees() {
-            int stress = ClientBody.get("stress");
-            float sway = stress >= Stress.PUNISHED ? 1.2f : stress >= Stress.TIRED ? 0.3f : 0f;
-            if (!ClientBody.is("painkiller")) {
-                if (ClientBody.lost(BodyPart.LEFT_ARM) || ClientBody.lost(BodyPart.RIGHT_ARM)) sway += 1.0f;
-                if (ClientBody.lost(BodyPart.HEAD)) sway += 1.2f;
-            }
-            return sway;
+        /** Unsteady hands turn the player, not just the picture: shots always go where the crosshair is. */
+        private static void drift(Minecraft mc, LocalPlayer p) {
+            long now = System.nanoTime();
+            float seconds = Math.min(0.1f, (now - lastFrame) / 1e9f);
+            lastFrame = now;
+            if (mc.screen != null || mc.isPaused()) return;
+            sway += (swayDegrees(p) - sway) * Math.min(1f, seconds * 2f);
+            if (sway < 0.01f && swayYaw == 0f && swayPitch == 0f) return;
+            swayTime += seconds / 0.7f;
+            float amount = sway < 0.01f ? 0f : sway;
+            float yaw = Mth.sin(swayTime) * amount, pitch = Mth.cos(swayTime * 1.3f) * amount * 0.6f;
+            p.setYRot(p.getYRot() + yaw - swayYaw);
+            p.setXRot(Mth.clamp(p.getXRot() + pitch - swayPitch, -90f, 90f));
+            swayYaw = yaw;
+            swayPitch = pitch;
+        }
+
+        private static float swayDegrees(LocalPlayer p) {
+            if (!ClientBody.on()) return 0f;
+            float s = ClientBody.get("stress") >= Stress.PUNISHED ? 0.8f : 0f;
+            if (!ClientBody.is("painkiller")) s += 2f * ClientBody.arms() + 1.5f * ClientBody.trouble(BodyPart.HEAD);
+            return p.hasEffect(AlekseysSurvival.DRUNK) ? s + 2.5f : s;
+        }
+
+        /** Every second step sinks toward the bad leg. */
+        private static void limp(ViewportEvent.ComputeCameraAngles event, LocalPlayer p) {
+            float legs = ClientBody.on() ? ClientBody.legs() : 0f, part = (float) event.getPartialTick();
+            if (legs <= 0f) return;
+            if (ClientBody.is("painkiller")) legs *= 0.35f;
+            boolean left = ClientBody.trouble(BodyPart.LEFT_LEG) >= ClientBody.trouble(BodyPart.RIGHT_LEG);
+            float step = Mth.sin(Mth.lerp(part, p.walkDistO, p.walkDist) * Mth.PI), moving = Mth.clamp(Mth.lerp(part, p.oBob, p.bob) * 12f, 0f, 1f);
+            float dip = Math.max(0f, step) * moving * legs;
+            event.setRoll(event.getRoll() + (left ? -4f : 4f) * dip);
+            event.setPitch(event.getPitch() + 1.2f * dip);
         }
 
         /** A dark, crossed-out cover over every closed slot. In the foreground, as Mekanism and Voltaic paint their slots late. */
@@ -145,6 +173,7 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void leave(ClientPlayerNetworkEvent.LoggingOut event) {
             ClientBody.clear();
+            sway = swayYaw = swayPitch = 0f;
             Treatment.Show.now = ItemStack.EMPTY;
         }
 
