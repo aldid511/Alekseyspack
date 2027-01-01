@@ -111,7 +111,7 @@ public final class BodyHud {
     private static void bar(GuiGraphics g, int x, int y, float share, float mark, int color, Component name, @Nullable Component note, int noteColor) {
         g.fill(x - 1, y - 1, x + BAR_WIDTH + 1, y + BAR_HEIGHT + 1, 0xA0000000);
         g.fill(x, y, x + Math.round(BAR_WIDTH * Mth.clamp(share, 0, 1)), y + BAR_HEIGHT, color);
-        if (mark > 0) g.fill(x + Math.round(BAR_WIDTH * mark), y, x + Math.round(BAR_WIDTH * mark) + 1, y + BAR_HEIGHT, 0xFFFFFFFF);
+        if (mark > 0) g.fill(x + Math.round(BAR_WIDTH * mark), y + BAR_HEIGHT - 2, x + Math.round(BAR_WIDTH * mark) + 1, y + BAR_HEIGHT, 0xFFFFFFFF);
         small(g, name, x + 2, y + 1, 0.7f, 0xFFFFFFFF);
         if (note != null) small(g, note, x + BAR_WIDTH - 1 - Mth.ceil(Minecraft.getInstance().font.width(note) * 0.7f), y + 1, 0.7f, noteColor);
     }

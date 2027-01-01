@@ -73,8 +73,14 @@ wait 10
 shot 11-bled-status
 /survival heal
 /survival stress 60
-/setblock 3 -60 3 alekseyshordes:home_block
+# a placed Home Block, not /setblock: only that one counts as your light
+/tp @s 0.5 -60 0.5 0 50
+slot 1
+wait 10
+use
 wait 60
+/tp @s 0.5 -60 0.5 0 0
+wait 20
 shot 12-safe-light
 /survival status
 wait 10
@@ -91,11 +97,24 @@ wait 20
 shot 15-too-stressed
 xdo keyup w keyup Control_L
 /survival heal
+/survival stress 60
+/kill @e[type=!player]
+/clear
 /give @s alekseyssurvival:cigarette 5
 slot 1
 wait 10
 xdo mousedown 3
-wait 190
+wait 60
+shot 16-one-smoke
+wait 140
 xdo mouseup 3
 wait 10
-shot 16-smoked
+shot 17-too-many
+/clear
+/give @s alekseyssurvival:vodka 3
+wait 10
+xdo mousedown 3
+wait 130
+xdo mouseup 3
+wait 10
+shot 18-drunk
