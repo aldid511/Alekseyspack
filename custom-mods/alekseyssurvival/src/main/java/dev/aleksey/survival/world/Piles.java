@@ -93,7 +93,8 @@ public final class Piles {
         if (rest.seconds < JOIN_SECONDS) return;
         boolean due = rest.seconds >= SurvivalConfig.PILE_SECONDS.get();
         for (BlockPos by : AROUND) {
-            if (level.getBlockEntity(item.blockPosition().offset(by)) instanceof PileEntity pile && pile.room(item.getItem()) && !into(pile, item)) return;
+            BlockPos p = item.blockPosition().offset(by);
+            if (level.isLoaded(p) && level.getBlockEntity(p) instanceof PileEntity pile && pile.room(item.getItem()) && !into(pile, item)) return;
         }
         if (!due || item.isRemoved()) return;
         BlockPos at = spot(level, item.blockPosition());
