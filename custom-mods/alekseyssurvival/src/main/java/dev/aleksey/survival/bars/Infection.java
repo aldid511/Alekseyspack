@@ -1,5 +1,6 @@
 package dev.aleksey.survival.bars;
 
+import dev.aleksey.survival.AlekseysSurvival;
 import dev.aleksey.survival.SurvivalConfig;
 import dev.aleksey.survival.SurvivalHooks;
 import dev.aleksey.survival.body.Body;
@@ -9,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Infection, 0 to 100. Hits fill it, medicine and the immune system push it back; stress weakens the immune system.
@@ -51,11 +53,17 @@ public final class Infection {
     /** Hearts that stay empty. */
     public static int heartsLost(Body body) { return body.infection >= FAILING ? 4 : body.infection >= WEAK ? 2 : 0; }
 
+    /** How much of the immune system stress and drink leave working, 0 to 1. */
+    public static float immuneShare(Player p, Body body) {
+        float share = body.stress >= Stress.PUNISHED ? 0.25f : body.stress >= Stress.TIRED ? 0.5f : body.stress >= Stress.WORN ? 0.75f : 1f;
+        return p.hasEffect(AlekseysSurvival.DRUNK) ? share * 0.5f : share;
+    }
+
     /** Points the immune system takes off per minute. */
     static double immune(ServerPlayer p, Body body) {
         double rate = SurvivalConfig.IMMUNE.get();
         if (SurvivalHooks.get().nearLight(p, SurvivalConfig.LIGHT_RANGE.get())) rate *= SurvivalConfig.IMMUNE_LIGHT.get();
-        return rate * (body.stress >= Stress.PUNISHED ? 0.25 : body.stress >= Stress.TIRED ? 0.5 : body.stress >= Stress.WORN ? 0.75 : 1);
+        return rate * immuneShare(p, body);
     }
 
     public static void tick(ServerPlayer p, Body body) {

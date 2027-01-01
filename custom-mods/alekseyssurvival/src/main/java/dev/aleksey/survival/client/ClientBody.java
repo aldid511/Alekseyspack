@@ -1,5 +1,6 @@
 package dev.aleksey.survival.client;
 
+import dev.aleksey.survival.body.Body;
 import dev.aleksey.survival.body.BodyPart;
 import net.minecraft.nbt.CompoundTag;
 
@@ -14,6 +15,7 @@ public final class ClientBody {
 
     static boolean on() { return body.getBoolean("on"); }
     static int get(String key) { return body.getInt(key); }
+    static String text(String key) { return body.getString(key); }
     static boolean is(String key) { return body.getBoolean(key); }
 
     /** {health in percent, bleed level, broken}; a healthy part before the first update. */
@@ -23,6 +25,11 @@ public final class ClientBody {
     }
 
     static boolean lost(BodyPart p) { return part(p)[0] == 0; }
+
+    /** As Body.trouble on the server. */
+    static float trouble(BodyPart p) { return Body.trouble(part(p)[0], part(p)[2] == 1); }
+    static float legs() { return Body.both(trouble(BodyPart.LEFT_LEG), trouble(BodyPart.RIGHT_LEG)); }
+    static float arms() { return Body.both(trouble(BodyPart.LEFT_ARM), trouble(BodyPart.RIGHT_ARM)); }
 
     public static boolean sprintBlocked() { return is("noSprint"); }
 }

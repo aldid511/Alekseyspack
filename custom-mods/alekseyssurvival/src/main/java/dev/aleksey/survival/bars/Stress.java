@@ -6,6 +6,7 @@ import dev.aleksey.survival.SurvivalHooks;
 import dev.aleksey.survival.body.Body;
 import dev.aleksey.survival.body.Hits;
 import dev.aleksey.survival.rest.Seat;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -55,21 +56,44 @@ public final class Stress {
     /** Hearts that stay empty. */
     public static int heartsLost(Body body) { return body.stress >= MORTAL ? 3 : 0; }
 
+    /** What is taking stress off you, the strongest first. */
+    public enum Calm {
+        RELAXED, LIGHT, SITTING, RESTING;
+        public final String id = name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static boolean safeLight(ServerPlayer p) { return SurvivalHooks.get().nearLight(p, SurvivalConfig.LIGHT_RANGE.get()); }
+
+    /** For the player's screen: null while stress stands still or rises. */
+    public static @Nullable Calm calming(Player player, Body body) {
+        if (!(player instanceof ServerPlayer p) || trend(p, body) >= 0f) return null;
+        return p.hasEffect(AlekseysSurvival.RELAXED) ? Calm.RELAXED : safeLight(p) ? Calm.LIGHT : p.getVehicle() instanceof Seat ? Calm.SITTING : Calm.RESTING;
+    }
+
     private static boolean busy(Player p, Body body) { return p.isSprinting() || body.sinceFight < FIGHT_TICKS; }
 
     public static void tick(ServerPlayer p, Body body) {
         sprint(p, body);
+        if (p.tickCount % 20 == 0) {
+            if (!safeLight(p)) p.removeEffect(AlekseysSurvival.SAFE_LIGHT);
+            else if (!p.hasEffect(AlekseysSurvival.SAFE_LIGHT)) p.addEffect(new MobEffectInstance(AlekseysSurvival.SAFE_LIGHT, MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
+        }
         if (!SurvivalConfig.STRESS_ENABLED.get()) {
             body.stress = 0f;
             return;
         }
-        if (p.tickCount % 20 == 10) add(p, (gain(p, body) - calm(p, body)) / 60f);
+        if (p.tickCount % 20 == 10) add(p, change(p, body) / 60f);
         if (body.stress >= SurvivalConfig.PASS_OUT_AT.get()) PassOut.start(p, body);
     }
 
     /** Which way the bar is going: points per minute. */
     public static float trend(Player player, Body body) {
-        return player instanceof ServerPlayer p && Body.tracks(p) && SurvivalConfig.STRESS_ENABLED.get() && body.stress > 0 ? gain(p, body) - calm(p, body) : 0f;
+        return player instanceof ServerPlayer p && Body.tracks(p) && SurvivalConfig.STRESS_ENABLED.get() && body.stress > 0 ? change(p, body) : 0f;
+    }
+
+    private static float change(ServerPlayer p, Body body) {
+        float gain = gain(p, body);
+        return gain - calm(p, body, gain);
     }
 
     private static float gain(ServerPlayer p, Body body) {
@@ -95,14 +119,13 @@ public final class Stress {
         return SurvivalConfig.STRESS_NIGHT.get().floatValue();
     }
 
-    private static float calm(ServerPlayer p, Body body) {
-        if (busy(p, body)) return 0f;
-        boolean sits = p.getVehicle() instanceof Seat;
-        double c = sits ? SurvivalConfig.CALM_SIT.get() : 0;
+    private static float calm(ServerPlayer p, Body body, float gain) {
+        boolean sits = p.getVehicle() instanceof Seat, busy = busy(p, body);
+        double c = busy ? 0 : sits ? SurvivalConfig.CALM_SIT.get() : gain == 0f ? SurvivalConfig.CALM_REST.get() : 0;
         if (p.hasEffect(AlekseysSurvival.RELAXED)) {
             c = Math.max(c, SurvivalConfig.CALM_ITEM.get() * (sits || byCampfire(p) ? SurvivalConfig.CALM_BOOST.get() : 1));
         }
-        if (SurvivalHooks.get().nearLight(p, SurvivalConfig.LIGHT_RANGE.get())) c += SurvivalConfig.CALM_LIGHT.get();
+        if (!busy && safeLight(p)) c += SurvivalConfig.CALM_LIGHT.get();
         return (float) c;
     }
 
@@ -113,9 +136,9 @@ public final class Stress {
         return false;
     }
 
-    /** From 75 a sprint lasts only so long; at the mortal signs there is none. */
+    /** From 100, or sick from smoking, a sprint lasts only so long; at the mortal signs there is none. */
     private static void sprint(ServerPlayer p, Body body) {
-        if (body.stress < TIRED) body.sprinted = 0;
+        if (body.stress < PUNISHED && !p.hasEffect(AlekseysSurvival.NICOTINE_SICK)) body.sprinted = 0;
         else if (body.sprinted < 0) body.sprinted++;
         else if (!p.isSprinting()) body.sprinted = Math.max(0, body.sprinted - 1);
         else if (++body.sprinted >= SurvivalConfig.SPRINT_SECONDS.get() * 20) body.sprinted = -20 * SurvivalConfig.SPRINT_REST.get();
@@ -124,7 +147,10 @@ public final class Stress {
 
     public static boolean maySprint(Body body) { return body.sprinted >= 0 && body.stress < MORTAL; }
 
+    /** Adds to what is left, so a second cigarette is never wasted. */
     public static void relax(ServerPlayer p, int ticks) {
+        MobEffectInstance now = p.getEffect(AlekseysSurvival.RELAXED);
+        if (now != null) ticks += now.getDuration();
         p.addEffect(new MobEffectInstance(AlekseysSurvival.RELAXED, ticks, 0, true, false, true));
     }
 
