@@ -9,6 +9,7 @@ import dev.aleksey.hordes.gear.GearTuning;
 import dev.aleksey.hordes.gear.MilitaryArmorItem;
 import dev.aleksey.hordes.infection.Revenant;
 import dev.aleksey.hordes.loot.Scavenge;
+import dev.aleksey.hordes.loot.SupplyCrateBlockEntity;
 import dev.aleksey.hordes.mob.BlightedZombie;
 import dev.aleksey.hordes.mob.GravewardenEntity;
 import dev.aleksey.hordes.mob.WorldSpawner;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -94,6 +96,10 @@ public final class BodyHooks implements SurvivalHooks {
         for (int i = 0; i < rolls; i++) out.addAll(Scavenge.body(level, pockets, tier, who));
         return out;
     }
+
+    /** Searched boxes count only once a player has put something in. */
+    @Override
+    public boolean playersBox(BaseContainerBlockEntity box) { return !(box instanceof SupplyCrateBlockEntity crate) || crate.playersBox(); }
 
     @Override
     public boolean inArena(ServerPlayer p) {

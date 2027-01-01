@@ -45,8 +45,8 @@ public final class SurvivalConfig {
     public static final BooleanValue CLOSED_SLOTS, ITEM_MENU, GUNS_WEIGH;
     public static final DoubleValue MEDIUM_KG, HEAVY_KG, OVERLOADED_KG, MEDIUM_SLOW, HEAVY_SLOW, HEAVY_HUNGER;
 
-    public static final BooleanValue BODIES;
-    public static final IntValue MAX_BODIES, BODY_MINUTES;
+    public static final BooleanValue BODIES, GEAR_LIES, PILES, BLASTS_DROP_NOTHING;
+    public static final IntValue MAX_BODIES, BODY_MINUTES, CLOTHES_MINUTES, FULL_BAG_DAYS, PILE_SECONDS, JUNK_DAYS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -170,6 +170,13 @@ public final class SurvivalConfig {
         BODIES = b.comment("The dead leave a body you search. False: their things fall to the ground").define("bodies", true);
         MAX_BODIES = whole(b, "Bodies per world at most; the oldest go first, never one with a player's things", "maxBodies", 60, 1, 1000);
         BODY_MINUTES = whole(b, "Minutes a body lies there, counted again from each time it is searched", "bodyMinutes", 10, 1, 1000);
+        GEAR_LIES = b.comment("Dropped clothes and bags lie there as themselves, with what is in them. False: as items").define("droppedClothes", true);
+        CLOTHES_MINUTES = whole(b, "Minutes until a dropped piece with nothing in it is gone", "emptyClothesMinutes", 20, 1, 100000);
+        FULL_BAG_DAYS = whole(b, "Game days until one with something in it is gone; only counts while the place is loaded", "fullBagDays", 7, 1, 10000);
+        PILES = b.comment("Loose items turn into piles").define("piles", true);
+        PILE_SECONDS = whole(b, "Seconds an item has to lie still first", "pileSeconds", 15, 3, 250);
+        JUNK_DAYS = whole(b, "Game days until a pile is gone in which nothing was dropped by a player", "junkPileDays", 3, 1, 10000);
+        BLASTS_DROP_NOTHING = b.comment("Explosions drop no blocks; what players stored in chests ends up in piles").define("explosionsDropNothing", true);
         b.pop();
         SPEC = b.build();
     }

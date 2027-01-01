@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** What the horde mod tells this one. The defaults are what happens without it. */
@@ -52,6 +53,9 @@ public interface SurvivalHooks {
 
     /** What it wore and had on it, rolled when the first player opens the body. Clothes among it are worn, the first per place. */
     default List<ItemStack> searchDead(ServerLevel level, BlockPos at, CompoundTag about, @Nullable ServerPlayer who) { return List.of(); }
+
+    /** Whether players put something into this box; false for loot nobody has found, which an explosion simply destroys. */
+    default boolean playersBox(BaseContainerBlockEntity box) { return true; }
 
     static SurvivalHooks get() { return Holder.hooks; }
     static void set(SurvivalHooks hooks) { Holder.hooks = hooks; }

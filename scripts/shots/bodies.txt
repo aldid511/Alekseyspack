@@ -70,7 +70,7 @@ wait 10
 have before-death
 /kill @s
 wait 60
-/execute at @e[type=alekseyssurvival:body,limit=1] run tp @s ~ ~ ~-1.3 0 48
+/execute at @e[type=alekseyssurvival:body,limit=1,nbt={Kept:1b}] run tp @s ~ ~ ~-1.3 0 48
 wait 10
 shot 7-my-body
 have after-death

@@ -1,6 +1,7 @@
 package dev.aleksey.survival.world;
 
 import dev.aleksey.survival.AlekseysSurvival;
+import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -10,7 +11,14 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -21,10 +29,27 @@ public final class Things {
     public static final DeferredHolder<EntityType<?>, EntityType<Corpse>> CORPSE = ENTITIES.register("body",
             () -> EntityType.Builder.<Corpse>of(Corpse::new, MobCategory.MISC).sized(1.2f, 0.4f).noSummon().fireImmune().clientTrackingRange(4).updateInterval(20).build("body"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<DroppedGear>> GEAR = ENTITIES.register("dropped_gear",
+            () -> EntityType.Builder.<DroppedGear>of(DroppedGear::new, MobCategory.MISC).sized(0.6f, 0.35f).noSummon().fireImmune().clientTrackingRange(4).updateInterval(3).build("dropped_gear"));
+
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(AlekseysSurvival.MODID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, AlekseysSurvival.MODID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, AlekseysSurvival.MODID);
+
+    /** No item: it only comes from things left lying. */
+    public static final DeferredBlock<PileBlock> PILE = BLOCKS.register("pile", () -> new PileBlock(BlockBehaviour.Properties.of()
+            .strength(-1, 3600000).noLootTable().noCollission().noOcclusion().pushReaction(PushReaction.BLOCK).sound(SoundType.GRAVEL)));
+    public static final Supplier<BlockEntityType<PileEntity>> PILE_ENTITY = BLOCK_ENTITIES.register("pile", () -> BlockEntityType.Builder.of(PileEntity::new, PILE.get()).build(null));
+    /** Not saved: after loading, an item starts to count again. */
+    static final Supplier<AttachmentType<Piles.Rest>> REST = ATTACHMENTS.register("rest", () -> AttachmentType.builder(Piles.Rest::new).build());
+
     private Things() {}
 
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
+        BLOCKS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
+        ATTACHMENTS.register(modBus);
         SearchMenu.MENUS.register(modBus);
     }
 

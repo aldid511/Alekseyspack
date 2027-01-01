@@ -30,7 +30,7 @@ import net.minecraft.world.item.ItemStack;
 public final class ClothesLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     /** How far each place stands off the body, so what goes over the other also shows over it. */
     private static final Map<Place, Float> OFF = Map.of(Place.PANTS, 0.29f, Place.SHOES, 0.36f, Place.TOP, 0.33f, Place.GLOVES, 0.38f, Place.BODY, 0.55f, Place.HEAD, 0.6f);
-    private static final Place[] ORDER = {Place.PANTS, Place.SHOES, Place.TOP, Place.GLOVES, Place.BODY, Place.HEAD};
+    static final Place[] ORDER = {Place.PANTS, Place.SHOES, Place.TOP, Place.GLOVES, Place.BODY, Place.HEAD};
 
     private final Map<Place, HumanoidModel<AbstractClientPlayer>> models = new EnumMap<>(Place.class);
     private final Packs packs;
@@ -41,7 +41,7 @@ public final class ClothesLayer extends RenderLayer<AbstractClientPlayer, Player
         packs = new Packs(baked);
     }
 
-    private static ModelLayerLocation id(Place place) { return new ModelLayerLocation(AlekseysSurvival.id("clothes"), place.id()); }
+    static ModelLayerLocation id(Place place) { return new ModelLayerLocation(AlekseysSurvival.id("clothes"), place.id()); }
 
     static void definitions(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
         for (Place place : ORDER) event.registerLayerDefinition(id(place), () -> LayerDefinition.create(HumanoidModel.createMesh(new CubeDeformation(OFF.get(place)), 0f), 64, 64));

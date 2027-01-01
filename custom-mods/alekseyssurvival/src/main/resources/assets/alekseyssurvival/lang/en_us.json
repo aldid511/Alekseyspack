@@ -243,5 +243,15 @@
   "hud.alekseyssurvival.effect.stomach": "Hungry much faster",
   "screen.alekseyssurvival.bad": "badly hurt",
   "screen.alekseyssurvival.about.infection": "Your immune system fights this by itself, now at %s%%. Stress from 50 up and drinking too much weaken it; your own light doubles it.",
-  "screen.alekseyssurvival.about.stress": "Falls near your Home Block or a refractory, sitting, resting, and with food, cigarettes or medicine. From 50 it weakens your immune system. Real trouble starts at 100."
+  "screen.alekseyssurvival.about.stress": "Falls near your Home Block or a refractory, sitting, resting, and with food, cigarettes or medicine. From 50 it weakens your immune system. Real trouble starts at 100.",
+  "message.alekseyssurvival.take_bag": "Sneak and right-click to take it",
+  "message.alekseyssurvival.no_room": "No room for it",
+  "entity.alekseyssurvival.dropped_gear": "Dropped clothes",
+  "block.alekseyssurvival.pile": "Pile",
+  "container.alekseyssurvival.pile.wood": "Wooden debris",
+  "container.alekseyssurvival.pile.metal": "Scrap metal",
+  "container.alekseyssurvival.pile.industrial": "Industrial debris",
+  "container.alekseyssurvival.pile.rubble": "Rubble",
+  "container.alekseyssurvival.pile.weapons": "Weapon bag",
+  "container.alekseyssurvival.pile.bag": "Bag of belongings"
 }

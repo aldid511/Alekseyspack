@@ -46,6 +46,15 @@ final class Packs {
         }));
     }
 
+    float halfHeight(Wear wear) { return SHAPES.get(wear).h / 32f; }
+    float halfDepth(Wear wear) { return SHAPES.get(wear).d / 32f; }
+
+    /** Moves the middle of the bag to where the pose is, instead of the shoulders of who wears it. */
+    void center(Wear wear, PoseStack pose) {
+        Shape s = SHAPES.get(wear);
+        pose.translate(0, -(s.top + s.h / 2f) / 16f, -(2.6f + s.d / 2f) / 16f);
+    }
+
     void render(Wear wear, PoseStack pose, MultiBufferSource buffers, int light) {
         ModelPart part = parts.get(wear);
         if (part == null) return;

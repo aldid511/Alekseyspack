@@ -44,6 +44,8 @@ final class ClosedSlots {
             for (Place place : Place.values()) if (place.vanilla == null) s.append(place.id()).append('=').append(told(Worn.get(p, place))).append(", ");
             for (var e : p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(12))) s.append("ground=").append(told(e.getItem())).append(", ");
             for (var b : p.level().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, p.getBoundingBox().inflate(12))) if (b instanceof dev.aleksey.survival.world.Searched box) s.append(box(b.getType().toShortString(), box));
+            for (var q : net.minecraft.core.BlockPos.betweenClosed(p.blockPosition().offset(-8, -3, -8), p.blockPosition().offset(8, 3, 8))) if (p.level().getBlockEntity(q) instanceof dev.aleksey.survival.world.Searched box)
+                s.append(box(p.level().getBlockState(q).toString().replaceAll(".*look=(\\w+).*", "pile $1 "), box));
             s.append(String.format("tick %.2f ms, ", server.getAverageTickTimeNanos() / 1e6));
             System.out.println(s + "hand=" + told(p.containerMenu.getCarried()) + String.format(", %.1f kg %s, speed %.4f, swept %d", Load.kg(p), Load.level(p), p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED), OpenSlots.swept));
         });

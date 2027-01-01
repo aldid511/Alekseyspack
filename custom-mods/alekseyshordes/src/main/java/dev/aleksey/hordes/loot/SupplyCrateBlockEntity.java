@@ -132,6 +132,12 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
 
     boolean isKept() { return kept || placed; }
 
+    /** Before an explosion: what nobody found goes with it. */
+    public boolean playersBox() {
+        hidden.clear();
+        return isKept();
+    }
+
     void empty() {
         hidden.clear();
         items.clear();

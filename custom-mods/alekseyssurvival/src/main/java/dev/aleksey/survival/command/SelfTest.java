@@ -21,6 +21,10 @@ import dev.aleksey.survival.gear.Worn;
 import dev.aleksey.survival.gear.Pickup;
 import dev.aleksey.survival.inv.OpenSlots;
 import dev.aleksey.survival.world.Corpse;
+import dev.aleksey.survival.world.DroppedGear;
+import dev.aleksey.survival.world.PileBlock;
+import dev.aleksey.survival.world.PileEntity;
+import dev.aleksey.survival.world.Piles;
 import dev.aleksey.survival.world.Searched;
 import dev.aleksey.survival.world.Things;
 import dev.aleksey.survival.med.Carried;
@@ -155,6 +159,7 @@ final class SelfTest {
         passingOut();
         saving();
         bodies();
+        ground();
         zombie.discard();
         clear();
     }
@@ -567,6 +572,82 @@ final class SelfTest {
         near(Corpse.class).forEach(net.minecraft.world.entity.Entity::discard);
         near(ItemEntity.class).forEach(net.minecraft.world.entity.Entity::discard);
         p.discard();
+    }
+
+    /** Dropped bags, piles and explosions, on a small floor up in the air: nothing lost, nothing twice. */
+    private void ground() {
+        var mid = net.minecraft.core.BlockPos.containing(at.x, Math.min(at.y + 40, level.getMaxBuildHeight() - 10), at.z);
+        Vec3 up = Vec3.atBottomCenterOf(mid);
+        AABB all = new AABB(mid).inflate(9);
+        var floor = net.minecraft.core.BlockPos.betweenClosed(mid.offset(-5, -1, -5), mid.offset(5, -1, 5));
+        for (var b : floor) level.setBlock(b, net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState(), 2);
+
+        ItemStack pack = new ItemStack(Gear.CLOTHES.get(Wear.DAYPACK).get());
+        Pickup.into(pack, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+        var had = count(List.of(pack));
+        ItemEntity thrown = new ItemEntity(level, up.x, up.y, up.z, pack);
+        Piles.onTick(new net.neoforged.neoforge.event.tick.EntityTickEvent.Post(thrown));
+        List<DroppedGear> bags = level.getEntitiesOfClass(DroppedGear.class, all);
+        check("a dropped backpack lies there once, with what is in it", thrown.isRemoved() && bags.size() == 1 && count(bags.getFirst()).equals(had), bags.size());
+        if (!bags.isEmpty()) {
+            DroppedGear again = Things.GEAR.get().create(level);
+            again.load(bags.getFirst().saveWithoutId(new CompoundTag()));
+            check("and is saved like that", count(again).equals(had), count(again));
+            ServerPlayer p = player();
+            check("taking it puts it on, once", bags.getFirst().take(p) && bags.getFirst().isRemoved() && count(p).equals(had) && !bags.getFirst().take(p), count(p));
+            p.discard();
+        }
+
+        List<ItemEntity> items = new ArrayList<>();
+        for (var item : List.of(net.minecraft.world.item.Items.OAK_PLANKS, net.minecraft.world.item.Items.STICK, net.minecraft.world.item.Items.IRON_INGOT)) {
+            ItemEntity e = new ItemEntity(level, up.x + items.size(), up.y, up.z, new ItemStack(item, 20), 0, 0, 0);
+            e.setNoPickUpDelay();
+            level.addFreshEntity(e);
+            items.add(e);
+        }
+        // one on a hopper, one that a fan is working on
+        level.setBlock(mid.offset(-3, -1, 0), net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState(), 2);
+        ItemEntity hopper = new ItemEntity(level, up.x - 3, up.y, up.z, new ItemStack(net.minecraft.world.item.Items.COAL), 0, 0, 0);
+        ItemEntity blown = new ItemEntity(level, up.x, up.y, up.z + 2, new ItemStack(net.minecraft.world.item.Items.RAW_IRON), 0, 0, 0);
+        level.addFreshEntity(hopper);
+        level.addFreshEntity(blown);
+        hopper.setNoPickUpDelay();
+        blown.setNoPickUpDelay();
+        for (int s = 0; s < 30; s++) {
+            blown.getPersistentData().putInt("Time", s);
+            List<ItemEntity> each = new ArrayList<>(items);
+            each.add(hopper);
+            each.add(blown);
+            for (ItemEntity e : each) if (!e.isRemoved()) Piles.second(level, e);
+            if (s == 10) check("items wait 15 seconds", items.stream().noneMatch(ItemEntity::isRemoved));
+        }
+        List<PileEntity> piles = piles(mid);
+        check("then they are one pile", piles.size() == 1 && items.stream().allMatch(ItemEntity::isRemoved) && count(piles.getFirst()).equals(java.util.Map.of("minecraft:oak_planks", 20, "minecraft:stick", 20, "minecraft:iron_ingot", 20)),
+                piles.size(), piles.isEmpty() ? "" : count(piles.getFirst()));
+        check("of wood", !piles.isEmpty() && piles.getFirst().getBlockState().getValue(PileBlock.LOOK) == PileBlock.Look.WOOD);
+        check("but not what machines work on", !hopper.isRemoved() && !blown.isRemoved());
+        hopper.discard();
+        blown.discard();
+        piles.forEach(PileEntity::trash);
+        check("the trash can leaves nothing", piles(mid).isEmpty() && level.getEntitiesOfClass(ItemEntity.class, all).isEmpty());
+
+        level.setBlock(mid, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 2);
+        level.setBlock(mid.east(), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+        if (level.getBlockEntity(mid) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) for (int i = 0; i < 27; i++) chest.setItem(i, new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 5));
+        level.explode(null, up.x, up.y + 1, up.z, 4, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+        Piles.settle(level);
+        java.util.Map<String, Integer> saved = new java.util.TreeMap<>();
+        piles(mid).forEach(x -> count(x).forEach((k, n) -> saved.merge(k, n, Integer::sum)));
+        check("an explosion drops nothing, and a player's chest becomes a pile", level.getBlockState(mid.east()).isAir() && saved.equals(java.util.Map.of("minecraft:gold_ingot", 135)) && level.getEntitiesOfClass(ItemEntity.class, all).isEmpty(), saved);
+        piles(mid).forEach(PileEntity::trash);
+        for (var b : floor) level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        level.getEntitiesOfClass(ItemEntity.class, all).forEach(net.minecraft.world.entity.Entity::discard);
+    }
+
+    private List<PileEntity> piles(net.minecraft.core.BlockPos mid) {
+        List<PileEntity> out = new ArrayList<>();
+        for (var b : net.minecraft.core.BlockPos.betweenClosed(mid.offset(-6, -2, -6), mid.offset(6, 3, 6))) if (level.getBlockEntity(b) instanceof PileEntity p) out.add(p);
+        return out;
     }
 
     private void saving() {

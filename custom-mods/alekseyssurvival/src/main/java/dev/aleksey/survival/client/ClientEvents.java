@@ -68,6 +68,7 @@ public final class ClientEvents {
         public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(AlekseysSurvival.SEAT.get(), NoopRenderer::new);
             event.registerEntityRenderer(dev.aleksey.survival.world.Things.CORPSE.get(), CorpseRenderer::new);
+            event.registerEntityRenderer(dev.aleksey.survival.world.Things.GEAR.get(), DroppedGearRenderer::new);
         }
 
         @SubscribeEvent
