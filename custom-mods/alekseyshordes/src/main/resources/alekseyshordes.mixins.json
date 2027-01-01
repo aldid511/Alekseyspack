@@ -4,6 +4,7 @@
   "package": "dev.aleksey.hordes.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BallistixEmpMixin",
     "CarverMixin",
     "ChunkMapMixin",
     "ConfiguredFeatureMixin",

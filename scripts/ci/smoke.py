@@ -886,8 +886,8 @@ def compat(rc):
     rc('data modify block 20 200 20 Items set value []')
     rc('fill 20 200 20 20 201 20 air')
     rc('fill 0 200 0 6 200 6 obsidian')
-    jar = glob.glob('mods/*allistix*.jar')   # TEMPORARY
-    print(jar, subprocess.run(['javap', '-p', '-c', '-cp', jar[0], 'ballistix.common.blast.tier3.BlastEMP'], capture_output=True, text=True).stdout, flush=True)
+    rc('setblock 1 201 1 barrel')   # Ballistix crashed on blocks that hold things but no power
+    rc('fill 3 201 5 4 201 6 chest')
     rc('summon alekseyshordes:blighted_walker 3 201 3 {Tags:["den_sleeper","emp_test"],PersistenceRequired:1b,NoAI:1b}')
     time.sleep(1)
     before = count(rc, '@e[tag=emp_test,tag=den_asleep]')
