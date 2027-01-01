@@ -36,10 +36,11 @@ public enum Habit {
         if (!Body.tracks(p)) return;
         float over = body.doses.merge(id, 1f, Float::sum) - limit();
         if (over <= 0f) return;
+        boolean already = p.hasEffect(illness());
         int ticks = Math.max(1200, (int) (over * SurvivalConfig.DOSE_MINUTES.get() * 1200));
         p.addEffect(new MobEffectInstance(illness(), ticks, 0, false, false, true));
         if (this == ALCOHOL) p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
-        p.sendSystemMessage(Component.translatable("message.alekseyssurvival.too_much." + id).withStyle(ChatFormatting.GOLD));
+        if (!already) p.sendSystemMessage(Component.translatable("message.alekseyssurvival.too_much." + id).withStyle(ChatFormatting.GOLD));
     }
 
     public static void tick(ServerPlayer p, Body body) {
