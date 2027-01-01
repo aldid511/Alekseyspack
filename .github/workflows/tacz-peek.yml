@@ -1,0 +1,17 @@
+# Temporary: read how TaCZ loads gun packs. Remove after use.
+name: TaCZ peek
+on:
+  push:
+    branches: [claude/project-thread-31xoxu]
+    paths: ['.github/workflows/tacz-peek.yml']
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: |
+          curl -fsSL -o tacz.jar https://edge.forgecdn.net/files/10115/790/tacz-neoforge-1.21.1-1.2.0-hotfix2.jar
+          echo "8237c346cb4c4f5ef34e489d11fca1c4deae0753  tacz.jar" | sha1sum -c
+          unzip -Z1 tacz.jar | grep -iE 'GunPackLoader|DelegatingPack|PackConvertor|resource/.*Pack|CommonAssetsManager|CommonDataManager|JsonDataManager|INetworkCacheReloadListener' | grep class
+          for c in $(unzip -Z1 tacz.jar | grep -E '(GunPackLoader|DelegatingPackResources|JsonDataManager)[^/]*\.class$' | sed 's/\.class$//' | tr / .); do echo "=== $c"; javap -p -c -constants -cp tacz.jar "$c"; done
