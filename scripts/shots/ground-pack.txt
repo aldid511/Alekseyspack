@@ -1,0 +1,59 @@
+# Piles with the whole pack: the same as ground.txt, and beside Create machines.
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/gamemode creative
+/survival selftest
+wait 200
+/time set 6000
+/weather clear
+/clear
+slot 9
+/kill @e[type=!player]
+/tp @s 0.5 -60 0.5 0 50
+/summon item -4 -60 4 {Item:{id:"minecraft:oak_planks",count:30}}
+/summon item -3.5 -60 4.5 {Item:{id:"minecraft:stick",count:9}}
+/summon item -0.5 -60 8 {Item:{id:"minecraft:iron_ingot",count:30}}
+/summon item 3.5 -60 4 {Item:{id:"minecraft:cobblestone",count:30}}
+/summon item 7 -60 8 {Item:{id:"minecraft:bread",count:5}}
+wait 200
+have before-15s
+wait 180
+have after-15s
+/tp @s 1.5 -60 1 0 28
+wait 10
+shot 5-piles
+/tp @s -3.5 -60 2.5 0 40
+wait 5
+use
+wait 15
+shot 6-in-a-pile
+point trash 0
+wait 5
+xdo click 1
+wait 5
+shot 7-sure
+xdo key Return
+wait 15
+have trashed
+shot 8-gone
+# a Create fan smoking a stack of beef against a wall: not a pile while it works, and a depot's item neither
+/setblock 9 -60 10 create:creative_motor[facing=east]{ScrollValue:256}
+/setblock 10 -60 10 create:encased_fan[facing=east]
+/setblock 11 -61 10 minecraft:netherrack
+/setblock 11 -60 10 minecraft:fire
+/fill 15 -60 9 15 -58 11 minecraft:stone
+/fill 11 -60 9 14 -60 9 minecraft:glass
+/fill 11 -60 11 14 -60 11 minecraft:glass
+/summon item 13.5 -60 10.5 {Item:{id:"minecraft:beef",count:64}}
+/setblock 9 -60 14 create:depot
+/summon item 9.5 -59 14.5 {Item:{id:"minecraft:coal",count:3}}
+# and one thing beside it that nothing works on
+/summon item 12.5 -60 15.5 {Item:{id:"create:cogwheel",count:3}}
+/tp @s 12.5 -60 14 180 35
+wait 100
+have fan-5s
+wait 300
+have fan-20s
+shot 10-fan
+wait 700
+have fan-55s

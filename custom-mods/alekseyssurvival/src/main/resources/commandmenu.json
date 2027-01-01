@@ -8,5 +8,8 @@
   {"code": "sv-down", "name": "Knock me down", "desc": "As if you had just lost your last heart.", "run": "survival down"},
   {"code": "sv-passout", "name": "Pass out", "desc": "Black screen, then you wake up beside the nearest horde. In a hardcore world this can end it.", "run": "survival passout", "confirm": true},
   {"code": "sv-nowait", "name": "Skip medicine waits", "desc": "Every medicine can be taken again at once.", "run": "survival nowait"},
+  {"code": "sv-drops", "name": "Drop a backpack", "desc": "An empty tourist pack lies down in front of you. Right-click looks into it, sneak and right-click takes it, walking into it pushes it.", "run": "summon minecraft:item ~ ~1 ~2 {Item:{id:\"alekseyssurvival:tourist_pack\",count:1}}"},
+  {"code": "sv-body", "name": "A body to search", "desc": "A dressed zombie that stands still, two blocks away. One hit kills it; then right-click its body.", "run": "summon minecraft:zombie ~ ~ ~2 {Health:1f,NoAI:1b,Tags:[\"to_search\"],ArmorItems:[{},{},{id:\"alekseyssurvival:daypack\",count:1},{id:\"alekseyssurvival:beanie\",count:1}],ArmorDropChances:[2f,2f,2f,2f]}"},
+  {"code": "sv-pile", "name": "Things that become a pile", "desc": "A toolsmith's things land in front of you; 15 seconds later they are one pile. Its screen has the trash can.", "run": "loot spawn ~ ~1 ~2 loot minecraft:chests/village/village_toolsmith"},
   {"code": "sv-selftest", "name": "Self test", "desc": "Runs a pretend player through hits, medicine, bars and passing out, and says what failed.", "run": "survival selftest"}
 ]}

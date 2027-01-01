@@ -107,8 +107,8 @@ public final class DroppedGear extends Entity implements Searched {
 
     /** On, where you wear nothing; else into the empty hand or the inventory. */
     public boolean take(ServerPlayer p) {
-        if (Searched.watched(level(), this)) return false; // somebody is looking into it
         ItemStack stack = piece();
+        if (stack.isEmpty() || Searched.watched(level(), this)) return false; // gone, or somebody is looking into it
         Place place = stack.getItem() instanceof WearItem w ? w.wear.place : null;
         pieces.clearContent();
         if (place != null && Worn.get(p, place).isEmpty()) Worn.swap(p, place, stack);

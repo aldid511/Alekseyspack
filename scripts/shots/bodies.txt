@@ -78,3 +78,32 @@ use
 wait 20
 shot 8-in-my-body
 xdo key Escape
+wait 10
+# killed by a zombie: a Revenant gets up with everything, and its body has it again
+/gamemode survival
+/kill @e[type=!player]
+/clear
+/tp @s 0.5 -60 0.5 0 45
+/survival dress soldier
+/give @s minecraft:diamond 11
+/give @s alekseyshordes:military_h1_helmet
+/summon alekseyshordes:blighted_walker 4 -60 4 {NoAI:1b,Tags:["biter"]}
+wait 10
+have before-bite
+/damage @s 10000 minecraft:mob_attack by @e[tag=biter,limit=1]
+wait 10
+/damage @s 10000 minecraft:mob_attack by @e[tag=biter,limit=1]
+wait 60
+have bitten
+/kill @e[tag=biter]
+wait 5
+/gamemode creative
+/execute as @e[tag=revenant] run damage @s 10000 minecraft:player_attack by @p
+wait 60
+/execute at @e[type=alekseyssurvival:body,limit=1,nbt={Kept:1b}] run tp @s ~ ~ ~-1.3 0 48
+wait 10
+have revenant-dead
+use
+wait 20
+shot 9-revenant-body
+xdo key Escape
