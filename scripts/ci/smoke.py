@@ -53,6 +53,8 @@ class Rcon:
                             print(block[:5000], flush=True)
                 time.sleep(5)
             print(open('console.log', errors='replace').read()[-5000:])
+            for f in sorted(glob.glob('crash-reports/*.txt'))[-1:]:
+                print(re.sub(r' ~?\[.*', '', open(f, errors='replace').read()[:30000])[:8000], flush=True)
             raise
         print(f'> {cmd}\n  {out[:900]}', flush=True)
         return out
