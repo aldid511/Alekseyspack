@@ -148,6 +148,9 @@ Numbers: `gear/Wear.java` in the Survival mod. Without clothes a player has the 
 - **Long guns** only go in the hotbar or a rifle slot.
 - **Gloves** make searching 15 to 20% faster.
 
+- **Bodies:** every killed mob leaves one; at most 60 in the world, older ones go first, each for 10 minutes. A player's own body and a Revenant's stay. 1 zombie in 10 wears clothes, about half have empty pockets (`scripts/gen-loot-tables.py`, pools `dead_*`). Kills by machines and mob farms drop items as before.
+- **On the ground:** dropped clothes and bags keep what is in them; empty ones are gone after 20 minutes, filled ones after 7 game days near players. Loose items become a pile after 15 seconds (27 slots, 3 blocks around); a pile nobody dropped anything into is gone after 3 game days. Explosions drop no blocks. Settings: `config/alekseyssurvival*.toml`, `[world]`.
+
 ### 5b. Food and spirits (first guesses, not playtested)
 
 - **Cans** are the common food in boxes: beans and soup 6 hunger, meat 8, peaches 4. Any tool or blade you carry opens one while you eat (3 s) and loses 1 durability.

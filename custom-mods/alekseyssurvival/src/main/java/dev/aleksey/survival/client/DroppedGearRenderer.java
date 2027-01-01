@@ -106,7 +106,7 @@ final class DroppedGearRenderer extends EntityRenderer<DroppedGear> {
             }
             case SHOES -> {
                 pose.scale(size, size, size);
-                pose.translate(0, 1.5f, 0);
+                pose.translate(0, 1.53f, 0); // the soles just above the ground
             }
             default -> {
                 float middle = wear.place == Place.PANTS ? 18 : wear.place == Place.GLOVES ? 10 : 6;

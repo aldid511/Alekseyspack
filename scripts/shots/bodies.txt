@@ -91,7 +91,7 @@ wait 10
 wait 10
 have before-bite
 /damage @s 10000 minecraft:mob_attack by @e[tag=biter,limit=1]
-wait 10
+wait 40
 /damage @s 10000 minecraft:mob_attack by @e[tag=biter,limit=1]
 wait 60
 have bitten

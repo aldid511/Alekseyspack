@@ -1,9 +1,9 @@
 # Piles with the whole pack: the same as ground.txt, and beside Create machines.
-/gamerule doMobSpawning false
-/gamerule sendCommandFeedback false
 /gamemode creative
 /survival selftest
-wait 200
+wait 300
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
 /time set 6000
 /weather clear
 /clear
