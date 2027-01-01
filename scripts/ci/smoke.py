@@ -824,7 +824,7 @@ def bullets(rc):
     rc('fill -4 250 -4 45 250 4 obsidian')
     rc('fill 46 235 -15 46 275 15 obsidian')   # stops the misses, which would wait at the edge of the loaded land
     for gun, ammo, mag in (('glock_17', '9mm', 17), ('ak47', '762x39', 30)):
-        data = json.load(open(f'{ROOT}/tacz/aa_horde_gunpack/data/tacz/data/guns/{gun}_data.json'))['bullet']
+        data = json.load(open(f'{ROOT}/kubejs/data/tacz/data/guns/{gun}_data.json'))['bullet']
         rc('summon zombie 38.5 251 0.5 {Tags:["aim"],NoAI:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}')
         rc('setblock 0 250 0 barrel[facing=up]')
         rc('summon tacz_turrets:turret 0.5 251 0.5 {Tags:["gunner"],Type:"SCRAP",HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":'

@@ -196,7 +196,7 @@ def guns():
     java = open(os.path.join(RES, "java/dev/aleksey/hordes/gear/GearTuning.java")).read()
     out = []
     for g, t in re.findall(r'entry\("tacz:(\w+)", (\d)\)', java):
-        d = json.load(open(os.path.join(ROOT, f"tacz/aa_horde_gunpack/data/tacz/data/guns/{g}_data.json")))
+        d = json.load(open(os.path.join(ROOT, f"kubejs/data/tacz/data/guns/{g}_data.json")))
         t = 0 if g in H0 else 6 if g in ENDLESS else int(t)
         kind = "launcher" if g in LAUNCHERS else "pistol" if g in PISTOLS else "long"
         out.append({"id": g, "tier": t, "w": H0.get(g) or (2 if g in RARE else 20 if g in MAIN else 6), "kind": kind, "ammo": d["ammo"].split(":")[1],

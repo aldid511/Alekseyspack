@@ -1,7 +1,7 @@
-"""Generate the Horde gun-pack override for TaCZ.
+"""Generate the Horde gun overrides for TaCZ.
 
-Reads TaCZ's default gun data (JSON5 with // comments), writes a folder pack that overrides only the
-guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.java):
+Reads TaCZ's default gun data (JSON5 with // comments), writes the gun values to kubejs/data/tacz and the bayonet looks
+to our gun pack. Balance rules (numbers at the top, tiers come from GearTuning.java):
 
   * Shotguns (bullet_amount > 1): the SHOTGUN_FALLOFF steps (hard hitting to 12 blocks, gone by 18), and each pellet
     passes through one zombie into a second.
@@ -22,10 +22,12 @@ guns it changes. Balance rules (numbers at the top, tiers come from GearTuning.j
     The guns in HEAD_EARLY get their own multiplier.
 
 Usage: python3 tools/gunpack/gen_gunpack.py <tacz_default_gun_dir> <out_dir>
+       python3 tools/gunpack/gen_gunpack.py --retune
   tacz_default_gun_dir = the folder holding the *_data.json files (device: .../tacz/tacz_default_gun/data/tacz/data/guns)
-  out_dir              = tacz/aa_horde_gunpack. The name MUST sort before tacz_default_gun: when two packs hold the
-                         same file, TaCZ uses the first pack in folder order (DelegatingPackResources). Layout matches
-                         the default pack: gunpack.meta.json plus data/tacz/data/{guns,attachments}/<id>_data.json.
+  out_dir              = tacz/aa_horde_gunpack, which holds only gunpack.meta.json and assets. Everything under data/
+                         goes to DATA (kubejs/data/tacz) instead: TaCZ reads gun packs in whatever order the disk lists
+                         them (GunPackLoader.scanExtensions), so a pack can't be sure to beat tacz_default_gun on Linux.
+                         A datapack, which KubeJS makes of kubejs/data, always sits above every gun pack.
 Run with -I so nothing in the current folder can shadow a module (it still finds ballistics.py next to it).
 """
 import copy
@@ -129,6 +131,7 @@ AP_HALF = 60.0
 FMJ_AP = 0.35
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+DATA = os.path.join(ROOT, "kubejs", "data", "tacz")      # server data: guns, attachments, tags
 TIERS_JAVA = os.path.join(ROOT, "custom-mods", "alekseyshordes", "src", "main", "java",
                           "dev", "aleksey", "hordes", "gear", "GearTuning.java")
 
@@ -197,7 +200,7 @@ def write_json(path, value):
 
 
 def write_bayonets(src, out):
-    data = os.path.join(out, "data", "tacz")
+    data = DATA
     for sort, (name, (look, damage, reach, arc, knockback)) in enumerate(BAYONETS.items(), 20):
         write_json(os.path.join(data, "data", "attachments", name + "_data.json"), {
             "weight": 0.34, "ads": {"addend": 0.03},
@@ -297,26 +300,26 @@ def apply_rules(gun, tier, gun_id):
     return g
 
 
-def retune(out):
-    """Apply the gun rules again to a pack this script already wrote, for when TaCZ's files are not at hand. Every rule
+def retune():
+    """Apply the gun rules again to the gun files this script already wrote, for when TaCZ's files are not at hand. Every rule
     gives the same result on its own output; FMJ and the bayonets are left as they are (FMJ would compound)."""
     tiers = load_tiers()
-    dst = os.path.join(out, "data", "tacz", "data", "guns")
+    dst = os.path.join(DATA, "data", "guns")
     for name in sorted(os.listdir(dst)):
         gun_id = name[:-len("_data.json")]
         gun = read_json5(os.path.join(dst, name))
         write_json(os.path.join(dst, name), apply_rules(gun, tiers.get(gun_id, 1), gun_id))
-    print(f"retuned {out}")
+    print(f"retuned {dst}")
 
 
 def main():
-    if len(sys.argv) == 3 and sys.argv[1] == "--retune":
-        return retune(sys.argv[2])
+    if sys.argv[1:] == ["--retune"]:
+        return retune()
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     src, out = sys.argv[1], sys.argv[2]
     tiers = load_tiers()
-    dst = os.path.join(out, "data", "tacz", "data", "guns")
+    dst = os.path.join(DATA, "data", "guns")
     os.makedirs(dst, exist_ok=True)
     count = 0
     for name in sorted(os.listdir(src)):
