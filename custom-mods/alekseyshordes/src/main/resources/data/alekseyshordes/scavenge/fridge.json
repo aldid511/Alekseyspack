@@ -1,11 +1,13 @@
 {
- "rolls": "2-3",
+ "rolls": "1",
  "entries": [
-  {"id": "minecraft:rotten_flesh", "w": 14, "n": "1-4"},
-  {"id": "#food", "w": 26},
-  {"id": "minecraft:milk_bucket", "w": 4},
-  {"id": "minecraft:sweet_berries", "w": 5, "n": "2-5"},
-  {"id": "minecraft:poisonous_potato", "w": 4},
-  {"id": "minecraft:egg", "w": 5, "n": "1-4"}
+  {"id": "#food", "w": 24},
+  {"id": "alekseyssurvival:vodka", "w": 5, "r": 1},
+  {"id": "alekseyssurvival:herbal_antibiotics", "w": 3, "r": 1},
+  {"id": "alekseyssurvival:saline", "w": 3, "tier": "2-6", "r": 1},
+  {"id": "alekseyssurvival:antibiotics", "w": 2, "tier": "1-6", "r": 1}
+ ],
+ "chances": [
+  {"id": "#food", "p": 0.25}
  ]
 }

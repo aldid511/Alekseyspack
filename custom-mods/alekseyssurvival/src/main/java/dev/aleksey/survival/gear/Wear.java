@@ -40,6 +40,8 @@ public final class Wear {
     public final @Nullable Place place;
     /** melee, shot: percent of the damage it stops; wounds: of bleeds and infections; lasts: hits. */
     public final int tier, slots, gridWidth, gridHeight, rifles, melee, shot, wounds, lasts, search, speed;
+    /** Cloth strips it rips into; 0 = it does not rip. */
+    public final int strips;
     /** Police and army gear; it replaced the military sets. */
     public final boolean armor;
     public final boolean holdsPlate;
@@ -62,6 +64,7 @@ public final class Wear {
         lasts = number(o, "lasts");
         search = number(o, "search");
         speed = number(o, "speed");
+        strips = number(o, "strips");
         armor = number(o, "armor") > 0;
         holdsPlate = number(o, "plate") > 0;
         kg = o.get("kg").getAsFloat();

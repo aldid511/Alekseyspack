@@ -53,6 +53,7 @@ public final class ZombieGear {
                 points += GearTuning.ZOMBIE_ARMOR[EquipmentSlot.HEAD.getIndex() - slot.getIndex()];
             } else if (roll < military + civilian) {
                 stack = civilianFor(slot).getDefaultInstance();
+                z.setDropChance(slot, 0); // only makes it tougher: what people wore is on its body (survival/BodyHooks)
             }
             if (!stack.isEmpty()) z.setItemSlot(slot, stack);
         }

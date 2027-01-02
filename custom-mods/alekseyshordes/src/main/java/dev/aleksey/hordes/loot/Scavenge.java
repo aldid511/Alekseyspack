@@ -71,9 +71,8 @@ public final class Scavenge {
         }
         double amount = LootConfig.AMOUNT.get() * group * (restocked ? LootConfig.RESTOCK.get() : 1) * bonus;
         int dry = who == null ? 0 : saved(who).getInt(DRY);
-        String site = LootDanger.site(level, pos);
-        if (site != null && roller.tableNames().contains(site + "-" + table)) table = site + "-" + table;
-        List<LootRoller.Drop> drops = roller.roll(table, new LootRoller.Context(tier(level), danger, amount, ammoOf(who), dry, HordeState.get(level.getServer()).week), new SplittableRandom(level.getRandom().nextLong()));
+        table = pool(level, pos, table);
+        List<LootRoller.Drop> drops = roller.roll(table, new LootRoller.Context(tier(level), danger, amount, ammoOf(who), dry, HordeState.get(level.getServer()).week, LootPlace.at(level, pos)), new SplittableRandom(level.getRandom().nextLong()));
         // scraps never hold a gun, and a blocked room's extra pool comes with a box that counts already
         if (who != null && !table.startsWith("scraps") && !table.startsWith("behind_")) saved(who).putInt(DRY, drops.stream().anyMatch(d -> d.isGun() && d.rarity() > 0) ? 0 : dry + 1);
         List<Found> out = new ArrayList<>();
@@ -81,10 +80,17 @@ public final class Scavenge {
         return out;
     }
 
-    /** What a dead zombie of this tier has on it. Nothing here counts for the pity of the containers. */
-    public static List<ItemStack> body(ServerLevel level, String table, int tier, @Nullable Player who) {
+    /** The pool a container rolls there: the military place's own, or the one for this kind of place, or the usual one. */
+    static String pool(ServerLevel level, BlockPos pos, String table) {
+        String site = LootDanger.site(level, pos);
+        if (site != null && roller.tableNames().contains(site + "-" + table)) return site + "-" + table;
+        return roller.pool(table, LootPlace.at(level, pos));
+    }
+
+    /** What a dead zombie of this tier and place has on it. Nothing here counts for the pity of the containers. */
+    public static List<ItemStack> body(ServerLevel level, String table, int tier, String place, @Nullable Player who) {
         List<Found> out = new ArrayList<>();
-        var context = new LootRoller.Context(Math.min(tier, LootRoller.ENDLESS), 0, 1, ammoOf(who), 0, HordeState.get(level.getServer()).week);
+        var context = new LootRoller.Context(Math.min(tier, LootRoller.ENDLESS), 0, 1, ammoOf(who), 0, HordeState.get(level.getServer()).week, place);
         for (LootRoller.Drop d : roller.roll(table, context, new SplittableRandom(level.getRandom().nextLong()))) items(level, d, out);
         return out.stream().map(Found::stack).toList();
     }

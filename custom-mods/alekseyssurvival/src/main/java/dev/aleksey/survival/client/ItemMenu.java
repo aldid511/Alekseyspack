@@ -6,6 +6,7 @@ import dev.aleksey.survival.gear.GearAction.Kind;
 import dev.aleksey.survival.gear.GridContents.Placed;
 import dev.aleksey.survival.gear.Place;
 import dev.aleksey.survival.gear.PlateItem;
+import dev.aleksey.survival.gear.Rip;
 import dev.aleksey.survival.gear.WorkBagItem;
 import dev.aleksey.survival.gear.Worn;
 import dev.aleksey.survival.med.Treatment;
@@ -90,6 +91,7 @@ final class ItemMenu {
         }, send(Kind.USE, bag, x, y));
         if (Worn.placeOf(p, stack) != null) add(out, "wear", send(Kind.EQUIP, bag, x, y));
         if (stack.getItem() instanceof PlateItem && PlateItem.holder(Worn.get(p, Place.BODY))) add(out, "insert_plate", send(Kind.EQUIP, bag, x, y));
+        if (Rip.strips(stack) > 0) add(out, "rip", send(Kind.RIP, bag, x, y));
     }
 
     /** False if this slot has no menu, so the click does what it always did. */

@@ -1,22 +1,11 @@
 {
  "rolls": "1",
  "entries": [
-  {"id": "alekseyssurvival:canned_beans", "w": 9, "n": "1-2"},
-  {"id": "alekseyssurvival:canned_soup", "w": 7, "n": "1-2"},
-  {"id": "alekseyssurvival:canned_meat", "w": 5},
-  {"id": "alekseyssurvival:canned_peaches", "w": 6, "n": "1-2"},
-  {"id": "minecraft:bread", "w": 6, "n": "1-3"},
-  {"id": "minecraft:baked_potato", "w": 5, "n": "1-4"},
-  {"id": "minecraft:carrot", "w": 4, "n": "2-4"},
-  {"id": "minecraft:apple", "w": 4, "n": "1-3"},
-  {"id": "minecraft:beetroot_soup", "w": 4},
-  {"id": "minecraft:mushroom_stew", "w": 4},
-  {"id": "minecraft:cooked_chicken", "w": 7, "n": "1-3", "tier": "1-6"},
-  {"id": "minecraft:cooked_porkchop", "w": 6, "n": "1-3", "tier": "1-6"},
-  {"id": "minecraft:cooked_beef", "w": 6, "n": "1-3", "tier": "1-6"},
-  {"id": "farmersdelight:beef_stew", "w": 3, "tier": "1-6", "r": 1},
-  {"id": "minecraft:honey_bottle", "w": 3, "r": 1},
-  {"id": "minecraft:golden_carrot", "w": 6, "n": "2-5", "tier": "3-6", "r": 1},
-  {"id": "minecraft:golden_apple", "w": 2, "tier": "5-6", "r": 2}
+  {"id": "alekseyssurvival:canned_beans", "w": 10},
+  {"id": "alekseyssurvival:canned_soup", "w": 9},
+  {"id": "alekseyssurvival:canned_peaches", "w": 8},
+  {"id": "alekseyssurvival:canned_meat", "w": 7},
+  {"id": "minecraft:honey_bottle", "w": 2, "r": 1},
+  {"id": "minecraft:apple", "w": 2}
  ]
 }

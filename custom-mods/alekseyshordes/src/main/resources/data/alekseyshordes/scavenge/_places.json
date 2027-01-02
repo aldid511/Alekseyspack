@@ -1,0 +1,172 @@
+{
+ "places": {
+  "camp": {
+   "templates": [
+    "military/tent_camp",
+    "town/cabin"
+   ],
+   "structures": [
+    "military/tent_camp",
+    "landmark_survivor_camp"
+   ]
+  },
+  "army": {
+   "templates": [
+    "military/"
+   ],
+   "structures": [
+    "military/",
+    "landmark_checkpoint",
+    "landmark_bunker",
+    "landmark_military_base",
+    "landmark_helicopter"
+   ],
+   "zones": [
+    "army",
+    "base"
+   ]
+  },
+  "police": {
+   "structures": [
+    "landmark_police_station"
+   ]
+  },
+  "prison": {
+   "structures": [
+    "landmark_prison"
+   ],
+   "zones": [
+    "prison"
+   ]
+  },
+  "hospital": {
+   "templates": [
+    "town/clinic"
+   ],
+   "structures": [
+    "landmark_hospital",
+    "landmark_field_hospital"
+   ]
+  },
+  "fire": {
+   "templates": [
+    "town/firehouse"
+   ],
+   "structures": [
+    "landmark_fire_station"
+   ]
+  },
+  "school": {
+   "templates": [
+    "town/library"
+   ],
+   "structures": [
+    "landmark_school"
+   ]
+  },
+  "work": {
+   "templates": [
+    "city/factory",
+    "city/garage",
+    "city/scrapyard",
+    "city/small_warehouse",
+    "city/tank_yard",
+    "city/truck_depot",
+    "town/autoshop",
+    "town/gas",
+    "town/storage"
+   ],
+   "structures": [
+    "landmark_gas_station",
+    "landmark_power_plant",
+    "landmark_radio_tower",
+    "landmark_train_wreck",
+    "landmark_warehouse",
+    "landmark_water_tower"
+   ],
+   "zones": [
+    "industry",
+    "power_plant"
+   ]
+  },
+  "office": {
+   "templates": [
+    "city/bank",
+    "city/deco",
+    "city/glass",
+    "city/headquarters",
+    "city/loft",
+    "city/low_office",
+    "town/townhall"
+   ],
+   "structures": [
+    "den_skyscraper"
+   ]
+  },
+  "farm": {
+   "templates": [
+    "city/barn"
+   ],
+   "structures": [
+    "landmark_farmstead"
+   ],
+   "zones": [
+    "farm"
+   ]
+  }
+ },
+ "lockers": {
+  "home": {
+   "dresser": {"wardrobe": 0.45}
+  },
+  "farm": {
+   "dresser": {"wardrobe": 0.45}
+  },
+  "camp": {
+   "dresser": {"wardrobe": 0.45}
+  },
+  "office": {
+   "dresser": {"locker": 0.5, "wardrobe": 0.2},
+   "filing_cabinet": {"locker": 0.12}
+  },
+  "work": {
+   "dresser": {"locker": 1},
+   "filing_cabinet": {"locker": 0.4},
+   "tool_chest": {"locker": 0.15}
+  },
+  "police": {
+   "dresser": {"locker": 1},
+   "filing_cabinet": {"locker": 0.45},
+   "duffel_bag": {"locker": 0.4},
+   "trash_pile": {"locker": 0.3}
+  },
+  "prison": {
+   "dresser": {"locker": 1},
+   "filing_cabinet": {"locker": 0.45},
+   "tool_chest": {"locker": 0.3},
+   "trash_pile": {"locker": 0.3}
+  },
+  "hospital": {
+   "dresser": {"locker": 1},
+   "filing_cabinet": {"locker": 0.4},
+   "trash_pile": {"locker": 0.3}
+  },
+  "fire": {
+   "dresser": {"locker": 1},
+   "filing_cabinet": {"locker": 0.5},
+   "tool_chest": {"locker": 0.3},
+   "trash_pile": {"locker": 0.3}
+  },
+  "school": {
+   "dresser": {"locker": 1},
+   "filing_cabinet": {"locker": 0.6},
+   "trash_pile": {"locker": 0.4}
+  },
+  "army": {
+   "dresser": {"locker": 1},
+   "filing_cabinet": {"locker": 0.6},
+   "duffel_bag": {"locker": 0.4},
+   "trash_pile": {"locker": 0.5}
+  }
+ }
+}

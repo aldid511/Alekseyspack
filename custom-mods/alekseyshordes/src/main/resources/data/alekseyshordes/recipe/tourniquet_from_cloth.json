@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alekseyssurvival:cloth_strip"
+    },
+    {
+      "item": "alekseyssurvival:cloth_strip"
+    },
+    {
+      "item": "minecraft:stick"
+    }
+  ],
+  "result": {
+    "id": "alekseyssurvival:tourniquet",
+    "count": 1
+  }
+}

@@ -59,8 +59,8 @@ final class ZoneCount {
             if (buildings.stream().noneMatch(b -> b.isInside(p))) continue;
             containers++;
             int danger = LootDanger.at(level, p);
-            pools.merge(crate.table() + "@" + danger + (crate.hasBonus() ? "+" : ""), 1, Integer::sum);
-            if (crate.extra() != null) pools.merge(crate.extra() + "@" + danger, 1, Integer::sum);
+            pools.merge(Scavenge.pool(level, p, crate.table()) + "@" + danger + (crate.hasBonus() ? "+" : ""), 1, Integer::sum);
+            if (crate.extra() != null) pools.merge(Scavenge.pool(level, p, crate.extra()) + "@" + danger, 1, Integer::sum);
         }
         String zone = AtlantaPlaces.get().zoneAt(at.getX(), at.getZ());
         StringBuilder line = new StringBuilder();

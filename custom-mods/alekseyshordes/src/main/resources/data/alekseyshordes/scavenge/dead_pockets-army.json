@@ -1,0 +1,13 @@
+{
+ "rolls": "0-2",
+ "entries": [
+  {"id": "@ammo", "w": 24},
+  {"id": "alekseyssurvival:bandage", "w": 8, "n": "1-2"},
+  {"id": "alekseyssurvival:cigarette", "w": 8, "n": "1-2"},
+  {"id": "#meds", "w": 5},
+  {"id": "alekseyssurvival:canned_meat", "w": 4}
+ ],
+ "chances": [
+  {"id": "alekseyshordes:frag_grenade", "p": 0.04}
+ ]
+}

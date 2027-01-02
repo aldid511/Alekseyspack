@@ -11,6 +11,7 @@ import dev.aleksey.survival.body.BodyPart;
 import dev.aleksey.survival.body.Down;
 import dev.aleksey.survival.body.Hits;
 import dev.aleksey.survival.gear.Gear;
+import dev.aleksey.survival.gear.GearAction;
 import dev.aleksey.survival.gear.Grid;
 import dev.aleksey.survival.gear.Load;
 import dev.aleksey.survival.gear.Place;
@@ -234,6 +235,18 @@ final class SelfTest {
         for (Place place : Place.values()) Worn.setRaw(p, place, ItemStack.EMPTY);
         for (BodyPart part : BodyPart.values()) bare += Protection.damage(p, part, zombie, false);
         check("clothes take a little of the damage", bare == 7 && dressed < 6.9 && dressed > 6, bare, dressed);
+        inv.clearContent();
+        // ripping: slot 36 of the own menu is the first of the hotbar
+        ItemStack full = Gear.stack("hoodie");
+        full.set(Gear.POCKETS.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 5))));
+        inv.items.set(0, full);
+        new GearAction(GearAction.Kind.RIP, GearAction.SLOT, 36, 0, false).run(p);
+        check("a hoodie rips into three cloth strips and what was in it", inv.countItem(Gear.CLOTH_STRIP.get()) == 3 && inv.countItem(net.minecraft.world.item.Items.GOLD_INGOT) == 5
+                && inv.countItem(Gear.stack("hoodie").getItem()) == 0, inv.countItem(Gear.CLOTH_STRIP.get()), inv.countItem(net.minecraft.world.item.Items.GOLD_INGOT));
+        inv.clearContent();
+        inv.items.set(0, Gear.stack("plate_carrier"));
+        new GearAction(GearAction.Kind.RIP, GearAction.SLOT, 36, 0, false).run(p);
+        check("armor does not rip", inv.countItem(Gear.stack("plate_carrier").getItem()) == 1);
         inv.clearContent();
         p.discard();
     }

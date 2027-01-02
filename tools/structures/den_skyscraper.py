@@ -96,10 +96,10 @@ CEMENT = B('light_gray_concrete_powder')
 PALLET = B('spruce_slab', type='bottom')
 BRICK = B('bricks')
 
-LOOT_SHELL = ['minecraft:chests/simple_dungeon', 'minecraft:chests/abandoned_mineshaft',
-              'minecraft:chests/village/village_toolsmith']
-LOOT_STORE = 'minecraft:chests/village/village_weaponsmith'
-LOOT_BOSS = 'minecraft:chests/ancient_city'
+# containers of the loot system (scripts/gen-loot-tables.py); the tower is a place of danger 3
+LOOT_SHELL = ['duffel_bag', 'filing_cabinet', 'tool_chest']
+LOOT_STORE = 'ammo_box'
+LOOT_BOSS = ('airdrop_crate', 'gun_safe')
 
 
 def in_zone(x, z, zone, pad=0):
@@ -124,9 +124,9 @@ def interior(x, z):
 
 
 # ---------------------------------------------------------------- pieces
-def chest(g, x, y, z, table, rng, facing='south'):
-    g.set(x, y, z, B('chest', facing=facing, type='single'),
-          {'id': 'minecraft:chest', 'LootTable': table, 'LootTableSeed': nbtw.Long(rng.getrandbits(48))})
+def chest(g, x, y, z, container, rng, facing='south'):
+    rng.getrandbits(48)     # keeps the rest of the tower as it always was
+    g.set(x, y, z, B('alekseyshordes:' + container, facing=facing, looted='false'), {'id': 'alekseyshordes:supply_crate'})
 
 
 def pallet(g, x, y, z, h=2):
@@ -339,7 +339,7 @@ def safe_room(g, i, rooms, rng):
     g.set(x0 + 1, y + 1, z0 + 1, B('crafting_table'))
     g.set(x0 + 2, y + 1, z0 + 1, B('red_bed', facing='south', part='head'))
     g.set(x0 + 2, y + 1, z0 + 2, B('red_bed', facing='south', part='foot'))
-    chest(g, x1 - 1, y + 1, z1 - 1, 'minecraft:chests/village/village_plains_house', rng, facing='north')
+    chest(g, x1 - 1, y + 1, z1 - 1, 'filing_cabinet', rng, facing='north')
     g.set(x1 - 1, yt, z0 + 1, B('lantern', hanging='true'))
     g.safe.append((y, x0, z0, x1, z1))
 
@@ -550,8 +550,8 @@ def boss_floor(g, rng):
     for (vx, vz) in [(10, 22), (36, 18), (22, 38), (30, 30)]:
         g.fill(vx, y, vz, vx + 1, y, vz + 1, REBAR)
     # trophy loot behind the boss's spot
-    chest(g, 24, y + 1, 26, LOOT_BOSS, rng, facing='south')
-    chest(g, 23, y + 1, 26, LOOT_BOSS, rng, facing='south')
+    chest(g, 24, y + 1, 26, LOOT_BOSS[0], rng, facing='south')
+    chest(g, 23, y + 1, 26, LOOT_BOSS[1], rng, facing='south')
 
 
 def arena_ceiling(g, rng):

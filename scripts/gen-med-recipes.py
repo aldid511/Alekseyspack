@@ -66,6 +66,9 @@ def infuse(name, item, tag, amount, result):
 # ---- H0-H1: by hand, straight from the garden. Cheap on purpose: medicine is never a wall early.
 hand("bandage_from_cotton", ["cotton"] * 2, "s:bandage")
 hand("bandage_from_wool", ["#minecraft:wool", "minecraft:string"], "s:bandage", 2)
+hand("bandage_from_cloth", ["s:cloth_strip"] * 2, "s:bandage")
+hand("tourniquet_from_cloth", ["s:cloth_strip"] * 2 + ["minecraft:stick"], "s:tourniquet")
+hand("splint_from_cloth", ["minecraft:stick", "minecraft:stick", "s:cloth_strip"], "s:splint")
 hand("tourniquet", ["cotton", "minecraft:string", "minecraft:stick"], "s:tourniquet", 2)
 hand("splint", ["minecraft:stick", "minecraft:stick", "minecraft:string"], "s:splint")
 hand("antiseptic_from_garlic", ["garlic", "garlic", "minecraft:glass_bottle"], "s:antiseptic")

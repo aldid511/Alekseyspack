@@ -175,6 +175,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
             case "kitchen_cabinet", "fridge", "cooler", "ration_crate" -> "scraps_food";
             case "medicine_cabinet", "medical_chest" -> "scraps_meds";
             case "tool_chest", "parts_crate" -> "scraps_tools";
+            case "dresser", "wardrobe", "locker" -> "scraps_clothes";
             default -> "scraps";
         };
     }

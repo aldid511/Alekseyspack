@@ -58,8 +58,12 @@ public final class Gear {
                 .displayItems((params, out) -> {
                     CLOTHES.values().forEach(i -> out.accept(i.get()));
                     BAGS.values().forEach(i -> out.accept(i.get()));
+                    out.accept(CLOTH_STRIP.get());
                 }).build());
     }
+
+    /** What clothes rip into ({@link Rip}): bandages and the like are made of it. */
+    public static final DeferredItem<Item> CLOTH_STRIP = ITEMS.registerSimpleItem("cloth_strip");
 
     private Gear() {}
 

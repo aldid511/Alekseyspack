@@ -297,5 +297,8 @@
   "message.alekseyssurvival.no_carrier": "Put on a plate carrier first",
   "message.alekseyssurvival.plate_broken": "Your armor plate broke",
   "menu.alekseyssurvival.insert_plate": "Into the carrier",
-  "menu.alekseyssurvival.take_plate": "Take the plate out"
+  "menu.alekseyssurvival.take_plate": "Take the plate out",
+  "tooltip.alekseyssurvival.wear.rips": "Rips into %s cloth strips",
+  "menu.alekseyssurvival.rip": "Rip into cloth strips",
+  "item.alekseyssurvival.cloth_strip": "Cloth strip"
 }

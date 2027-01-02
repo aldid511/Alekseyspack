@@ -6,6 +6,8 @@ Usage: python3 scripts/gen-clothes.py [art-bank INPUT folder]    the folder is o
 New piece: a row in gear.csv and a look in WORN, run this, then gen-loot-tables.py and gen-balance-recipes.py. Without a
 picture in the art bank it gets a plain colored icon; a better one later replaces textures/item/<id>.png under the same name."""
 import json, os, re, shutil, sys
+import numpy as np
+from PIL import Image
 
 from gear import GEAR
 
@@ -34,7 +36,7 @@ CLOTHES = [g["id"] for g in GEAR]
 
 def row(g):
     """One piece as the mod reads it; what is 0 is left out."""
-    out = {"place": g["place"], "armor": int(g["kind"] == "armor"), "kg": g["kg"], **{k: g[k] for k in ("tier", "slots", "rifles", "plate", "melee", "shot", "wounds", "lasts", "search", "speed")}}
+    out = {"place": g["place"], "armor": int(g["kind"] == "armor"), "kg": g["kg"], **{k: g[k] for k in ("tier", "slots", "rifles", "plate", "melee", "shot", "wounds", "lasts", "search", "speed", "strips")}}
     if g["grid"]: out["width"], out["height"] = map(int, g["grid"].split("x"))
     if g["covers"]: out["covers"] = g["covers"]
     if g["shape"]:
@@ -80,6 +82,9 @@ lang.update({
     T + "wear.slower": "%s%% slower on your feet",
     T + "wear.inside": "Holds %s stacks",
     T + "wear.worn_out": "Worn out: no protection until it is mended",
+    T + "wear.rips": "Rips into %s cloth strips",
+    "menu.alekseyssurvival.rip": "Rip into cloth strips",
+    "item.alekseyssurvival.cloth_strip": "Cloth strip",
     T + "wear.kg": "%s kg",
     T + "tool_bag": "For wrenches, hammers, pickaxes and other tools. No weapons.",
     T + "ore_bag": "For raw ore, coal, gems, dust and scrap.",
@@ -97,6 +102,18 @@ lang.update({
     "screen.alekseyssurvival.load.overloaded": "%s kg, too heavy",
 })
 write(lang_file, lang)
+
+write(f"{ASSETS}/models/item/cloth_strip.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "alekseyssurvival:item/cloth_strip"}})
+if not os.path.exists(f"{ASSETS}/textures/item/cloth_strip.png"):     # a cheap one until it is drawn: two crossed rags
+    im = np.zeros((32, 32, 4), np.uint8); rnd = np.random.default_rng(4)
+    for slope, c in ((1, (150, 140, 122)), (-1, (186, 176, 156))):
+        for x in range(4, 28):
+            mid = 16 + slope * (x - 16) * .6 + 1.5 * np.sin(x / 3)
+            for y in range(int(mid) - 4, int(mid) + 4):
+                edge = y in (int(mid) - 4, int(mid) + 3) or x in (4, 27)
+                if edge and x in (4, 27) and rnd.random() < .4: continue
+                im[y, x] = (*[int(v * (.45 if edge else rnd.uniform(.88, 1.08))) for v in c], 255)
+    Image.fromarray(im).save(f"{ASSETS}/textures/item/cloth_strip.png")
 
 # What each work bag takes: tags first, so other mods' things of the kind come along.
 TAKES = {
@@ -128,6 +145,7 @@ for bag, takes in TAKES.items():
 # Cells and kg of one item; what is not here is 1x1 and weighed by kind (gear/Carry.java). Sizes of guns come with the item phase.
 CARRY = {**{f"alekseyssurvival:canned_{c}": {"kg": 0.4} for c in ("beans", "soup", "meat", "peaches")}, 
     "tacz:modern_kinetic_gun": {"kg": 3.5},
+    "alekseyssurvival:cloth_strip": {"kg": 0.02},
     "tacz:ammo": {"kg": 0.012},
     "tacz:attachment": {"kg": 0.3},
 }
@@ -154,8 +172,6 @@ if ART:
     for f in os.listdir(f"{ART}/04-clothing-fabrics/out"):
         if f.endswith(".png") and f != "preview.png": shutil.copyfile(f"{ART}/04-clothing-fabrics/out/{f}", f"{FABRICS}/{f}")
 
-import numpy as np
-from PIL import Image
 
 PARTS = {"head": (0, 0, 8, 8, 8), "body": (16, 16, 8, 12, 4), "arm": (40, 16, 4, 12, 4), "leg": (0, 16, 4, 12, 4)}
 

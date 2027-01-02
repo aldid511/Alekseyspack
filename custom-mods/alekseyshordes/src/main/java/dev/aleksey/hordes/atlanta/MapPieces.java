@@ -30,7 +30,7 @@ public final class MapPieces extends SavedData {
     public static final int SIDE = 4, COUNT = SIDE * SIDE, ALL = (1 << COUNT) - 1;
     /** Chance that a container of this pool holds a piece. My estimates, not played. */
     private static final Map<String, Double> CHANCE = Map.of("airdrop_crate", 1.0, "military_crate", 0.15, "filing_cabinet", 0.10,
-            "rifle_case", 0.10, "gun_safe", 0.10, "duffel_bag", 0.08, "ammo_box", 0.05, "dresser", 0.04);
+            "rifle_case", 0.10, "gun_safe", 0.10, "duffel_bag", 0.08, "ammo_box", 0.05, "dresser", 0.04, "locker", 0.08);
     private static final double SUPPLY_CRATE = 0.08;
     /** After this many of those containers without one, the next holds one. */
     private static final int PITY = 14;

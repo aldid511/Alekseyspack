@@ -56,7 +56,7 @@ public class Chart {
             Set<String> seen = new HashSet<>();
             for (int i = 0; i < samples; i++) {
                 here.clear(); seen.clear();
-                for (LootRoller.Drop d : r.roll(table, new LootRoller.Context(tier, danger), rnd)) here.merge(key(d), d.count(), Integer::sum);
+                for (LootRoller.Drop d : r.roll(table, new LootRoller.Context(tier, danger, 1, ""), rnd)) here.merge(key(d), d.count(), Integer::sum);
                 for (var e : here.entrySet()) {
                     Stat s = items.computeIfAbsent(e.getKey(), k -> new Stat());
                     int n = e.getValue();

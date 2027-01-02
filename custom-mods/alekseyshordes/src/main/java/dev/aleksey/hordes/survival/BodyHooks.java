@@ -7,8 +7,10 @@ import dev.aleksey.hordes.gear.GearDamage;
 import dev.aleksey.hordes.gear.GearScaling;
 import dev.aleksey.hordes.gear.GearTuning;
 import dev.aleksey.hordes.infection.Revenant;
+import dev.aleksey.hordes.loot.LootPlace;
 import dev.aleksey.hordes.loot.Scavenge;
 import dev.aleksey.hordes.loot.SupplyCrateBlockEntity;
+import dev.aleksey.hordes.mob.BlightedKind;
 import dev.aleksey.hordes.mob.BlightedZombie;
 import dev.aleksey.hordes.mob.GravewardenEntity;
 import dev.aleksey.hordes.mob.WorldSpawner;
@@ -69,7 +71,10 @@ public final class BodyHooks implements SurvivalHooks {
     @Override
     public int attackerTier(Entity attacker) { return attacker instanceof Zombie z ? GearDamage.mobTier(z) : attacker instanceof GravewardenEntity ? GearTuning.BOSS_TIER : 1; }
 
-    /** What a dead zombie was: its tier, and whether it was a soldier. */
+    /** On a zombie, in its saved data: it surely wears something (/horde loot dead). */
+    public static final String DRESSED = "ah_dressed";
+
+    /** What a dead zombie was: its tier, whether it was a soldier, and the place it belonged to, which dresses it. */
     @Override
     public @Nullable CompoundTag dead(LivingEntity mob) {
         if (!(mob instanceof Zombie z)) return null;
@@ -80,6 +85,9 @@ public final class BodyHooks implements SurvivalHooks {
             case ARMORED, CAPTAIN, JUGGERNAUT -> true;
             default -> false;
         });
+        about.putString("Place", about.getBoolean("Soldier") ? "army" : z instanceof BlightedZombie b && b.kind() == BlightedKind.MINER ? "work"
+                : z.level() instanceof ServerLevel level ? LootPlace.at(level, Sleepers.home(z)) : "street");
+        if (z.getPersistentData().getBoolean(DRESSED)) about.putBoolean("Dressed", true);
         return about;
     }
 
@@ -87,11 +95,12 @@ public final class BodyHooks implements SurvivalHooks {
     @Override
     public List<ItemStack> searchDead(ServerLevel level, BlockPos at, CompoundTag about, @Nullable ServerPlayer who) {
         int tier = about.getInt("Tier");
-        List<ItemStack> out = new ArrayList<>(Scavenge.body(level, "dead_clothes", tier, who));
+        String place = about.getString("Place");
+        List<ItemStack> out = new ArrayList<>(Scavenge.body(level, about.getBoolean("Dressed") ? "dressed" : "dead_clothes", tier, place, who));
         for (ItemStack piece : out) if (piece.isDamageableItem()) piece.setDamageValue(piece.getMaxDamage() * (30 + level.random.nextInt(60)) / 100);
         String pockets = about.getBoolean("Soldier") ? "dead_soldier" : "dead_pockets";
         int rolls = out.stream().anyMatch(Carrier::is) ? 4 : 1;
-        for (int i = 0; i < rolls; i++) out.addAll(Scavenge.body(level, pockets, tier, who));
+        for (int i = 0; i < rolls; i++) out.addAll(Scavenge.body(level, pockets, tier, place, who));
         return out;
     }
 

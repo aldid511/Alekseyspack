@@ -24,7 +24,9 @@ public enum ContainerType {
     GUN_SAFE(false, 1, 15, 16, 2, 15, 2, 40f, SoundType.NETHERITE_BLOCK),
     DUFFEL_BAG(false, 1, 15, 7, 4, 12, 2, .6f, SoundType.WOOL),
     TRASH_PILE(false, 1, 15, 6, 2, 14, 1, .5f, SoundType.GRAVEL),
-    AIRDROP_CRATE(false, 0, 16, 16, 0, 16, 3, 3f, SoundType.METAL);
+    AIRDROP_CRATE(false, 0, 16, 16, 0, 16, 3, 3f, SoundType.METAL),
+    WARDROBE(false, 1, 15, 16, 2, 16, 2, 2f, SoundType.WOOD),
+    LOCKER(false, 2, 14, 16, 4, 16, 2, 3f, SoundType.METAL);
 
     /** Two blocks long. */
     public final boolean isLong;

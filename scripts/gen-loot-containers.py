@@ -449,6 +449,41 @@ def _(m, o):
         m.box(1, 0, 6, 8, 2, 12, "bag"); m.box(9, 0, 8, 15, 2, 14, "box"); m.box(3, 0, 1, 6, 1, 4, "steel"); m.box(11, .6, 4, 13, 1.6, 5, "red")
 
 
+@model("wardrobe")
+def _(m, o):
+    f = Art(16, 16, WOOD, 280); f.rect(0, 0, 16, 1, WOOD, 1.3); f.rect(0, 15, 16, 1, DARK)
+    for x in (1, 8): f.panel(x, 1, 7, 14, 1.25, .55); f.panel(x + 1, 3, 5, 4, .78, 1.15); f.panel(x + 1, 8, 5, 6, .78, 1.15)
+    f.rect(7, 7, 1, 2, "#b8944a").rect(8, 7, 1, 2, "#b8944a"); f.grime(8)
+    s = Art(16, 16, WOOD, 281); s.panel(0, 0, 16, 16); s.grime(6)
+    t = Art(16, 16, WOOD, 282); t.panel(1, 2, 14, 14); t.grime(8)
+    m.paint("front", f); m.paint("side", s); m.paint("top", t)
+    skin = dict(SKIN, back="side")
+    if not o: m.box(1, 0, 3, 15, 16, 16, skin); m.box(1, 1, 2, 15, 15, 3, skin)
+    else:
+        m.box(1, 0, 14, 15, 16, 16, dict(skin, front="inner")); m.box(1, 0, 3, 2, 16, 14, skin); m.box(14, 0, 3, 15, 16, 14, skin); m.box(2, 0, 3, 14, 1, 14, dict(skin, top="inner")); m.box(2, 15, 3, 14, 16, 14, dict(skin, bottom="inner"))
+        m.box(2, 13, 8, 14, 13.6, 8.6, "steel"); m.box(4, 5, 6, 5, 13, 11, "cloth"); m.box(9, 7, 6, 10, 13, 11, "white")
+        m.box(0, 1, -4, 1, 15, 3, {"*": "side"}); m.box(15, 1, -4, 16, 15, 3, {"*": "side"})
+
+
+@model("locker")
+def _(m, o):
+    pal = ["#4c5a60", "#536268", "#465358", "#5a6a70"]
+    f = Art(16, 16, pal, 290)
+    for x in (2, 8): f.panel(x, 0, 6, 16, 1.25, .5)
+    for x in (3, 9):
+        for y in (2, 4, 12): f.rect(x, y, 4, 1, DARK)
+    f.rect(6, 7, 1, 2, STEEL).rect(12, 7, 1, 2, STEEL); f.rust(7).grime(5)
+    s = Art(16, 16, pal, 291); s.panel(4, 0, 12, 16); s.rust(6)
+    t = Art(16, 16, pal, 292); t.panel(2, 4, 12, 12); t.grime(6)
+    m.paint("front", f); m.paint("side", s); m.paint("top", t)
+    skin = dict(SKIN, back="side")
+    if not o: m.box(2, 0, 4, 14, 16, 16, skin)
+    else:
+        m.box(2, 0, 14, 14, 16, 16, dict(skin, front="inner")); m.box(2, 0, 4, 3, 16, 14, skin); m.box(13, 0, 4, 14, 16, 14, skin); m.box(7.5, 1, 4, 8.5, 15, 14, skin)
+        m.box(3, 0, 4, 13, 1, 14, dict(skin, top="inner")); m.box(3, 15, 4, 13, 16, 14, dict(skin, bottom="inner"))
+        m.box(3, 11, 6, 7.5, 11.5, 14, "steel"); m.box(4, 4, 8, 6, 11, 12, "cloth"); m.box(1, 0, -1, 2, 16, 4, {"*": "side"}); m.box(8.5, 0, 3.4, 14, 16, 4, {"*": "front"})
+
+
 # ---------------------------------------------------------------- output
 TURN = {"north": 0, "east": 90, "south": 180, "west": 270}
 

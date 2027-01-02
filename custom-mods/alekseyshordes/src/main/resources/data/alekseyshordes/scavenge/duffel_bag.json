@@ -1,11 +1,12 @@
 {
  "rolls": "3-4",
  "entries": [
-  {"id": "#food", "w": 24},
-  {"id": "@ammo", "w": 22},
+  {"id": "@ammo", "w": 24},
   {"id": "#meds_basic", "w": 22},
+  {"id": "#food", "w": 15},
+  {"id": "#clothes", "w": 12},
   {"id": "#tools", "w": 14},
-  {"id": "#parts", "w": 8}
+  {"id": "#parts", "w": 6}
  ],
  "chances": [
   {"id": "@pistol", "p": 0.1},
@@ -13,8 +14,6 @@
   {"id": "alekseyshordes:bandoleer", "r": 2, "p": 0.02},
   {"id": "#melee", "tier": "0-1", "p": 0.3},
   {"id": "@junkgun", "p": 0.15},
-  {"id": "#clothes", "p": 0.245},
-  {"id": "@junkgear", "p": 0.105},
   {"id": "alekseyshordes:frag_grenade", "p": 0.06}
  ]
 }

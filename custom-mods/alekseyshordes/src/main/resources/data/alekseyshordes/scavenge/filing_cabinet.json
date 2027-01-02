@@ -1,19 +1,18 @@
 {
- "rolls": "1-3",
+ "rolls": "1-2",
  "entries": [
-  {"id": "minecraft:book", "w": 8},
-  {"id": "alekseyssurvival:cigarette", "w": 10, "n": "1-2"},
-  {"id": "#meds_basic", "w": 7},
-  {"id": "#parts", "w": 8},
-  {"id": "minecraft:experience_bottle", "w": 5, "n": "1-2", "r": 1},
-  {"id": "minecraft:compass", "w": 2, "r": 1}
+  {"id": "alekseyssurvival:cigarette", "w": 12, "n": "1-2"},
+  {"id": "#meds_basic", "w": 9},
+  {"id": "minecraft:paper", "w": 6, "n": "2-5"},
+  {"id": "create:electron_tube", "w": 4, "tier": "2-6", "r": 1},
+  {"id": "minecraft:torch", "w": 5, "n": "1-3"},
+  {"id": "@ammo", "w": 4}
  ],
  "chances": [
   {"id": "@ammo", "p": 0.12},
   {"id": "@pistol", "p": 0.02},
   {"id": "#melee", "tier": "0-1", "p": 0.1},
   {"id": "@junkgun", "p": 0.08},
-  {"id": "#clothes", "p": 0.084},
-  {"id": "@junkgear", "p": 0.036}
+  {"id": "#clothes", "p": 0.04}
  ]
 }

@@ -327,14 +327,12 @@ public class BlightedZombie extends Zombie implements GeoEntity, dev.aleksey.sur
         else super.playStepSound(pos, state);
     }
 
+    /** Drops nothing: what it has is on its body (survival/BodyHooks). */
     private static final ResourceKey<LootTable> WORLD_LOOT = ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
             dev.aleksey.hordes.AlekseysHordes.id("entities/world_walker"));
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
-        if (kind.world()) return WORLD_LOOT;
-        return EntityType.ZOMBIE.getDefaultLootTable();
-    }
+    protected ResourceKey<LootTable> getDefaultLootTable() { return WORLD_LOOT; }
 
     // ---------------------------------------------------------------- animation
 

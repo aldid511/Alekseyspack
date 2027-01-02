@@ -42,7 +42,9 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
         /** On field x of your own 2x2 crafting beside another screen; y = button (PocketCraft). */
         CRAFT,
         /** Everything in the open pile, for good. */
-        TRASH
+        TRASH,
+        /** Like USE: tears a piece of clothing into cloth strips. */
+        RIP
     }
 
     /** Which bag: a worn place, or this for the one in the main hand. */
@@ -75,7 +77,7 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
             case WEAR -> wear(p, menu);
             case DROP_PACK -> dropPack(p);
             case STOW -> stow(p, menu);
-            case USE, EQUIP, DROP -> fromMenu(p, menu);
+            case USE, EQUIP, DROP, RIP -> fromMenu(p, menu);
             case TRASH -> {
                 if (menu instanceof SearchMenu m && m.what != null && m.trashable && m.stillValid(p)) m.what.trash();
             }
@@ -159,7 +161,8 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
         Place place = kind == Kind.EQUIP ? Worn.placeOf(p, stack) : null;
         boolean plate = kind == Kind.EQUIP && stack.getItem() instanceof PlateItem && PlateItem.holder(Worn.get(p, Place.BODY));
         if (kind == Kind.EQUIP && place == null && !plate) return;
-        int count = kind == Kind.EQUIP ? 1 : stack.getCount();
+        if (kind == Kind.RIP && Rip.strips(stack) == 0) return;
+        int count = kind == Kind.EQUIP || kind == Kind.RIP ? 1 : stack.getCount();
         ItemStack taken;
         if (slot != null) {
             taken = slot.remove(count);
@@ -170,6 +173,10 @@ public record GearAction(Kind kind, int bag, int x, int y, boolean turned) imple
         }
         if (kind == Kind.DROP) {
             drop(p, taken);
+            return;
+        }
+        if (kind == Kind.RIP) {
+            Rip.rip(p, taken);
             return;
         }
         ItemStack old = plate ? PlateItem.swap(Worn.get(p, Place.BODY), taken) : Worn.swap(p, place, taken);
