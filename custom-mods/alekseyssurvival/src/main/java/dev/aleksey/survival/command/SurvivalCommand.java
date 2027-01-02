@@ -133,13 +133,19 @@ public final class SurvivalCommand {
             src.sendFailure(Component.literal("Outfits: " + String.join(", ", OUTFITS.keySet())));
             return 0;
         }
-        outfit(outfit).forEach(piece -> putOn(p, piece));
+        List<ItemStack> pieces = outfit(outfit);
+        // what the outfit has nothing for comes off, or a doctor would still wear the riot suit
+        for (Place place : Place.values())
+            if (pieces.stream().noneMatch(piece -> ((WearItem) piece.getItem()).wear.place == place)) putOn(p, place, ItemStack.EMPTY);
+        pieces.forEach(piece -> putOn(p, piece));
         src.sendSuccess(() -> Component.literal("You wear the " + outfit + " outfit. Open your inventory."), false);
         return 1;
     }
 
-    private static void putOn(ServerPlayer p, ItemStack piece) {
-        ItemStack old = Worn.swap(p, ((WearItem) piece.getItem()).wear.place, piece);
+    private static void putOn(ServerPlayer p, ItemStack piece) { putOn(p, ((WearItem) piece.getItem()).wear.place, piece); }
+
+    private static void putOn(ServerPlayer p, Place place, ItemStack piece) {
+        ItemStack old = Worn.swap(p, place, piece);
         if (!old.isEmpty() && !p.getInventory().add(old)) p.drop(old, false);
     }
 

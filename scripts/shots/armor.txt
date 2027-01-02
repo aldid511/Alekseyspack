@@ -155,17 +155,25 @@ xdo key Escape
 wait 10
 /clear
 /survival dress h3
+/clear @s alekseyssurvival:combat_shirt
+/clear @s alekseyssurvival:tactical_gloves
 /give @s alekseyssurvival:composite_plate
 wait 10
 slot 1
 wait 5
 use
 wait 10
+# the ceramic plate must be in the hand now
 have plate-swapped
 /tp @s 20.5 -60 20.5 0 35
 /survival wardrobe
 wait 10
 shot wardrobe
+use
+wait 20
+shot wardrobe-open
+xdo key Escape
+wait 10
 /give @s alekseyshordes:military_h3_helmet
 wait 10
 have old-helmet
