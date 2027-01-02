@@ -2,7 +2,7 @@ hash-format = "sha256"
 
 [[files]]
 file = "config/commandmenu/10-playtests.json"
-hash = "9055b35ab2b802a461bebe0b1278c9e495defa36f4257f23c44d779f2a2d0064"
+hash = "13cfa04cef77d7232921b41e3fca6351a5f5561955b0760d43f56886b494fe9f"
 
 [[files]]
 file = "config/commandmenu/15-opening.json"
@@ -10,7 +10,7 @@ hash = "2188cdafff90a0ee9dff03ff928687148e3fcbd68320d47c049992b84b4f5b84"
 
 [[files]]
 file = "config/commandmenu/20-hotzone.json"
-hash = "cdcee3f5f86d0a93121c8c60836f605eaf261f8588d7b61a93d2396a952ee931"
+hash = "17c9dff399a4e810d98a87f78037a2747b95b8bd4ddd3d5d0a1095e983a8e98f"
 
 [[files]]
 file = "config/commandmenu/25-scenes.json"
