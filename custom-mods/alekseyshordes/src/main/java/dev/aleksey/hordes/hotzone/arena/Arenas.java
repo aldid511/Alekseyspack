@@ -105,7 +105,7 @@ public final class Arenas {
 
     /** Opens the portal of a cleared zone. Called when its last zombie dies, and for zones cleared before there were portals. */
     public static void open(ServerLevel level, HotZone zone) {
-        BlockPos at = Portals.spot(level, zone);
+        BlockPos at = zone.portal() != null ? zone.portal() : Portals.spot(level, zone);
         zone.openPortal(at);
         HotZones.get(level.getServer()).setDirty();
         Portals.open(level, at, true);

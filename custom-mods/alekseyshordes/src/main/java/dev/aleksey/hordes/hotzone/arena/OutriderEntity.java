@@ -26,8 +26,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -180,8 +182,19 @@ public class OutriderEntity extends Monster implements GeoEntity {
             triggerAnim("actions", "lance");
             return;
         }
-        if (rest == 0 && onGround() && distanceTo(target) >= CHARGE_FROM && hasLineOfSight(target)) warnNow();
+        if (rest == 0 && onGround() && distanceTo(target) >= CHARGE_FROM && hasLineOfSight(target) && clearWay(target)) warnNow();
         else if (ticks % 10 == 1) getNavigation().moveTo(target, 1.0);
+    }
+
+    /** Whether its whole body fits through to there. Without this it would run into the pillar beside somebody who just stands still. */
+    private boolean clearWay(LivingEntity e) {
+        Vec3 to = e.position().subtract(position()).multiply(1, 0, 1);
+        Vec3 dir = to.normalize(), side = new Vec3(-dir.z, 0, dir.x).scale(getBbWidth() / 2 + 0.1), end = dir.scale(Math.max(0, to.length() - 1.5));
+        for (int s = -1; s <= 1; s += 2) {
+            Vec3 start = position().add(side.scale(s)).add(0, 1, 0);
+            if (level().clip(new ClipContext(start, start.add(end), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) return false;
+        }
+        return true;
     }
 
     private boolean near(LivingEntity e) { return getBoundingBox().inflate(LANCE_REACH, 1, LANCE_REACH).intersects(e.getBoundingBox()); }

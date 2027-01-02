@@ -32,7 +32,7 @@ final class ArenaRoom {
     static Vec3 bossSpot(int zone) { return middle(zone).offset(0, 0, 5 - RADIUS).getBottomCenter(); }
 
     static BlockPos pillar(int zone, int i) {
-        double angle = Math.PI / 6 + i * 2 * Math.PI / PILLARS;
+        double angle = i * 2 * Math.PI / PILLARS; // none between the entrance (south) and the miniboss (north)
         return middle(zone).offset((int) Math.round(Math.cos(angle) * PILLAR_RING), 0, (int) Math.round(Math.sin(angle) * PILLAR_RING));
     }
 
