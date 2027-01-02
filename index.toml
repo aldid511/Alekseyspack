@@ -564,12 +564,12 @@ metafile = true
 
 [[files]]
 file = "mods/aleksey-s-hordes.pw.toml"
-hash = "3c7074b8b26c6d58842e5f33fc82e097e8a104faa729b9d6664239e26774878c"
+hash = "28278dca588d602a15222bb4caa061261644b51a09fcda20d52b3f19bf2cf95e"
 metafile = true
 
 [[files]]
 file = "mods/aleksey-s-survival.pw.toml"
-hash = "e95055b6d8d98861f5a60ac41d25da7d84495aac9f5bffd68fe459cc60944aeb"
+hash = "861b5b4848077d6a8a7cfbea9162a5a9a2b1d6366a03d3920e2fe89e4943efa5"
 metafile = true
 
 [[files]]
