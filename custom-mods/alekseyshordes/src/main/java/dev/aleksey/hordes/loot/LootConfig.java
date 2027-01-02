@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class LootConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.DoubleValue AMOUNT, RESTOCK, GROUP_BONUS, SEARCH_SPEED, SAFE_NOISE;
-    public static final ModConfigSpec.IntValue AIRDROPS;
+    public static final ModConfigSpec.IntValue AIRDROPS, CROWBAR;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -17,6 +17,7 @@ public final class LootConfig {
                 .defineInRange("groupBonus", 0.5, 0.0, 1.0);
         SEARCH_SPEED = b.comment("How fast items turn up while you search. 2 = twice as fast, 0 = everything at once").defineInRange("searchSpeed", 1.0, 0.0, 10.0);
         SAFE_NOISE = b.comment("Blocks from which zombies hear a gun safe being forced open").defineInRange("safeNoise", 32.0, 0.0, 128.0);
+        CROWBAR = b.comment("A crowbar in hand opens locks this many times as fast").defineInRange("crowbar", 3, 1, 20);
         AIRDROPS = b.comment("Airdrops in each week").defineInRange("airdropsPerWeek", 2, 0, 5);
         SPEC = b.build();
     }

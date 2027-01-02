@@ -178,6 +178,7 @@ public class BlightedZombie extends Zombie implements GeoEntity, dev.aleksey.sur
         super.aiStep();
         if (level().isClientSide) return;
         if (alertCooldown > 0) alertCooldown--;
+        if (dev.aleksey.hordes.melee.Stun.stunned(this)) return;
         Abilities.tick(this);
         if (attack == null) return;
         attackTicks++;
@@ -195,6 +196,13 @@ public class BlightedZombie extends Zombie implements GeoEntity, dev.aleksey.sur
             attack = null;
             attackTarget = null;
         }
+    }
+
+    /** Stunned (melee/Stun): the attack it had begun is lost. */
+    public void interrupt() {
+        attack = null;
+        attackTarget = null;
+        stopTriggeredAnim("actions", null);
     }
 
     private boolean inReach(LivingEntity t) {

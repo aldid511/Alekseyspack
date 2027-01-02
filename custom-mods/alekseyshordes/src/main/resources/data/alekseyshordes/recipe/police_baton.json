@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "B",
+    "B",
+    "H"
+  ],
+  "key": {
+    "B": {
+      "tag": "c:ingots/brass"
+    },
+    "H": {
+      "tag": "c:leathers"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:police_baton"
+  }
+}

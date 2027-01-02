@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "AsA",
+    " W "
+  ],
+  "key": {
+    "A": {
+      "item": "mekanism:alloy_infused"
+    },
+    "W": {
+      "item": "minecraft:string"
+    },
+    "s": {
+      "item": "alekseyshordes:sword"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:katana"
+  }
+}

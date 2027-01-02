@@ -10,10 +10,12 @@
     "ConfiguredFeatureMixin",
     "MobMixin",
     "RandomStateMixin",
+    "StunMixin",
     "TaczHitboxMixin"
   ],
   "client": [
-    "OptionsMixin"
+    "OptionsMixin",
+    "SwingPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

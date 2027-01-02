@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NNN",
+    "NbN"
+  ],
+  "key": {
+    "N": {
+      "tag": "c:nuggets/iron"
+    },
+    "b": {
+      "item": "alekseyshordes:baseball_bat"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:nail_bat"
+  }
+}

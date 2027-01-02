@@ -9,10 +9,8 @@ import dev.aleksey.hordes.mob.BlightedZombie;
 import dev.aleksey.hordes.mob.Lure;
 import dev.aleksey.hordes.sleep.Sleepers;
 import dev.aleksey.hordes.swarm.Swarm;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -38,30 +36,6 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class Melee {
-    public enum Family {
-        KNIFE(8, 5, 6, 7, 8, 9, 10),
-        BLADE(8, 9, 11, 12, 14, 15, 17),
-        CLUB(12, 7, 8, 9, 11, 12, 13),
-        HEAVY(20, 14, 16, 18, 21, 23, 25),
-        SPEAR(8, 7, 8, 9, 11, 12, 13);
-
-        public final int noise;
-        private final int[] damage;
-        /** Items put in a family by hand: data/alekseyshordes/tags/item/melee/. */
-        final TagKey<Item> tag;
-
-        Family(int noise, int... damage) {
-            this.noise = noise;
-            this.damage = damage;
-            this.tag = TagKey.create(Registries.ITEM, AlekseysHordes.id("melee/" + name().toLowerCase(java.util.Locale.ROOT)));
-        }
-
-        /** Full-swing damage to a zombie at H tier 0-5. */
-        public int damage(int tier) {
-            return damage[tier];
-        }
-    }
-
     /** A silent quiet kill with a knife; a shot or swing with nothing in hand. */
     private static final int KNIFE_KILL_NOISE = 3, OTHER_NOISE = 8;
     private static final float QUIET_MULT = 3f;
@@ -77,6 +51,7 @@ public final class Melee {
         if (stack.isEmpty()) return null;
         for (Family f : Family.values()) if (stack.is(f.tag)) return f;
         Item item = stack.getItem();
+        if (item instanceof WeaponItem w) return w.weapon.family;
         if (item instanceof SwordItem) return Family.BLADE;
         if (item instanceof AxeItem || item instanceof MaceItem) return Family.HEAVY;
         if (item instanceof HoeItem || item instanceof TridentItem) return Family.SPEAR;
@@ -86,6 +61,7 @@ public final class Melee {
 
     /** Wood, stone and gold are H0, iron H1, diamond (and modded steel) H3, netherite H5. */
     public static int tier(ItemStack stack) {
+        if (stack.getItem() instanceof WeaponItem w) return w.weapon.tier;
         if (!(stack.getItem() instanceof TieredItem t)) return 1;
         float bonus = t.getTier().getAttackDamageBonus();
         return bonus < 2 ? 0 : bonus < 3 ? 1 : bonus < 4 ? 3 : 5;
@@ -176,16 +152,19 @@ public final class Melee {
         if (!source.is(DamageTypes.PLAYER_ATTACK) || !(source.getDirectEntity() instanceof Player player)) return;
         Family family = family(player.getMainHandItem());
         boolean quiet = family == Family.KNIFE && silentKill(z);
-        int radius = quiet ? KNIFE_KILL_NOISE : family == null ? OTHER_NOISE : family.noise;
+        int radius = quiet ? KNIFE_KILL_NOISE : family == null ? OTHER_NOISE : family.get().noise().get();
         Lure.noise(level, z.position(), radius);
         Sleepers.noise(level, z.position(), radius, player);
     }
 
     @SubscribeEvent
     public static void onAttributes(ItemAttributeModifierEvent event) {
-        if (event.getItemStack().getItem() instanceof HoeItem) {
+        Item item = event.getItemStack().getItem();
+        boolean ours = item instanceof WeaponItem && MeleeConfig.SPEC.isLoaded();
+        if (ours || item instanceof HoeItem) {
+            double speed = ours ? ((WeaponItem) item).weapon.get().speed().get() : SPEAR_SPEED;
             event.replaceModifier(Attributes.ATTACK_SPEED,
-                    new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, SPEAR_SPEED - 4, AttributeModifier.Operation.ADD_VALUE),
+                    new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, speed - 4, AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.MAINHAND);
         }
     }
@@ -196,8 +175,19 @@ public final class Melee {
         Family family = family(stack);
         if (family == null) return;
         event.getToolTip().add(Component.translatable("tooltip.alekseyshordes.melee",
-                Component.translatable("tooltip.alekseyshordes.melee." + family.name().toLowerCase(java.util.Locale.ROOT)),
-                Math.max(family.damage(tier(stack)), Math.round(itemDamage(stack))), family.noise)
+                Component.translatable("tooltip.alekseyshordes.melee." + family.id()),
+                Math.max(family.damage(tier(stack)), Math.round(itemDamage(stack))), family.get().noise().get())
                 .withStyle(net.minecraft.ChatFormatting.GRAY));
+        boolean ours = stack.getItem() instanceof WeaponItem;
+        double stun = ours ? ((WeaponItem) stack.getItem()).weapon.get().stun().get() : 1;
+        event.getToolTip().add(Component.translatable("tooltip.alekseyshordes.melee.stun", seconds(stun * family.get().stun().get()), seconds(stun * family.get().heldStun().get()))
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+        if (ours && ((WeaponItem) stack.getItem()).weapon.twoHanded()) event.getToolTip().add(Component.translatable("tooltip.alekseyshordes.melee.two_hands").withStyle(net.minecraft.ChatFormatting.GRAY));
+        if (stack.is(Weapon.CROWBAR.item())) event.getToolTip().add(Component.translatable("tooltip.alekseyshordes.melee.pry").withStyle(net.minecraft.ChatFormatting.GRAY));
+        event.getToolTip().add(Component.translatable("tooltip.alekseyshordes.melee.held").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+    }
+
+    private static String seconds(double ticks) {
+        return String.format(java.util.Locale.ROOT, "%.1f", ticks / 20);
     }
 }

@@ -308,7 +308,8 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
             picker = null; // the work done so far stays
             return;
         }
-        lock = Math.max(0, lock - LOCK_STEP);
+        boolean crowbar = p.getMainHandItem().is(dev.aleksey.hordes.melee.Weapon.CROWBAR.item());
+        lock = Math.max(0, lock - LOCK_STEP * (crowbar ? LootConfig.CROWBAR.get() : 1));
         setChanged();
         if (lock > 0) {
             int percent = 100 - 100 * lock / block().lockTicks();

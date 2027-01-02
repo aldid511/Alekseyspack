@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "K",
+    "S",
+    "S"
+  ],
+  "key": {
+    "K": {
+      "tag": "c:storage_blocks/steel"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:sledgehammer"
+  }
+}

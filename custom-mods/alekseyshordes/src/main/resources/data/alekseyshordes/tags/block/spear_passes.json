@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:iron_bars",
+    "minecraft:chain",
+    "minecraft:ladder",
+    "#minecraft:fences",
+    "#minecraft:fence_gates",
+    "#minecraft:trapdoors"
+  ]
+}
