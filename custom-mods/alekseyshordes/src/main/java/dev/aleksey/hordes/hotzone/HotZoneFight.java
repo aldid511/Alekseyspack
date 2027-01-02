@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -34,7 +35,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * The zombies of the hot zones. Only a few dozen of a zone's zombies stand in the world at a time, near its players:
- * in the streets in squads led by a blighted, and on the floors of the tower around whoever is in it. Ones that are
+ * in the streets in squads led by a blighted, and on the floors of the tower or bunker around whoever is in it. Ones that are
  * left behind go back to the zone's count, and only dying takes them off it. From time to time the zone sends the
  * ones nearby at a player.
  */
@@ -186,6 +187,7 @@ public final class HotZoneFight {
             BlockPos at = new BlockPos(x, Mth.clamp(from.getY() + rnd.nextInt(15) - 5, box.minY() + 1, box.maxY()), z);
             for (int down = 0; down < 5 && level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty(); down++) at = at.below();
             if (at.getY() <= box.minY() || !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)
+                    || zone.bunker && level.getBlockState(at.below()).is(BlockTags.BASE_STONE_OVERWORLD) // a cave beside it, shut off
                     || !level.getBlockState(at).getCollisionShape(level, at).isEmpty() || !level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()) continue;
             if (i < TOWER_TRIES / 2 && level.canSeeSky(at)) continue; // on the roof or in the yard only if there is hardly a floor left
             BlockPos spot = at;

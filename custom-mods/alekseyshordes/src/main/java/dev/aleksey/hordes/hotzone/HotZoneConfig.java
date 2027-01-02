@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Everything there is to tune about hot zones (config/alekseyshordes-hotzones.toml). Read live. First guesses, not played yet. */
 public final class HotZoneConfig {
     public static final ModConfigSpec SPEC;
-    /** Places in the map's hot_zones list (map.json), from 0. 10 = Athens. */
+    /** Places in the map's hot_zones list (map.json), from 0. 10 = Athens, 12 = the bunker. */
     public static final ModConfigSpec.ConfigValue<List<? extends Integer>> ACTIVE;
     public static final ModConfigSpec.DoubleValue START_SHARE, MOST_SHARE, GROW_BLOCKS, PUSHED_BACK;
     public static final ModConfigSpec.IntValue STREETS, STREETS_PER_DAY, STREETS_MOST, TOWER, TOWER_PER_DAY, TOWER_MOST;
@@ -21,8 +21,8 @@ public final class HotZoneConfig {
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        ACTIVE = b.comment("Which hot zones of the Atlanta map are real: their places in the map's list, from 0. 10 = the tower in Athens. Only zones with a tower standing in them work")
-                .defineList("activeZones", List.of(10), () -> 0, o -> o instanceof Integer i && i >= 0);
+        ACTIVE = b.comment("Which hot zones of the Atlanta map are real: their places in the map's list, from 0. 10 = the tower in Athens, 12 = the bunker in the south. Only zones with a tower or bunker standing in them work")
+                .defineList("activeZones", List.of(10, 12), () -> 0, o -> o instanceof Integer i && i >= 0);
         b.comment("How big a zone is and how fast it grows").push("growth");
         START_SHARE = b.comment("Radius on day 1, as a share of the radius planned on the map (Athens: 210 blocks)").defineInRange("startShare", 0.6, 0.1, 2.0);
         MOST_SHARE = b.comment("Largest radius, as a share of the planned one").defineInRange("largestShare", 1.25, 0.1, 3.0);
@@ -31,12 +31,12 @@ public final class HotZoneConfig {
         STREETS = b.comment("Zombies in the streets on day 1, in all (not at once)").defineInRange("streetZombies", 90, 0, 5000);
         STREETS_PER_DAY = b.comment("More of them per day of growth").defineInRange("streetZombiesPerDay", 5, 0, 500);
         STREETS_MOST = b.comment("Never more than this").defineInRange("streetZombiesMost", 240, 0, 5000);
-        TOWER = b.comment("Zombies inside the tower on day 1, in all").defineInRange("towerZombies", 40, 1, 5000);
+        TOWER = b.comment("Zombies inside the tower or bunker on day 1, in all").defineInRange("towerZombies", 40, 1, 5000);
         TOWER_PER_DAY = b.defineInRange("towerZombiesPerDay", 2, 0, 500);
         TOWER_MOST = b.defineInRange("towerZombiesMost", 100, 1, 5000);
         PEACE_KILLS = b.comment("The zone does not grow on a day on which at least this many of its zombies died").defineInRange("killsThatStopGrowth", 10, 0, 1000);
         b.pop();
-        b.comment("The zone recovers while nobody is in it. It stops for good once the tower is empty").push("healing");
+        b.comment("The zone recovers while nobody is in it. It stops for good once the tower or bunker is empty").push("healing");
         HEAL_AFTER = b.comment("Minutes without a player in the zone before it starts").defineInRange("startsAfterMinutes", 5, 0, 1000);
         HEAL_PER_MINUTE = b.comment("Percent of its full numbers that come back per minute").defineInRange("percentPerMinute", 3.0, 0.0, 100.0);
         b.pop();
