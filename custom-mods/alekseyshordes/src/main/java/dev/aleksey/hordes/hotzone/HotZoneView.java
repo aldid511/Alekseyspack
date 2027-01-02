@@ -70,7 +70,7 @@ public final class HotZoneView {
         if (HotZoneConfig.BAR.get()) for (ServerPlayer p : level.players()) if (zone.holds(p.getX(), p.getZ())) bar.addPlayer(p);
         if (bar.getPlayers().isEmpty()) return;
         bar.setName(zone.tower == null ? Component.translatable("message.alekseyshordes.hot_zone.bar_streets", zone.name, zone.streets())
-                : Component.translatable("message.alekseyshordes.hot_zone.bar", zone.name, zone.streets(), zone.inside()));
+                : Component.translatable(zone.bunker ? "message.alekseyshordes.hot_zone.bar_bunker" : "message.alekseyshordes.hot_zone.bar", zone.name, zone.streets(), zone.inside()));
         bar.setProgress((float) zone.share());
     }
 
@@ -94,7 +94,7 @@ public final class HotZoneView {
         for (ServerPlayer p : level.players()) if (p.distanceToSqr(z) < SCREAM_NEAR * SCREAM_NEAR) HotZonePayload.send(p, HotZonePayload.RED, z.getEyePosition(), 0);
     }
 
-    static void towerEmpty(ServerLevel level, HotZone zone) { tell(level, zone, Component.translatable("message.alekseyshordes.hot_zone.tower_empty")); }
+    static void towerEmpty(ServerLevel level, HotZone zone) { tell(level, zone, Component.translatable(zone.bunker ? "message.alekseyshordes.hot_zone.bunker_empty" : "message.alekseyshordes.hot_zone.tower_empty")); }
 
     static void cleared(ServerLevel level, HotZone zone) {
         tell(level, zone, Component.translatable("message.alekseyshordes.hot_zone.cleared", zone.name));
@@ -104,7 +104,7 @@ public final class HotZoneView {
     /** Its energy has become the portal: one green ripple from there. */
     public static void portalOpen(ServerLevel level, HotZone zone) {
         BlockPos at = zone.portal();
-        tell(level, zone, Component.translatable("message.alekseyshordes.arena.open", at.getX(), at.getY(), at.getZ()));
+        tell(level, zone, Component.translatable(zone.bunker ? "message.alekseyshordes.arena.open_bunker" : "message.alekseyshordes.arena.open", at.getX(), at.getY(), at.getZ()));
         for (ServerPlayer p : level.players()) if (zone.distance(p.getX(), p.getZ()) < CLEARED_NEAR) HotZonePayload.send(p, HotZonePayload.GREEN, at.getCenter(), 0);
     }
 

@@ -6,7 +6,7 @@ hash = "65ed15453c8b68e16db9f839f188e94d77599e6131e5022ee403de447511078d"
 
 [[files]]
 file = "config/commandmenu/10-playtests.json"
-hash = "67cb3a6fbcd21644771870dbad1b7e505d02db9d0b7b334dc57ad80368fddb93"
+hash = "18b3333a990427154a39780cea29a3483baff4ed380db8e1cb14da83084a2ae1"
 
 [[files]]
 file = "config/commandmenu/15-opening.json"
@@ -14,7 +14,7 @@ hash = "2188cdafff90a0ee9dff03ff928687148e3fcbd68320d47c049992b84b4f5b84"
 
 [[files]]
 file = "config/commandmenu/20-hotzone.json"
-hash = "c96830ef99f043a2a0a109978d82418bb4cbb9ffbf37c718a9f19cc56b99a4c5"
+hash = "ded85f2c7efff7d8d6f6d09ffa5e254111239be36e5b5bb9bff7bc1d45278be0"
 
 [[files]]
 file = "config/commandmenu/25-scenes.json"

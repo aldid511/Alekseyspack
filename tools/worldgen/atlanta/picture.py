@@ -46,7 +46,8 @@ CREEK = [curve([(4096, 200), (3000, 250), (2350, 700), (1750, 1700), (2300, 2700
 LAKE = (1950, -3480)
 # hot zones: (place, radius, heart)
 HOT = [((-520, -560), 200, 'T'), ((600, -470), 200, 'T'), ((640, 480), 200, 'T'), ((-560, 560), 200, 'B'), ((560, -930), 160, 'T'), ((1020, 60), 170, 'B'), ((-1020, 40), 170, 'T'), ((330, 980), 170, 'T'),
-       ((-960, 880), 150, 'B'), (CITY['Marietta'][:2], 210, 'T'), (CITY['Athens'][:2], 210, 'T'), (BASE, 190, 'B')]
+       ((-960, 880), 150, 'B'), (CITY['Marietta'][:2], 210, 'T'), (CITY['Athens'][:2], 210, 'T'), (BASE, 190, 'B'),
+       ((1071, 2633), 190, 'B')]    # the last one: on the bunker the layout put in the woods there
 START = {1: [(-1930, 1060), (1870, -2010), (1790, 2270), (-1040, -2140), (3540, 760), (-1540, 3300)], 2: [(-1230, -560), (1180, 700), (1130, -620), (-300, -1200)], 3: [(-830, 330), (330, -720), (270, 640), (-200, -760)], 4: [(-400, -60), (400, -60)]}
 
 # military, in city blocks of 64 from the city's middle: forward base (2 x 2), outposts and command posts (1 each); checkpoints stand on the road into a town

@@ -7,7 +7,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * One hot zone: how big it is and how many zombies it has left, in the streets and in its tower. A zombie counts until
+ * One hot zone: how big it is and how many zombies it has left, in the streets and in its heart, an office tower or a bunker
+ * (the code calls either one the tower). A zombie counts until
  * it is killed, whether it stands in the world right now or not ({@link HotZones} puts them there).
  */
 public final class HotZone {
@@ -23,6 +24,9 @@ public final class HotZone {
     private final int planned;
     /** The lot of the tower with its height, or null for a test zone without one. */
     @Nullable public final BoundingBox tower;
+    /** Whether that building is a bunker, and where its door looks: 0 south, 1 west, 2 north, 3 east. */
+    public final boolean bunker;
+    private final int front;
 
     private int days;
     private double streets, inside;
@@ -35,13 +39,15 @@ public final class HotZone {
     /** Game time when a player was last in it. */
     long visited;
 
-    HotZone(int id, String name, int x, int z, int planned, @Nullable BoundingBox tower, long today) {
+    HotZone(int id, String name, int x, int z, int planned, @Nullable BoundingBox tower, boolean bunker, int front, long today) {
         this.id = id;
         this.name = name;
         this.x = x;
         this.z = z;
         this.planned = planned;
         this.tower = tower;
+        this.bunker = bunker;
+        this.front = front;
         this.today = today;
         streets = streetsFull();
         inside = insideFull();
@@ -103,9 +109,19 @@ public final class HotZone {
     /** An emptied tower never fills again, and the streets then stop healing too. */
     public boolean heals() { return !cleared && (tower == null || inside > 0); }
 
-    /** Where its portal belongs: the same spot for everybody, in the street before the tower's door (the front looks south). */
-    public BlockPos portalSpot() {
-        return tower == null ? new BlockPos(x, 0, z) : new BlockPos((tower.minX() + tower.maxX()) / 2, tower.minY() + HotZones.BELOW, tower.maxZ() + 5);
+    /** Where its portal belongs: the same spot for everybody, just outside the lot on the side of the door. */
+    public BlockPos portalSpot() { return beforeDoor(5); }
+
+    /** This far outside the lot, in front of the door, at the building's ground. */
+    BlockPos beforeDoor(int far) {
+        if (tower == null) return new BlockPos(x, 0, z);
+        int y = tower.minY() + (bunker ? HotZones.BUNKER_BELOW : HotZones.BELOW);
+        return switch (front) {
+            case 1 -> new BlockPos(tower.minX() - far, y, z);
+            case 2 -> new BlockPos(x, y, tower.minZ() - far);
+            case 3 -> new BlockPos(tower.maxX() + far, y, z);
+            default -> new BlockPos(x, y, tower.maxZ() + far);
+        };
     }
 
     // ---- what happens to it -----------------------------------------------------------------------------
@@ -170,6 +186,8 @@ public final class HotZone {
         t.putInt("Z", z);
         t.putInt("Planned", planned);
         if (tower != null) t.putIntArray("Tower", new int[] {tower.minX(), tower.minY(), tower.minZ(), tower.maxX(), tower.maxY(), tower.maxZ()});
+        t.putBoolean("Bunker", bunker);
+        t.putInt("Front", front);
         t.putInt("Days", days);
         t.putDouble("Streets", streets);
         t.putDouble("Inside", inside);
@@ -185,7 +203,8 @@ public final class HotZone {
     static HotZone load(CompoundTag t) {
         int[] b = t.getIntArray("Tower");
         HotZone h = new HotZone(t.getInt("Id"), t.getString("Name"), t.getInt("X"), t.getInt("Z"), t.getInt("Planned"),
-                b.length == 6 ? new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]) : null, t.getLong("Today"));
+                b.length == 6 ? new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]) : null,
+                t.getBoolean("Bunker"), t.getInt("Front"), t.getLong("Today"));
         h.days = t.getInt("Days");
         h.streets = t.getDouble("Streets");
         h.inside = t.getDouble("Inside");

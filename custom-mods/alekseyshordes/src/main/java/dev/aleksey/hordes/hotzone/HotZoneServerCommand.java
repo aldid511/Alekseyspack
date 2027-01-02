@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * /hordezone: the real hot zones (op level 2). /hotzone without "horde" only shows the look. All of them mean the zone
  * closest to you, or the one whose arena you are in.
  * - /hordezone                        how each zone stands
- * - /hordezone goto border|tower      takes you to just outside its border, or to the tower's door
+ * - /hordezone goto border|tower|bunker  takes you to just outside its border, or to the door of the nearest tower or bunker zone
  * - /hordezone grow <days>            as if nobody had fought it for days
  * - /hordezone heal <minutes>         as if nobody had been in it for minutes, after the wait
  * - /hordezone left <streets> <tower> leaves only that many zombies; 0 0 clears it
@@ -45,7 +45,8 @@ public final class HotZoneServerCommand {
         d.register(Commands.literal("hordezone").requires(s -> s.hasPermission(2)).executes(HotZoneServerCommand::status)
                 .then(Commands.literal("goto")
                         .then(Commands.literal("border").executes(c -> run(c, (level, data, zone, x) -> border(level, zone, x.getSource().getPlayerOrException()))))
-                        .then(Commands.literal("tower").executes(c -> run(c, (level, data, zone, x) -> tower(level, zone, x.getSource().getPlayerOrException())))))
+                        .then(Commands.literal("tower").executes(c -> door(c, false)))
+                        .then(Commands.literal("bunker").executes(c -> door(c, true))))
                 .then(Commands.literal("grow").then(Commands.argument("days", IntegerArgumentType.integer(1, 1000)).executes(c -> run(c, (level, data, zone, x) -> {
                     zone.grow(IntegerArgumentType.getInteger(x, "days"));
                     return describe(level, zone);
@@ -69,7 +70,7 @@ public final class HotZoneServerCommand {
                     HotZones data = HotZones.get(level.getServer());
                     removeTest(level, data);
                     BlockPos at = BlockPos.containing(c.getSource().getPosition());
-                    HotZone zone = new HotZone(HotZone.TEST, "Test", at.getX(), at.getZ(), TEST_RADIUS, null, today(level));
+                    HotZone zone = new HotZone(HotZone.TEST, "Test", at.getX(), at.getZ(), TEST_RADIUS, null, false, 0, today(level));
                     data.zones.add(zone);
                     data.setDirty();
                     return say(c.getSource(), describe(level, zone));
@@ -81,7 +82,7 @@ public final class HotZoneServerCommand {
                 .then(Commands.literal("spots").executes(c -> run(c, (level, data, zone, x) -> {
                     int found = 0;
                     for (int i = 0; i < SPOTS; i++) if (HotZoneFight.floor(level, zone, BlockPos.containing(x.getSource().getPosition()), level.getRandom()) != null) found++;
-                    return found + " of " + SPOTS + " times found room in the tower.";
+                    return found + " of " + SPOTS + " times found room inside.";
                 })))
                 .then(Commands.literal("floor").executes(c -> run(c, (level, data, zone, x) -> {
                     BlockPos at = HotZoneFight.floor(level, zone, BlockPos.containing(x.getSource().getPosition()), level.getRandom());
@@ -137,8 +138,8 @@ public final class HotZoneServerCommand {
 
     private static String describe(ServerLevel level, HotZone z) {
         if (z.cleared()) return String.format(Locale.ROOT, "Hot zone %s at %d %d: cleared, %s.", z.name, z.x, z.z, z.beaten() ? "miniboss beaten" : z.portal() == null ? "no portal yet" : "portal open");
-        return String.format(Locale.ROOT, "Hot zone %s at %d %d: radius %.0f, grown %d days, streets %d of %d, tower %d of %d, %d standing now%s.", z.name, z.x, z.z, z.radius(), z.days(),
-                z.streets(), z.streetsFull(), z.inside(), z.insideFull(), HotZoneFight.alive(level, z).size(), z.heals() ? "" : ", no longer heals");
+        return String.format(Locale.ROOT, "Hot zone %s at %d %d: radius %.0f, grown %d days, streets %d of %d, %s %d of %d, %d standing now%s.", z.name, z.x, z.z, z.radius(), z.days(),
+                z.streets(), z.streetsFull(), z.bunker ? "bunker" : "tower", z.inside(), z.insideFull(), HotZoneFight.alive(level, z).size(), z.heals() ? "" : ", no longer heals");
     }
 
     private static boolean removeTest(ServerLevel level, HotZones data) {
@@ -166,10 +167,21 @@ public final class HotZoneServerCommand {
         return "The border is " + OUTSIDE + " blocks ahead. " + describe(level, zone);
     }
 
-    private static String tower(ServerLevel level, HotZone zone, ServerPlayer player) {
-        BlockPos at = zone.portalSpot();
-        teleport(level, player, at.getX(), at.getZ() + 5, 180); // room for the portal
-        return describe(level, zone);
+    /** To the door of the nearest zone that has this kind of heart; a test zone without one counts as a tower. */
+    private static int door(CommandContext<CommandSourceStack> c, boolean bunker) throws CommandSyntaxException {
+        ServerLevel level = c.getSource().getServer().overworld();
+        var at = c.getSource().getPosition();
+        HotZone zone = HotZones.get(level.getServer()).all().stream().filter(z -> z.bunker == bunker)
+                .min(Comparator.comparingDouble(z -> z.distance(at.x, at.z))).orElse(null);
+        if (zone == null) {
+            c.getSource().sendFailure(Component.literal("No " + (bunker ? "bunker" : "tower") + " zone is switched on in this world."));
+            return 0;
+        }
+        BlockPos door = zone.beforeDoor(10); // room for the portal
+        int x = door.getX(), z = door.getZ();
+        float yaw = (float) Math.toDegrees(Math.atan2(x - zone.x, zone.z - z));
+        teleport(level, c.getSource().getPlayerOrException(), x, z, yaw);
+        return say(c.getSource(), describe(level, zone));
     }
 
     /** No building there; other worlds are always fine. */

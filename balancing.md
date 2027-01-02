@@ -445,16 +445,16 @@ A loaded 220 x 210 square of downtown held 232 sleepers (548 before) at 4 ms per
 
 ## 12b. Hot zones
 
-One is **live**: the office tower in Athens (`hotzone/`, every number in `config/alekseyshordes-hotzones.toml`). First guesses, **not playtested**. A zone has a fixed number of zombies, and only some of them stand in the world at a time. Killing them is the only way to lower it.
+Two are **live**: the office tower in Athens and a bunker in the south, at 1071 2633 (`hotzone/`, every number in `config/alekseyshordes-hotzones.toml`). First guesses, **not playtested**. A zone has a fixed number of zombies, and only some of them stand in the world at a time. Killing them is the only way to lower it.
 
 | | Day 1 | Per day without a fight | Most |
 |---|---|---|---|
 | Radius | 126 blocks | +4 | 262 |
 | Zombies in the streets | 90 (45 at once) | +5 | 240 |
-| Zombies in the tower | 40 (20 at once) | +2 | 100 |
+| Zombies in the tower or bunker | 40 (20 at once) | +2 | 100 |
 
 - **Border:** killing pulls it in, down to 60% of the radius. Healing pushes it out again.
-- **Healing:** 5 minutes after the last player left, 3% of the full numbers a minute. Once the tower is empty, nothing heals or grows any more.
+- **Healing:** 5 minutes after the last player left, 3% of the full numbers a minute. Once the tower or bunker is empty, nothing heals or grows any more. The bunker zone is smaller: 114 blocks on day 1, 238 at most.
 - **Who:** the calendar's H tier, mixed like a horde. Each street squad has a blighted leader, and 10 / 15 / 18 / 22 / 26 / 30% of the rest are blighted (H0 to H5).
 - **Attacks:** every 90 seconds the closest 6 (+2 per tier) go for a player, more often as the zone weakens. The last 10 all come.
 - A day with 10 kills or more does not count as growth.

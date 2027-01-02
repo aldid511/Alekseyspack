@@ -170,7 +170,7 @@ def atlanta_zones(rc, read):
 def hot_zone(rc):
     """The first hot zone: a pretend player in its streets and its tower, growing, healing, and the end of it."""
     def zone():
-        out = rc('hordezone')
+        out = rc('hordezone')  # lists every zone, the tower in Athens first
         m = re.search(r'at (-?\d+) (-?\d+): radius (\d+), grown (\d+) days, streets (\d+) of (\d+), tower (\d+) of (\d+), (\d+) standing', out)
         return (out, dict(zip(('x', 'z', 'radius', 'days', 'streets', 'streets_full', 'tower', 'tower_full', 'standing'), map(int, m.groups()))) if m else None)
     rc('horde week 1')
@@ -179,6 +179,7 @@ def hot_zone(rc):
     if not z:
         return
     x0, z0 = z['x'], z['z']
+    athens = lambda command: rc(f'execute positioned {x0} 90 {z0} run {command}')
     rc(f'forceload add {x0 - 110} {z0 - 110} {x0 + 110} {z0 + 110}')
     time.sleep(45)
     out = rc(f'execute positioned {x0} 90 {z0} run hordezone spots')
@@ -201,19 +202,19 @@ def hot_zone(rc):
     rc('kill @e[tag=hot_zone]')
     out, after = zone()
     check('the dead are off its count, and the border moves in', died > 0 and 0 <= now['streets'] - after['streets'] - died <= 8 and after['radius'] < now['radius'], f'{died} killed, {now} then {after}')
-    rc('hordezone left 20 5')
+    athens('hordezone left 20 5')
     _, weak = zone()
-    out = rc('hordezone heal 10')
+    out = athens('hordezone heal 10')
     _, healed = zone()
     check('left alone it heals', healed['streets'] > weak['streets'] and healed['tower'] > weak['tower'] and healed['radius'] >= weak['radius'], out)
-    rc('hordezone heal 1000')
+    athens('hordezone heal 1000')
     _, full = zone()
-    out = rc('hordezone grow 5')
+    out = athens('hordezone grow 5')
     _, grown = zone()
     check('and it grows by the day', grown['radius'] > full['radius'] and grown['streets_full'] > full['streets_full'] and grown['days'] == full['days'] + 5, out)
-    check('a zone survives saving', 'keeps the zone' in rc('hordezone check'), rc('hordezone check'))
+    check('a zone survives saving', 'keeps the zone' in athens('hordezone check'), athens('hordezone check'))
     # up in the tower, with only a few left in all
-    rc('hordezone left 0 6')
+    athens('hordezone left 0 6')
     spot = rc(f'execute positioned {x0} 90 {z0} run hordezone floor')
     m = re.search(r'(-?\d+) (-?\d+) (-?\d+)', spot)
     check('a floor to stand on in the tower', bool(m), spot)
@@ -228,19 +229,59 @@ def hot_zone(rc):
         if not left:
             break
     check('its tower sends the last ones, and killing them clears the zone', left is None and 'cleared' in out and seen >= 5, f'{seen} killed: {out}')
-    out = rc('hordezone fight status')
+    out = athens('hordezone fight status')
     at = re.search(r'portal at (-?\d+) (-?\d+) (-?\d+)', out)
     level = re.search(r'-?\d+ (-?\d+) -?\d+', street)
     check('its portal stands level with the street before the tower', bool(at) and bool(level) and abs(int(at[2]) - int(level[1])) <= 1 and int(at[3]) > z0, f'{out}, street {street}')
-    rc('hordezone heal 1000')
-    rc('hordezone grow 9')
+    athens('hordezone heal 1000')
+    athens('hordezone grow 9')
     time.sleep(6)
     out, _ = zone()
     check('a cleared zone stays cleared', 'cleared' in out and count(rc, '@e[tag=hot_zone]') == 0, out)
     rc('horde testplayer off')
-    rc('hordezone reset')
+    athens('hordezone reset')
     out, again = zone()
     check('the test command brings it back', again is not None and again['streets'] == again['streets_full'], out)
+    rc('forceload remove all')
+
+
+def bunker_zone(rc):
+    """The bunker zone: room on its floors, a pretend player inside, healing, and the end of it."""
+    out = rc('hordezone')
+    m = re.search(r'at (-?\d+) (-?\d+): radius \d+, grown \d+ days, streets \d+ of \d+, bunker (\d+) of (\d+)', out)
+    check('the Atlanta map has a bunker hot zone', bool(m) and int(m[3]) > 0, out)
+    if not m:
+        return
+    x0, z0 = int(m[1]), int(m[2])
+    here = lambda command: rc(f'execute positioned {x0} 90 {z0} run {command}')
+    rc(f'forceload add {x0 - 60} {z0 - 60} {x0 + 60} {z0 + 60}')
+    time.sleep(30)
+    # asked from down in it (the land here is at 70), so only the rooms count, not the yard or the hatch house roof
+    below = lambda command: rc(f'execute positioned {x0} 60 {z0} run {command}')
+    out = below('hordezone spots')
+    check('zombies find room inside the bunker', number(out) >= 10, out)
+    spot = below('hordezone floor')
+    at = re.search(r'(-?\d+) (-?\d+) (-?\d+)', spot)
+    check('a floor to stand on down in the bunker', bool(at) and int(at[2]) < 70, spot)
+    if not at:
+        return
+    rc(f'setblock {x0} 250 {z0} alekseyshordes:home_block')
+    placed = rc(f'horde testplayer {at[1]} {at[2]} {at[3]} {x0} 250 {z0}')
+    rc(f'setblock {x0} 250 {z0} air')
+    here('hordezone left 0 6')
+    seen, out = 0, ''
+    for _ in range(12):
+        time.sleep(5)
+        seen += count(rc, '@e[tag=hot_zone_tower,tag=hot_zone]')
+        rc('kill @e[tag=hot_zone_tower,tag=hot_zone]')
+        out = here('hordezone')
+        if re.search(r'Hot zone [^\n]*?at %d %d: cleared' % (x0, z0), out):
+            break
+    check('the bunker sends the last ones, and killing them clears the zone', 'placed' in placed and seen >= 5 and f'at {x0} {z0}: cleared' in out, f'{placed} {seen} killed: {out}')
+    out = here('hordezone fight status')
+    check('the bunker zone opens its portal', bool(re.search(r'portal at (-?\d+) (-?\d+) (-?\d+)', out)), out)
+    rc('horde testplayer off')
+    here('hordezone reset')
     rc('forceload remove all')
 
 
@@ -284,6 +325,7 @@ def atlanta_world():
         rc('forceload remove all')
         atlanta_zones(rc, read)
         hot_zone(rc)
+        bunker_zone(rc)
         out = rc('hordemap spawncheck')
         check('every week has good starts, closer to the middle each week', ', 0 bad' in out, out)
         out = rc('hordemap pieces test')

@@ -28,19 +28,19 @@ import org.slf4j.Logger;
 
 /**
  * The hot zones of this world, saved with the overworld. Which ones are real is in the config; the map says where they
- * are, and each centers on the office tower standing in it. Numbers and rules: {@link HotZone}; the fight:
+ * are, and each centers on the office tower or bunker standing in it. Numbers and rules: {@link HotZone}; the fight:
  * {@link HotZoneFight}; what players see: {@link HotZoneView}.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class HotZones extends SavedData {
     private static final Logger LOG = LogUtils.getLogger();
     private static final String NAME = "alekseyshordes_hot_zones";
-    /** The buildings a tower zone can center on, and how far from the planned middle one may stand. */
-    private static final String TOWER = "city/headquarters";
-    private static final int TOWER_NEAR = 150;
-    /** The tower's box: from its basement to above its roof. */
-    static final int BELOW = 8;
-    private static final int ABOVE = 92;
+    /** The buildings a zone can center on, and how far from the planned middle one may stand. */
+    private static final String TOWER = "city/headquarters", BUNKER = "landmark/bunker";
+    private static final int HEART_NEAR = 150;
+    /** The tower's box: from its basement to above its roof. The bunker's: from its lower level to above its hatch house. */
+    static final int BELOW = 8, BUNKER_BELOW = 18;
+    private static final int ABOVE = 92, BUNKER_ABOVE = 8;
 
     final List<HotZone> zones = new ArrayList<>();
 
@@ -92,7 +92,7 @@ public final class HotZones extends SavedData {
         for (int id : HotZoneConfig.ACTIVE.get()) {
             if (id >= planned.size() || zones.stream().anyMatch(z -> z.id == id)) continue;
             HotZone z = fromMap(id, planned.get(id).getAsJsonObject());
-            if (z == null) LOG.warn("Hot zone {} has no tower yet, so it stays off", id);
+            if (z == null) LOG.warn("Hot zone {} has no tower or bunker yet, so it stays off", id);
             else {
                 zones.add(z);
                 setDirty();
@@ -103,11 +103,14 @@ public final class HotZones extends SavedData {
     @Nullable
     private static HotZone fromMap(int id, JsonObject o) {
         int x = o.get("x").getAsInt(), z = o.get("z").getAsInt();
-        int[] lot = o.get("heart").getAsString().equals("tower") ? AtlantaPlaces.get().nearestLot(TOWER, x, z, TOWER_NEAR) : null;
+        boolean bunker = o.get("heart").getAsString().equals("bunker");
+        int[] lot = AtlantaPlaces.get().nearestLot(bunker ? BUNKER : TOWER, x, z, HEART_NEAR);
         if (lot == null) return null;
         int mx = (lot[0] + lot[2]) / 2, mz = (lot[1] + lot[3]) / 2, ground = AtlantaMap.get().free(mx, mz);
-        return new HotZone(id, place(x, z), mx, mz, o.get("radius").getAsInt(),
-                new BoundingBox(lot[0], ground - BELOW, lot[1], lot[2] - 1, ground + ABOVE, lot[3] - 1), 0);
+        // the bunker's yard is wider than its rooms by a block, and the land beside them is not part of it
+        int in = bunker ? 1 : 0;
+        BoundingBox heart = new BoundingBox(lot[0] + in, ground - (bunker ? BUNKER_BELOW : BELOW), lot[1] + in, lot[2] - 1 - in, ground + (bunker ? BUNKER_ABOVE : ABOVE), lot[3] - 1 - in);
+        return new HotZone(id, place(x, z), mx, mz, o.get("radius").getAsInt(), heart, bunker, lot[4], 0);
     }
 
     /** The city or town it is in. */
@@ -128,7 +131,7 @@ public final class HotZones extends SavedData {
 
     /** Puts a zone back to day 1 of today. */
     HotZone renew(HotZone old, long today) {
-        HotZone z = new HotZone(old.id, old.name, old.x, old.z, old.save().getInt("Planned"), old.tower, today);
+        HotZone z = new HotZone(old.id, old.name, old.x, old.z, old.save().getInt("Planned"), old.tower, old.bunker, old.save().getInt("Front"), today);
         zones.replaceAll(o -> o == old ? z : o);
         setDirty();
         return z;
