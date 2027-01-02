@@ -52,7 +52,7 @@ xdo key Escape
 /survival dress starter
 /give @s alekseyssurvival:hoodie
 wait 20
-slot 0
+slot 1
 key e
 wait 20
 point inv 0
