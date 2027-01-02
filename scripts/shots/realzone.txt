@@ -1,0 +1,28 @@
+# The first real hot zone: nothing here switches the look on by hand, the server does it.
+world alekseyshordes:atlanta
+/gamemode creative
+/difficulty normal
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/time set 5000
+gui off
+/hordezone goto border
+wait 900
+shot zone-outside
+/hordezone goto tower
+wait 700
+shot zone-tower-door
+/tp @s ~ ~30 ~40 180 10
+/gamemode spectator
+wait 300
+shot zone-streets
+/gamemode creative
+/hordezone goto tower
+wait 400
+gui on
+shot zone-bar
+/hordezone left 0 0
+wait 15
+shot zone-cleared
+wait 120
+shot zone-after
