@@ -114,14 +114,16 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
 
   | Family | Items | H0 | H1 | H3 | H5 | Heard within |
   |---|---|---|---|---|---|---|
-  | Blade | swords | 9 | 11 | 14 | 17 | 8 |
-  | Club | pickaxes, shovels, wrenches | 7 | 8 | 11 | 13 | 12 |
-  | Heavy | axes, mace | 14 | 16 | 21 | 25 | 20 |
-  | Spear | hoes, trident | 7 | 8 | 11 | 13 | 8 |
-  | Knife | none yet | 5 | 6 | 8 | 10 | 8 (3 on a quiet kill) |
+  | Blade | swords, machete (H1), sword (H3), katana (H4) | 9 | 11 | 14 | 17 | 8 |
+  | Club | pickaxes, shovels, wrenches, baseball bat, lead pipe (H0), nail bat, pipe wrench, crowbar (H1), police baton (H2) | 7 | 8 | 11 | 13 | 12 |
+  | Heavy | axes, mace, fire axe (H2), sledgehammer (H3) | 14 | 16 | 21 | 25 | 20 |
+  | Spear | hoes, trident, sharpened pole (H0), pitchfork (H1) | 7 | 8 | 11 | 13 | 8 |
+  | Knife | Farmer's Delight knives, shiv, kitchen knife (H0), combat knife (H3) | 5 | 6 | 8 | 10 | 8 (3 on a quiet kill) |
 
   From behind, on a zombie that has noticed nobody (not horde night): three times the damage, and armor does not count. A knife kills outright (not brutes, captains or bosses; armored ones need a knife of their tier). Blades do 3/4 damage to armored zombies, heavy weapons ignore half their armor, pickaxes three quarters. A stronger item keeps its own damage. A silenced gun is heard at 3/8 of the range (24 blocks, not 64) and draws no new herd. Code: `melee/Melee.java`, `melee/GunNoise.java`.
   By aim (first guesses, not played): the table is a head hit. Torso 70%, arm 50%, leg 50%, checked for every zombie in the swing by the crosshair's height at its distance; arm means the crosshair is just beside the torso. Bare hands too. The share multiplies with the 3x from behind; a knife's outright kill ignores it. Bosses that are not zombies are unchanged. Numbers in `config/alekseyshordes-melee.toml`, code `melee/Aim.java`.
+  Swings (our own since Better Combat left, first guesses, not played): a quick press is the table above. Holding the button (knife 0.4 s, blade and spear 0.6 s, club 0.7 s, heavy 1 s) does 1.5 times that; there are no jump crits with melee weapons. Most hit: knife 1, club and spear 2, blade and heavy 3. Reach: knife 2.7, club 3, blade 3.2, heavy 3.3, spear 4.3 blocks, spears also through bars and fences.
+  Stuns (first guesses): club 0.5 s quick and 1.5 s held, heavy 0.6 and 1.7, held knife 0.3, held blade and spear 0.5; metal pipes, wrench and crowbar 25% longer, sledgehammer 30%. A stunned zombie stands still and loses the attack it had begun; then it is safe from stuns for 1.5 s. Brutes only by held blows, half as long; juggernauts and bosses never. All numbers: `config/alekseyshordes-melee.toml`.
 - **Bayonets (live):** ranked bayonets are loot only: no recipe, fixed stats, found in weapon and military crates (8%), rifle cases and gun safes (15%). Rusted 7 damage from H1, Surplus 10 from H2, Tempered 14 from H3, Warden's 22 from H5 (rare). They fit the AR and AK families, `m870` and `m1897`. TaCZ's own M9 (6) and 6H3 (5) stay as they are. The gun tier bonus applies to them.
 - **Explosives (live):** `m320` from H4, `rpg7` from H5. They are the answer to brutes and juggernauts and must stay expensive.
 - **Frag grenade (live, first guess):** loot only, from H0. 45 damage within 3 blocks, down to 8 at 7, walls protect; players take half. Goes off 2.5 s after the throw and is heard 2.5 gunshots away. Breaks no blocks.

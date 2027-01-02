@@ -1,12 +1,17 @@
 {
  "rolls": "1",
  "entries": [
-  {"id": "minecraft:stone_sword", "w": 30},
-  {"id": "minecraft:stone_axe", "w": 20},
-  {"id": "minecraft:stone_shovel", "w": 15},
-  {"id": "farmersdelight:iron_knife", "w": 15},
-  {"id": "minecraft:iron_shovel", "w": 8},
-  {"id": "minecraft:iron_axe", "w": 6},
-  {"id": "minecraft:iron_sword", "w": 4, "r": 1}
+  {"id": "alekseyshordes:baseball_bat", "w": 18},
+  {"id": "alekseyshordes:lead_pipe", "w": 14},
+  {"id": "alekseyshordes:kitchen_knife", "w": 12},
+  {"id": "alekseyshordes:sharpened_pole", "w": 8},
+  {"id": "alekseyshordes:shiv", "w": 8},
+  {"id": "alekseyshordes:nail_bat", "w": 8},
+  {"id": "minecraft:stone_axe", "w": 8},
+  {"id": "minecraft:stone_shovel", "w": 6},
+  {"id": "alekseyshordes:crowbar", "w": 6, "r": 1},
+  {"id": "alekseyshordes:pipe_wrench", "w": 5, "r": 1},
+  {"id": "alekseyshordes:pitchfork", "w": 4, "r": 1},
+  {"id": "alekseyshordes:machete", "w": 4, "r": 1}
  ]
 }

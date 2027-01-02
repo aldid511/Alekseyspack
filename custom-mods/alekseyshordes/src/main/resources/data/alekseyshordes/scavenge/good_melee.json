@@ -1,8 +1,12 @@
 {
  "rolls": "1",
  "entries": [
-  {"id": "minecraft:iron_axe", "w": 12},
-  {"id": "minecraft:iron_sword", "w": 12},
-  {"id": "farmersdelight:iron_knife", "w": 8}
+  {"id": "alekseyshordes:machete", "w": 12},
+  {"id": "alekseyshordes:crowbar", "w": 10},
+  {"id": "alekseyshordes:pipe_wrench", "w": 8},
+  {"id": "alekseyshordes:nail_bat", "w": 8},
+  {"id": "minecraft:iron_axe", "w": 6},
+  {"id": "alekseyshordes:fire_axe", "w": 5, "tier": "2-6"},
+  {"id": "alekseyshordes:police_baton", "w": 5, "tier": "2-6"}
  ]
 }

@@ -1,0 +1,9 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "alekseyshordes:baseball_bat", "w": 30},
+  {"id": "alekseyshordes:nail_bat", "w": 8},
+  {"id": "alekseyshordes:shiv", "w": 6},
+  {"id": "alekseyshordes:machete", "w": 3, "r": 1}
+ ]
+}

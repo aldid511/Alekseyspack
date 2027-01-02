@@ -32,6 +32,7 @@ RULES = [
     (R + r'resources/assets/alekseyshordes/(textures|models|geo|animations|sounds)/', ()),
     (r'config/ftbquests/', ('quests',)),
     (JAVA + r'explosive/', ('explosives',)),
+    (JAVA + r'melee/', ('melee', 'mobs')),
     (JAVA + r'client/', ('quests',)),               # must compile, and the server must still boot
     (JAVA + r'(swarm|breach)/', ('walkers', 'hunt', 'melee', 'lag', 'horde', 'hills', 'testlab')),
     (DATA + r'(structure/landmark/|worldgen/structure/landmark_)', ('landmarks', 'showcase')),

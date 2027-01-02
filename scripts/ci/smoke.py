@@ -1229,6 +1229,8 @@ def melee(rc):
         rc('kill @e[tag=victim]')
         time.sleep(1.5)
 
+    melee_swings(rc)
+
     # sleepers: sneaking up behind one, and killing it without waking the room
     rc('horde testplayer sneak true')
     rc('horde testplayer move 0 200 -12')
@@ -1254,6 +1256,63 @@ def melee(rc):
     rc('kill @e[tag=far]')
     rc('horde testplayer sneak false')
     rc('horde testplayer off')
+
+
+def melee_swings(rc):
+    # our own swings: everybody in the arc, held blows, stuns, and the 16 weapons
+    out = rc('hordemelee table')
+    check('16 melee weapons', out.count('to the head') == 16, out)
+    rc('horde testplayer move 0 200 0')
+
+    def walkers(*spots):
+        rc('kill @e[tag=victim]')
+        time.sleep(1.5)
+        for x, z in spots:
+            rc(f'summon alekseyshordes:regular_walker {x} 200 {z} {{Tags:["victim"],PersistenceRequired:1b,Rotation:[180f,0f]}}')
+        for slot in ('head', 'chest', 'legs', 'feet'):
+            rc(f'item replace entity @e[tag=victim] armor.{slot} with air')
+
+    def swing(weapon, held):
+        out = rc(f'hordemelee swing {weapon} {held}')
+        hits = [(float(a), float(b), int(s)) for a, b, s in re.findall(r'([\d.]+) -> ([\d.]+) stun (\d+)', out)]
+        return hits, out
+
+    arc = ((0, 2), (1.2, 1.9), (-1.2, 1.9), (0, -2.5))
+    walkers(*arc)
+    hits, out = swing('alekseyshordes:machete', 'false')
+    check('a machete cuts the three in front, not the one behind', len(hits) == 3, out)
+    walkers(*arc)
+    hits, out = swing('alekseyshordes:kitchen_knife', 'false')
+    check('a knife hits one', len(hits) == 1, out)
+    walkers((0, 2))
+    quick, out = swing('alekseyshordes:lead_pipe', 'false')
+    check('a lead pipe does 7 to the head and stuns', len(quick) == 1 and abs(quick[0][0] - quick[0][1] - 7) < 0.1 and quick[0][2] == 13, out)
+    walkers((0, 2))
+    hits, out = swing('alekseyshordes:lead_pipe', 'true')
+    check('held, it does 10.5 and stuns longer', len(hits) == 1 and abs(hits[0][0] - hits[0][1] - 10.5) < 0.1 and hits[0][2] == 38, out)
+    time.sleep(0.8)   # the push has ended, the stun has not
+    a = rc('data get entity @e[tag=victim,limit=1] Pos')
+    time.sleep(0.5)
+    b = rc('data get entity @e[tag=victim,limit=1] Pos')
+    check('a stunned zombie stands still', a == b and 'entity data' in a, a + ' / ' + b)
+    walkers((0, 3.9))
+    hits, out = swing('alekseyshordes:sharpened_pole', 'false')
+    check('a pole reaches nearly 4 blocks', len(hits) == 1, out)
+    walkers((0, 3.9))
+    hits, out = swing('alekseyshordes:machete', 'false')
+    check('a machete does not', len(hits) == 0, out)
+    rc('setblock 0 200 1 iron_bars')
+    rc('setblock 0 201 1 iron_bars')
+    walkers((0, 2.5))
+    hits, out = swing('alekseyshordes:sharpened_pole', 'false')
+    check('a pole goes through bars', len(hits) == 1, out)
+    rc('setblock 0 200 1 stone')
+    rc('setblock 0 201 1 stone')
+    hits, out = swing('alekseyshordes:sharpened_pole', 'false')
+    check('but not through stone', len(hits) == 0, out)
+    rc('fill 0 200 1 0 201 1 air')
+    rc('kill @e[tag=victim]')
+    time.sleep(1.5)
 
 
 def check_tier(rc, name, x, z, tier):
