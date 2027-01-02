@@ -5,24 +5,22 @@ world alekseyshordes:atlanta
 /gamerule doDaylightCycle false
 /gamerule doWeatherCycle false
 /time set 5000
-gui off
-/hordezone goto border
-wait 900
-shot zone-outside
 /hordezone goto tower
-wait 700
-shot zone-tower-door
-/tp @s ~ ~30 ~40 180 10
-/gamemode spectator
-wait 300
-shot zone-streets
-/gamemode creative
-/hordezone goto tower
+wait 500
+/tp @s ~ ~ ~24 90 4
+wait 600
+shot zone-street-west
+/tp @s ~ ~ ~ -90 4
+wait 100
+shot zone-street-east
+/execute at @e[tag=hot_zone,limit=1,sort=nearest] run tp @p ^ ^1 ^6 facing entity @e[tag=hot_zone,limit=1,sort=nearest]
+wait 30
+shot zone-squad
+/tp @s 3119 84 -1195 0 10
 wait 400
-gui on
-shot zone-bar
+/execute at @e[tag=hot_zone_tower,limit=1,sort=nearest] run tp @p ^ ^ ^4 facing entity @e[tag=hot_zone_tower,limit=1,sort=nearest]
+wait 30
+shot zone-in-tower
 /hordezone left 0 0
-wait 15
-shot zone-cleared
 wait 120
 shot zone-after
