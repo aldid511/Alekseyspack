@@ -178,6 +178,7 @@ public class BlightedZombie extends Zombie implements GeoEntity, dev.aleksey.sur
         super.aiStep();
         if (level().isClientSide) return;
         if (alertCooldown > 0) alertCooldown--;
+        if (dev.aleksey.hordes.melee.Stun.stunned(this)) return;
         Abilities.tick(this);
         if (attack == null) return;
         attackTicks++;
@@ -195,6 +196,14 @@ public class BlightedZombie extends Zombie implements GeoEntity, dev.aleksey.sur
             attack = null;
             attackTarget = null;
         }
+    }
+
+    /** Stunned (melee/Stun): the attack it had begun is lost. */
+    public void interrupt() {
+        BlightedPowers.interrupt(this);
+        attack = null;
+        attackTarget = null;
+        stopTriggeredAnim("actions", null);
     }
 
     private boolean inReach(LivingEntity t) {
@@ -269,6 +278,12 @@ public class BlightedZombie extends Zombie implements GeoEntity, dev.aleksey.sur
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
     }
 
+    /** Nothing stops a juggernaut, cobwebs included. */
+    @Override
+    public void makeStuckInBlock(net.minecraft.world.level.block.state.BlockState state, Vec3 slow) {
+        if (kind != BlightedKind.JUGGERNAUT) super.makeStuckInBlock(state, slow);
+    }
+
     /** Blighted mobs never burn in daylight, world walkers included. */
     @Override
     protected boolean isSunSensitive() {
@@ -327,14 +342,12 @@ public class BlightedZombie extends Zombie implements GeoEntity, dev.aleksey.sur
         else super.playStepSound(pos, state);
     }
 
+    /** Drops nothing: what it has is on its body (survival/BodyHooks). */
     private static final ResourceKey<LootTable> WORLD_LOOT = ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
             dev.aleksey.hordes.AlekseysHordes.id("entities/world_walker"));
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
-        if (kind.world()) return WORLD_LOOT;
-        return EntityType.ZOMBIE.getDefaultLootTable();
-    }
+    protected ResourceKey<LootTable> getDefaultLootTable() { return WORLD_LOOT; }
 
     // ---------------------------------------------------------------- animation
 

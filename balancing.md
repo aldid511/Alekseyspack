@@ -28,7 +28,7 @@ Status tags: **live** = in the code. **target** = decided here, not enforced by 
 | Gate material | iron | iron + redstone, gold | Create brass | IE steel | Mekanism alloys | netherite + elite circuits | ultimate circuits, atomic alloy, nether star |
 | Main gun | `glock_17`, `db_short` | `m9a4`, `m870`, `deagle` | `ump45`, `uzi`, `p90` | `ak47`, `m4a1`, `fn_fal` | `mk14`, `rpk`, `svd` | `pkm`, `m107`, `ai_awp` | `fn_evolys`, `minigun`, `m107`, `hm50b` |
 | Ammo | 9mm, 12g | 9mm, 12g | 45acp, 9mm | 762x39, 556x45, 308 | 308, 762x39 | 762x54, 50bmg | 308, 50bmg |
-| Armor | leather or iron | `military_h1` | `military_h2` | `military_h3` | `military_h4` | `military_h5` | `military_h5` |
+| Armor | leather or iron | police gear | light carrier, `steel_plate` | plate carrier, `ceramic_plate` | heavy carrier, `composite_plate`, or riot suit | assault carrier, `heavy_plate`, or heavy riot suit | H5 |
 | Turret | Scrap | Scrap | Brass | Steel | Advanced | Elite | Ultimate |
 | Turret count | 3 | 4 | 6 | 8 | 10 | 12 | 16 |
 | Turret guns | `glock_17` | `m9a4`, `m870` | `ump45`, `m1014` | `ak47`, `fn_fal` | `rpk`, `mk14` | `pkm`, `m107` | `fn_evolys`, `m107` |
@@ -37,7 +37,7 @@ Status tags: **live** = in the code. **target** = decided here, not enforced by 
 | Power | none | none | rotation, 64 rpm | IE, LV to MV | Mekanism, advanced cube | Mekanism, elite cube | Mekanism, ultimate cube |
 | Home defence | Home Block | + R1 | + R2 | + R3 | + R4 | + R5 | + R6, R7 |
 | Repair kit | Basic | Reinforced | Reinforced | Reinforced | Heavy | Heavy | Military |
-| Food | bread, baked potato | cooked meat | cooked meat | golden carrot | golden carrot | golden carrot, golden apple | same |
+| Food (own cooking; boxes hold cans) | bread, baked potato | cooked meat | cooked meat | golden carrot | golden carrot | golden carrot, golden apple | same |
 
 All gun names are `tacz:` ids. Refractory blocks are `alekseyshordes:refractory_r1` to `_r7`.
 
@@ -64,6 +64,8 @@ They get +25% HP, +15% damage and 1 armor per tier. On a horde night that starts
 | H4 | Steed, Captain | 70, 80 | 9, 8 | machine guns, thick outer wall |
 | H5 | Juggernaut (about 4 a night) | 400 | 25 | .50 cal, RPG |
 | E | stats only | +10% per week, no cap | +4% per week, max +60% | resistance also +2% per week, max 60% |
+
+**Blighted powers (built, not played; numbers assumed, `blighted_powers` in `config/alekseyshordes-world-walkers.toml`).** Scout: marks a player it keeps in sight 1.5 s, 10 s. Stalker: hisses, then leaps while not looked at. Screamer: 1.75 s breath, then 2 hearts through armor (never the last one, a wall stops it) and +8 stress; her zombies run faster for 8 s. Captain: 4 s warning, then two regulars become base-stat scouts or stalkers, at most 6 per captain. Bloater: blighted ground 15 s, +1 infection a second. Spitter and bloater acid eats 10% of a turret's health. Juggernaut: can't be slowed. A squad whose Blighted are all dead shares no breach plan and digs straight at the base.
 
 **Horde size (live):** the count is the whole night. At most 100 of them are alive at once per base (`liveCap` in `config/alekseyshordes-director.toml`, or `/horde cap <n>` in game); the rest wait and move in as these die. So weeks 1 and 2 come all at once, and from week 3 the horde stays at the cap until its queue is empty. The night does not end before the last one is dead. The safety that ends it anyway needs 20 minutes without a single kill.
 
@@ -114,14 +116,16 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
 
   | Family | Items | H0 | H1 | H3 | H5 | Heard within |
   |---|---|---|---|---|---|---|
-  | Blade | swords | 9 | 11 | 14 | 17 | 8 |
-  | Club | pickaxes, shovels, wrenches | 7 | 8 | 11 | 13 | 12 |
-  | Heavy | axes, mace | 14 | 16 | 21 | 25 | 20 |
-  | Spear | hoes, trident | 7 | 8 | 11 | 13 | 8 |
-  | Knife | none yet | 5 | 6 | 8 | 10 | 8 (3 on a quiet kill) |
+  | Blade | swords, machete (H1), sword (H3), katana (H4) | 9 | 11 | 14 | 17 | 8 |
+  | Club | pickaxes, shovels, wrenches, baseball bat, lead pipe (H0), nail bat, pipe wrench, crowbar (H1), police baton (H2) | 7 | 8 | 11 | 13 | 12 |
+  | Heavy | axes, mace, fire axe (H2), sledgehammer (H3) | 14 | 16 | 21 | 25 | 20 |
+  | Spear | hoes, trident, sharpened pole (H0), pitchfork (H1) | 7 | 8 | 11 | 13 | 8 |
+  | Knife | Farmer's Delight knives, shiv, kitchen knife (H0), combat knife (H3) | 5 | 6 | 8 | 10 | 8 (3 on a quiet kill) |
 
   From behind, on a zombie that has noticed nobody (not horde night): three times the damage, and armor does not count. A knife kills outright (not brutes, captains or bosses; armored ones need a knife of their tier). Blades do 3/4 damage to armored zombies, heavy weapons ignore half their armor, pickaxes three quarters. A stronger item keeps its own damage. A silenced gun is heard at 3/8 of the range (24 blocks, not 64) and draws no new herd. Code: `melee/Melee.java`, `melee/GunNoise.java`.
   By aim (first guesses, not played): the table is a head hit. Torso 70%, arm 50%, leg 50%, checked for every zombie in the swing by the crosshair's height at its distance; arm means the crosshair is just beside the torso. Bare hands too. The share multiplies with the 3x from behind; a knife's outright kill ignores it. Bosses that are not zombies are unchanged. Numbers in `config/alekseyshordes-melee.toml`, code `melee/Aim.java`.
+  Swings (our own since Better Combat left, first guesses, not played): a quick press is the table above. Holding the button (knife 0.4 s, blade and spear 0.6 s, club 0.7 s, heavy 1 s) does 1.5 times that; there are no jump crits with melee weapons. Most hit: knife 1, club and spear 2, blade and heavy 3. Reach: knife 2.7, club 3, blade 3.2, heavy 3.3, spear 4.3 blocks, spears also through bars and fences.
+  Stuns (first guesses): club 0.5 s quick and 1.5 s held, heavy 0.6 and 1.7, held knife 0.3, held blade and spear 0.5; metal pipes, wrench and crowbar 25% longer, sledgehammer 30%. A stunned zombie stands still and loses the attack it had begun; then it is safe from stuns for 1.5 s. Brutes only by held blows, half as long; juggernauts and bosses never. All numbers: `config/alekseyshordes-melee.toml`.
 - **Bayonets (live):** ranked bayonets are loot only: no recipe, fixed stats, found in weapon and military crates (8%), rifle cases and gun safes (15%). Rusted 7 damage from H1, Surplus 10 from H2, Tempered 14 from H3, Warden's 22 from H5 (rare). They fit the AR and AK families, `m870` and `m1897`. TaCZ's own M9 (6) and 6H3 (5) stay as they are. The gun tier bonus applies to them.
 - **Explosives (live):** `m320` from H4, `rpg7` from H5. They are the answer to brutes and juggernauts and must stay expensive.
 - **Frag grenade (live, first guess):** loot only, from H0. 45 damage within 3 blocks, down to 8 at 7, walls protect; players take half. Goes off 2.5 s after the throw and is heard 2.5 gunshots away. Breaks no blocks.
@@ -129,27 +133,48 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
 
 ## 5. Armor (live numbers)
 
-A full matching military set stops 42% of a zombie hit. Each tier the set is behind costs a quarter of that: 31.5%, then 21%, then 10.5%, then nothing.
+Police and army gear of the Survival mod (`scripts/data/gear.csv`) replaced the military sets; old pieces in a world turn into the new one of their place and tier. First guesses, not playtested.
+
+- **A hit lands on one body part** (head 10%, chest 30, stomach 18, arms 28, legs 14) and only what covers it counts. Layers multiply, up to 75%. Melee and shots (bullets, thrown things, blasts) have their own number.
+- **Each tier a piece is behind the attacker costs it a quarter**, as before. The Gravewarden counts as tier 3.
+- **Average over the body at the zombie's own tier** (calculated; the old sets stopped 42% at every tier):
+
+| | H1 | H2 | H3 | H4 | H5 | Riot suit H4, H5 |
+|---|---|---|---|---|---|---|
+| Melee stopped | 34% | 37% | 41% | 47% | 50% | 73% |
+| Shots stopped | 4% | 27% | 37% | 39% | 50% | 29%, more at H5 |
+| Same, one tier behind | 26% | 28% | 32% | 36% | 38% | |
+| Weight | 6 kg | 11 kg | 11 kg | 13 kg | 18 kg | 15 kg and 8% slower, 22 kg and 14% slower |
+
+- **Plates** go into a carrier (light, plate, heavy, assault): right-click. They take 180 to 450 hits to the torso, then break and are swapped. Without one a carrier stops about half as much.
+- **Bleeds and infection:** about 1 hit in 10 gets through on the torso at the own tier, 1 in 5 one tier behind.
+- **Made at a crafting table** with the tier's gate material, prices as before: H1 29, H2 38, H3 86, H4 79, H5 265 iron for helmet, carrier, pants, boots and plate; riot suit 46, heavy riot suit 126 (`scripts/gen-balance-recipes.py`). H2 wears H1's boots, H4 wears H3's pants and boots. Armor tops and gloves are only found.
+
 Vanilla-style armor keeps only 5% of its protection against zombies, so iron, diamond and netherite armor are for mining, not for horde night.
-MekaSuit pieces (item tag `alekseyshordes:power_armor`) count as `military_h5`.
+MekaSuit pieces (item tag `alekseyshordes:power_armor`) are good for H5; a full suit stops 42%.
 
 ### 5a. Clothes, backpacks and weight (first guesses, not playtested)
 
-Numbers: `gear/Wear.java` in the Survival mod. Without clothes a player has the hotbar and one row (18 slots). A top opens 2 to 6 slots, pants 3 to 6, so a dressed player has 26 to 30 and never all 36. Rigs (8 cells) and backpacks (9 to 45) are extra room with their own grid.
+Numbers: `scripts/data/gear.csv`; to try one without a build, `config/alekseyssurvival-gear.json`, for example `{"hoodie": {"slots": 5}}` (server and players need the same file). Without clothes a player has the hotbar and one row (18 slots). A top opens 2 to 6 slots, pants 3 to 6, so a dressed player has 26 to 30 and never all 36. Rigs (8 cells) and backpacks (9 to 45) are extra room with their own grid.
 
 | | H0 | H1 | H2 | H3 | H5 |
 |---|---|---|---|---|---|
 | Backpack, cells (rifle slots) | school bag 9 | daypack 18, duffel 24 (1), 5% slower | tourist pack 24 (1) | assault pack 30 (1) | field pack 45 (2) |
 
 - **Clothes are found, not made.** Boxes hold them empty: about 1.4 pieces in a house of 6 containers (calculated). They replace leather armor in dressers and 7 in 10 of the junk gear. The two army packs only come from military crates and airdrops, from their tier on.
-- **Protection is small:** 2 to 20% less damage and 8 to 50% fewer bleeds and infections on the part they cover; each tier the attacker is ahead halves it. A worn-out piece keeps its slots and stops protecting. Horde nights still need military armor.
+- **Protection is small:** 2 to 20% less damage and 8 to 50% fewer bleeds and infections on the part they cover; each tier the attacker is ahead costs a quarter of it. A worn-out piece keeps its slots and stops protecting. Horde nights still need armor.
 - **Work bags are made**, prices in `scripts/gen-clothes.py`: tool bag (5 wool, 1 leather, 1 iron), ore bag (5 leather, 2 iron) and block bag (4 wool, 2 leather, 1 iron) at H0, builder's bag at H1 (block bag, 5 leather, 2 brass), electronics bag at H2 (tool bag, 2 brass, 2 copper, 2 electron tubes).
-- **Weight:** worn pieces, rig, backpack and every gun count; hotbar and main rows don't. From 25 kg 7% slower, from 45 kg 20% slower and hungrier when sprinting, from 70 kg no sprinting. Never below a walk. A full stack weighs 3 kg, of blocks 6 kg, a gun 3.5 kg. Settings: `config/alekseyssurvival*.toml`, `[inventory]`.
+- **Weight:** worn pieces, rig, backpack and every gun count; hotbar and main rows don't. From 25 kg 7% slower, from 45 kg 20% slower and hungrier when sprinting, from 70 kg no sprinting. Never below a walk. Settings: `config/alekseyssurvival*.toml`, `[inventory]`.
+- **Every item has a size and a weight:** `scripts/data/carry.csv`; to try one without a build, `config/alekseyssurvival-carry.json`, for example `{"tacz:uzi": {"size": "3x2", "kg": 3}}`. Guns weigh what their TaCZ file says (1 to 15.5 kg), an ingot 0.1 kg and its block nine times that. What no rule names is weighed by kind: a full stack 3 kg, of blocks 6 kg, a single thing 1.5 kg. `/survival weigh all` lists the whole pack.
+- **Sizes count only in rigs, backpacks and work bags** (width x height): pistols 2x1, big ones and machine pistols 2x2, extended magazines 1x2, tools 1x2, swords, bats and axes 1x3, helmets, vests and plates 2x2, tops, pants and shoes 2x1, a medkit 2x1. A cell holds 99 pistol rounds but 50 rifle rounds or shells, so 100 of those take two. Hotbar, main rows and chests stay one thing per slot.
 - **Long guns** only go in the hotbar or a rifle slot.
+- **No endless storage:** filled bags and clothes with something in their pockets go into no other clothes, rig or backpack; empty clothes do. Setting: `fullClothesInClothes`.
 - **Gloves** make searching 15 to 20% faster.
 
 - **Bodies:** every killed mob leaves one; at most 60 in the world, older ones go first, each for 10 minutes. A player's own body and a Revenant's stay. 1 zombie in 10 wears clothes, about half have empty pockets (`scripts/gen-loot-tables.py`, pools `dead_*`). Kills by machines and mob farms drop items as before.
 - **On the ground:** dropped clothes and bags keep what is in them; empty ones are gone after 20 minutes, filled ones after 7 game days near players. Loose items become a pile after 15 seconds (27 slots, 3 blocks around); a pile nobody dropped anything into is gone after 3 game days. Explosions drop no blocks. Settings: `config/alekseyssurvival*.toml`, `[world]`.
+
+**Cloth strips:** right-click a piece of cloth clothing and rip it: 1 to 4 strips (column `strips` of the table), one less when more than half worn. Leather, helmets and armor don't rip. 2 strips = a bandage, 2 and a stick = a tourniquet, 1 and two sticks = a splint.
 
 ### 5b. Food and spirits (first guesses, not playtested)
 
@@ -241,6 +266,17 @@ Staying up from about 14000 to 23000 adds 7 stress a minute (about 50 a night, t
 
 **Injuries outweigh stress.** Each injured part has an effect by how bad it is: lost in full, broken 0.75, badly hurt (under half its HP) 0.4. Lost leg: 40% slower; lost arm: 35% slower swings, 50% slower mining, the aim drifts 2 degrees; chest: hearts come back slower; stomach: up to 4 times as hungry; head: dizzy and dark. Two lost legs still walk at half speed: injuries never stop you. Painkillers stop the shaking and leave 35% of the slowdown. A heavy bleed takes 0.3 HP a second from its part, but never the last one.
 
+**Heavy injuries** (config `heavyInjuries`). Zombies cause the first two from H3 on, and only with a heavy hit that gets through: a brute, captain, juggernaut or steed, or 9 HP or more. Bosses always can. Den zombies 0.4 of the chance.
+
+| Injury | Cause | Effect | Treatment |
+|---|---|---|---|
+| Broken arm | heavy hit on an arm, 30% | 26% weaker and slower hits, slower mining, aim drifts (rifles more, pistols less), 35 pain | splint, cast, bone knit serum |
+| Concussion | heavy hit to the head, 60%; a blast of 8 HP or more | 20 seconds of blur, dull hearing, sway | wait, or painkillers, poppy tea, morphine, stim |
+| Acid burn | spitter spit, bloater burst | eats 6% of the armor's durability; 4 seconds (2 if covered) of 1.5 HP on the part and 0.75 on the hearts; then a burn for 5 minutes that hurts and stops the part healing | water washes acid off; antiseptic, salve, wound gel, medkit |
+| Pain, 0 to 100 | lost part 45, break 35, acid 50, burn 20 | dark throbbing edges, up to 0.8 degrees of drift | painkillers, poppy tea, morphine hide it; it ebbs 2 a second once treated |
+
+Spit and bursts no longer poison players: the acid does about the same damage to the hearts.
+
 **Stress** below 100 only weakens the immune system (3/4 from 50, half from 75) and slows healing a little from 75. It falls by 0.5 a minute at rest, 4 sitting, 3 more near your own light. A cigarette or hot meal takes off 12 in 30 seconds, a packaged cigarette or vodka 24 in 60, double when sitting. The 4th cigarette or 3rd drink at once makes you ill; the body clears one every 5 minutes.
 
 **Carry per player for one night (target):** bandages 4, 6, 8, 10, 12, 16 for H0 to H5; painkillers 2, 2, 4, 4, 6, 8; one infection cure from H1, two from H3; one medkit from H3, two from H4; one full-cure injector at H5, three in endless.
@@ -253,7 +289,7 @@ Staying up from about 14000 to 23000 adds 7 stress a minute (about 50 a night, t
 4. **The iron prices are estimates.** Check the weekly budget in section 3 after a real playthrough.
 5. **Mekanism laser turrets** are decoration (section 6).
 6. **The big hordes (40 to 1,000) are not balanced yet.** Turrets, walls, armor and prices were tuned for 15 to 140. Ammo for one night from H3 on, player and turrets together, now costs an estimated 550 to 1,000 iron even on a Create line, against a guns and ammo budget of 300 (H3), 600 (H4) and 1,250 (H5). Decide after playing: cheaper ammo, a bigger budget, or fewer mobs.
-7. **Blighted horde mobs still drop iron and `military_h1` armor.** Each slot has a 25% chance of either. The regular ones, most of a horde, now carry as little as world zombies.
+7. **Blighted horde mobs still drop iron and H1 police gear.** Each slot has a 25% chance of either. The regular ones, most of a horde, now carry as little as world zombies.
 8. **The live cap (100 per base) is provisional** until it is tested in game.
 
 ## 10. Life between horde nights
@@ -266,12 +302,12 @@ The world follows the same tiers as the horde, one step behind the player's gear
 | 1, days 4 to 7 | H0 | first pistol or `db_short`, about 50 rounds, bandages, first cure | rising to 4 / 10 | 4 every 15 min | 20, 3 | none |
 | 2 | H0 | Home Block placed, scouting party beaten, first walls | 4 / 10 to 4 / 12 | 4 every 15 min | 20, 3 | none |
 | 3, horde on day 21 | H0 | walls, first turrets, about 160 rounds for the night | 4 / 12 to 5 / 14 | 4 every 15 min | 20, 3 | none |
-| 4 | H1 | `m9a4` or `m870`, `military_h1`, splints, salve | 5 / 14 to 7 / 20 | 6 every 10 min | 25, 3.5 | 11%: runner, screamer |
-| 5 | H2 | `ump45` or `uzi`, `military_h2`, gauze | 7 / 20 to 9 / 25 | 7 every 8 min | 30, 3.9 | 14%: also brute |
+| 4 | H1 | `m9a4` or `m870`, H1 armor, splints, salve | 5 / 14 to 7 / 20 | 6 every 10 min | 25, 3.5 | 11%: runner, screamer |
+| 5 | H2 | `ump45` or `uzi`, H2 armor, gauze | 7 / 20 to 9 / 25 | 7 every 8 min | 30, 3.9 | 14%: also brute |
 | 6 | H2 | same, plus stock | 9 / 25 to 11 / 30 | 8 every 7 min | 30, 3.9 | 14% |
-| 7 | H3 | rifle, `military_h3`, medkit | 11 / 30 to 13 / 35 | 10 every 6 min | 35, 4.4 | 18% |
-| 8 | H4 | machine gun, `military_h4` | 13 / 35 to 15 / 40 | 12 every 5 min | 40, 4.8 | 23% |
-| 9 | H5 | `military_h5` | 15 / 40 to 16 / 40 | 14 every 5 min | 45, 5.3 | 24% |
+| 7 | H3 | rifle, H3 armor, medkit | 11 / 30 to 13 / 35 | 10 every 6 min | 35, 4.4 | 18% |
+| 8 | H4 | machine gun, H4 armor | 13 / 35 to 15 / 40 | 12 every 5 min | 40, 4.8 | 23% |
+| 9 | H5 | H5 armor | 15 / 40 to 16 / 40 | 14 every 5 min | 45, 5.3 | 24% |
 | 10+ | H5 | | 16 / 40 | 14 every 5 min | +10% and +4% per week | 24% |
 
 - HP and damage are for the walker. No blighted walk the open world (`worldBlighted` in the config, 0%); caves have the full mix of a horde's regulars, one tier up from 36 blocks down and two from 71. `biomeWalkers` brings back the older biome looks.
@@ -285,8 +321,8 @@ The world follows the same tiers as the horde, one step behind the player's gear
 - **Noise:** zombies within 48 blocks walk to a gunshot (72 for an explosion). Each wall or floor on the way takes 12 off, a closed door 6, a window 4 (half that for explosions), so a shot indoors reaches its own building and about one more. About 90 shots in a row draw a herd, at most once in 6 minutes. This is the price of using guns outside.
 - **Horde night:** nothing spawns here while one runs.
 - **Infection (live):** a bar that fills by 2 for a hit that gets through from a regular infected and by 5 from a blighted, from day 4 on (`regularHit`, `blightedHit` and `fromDay` in `config/alekseyssurvival.toml`; medicine in section 8).
-- **What they carry:** 12% of walkers a player kills drop one thing: 2 to 6 rounds of 9mm (40%), string, iron nuggets, a bandage, food, a cigarette or garlic seeds. That is about 0.2 rounds a kill, a find and not an ammo supply.
-- **Armor on them:** none until the first horde night, then 3% per slot and tier for iron and, from H2, military armor of the tier before. It drops at the vanilla rate, so it can't replace crafting.
+- **What they carry:** only what is on the body: pockets and, 1 in 10, a piece of clothing (section 12, "The dead"). Ammo comes to about 0.05 stacks a kill, a find and not a supply.
+- **Armor on them:** none until the first horde night, then 3% per slot and tier for iron and, from H2, police and army gear of the tier before (carriers without a plate). It drops at the vanilla rate, so it can't replace crafting.
 - **Armor and guns against them** use the walker's own tier, like on a horde night.
 - **Scouting parties** (`story/Opening.java`, **live**, **assumed**): the first Home Block and every refractory bring one: 6 to 8 regular zombies at H0 (refractories always 7), one more per tier, at the week's tier, about 66 to 84 blocks out. One of them is an outlined blighted scout. The first party can't take the Home Block below 25% health.
 - Horde walkers are one HP step behind world walkers of the same tier, because they come in hundreds.
@@ -313,11 +349,15 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 3. **Loot fits the place.** Every container has its own pool: food in kitchens, medicine in bathrooms and hospitals, guns in safes, rifle cases and military crates.
 4. **Danger pays.** Danger 0 is homes and shops, 1 landmarks, 2 police, fire stations, field hospitals, supermarkets and crash sites, 3 military places, the big hospital, the power plant and den towers (structure tags `loot_danger_1` to `_3`). Each step gives 12% more stacks, 30% more chance for the extra finds, and more weight on uncommon (+30%), rare (+60%) and epic (+100%) items. More than 1,500 blocks from spawn counts one step higher, up to 2 (not on the Atlanta map, where the zone decides; section 12a).
 
+5. **Nothing useless.** No rotten flesh, bottles, bowls, books, clocks or eggs (list `USELESS`, the generator refuses them). Leftover slots hold cloth strips, cigarettes, torches and bandages.
+6. **Food is cans.** Only farms have fresh vegetables, only ration crates army meals. Calculated: one house 1.8 cans (5.9 foods before), 40 boxes of a town 13 (about 80 hunger), a ration crate 5 (18 before).
+7. **Clothes fit the place** (below).
+
 **Worth of a trip, in iron-equivalent (section 3 prices), with guns, rounds and medicine found**
 
 **First weapon (H0 and H1):** ordinary boxes can hold a melee weapon (stone tools, a knife, now and then iron; `MELEE_ODDS` in `scripts/gen-loot-tables.py`). About half of all small buildings hold a weapon and 9 in 10 runs of three buildings find one (calculated; before: 1 in 3). 
 
-**Junk gear** (`JUNK_ODDS`): ordinary boxes also hold beat-up starter guns (60 to 85% worn, so they jam; 4 to 12 rounds) and worn leather or chainmail (40 to 70% worn; since the clothes update 7 in 10 of these are ordinary clothes instead, section 5a). Calculated per small building at H0: 0.33 guns and 1.0 pieces of clothing (before: 0.07 and 0.28). Worn guns do full damage; less damage from wear needs a TaCZ damage hook, not built.
+**Junk gear** (`JUNK_ODDS`): ordinary boxes also hold beat-up starter guns (60 to 85% worn, so they jam; 4 to 12 rounds). Calculated per small building at H0: 0.35 guns and 1.25 pieces of clothing. Worn guns do full damage; less damage from wear needs a TaCZ damage hook, not built.
 
 | Trip | H0 | H1 | H2 | H3 | H4 | H5 | E | Guns | Rounds, H0 / H3 / H5 | Medicine |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -339,6 +379,10 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 | command post | 2 | 100 / 100 / 100 | 2.62 / 2.59 / 2.61 |
 | city fob | 3 | 100 / 100 / 100 | 5.14 / 5.13 / 5.81 |
 
+- **Places** (`PLACES` in `scripts/gen-loot-tables.py`): every building is one of army, police, prison, hospital, fire, school, work, office, farm, camp or home, by its template, its structure or its zone. A pool `<pool>-<place>` replaces the usual one there, so `clothes-hospital` is scrubs and sneakers, `clothes-work` hard hats and work boots, `clothes-police` police gear. Armor lies only with police, army and prison, from its H tier on.
+- **Lockers and wardrobes:** part of the boxes stand as a locker (work places) or a wardrobe (homes) instead (`LOCKERS`). A locker gives 1 to 1.6 pieces, a house 1.25 in all. Old leather and chainmail is gone from the boxes.
+- **The dead** (`dead_*` pools): 1 zombie in 10 wears one piece, of the place where it slept (or died, if it never slept); soldiers wear army things, miners work clothes. Pockets fit the place too, about half are empty. Zombies drop nothing else any more (no flesh, string or nuggets).
+- **Den tower:** its chests are our containers now (ammo boxes, duffel bags, cabinets; an airdrop crate and a gun safe behind the boss).
 - **Plain crates become themed ones:** in new land, most supply crates of a building turn into a container that fits their kind and the danger (`loot/LootVariety.java`): homes get dressers, fridges and trash piles, military places get military crates and ammo boxes. Towns hold about 28% food, 24% medical, 29% utility and 19% weapon crates. Change the shares there and in `tools/loot/Report.java` together.
 - **No bad luck without end:** after 12 containers without a gun, each further one that can hold a gun adds 4% for one.
 - **Ammo for your gun:** 35% of ammo stacks fit a gun the searcher carries, if this week or an earlier one has that ammo.
@@ -398,3 +442,36 @@ Preppers in closed rooms and the den tower keep their zombies. Zombies in the st
 | army | 5 | 4.4 | 6.8 | 95 | 0.8 | 12 |
 
 A loaded 220 x 210 square of downtown held 232 sleepers (548 before) at 4 ms per tick, with no player there.
+
+## 12b. Hot zones
+
+One is **live**: the office tower in Athens (`hotzone/`, every number in `config/alekseyshordes-hotzones.toml`). First guesses, **not playtested**. A zone has a fixed number of zombies, and only some of them stand in the world at a time. Killing them is the only way to lower it.
+
+| | Day 1 | Per day without a fight | Most |
+|---|---|---|---|
+| Radius | 126 blocks | +4 | 262 |
+| Zombies in the streets | 90 (45 at once) | +5 | 240 |
+| Zombies in the tower | 40 (20 at once) | +2 | 100 |
+
+- **Border:** killing pulls it in, down to 60% of the radius. Healing pushes it out again.
+- **Healing:** 5 minutes after the last player left, 3% of the full numbers a minute. Once the tower is empty, nothing heals or grows any more.
+- **Who:** the calendar's H tier, mixed like a horde. Each street squad has a blighted leader, and 10 / 15 / 18 / 22 / 26 / 30% of the rest are blighted (H0 to H5).
+- **Attacks:** every 90 seconds the closest 6 (+2 per tier) go for a player, more often as the zone weakens. The last 10 all come.
+- A day with 10 kills or more does not count as growth.
+
+## 12c. The portal and the first miniboss
+
+Clearing a zone opens a portal before the tower's south door. Behind it waits the **Outrider**, an armored lancer on a dead horse. Numbers: `arena` and `outrider` in `config/alekseyshordes-hotzones.toml`. First guesses, **not playtested**.
+
+| | |
+|---|---|
+| Health | 600, +35% per player after the first |
+| Damage it takes | 20% while armored, 150% while stunned, at most 75 per hit before that |
+| Charge | 14 damage, 1.6 s warning, 4 s between charges |
+| Lance, up close | 8 damage |
+| Stun from a pillar | 5 s |
+| Below half health | 30% shorter warning, and a charge that hit no pillar is followed by a second |
+
+- **Winning:** be seen, step behind a pillar during the warning, shoot while it is stunned. **Losing:** shooting its plates in the open, running away in a straight line, standing beside it.
+- **Dying inside destroys everything you carried** (the Home Block is safe) and, once nobody alive is left in there, the fight starts over.
+- **Reward:** an airdrop crate per player (4 at most) and 300 experience points.

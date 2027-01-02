@@ -1,0 +1,81 @@
+# Broken arm, concussion, acid burn, pain, painkillers and the body tab. Our mods: [""]; whole pack: ["all"].
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set 6000
+/weather clear
+/gamemode survival
+/tp @s 0.5 -60 0.5 0 0
+/survival selftest
+wait 80
+shot 00-selftest
+wait 300
+/survival injure broken left_arm
+wait 40
+shot 01-broken-arm
+/survival heal
+wait 20
+/survival injure concussion head
+wait 40
+shot 02-concussion-a
+wait 30
+shot 02-concussion-b
+/survival heal
+wait 60
+shot 03-clear-again
+/survival injure acid chest
+wait 30
+shot 04-acid
+wait 80
+shot 05-burned
+/survival pain 100
+wait 15
+shot 06-pain
+/survival injure broken left_arm
+/survival injure lost right_leg
+/survival injure concussion head
+/give @s alekseyssurvival:painkillers 2
+/give @s alekseyssurvival:antiseptic
+/give @s alekseyssurvival:splint
+wait 20
+key k
+wait 20
+shot 07-body-tab
+point line 9
+wait 10
+shot 08-about-pain
+point line 1
+wait 10
+shot 09-about-burn
+xdo key Escape
+wait 10
+key x
+wait 140
+shot 10-after-heal-key
+/survival status
+wait 10
+shot 11-status
+/survival heal
+/clear
+# They face you: zombies do not notice what is behind them. Killed with its fuse lit, a bloater does not burst.
+# the real causes: a bloater that bursts, a spitter that spits, a brute that hits
+/effect give @s minecraft:resistance 600 1 true
+/summon alekseyshordes:blighted_bloater ~ ~ ~2 {Rotation:[180f,0f],NeoForgeData:{ah_week:7}}
+/kill @e[type=alekseyshordes:blighted_bloater]
+wait 20
+shot 12-bloater
+/survival heal
+/summon alekseyshordes:blighted_spitter ~ ~ ~10 {Rotation:[180f,0f],NeoForgeData:{ah_week:7}}
+wait 200
+shot 13-spitter-a
+wait 200
+shot 13-spitter-b
+/survival status
+wait 10
+shot 14-spitter-status
+/kill @e[type=!player]
+/survival heal
+/summon alekseyshordes:blighted_brute ~ ~ ~3 {Rotation:[180f,0f],NeoForgeData:{ah_week:7}}
+wait 200
+shot 15-brute-a
+wait 200
+shot 15-brute-b

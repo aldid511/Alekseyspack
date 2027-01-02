@@ -1,0 +1,80 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "front": "alekseyshordes:block/loot/locker_front",
+  "side": "alekseyshordes:block/loot/locker_side",
+  "top": "alekseyshordes:block/loot/locker_top",
+  "shared_dark": "alekseyshordes:block/loot/shared_dark",
+  "particle": "alekseyshordes:block/loot/locker_front"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    4
+   ],
+   "to": [
+    14,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ],
+     "texture": "#front"
+    },
+    "south": {
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ],
+     "texture": "#side"
+    },
+    "west": {
+     "uv": [
+      4,
+      0,
+      16,
+      16
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      16,
+      0,
+      4,
+      16
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      14,
+      12,
+      2,
+      0
+     ],
+     "texture": "#top"
+    },
+    "down": {
+     "uv": [
+      2,
+      4,
+      14,
+      16
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  }
+ ]
+}

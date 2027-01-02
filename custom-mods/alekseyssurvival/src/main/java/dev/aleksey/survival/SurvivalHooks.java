@@ -24,8 +24,8 @@ public interface SurvivalHooks {
     /** H tier of a piece of armor, or -1 for ordinary armor. */
     default int armorTier(ItemStack stack) { return -1; }
 
-    /** H tier of whatever hit you. */
-    default int attackerTier(Entity attacker) { return 1; }
+    /** H tier of whatever hit you; null = nobody, such as a blast. */
+    default int attackerTier(@Nullable Entity attacker) { return 1; }
 
     /** A gun of any kind: it always counts as weight. */
     default boolean gun(ItemStack stack) { return false; }

@@ -1,0 +1,101 @@
+# Melee: the 16 weapons, drawing back and swinging with a real mouse button, first and third person, stunned zombies.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule sendCommandFeedback false
+/time set 6000
+/weather clear
+/gamemode survival
+/clear
+/tp @s 0.5 -60 0.5 0 5
+/hordemelee give
+/hordemelee dummies 3
+wait 40
+slot 1
+wait 10
+shot 1-rest
+xdo mousedown 1
+wait 30
+shot 2-knife-held
+xdo mouseup 1
+wait 2
+shot 3-knife-blow
+wait 30
+slot 4
+wait 10
+xdo mousedown 1
+wait 30
+shot 4-blade-held
+xdo mouseup 1
+wait 3
+shot 5-blade-blow
+wait 40
+have after-blade
+slot 8
+wait 10
+xdo mousedown 1
+wait 30
+shot 6-club-held
+xdo mouseup 1
+wait 4
+shot 7-club-blow
+wait 30
+/item replace entity @s hotbar.0 with alekseyshordes:sledgehammer
+/item replace entity @s hotbar.1 with alekseyshordes:sharpened_pole
+slot 1
+wait 15
+xdo mousedown 1
+wait 40
+shot 8-heavy-held
+xdo mouseup 1
+wait 6
+shot 9-heavy-blow
+wait 40
+/hordemelee dummies off
+key f5
+wait 5
+key f5
+wait 10
+xdo mousedown 1
+wait 40
+shot 10-heavy-front-held
+xdo mouseup 1
+wait 6
+shot 11-heavy-front-blow
+wait 40
+slot 2
+wait 10
+xdo mousedown 1
+wait 30
+shot 12-spear-front-held
+xdo mouseup 1
+wait 3
+shot 13-spear-front-blow
+wait 20
+slot 6
+wait 10
+xdo mousedown 1
+wait 30
+shot 14-blade-front-held
+xdo mouseup 1
+wait 3
+shot 15-blade-front-blow
+wait 30
+slot 3
+wait 10
+xdo mousedown 1
+wait 30
+shot 16-knife-front-held
+xdo mouseup 1
+wait 2
+shot 17-knife-front-blow
+wait 30
+slot 8
+wait 10
+xdo mousedown 1
+wait 30
+shot 18-club-front-held
+xdo mouseup 1
+wait 4
+shot 19-club-front-blow
+wait 20
+have end

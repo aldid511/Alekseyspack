@@ -2,28 +2,30 @@ package dev.aleksey.hordes.gear;
 
 import java.util.Map;
 
-/** Every balance number for military armor and zombie pierce in one place. */
+/** Every balance number for power armor, guns and zombie pierce in one place. Clothes and armor: scripts/data/gear.csv. */
 public final class GearTuning {
     private GearTuning() {}
 
     /** Share of vanilla armor absorb that zombies keep ignoring (0.95 = regular armor is almost useless). */
     public static final double VANILLA_PIERCE = 0.95;
-    /** Share of military armor absorb that zombies ignore. */
+    /** Share of power armor absorb that zombies ignore. */
     public static final double MIL_PIERCE = 0.30;
-    /** Absorb per military piece at matching tier. */
+    /** Absorb per piece of power armor, and of gear on a Revenant, at matching tier. */
     public static final double MIL_PER_PIECE = 0.15;
-    /** Cap on total military absorb. */
+    /** Cap on that. */
     public static final double MIL_CAP = 0.60;
     /** Armor effectiveness lost per H tier the mob is above the armor (floored at 0). */
     public static final double TIER_GAP_PENALTY = 0.25;
     /** Mob tier used for non-horde zombies. */
     public static final int VANILLA_MOB_TIER = 1;
-    /** Power armor (item tag alekseyshordes:power_armor) counts as this tier of military armor. */
+    /** Power armor (item tag alekseyshordes:power_armor) is good for this tier. */
     public static final int POWER_ARMOR_TIER = 5;
     /** Tier of gear on spawn until spawn gear is tied to the horde tier. */
     public static final int SPAWN_GEAR_TIER = 1;
-    /** Boss damage taken through each armor tier's piece, 1.0 = full damage. Index = tier-1. */
-    public static final double[] BOSS_DAMAGE_BY_TIER = {1.0, 0.9, 0.8, 0.7, 0.6};
+    /** The boss hits like a zombie of this tier: armor behind it stops less. */
+    public static final int BOSS_TIER = 3;
+    /** Vanilla armor points a zombie gets for each piece of police or army gear: head, body, legs, feet. */
+    public static final int[] ZOMBIE_ARMOR = {2, 6, 5, 2};
     /** Extra gun damage per H tier a gun is above the mob it hits (+25% per tier). */
     public static final double GUN_BONUS_PER_TIER = 0.25;
     /** H tier of each TaCZ default gun id (pistols/shotguns H1, SMGs H2, rifles H3, DMRs/LMGs H4, heavy snipers H5). Unknown guns count as H1. */

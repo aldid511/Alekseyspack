@@ -18,7 +18,14 @@ public final class Grid {
         width = carrier.gridWidth();
         height = carrier.gridHeight();
         rifles = carrier.rifleSlots();
-        items = new ArrayList<>(GridContents.of(bag).items());
+        items = new ArrayList<>();
+        List<Placed> homeless = new ArrayList<>();
+        for (Placed p : GridContents.of(bag).items()) (free(p.stack(), p.x(), p.y(), p.turned()) ? items : homeless).add(p);
+        // sizes have changed since it was packed: to a free spot, or if there is none it stays, under what is on top of it
+        for (Placed p : homeless) {
+            Placed spot = spot(p.stack(), p.rifle());
+            items.add(spot == null ? p : spot);
+        }
     }
 
     public void save(ItemStack bag) {
@@ -28,10 +35,10 @@ public final class Grid {
 
     public List<Placed> items() { return items; }
 
-    /** No bag inside a bag, except an empty rig; nothing that is itself a filled box. */
+    /** No bag inside a bag, except an empty rig; no clothes with full pockets; nothing that is itself a filled box. */
     public static boolean storable(ItemStack stack) {
         if (stack.getItem() instanceof WorkBagItem || stack.getItem() instanceof WearItem w && w.wear.place == Place.BACK) return false;
-        return GridContents.of(stack).isEmpty() && stack.getItem().canFitInsideContainerItems() && SurvivalHooks.get().storable(stack);
+        return !Pockets.full(stack) && stack.getItem().canFitInsideContainerItems() && SurvivalHooks.get().storable(stack);
     }
 
     public boolean takes(ItemStack stack, boolean rifleSlot) {
@@ -62,14 +69,25 @@ public final class Grid {
         return out;
     }
 
-    public boolean fits(ItemStack stack, int x, int y, boolean turned) {
+    private boolean free(ItemStack stack, int x, int y, boolean turned) {
         List<Placed> way = inTheWay(stack, x, y, turned);
-        return way != null && way.isEmpty() && takes(stack, y < 0);
+        return way != null && way.isEmpty();
+    }
+
+    public boolean fits(ItemStack stack, int x, int y, boolean turned) { return free(stack, x, y, turned) && takes(stack, y < 0); }
+
+    /** The first free spot, either way round, with the stack in it; null = none. */
+    private @Nullable Placed spot(ItemStack stack, boolean rifle) {
+        for (int i = 0; i < (rifle ? rifles : width * height); i++) {
+            int x = rifle ? i : i % width, y = rifle ? -1 : i / width;
+            for (boolean turned : new boolean[] {false, true}) if (free(stack, x, y, turned)) return new Placed(x, y, turned, stack);
+        }
+        return null;
     }
 
     /** Takes up to count out of the stack there. */
     public ItemStack take(Placed p, int count) {
-        items.remove(p);
+        if (!items.remove(p)) return ItemStack.EMPTY;
         ItemStack out = p.stack().copyWithCount(Math.min(count, p.stack().getCount()));
         int left = p.stack().getCount() - out.getCount();
         if (left > 0) items.add(new Placed(p.x(), p.y(), p.turned(), p.stack().copyWithCount(left)));
@@ -78,13 +96,13 @@ public final class Grid {
 
     /**
      * Puts count of held onto a cell, as a click does: into free space, onto the same item, or in exchange for the one
-     * item in the way. Returns what is in the hand afterwards.
+     * item in the way. Never more than {@link Carry#most} in one place. Returns what is in the hand afterwards.
      */
     public ItemStack put(ItemStack held, int x, int y, boolean turned, int count) {
         if (!takes(held, y < 0)) return held;
         Placed on = at(x, y);
         if (on != null && ItemStack.isSameItemSameComponents(on.stack(), held)) {
-            int more = Math.min(count, on.stack().getMaxStackSize() - on.stack().getCount());
+            int more = Math.min(count, Carry.most(held) - on.stack().getCount());
             if (more <= 0) return held;
             grow(on, more);
             return held.copyWithCount(held.getCount() - more);
@@ -92,9 +110,11 @@ public final class Grid {
         List<Placed> way = inTheWay(held, x, y, turned);
         if (way == null || way.size() > 1) return held;
         if (way.isEmpty()) {
-            items.add(new Placed(x, y, turned, held.copyWithCount(count)));
-            return held.copyWithCount(held.getCount() - count);
+            int n = Math.min(count, Carry.most(held));
+            items.add(new Placed(x, y, turned, held.copyWithCount(n)));
+            return held.copyWithCount(held.getCount() - n);
         }
+        if (held.getCount() > Carry.most(held)) return held;
         items.remove(way.getFirst());
         items.add(new Placed(x, y, turned, held.copy()));
         return way.getFirst().stack().copy();
@@ -110,19 +130,15 @@ public final class Grid {
         boolean rifle = SurvivalHooks.get().longGun(stack);
         if (stack.isEmpty() || !takes(stack, rifle)) return left;
         for (Placed p : List.copyOf(items)) {
-            int more = Math.min(left.getCount(), p.stack().getMaxStackSize() - p.stack().getCount());
+            int more = Math.min(left.getCount(), Carry.most(left) - p.stack().getCount());
             if (more <= 0 || !ItemStack.isSameItemSameComponents(p.stack(), left)) continue;
             grow(p, more);
             left.shrink(more);
         }
-        for (int i = 0; i < (rifle ? rifles : width * height) && !left.isEmpty(); i++) {
-            int x = rifle ? i : i % width, y = rifle ? -1 : i / width;
-            for (boolean turned : new boolean[] {false, true}) {
-                if (left.isEmpty() || !fits(left, x, y, turned)) continue;
-                int n = Math.min(left.getCount(), left.getMaxStackSize());
-                items.add(new Placed(x, y, turned, left.copyWithCount(n)));
-                left.shrink(n);
-            }
+        for (Placed spot; !left.isEmpty() && (spot = spot(left, rifle)) != null; ) {
+            int n = Math.min(left.getCount(), Carry.most(left));
+            items.add(new Placed(spot.x(), spot.y(), spot.turned(), left.copyWithCount(n)));
+            left.shrink(n);
         }
         return left;
     }

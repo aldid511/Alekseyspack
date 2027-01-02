@@ -13,6 +13,7 @@
   {"id": "@sight", "tier": "2-6", "p": 0.15},
   {"id": "@magazine", "tier": "1-6", "p": 0.08},
   {"id": "@bayonet", "p": 0.08},
+  {"id": "#melee_late", "tier": "2-6", "p": 0.08},
   {"id": "alekseyshordes:frag_grenade", "n": "1-2", "p": 0.35},
   {"id": "alekseyshordes:landmine", "n": "1-2", "p": 0.2},
   {"id": "alekseyssurvival:assault_pack", "tier": "3-6", "r": 2, "p": 0.06},

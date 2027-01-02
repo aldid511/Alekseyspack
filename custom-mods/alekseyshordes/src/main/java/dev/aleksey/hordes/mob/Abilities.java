@@ -18,7 +18,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 /**
  * Special abilities of the new Blighted kinds, driven from BlightedZombie.aiStep (server) with a tiny state in the
  * mob's persistent data: "ab_cd" cooldown ticks and "ab_t" ticks since the ability started (0 = idle).
- * Spitter spits acid, the steed warns and then charges, bloater bursts (also on death), screamer and captain buff nearby allies. Numbers are drafts.
+ * Spitter spits acid, the steed warns and then charges, bloater bursts (also on death), the captain buffs nearby allies.
+ * The other signature powers are in {@link BlightedPowers}. Numbers are drafts.
  */
 @EventBusSubscriber(modid = AlekseysHordes.MODID)
 public final class Abilities {
@@ -32,12 +33,12 @@ public final class Abilities {
         int cd = d.getInt(CD);
         if (cd > 0) d.putInt(CD, cd - 1);
         int t = d.getInt(T);
+        BlightedPowers.tick(z, level);
         switch (z.kind()) {
             case SPITTER -> spitter(z, level, d, t, cd);
             case BLOATER -> bloater(z, level, d, t);
             case REGULAR_SCREAMER -> scream(z, level, d, t, cd);
-            case SCREAMER -> buffer(z, level, d, t, cd, "scream", 10, 400, 24, 160, 0);
-            case CAPTAIN -> { buffer(z, level, d, t, cd, "rally", 12, 300, 16, 200, 1); squad(z, level); }
+            case CAPTAIN -> { if (d.getInt("ab_pt") == 0) buffer(z, level, d, t, cd, "rally", 12, 300, 16, 200, 1); squad(z, level); }
             case MINER -> miner(z, level);
             case STEED -> charge(z, level, d, t, cd);
             case BRUTE -> rockThrow(z, level, d, t, cd);
@@ -197,8 +198,7 @@ public final class Abilities {
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(1.5))) {
                     if (e instanceof BlightedZombie || e instanceof net.minecraft.world.entity.monster.Enemy) continue;
                     if (e instanceof Player pl && (pl.isCreative() || pl.isSpectator())) continue;
-                    e.hurt(level.damageSources().mobAttack(sp.owner()), 4f);
-                    e.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
+                    acid(sp.owner(), e, 4f, 80);
                 }
                 BlockDamage.splash(level, net.minecraft.core.BlockPos.containing(end.add(v.normalize().scale(0.3))), 20f);
                 done = true;
@@ -241,6 +241,16 @@ public final class Abilities {
         }
     }
 
+    /** Players get an acid burn from the Survival mod, unless a shield caught it; everything else is poisoned. */
+    private static void acid(BlightedZombie by, LivingEntity victim, float damage, int poison) {
+        net.minecraft.world.damagesource.DamageSource source = by.damageSources().mobAttack(by);
+        if (BlightedPowers.acidTurret(by, victim, damage)) return;
+        boolean blocked = victim.isDamageSourceBlocked(source);
+        victim.hurt(source, damage);
+        if (!(victim instanceof net.minecraft.server.level.ServerPlayer p)) victim.addEffect(new MobEffectInstance(MobEffects.POISON, poison, 0));
+        else if (!blocked) dev.aleksey.survival.body.Injuries.acid(p, by);
+    }
+
     /** The burst: block damage in 3 blocks (defense blocks take a big hit), poison for living things, then it is gone. */
     static void burst(BlightedZombie z, ServerLevel level) {
         // Horde bloaters hit harder every night after the third: +10% each, at most double.
@@ -259,9 +269,11 @@ public final class Abilities {
         }
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, z.getBoundingBox().inflate(4))) {
             if (e == z || e instanceof BlightedZombie) continue;
-            e.hurt(z.damageSources().mobAttack(z), e instanceof Player ? 6f : 4f);
-            e.addEffect(new MobEffectInstance(MobEffects.POISON, 120, 0));
+            acid(z, e, e instanceof Player ? 6f : 4f, 120);
         }
+        BlightedPowers.spill(level, z.position());
+        Squads.lost(level, z);
+        dev.aleksey.hordes.hotzone.HotZoneFight.died(level, z);
         z.discard();
     }
 
@@ -390,17 +402,13 @@ public final class Abilities {
         level.playSound(null, z.blockPosition(), net.minecraft.sounds.SoundEvents.ENDERMAN_SCREAM, net.minecraft.sounds.SoundSource.HOSTILE, 8.0f, 0.6f);
     }
 
-    // ---- screamer / captain: periodic buff for allies near a hunt ----------------------------------------------
+    // ---- captain: periodic buff for allies near a hunt (the screamer's scream is in BlightedPowers) -------------
     private static void buffer(BlightedZombie z, ServerLevel level, CompoundTag d, int t, int cd, String anim, int hitTick,
                                int cooldown, double radius, int buffTicks, int amplifier) {
         if (t > 0) {
             z.getNavigation().stop();
             d.putInt(T, t + 1);
             if (t == hitTick) {
-                if (z.kind() == BlightedKind.SCREAMER) {
-                    shriek(z, level);
-                    Rally.call(level, z);
-                }
                 for (BlightedZombie ally : level.getEntitiesOfClass(BlightedZombie.class, z.getBoundingBox().inflate(radius))) {
                     if (ally == z) continue;
                     ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, buffTicks, amplifier));

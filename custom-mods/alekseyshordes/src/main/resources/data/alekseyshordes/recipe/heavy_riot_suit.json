@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MGM",
+    "EME",
+    "MGM"
+  ],
+  "key": {
+    "M": {
+      "item": "mekanism:alloy_reinforced"
+    },
+    "G": {
+      "tag": "c:ingots/netherite"
+    },
+    "E": {
+      "item": "mekanism:elite_control_circuit"
+    }
+  },
+  "result": {
+    "id": "alekseyssurvival:heavy_riot_suit",
+    "count": 1
+  }
+}

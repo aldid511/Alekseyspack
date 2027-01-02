@@ -210,8 +210,6 @@ public final class ModRegistry {
                         out.accept(DEN_STARTER.get());
                         out.accept(ModEntities.GRAVEWARDEN_SPAWN_EGG.get());
                         REPAIR_KITS.values().forEach(i -> out.accept(i.get()));
-                        for (int t = 1; t <= Kits.MAX_TIER; t++) acceptSpecs(params, out, Kits.armor(t));
-                        dev.aleksey.hordes.gear.MilitaryGear.all().forEach(i -> out.accept(i.get()));
                     })
                     .build());
 
@@ -266,6 +264,14 @@ public final class ModRegistry {
 
     private ModRegistry() {}
 
+    /** What hot zone portals and the arenas behind them are made of. No items: only {@code hotzone.arena} places them. */
+    private static BlockBehaviour.Properties rift() { return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3_600_000.0F).sound(SoundType.DEEPSLATE).noLootTable()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).isValidSpawn((s, l, p, t) -> false); }
+    public static final DeferredBlock<Block> RIFT_STONE = BLOCKS.register("rift_stone", () -> new Block(rift()));
+    public static final DeferredBlock<Block> RIFT_LIGHT = BLOCKS.register("rift_light", () -> new Block(rift().lightLevel(s -> 15)));
+    public static final DeferredBlock<dev.aleksey.hordes.hotzone.arena.RiftBlock> RIFT = BLOCKS.register("rift",
+            () -> new dev.aleksey.hordes.hotzone.arena.RiftBlock(rift().sound(SoundType.GLASS).lightLevel(s -> 13).noCollission().noOcclusion()));
+
     public static final DeferredBlock<dev.aleksey.hordes.explosive.LandmineBlock> LANDMINE = BLOCKS.register("landmine",
             () -> new dev.aleksey.hordes.explosive.LandmineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
                     .strength(0.3f, 3_600_000.0F).sound(SoundType.METAL).noCollission().noOcclusion()
@@ -279,7 +285,6 @@ public final class ModRegistry {
         dev.aleksey.hordes.crops.MedCrops.init();
         dev.aleksey.hordes.field.MedCrate.init();
         dev.aleksey.hordes.gear.MilitaryGear.init();
-        dev.aleksey.hordes.gear.MilitaryMaterials.MATERIALS.register(modBus);
         dev.aleksey.hordes.loot.LootRegistry.register(modBus);
         BLOCKS.register(modBus);
         dev.aleksey.hordes.loot.ScrapBlocks.BLOCKS.register(modBus);

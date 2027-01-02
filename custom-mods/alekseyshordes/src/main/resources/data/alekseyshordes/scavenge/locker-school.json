@@ -1,0 +1,15 @@
+{
+ "rolls": "1-3",
+ "entries": [
+  {"id": "#clothes", "w": 40},
+  {"id": "alekseyssurvival:cigarette", "w": 9, "n": "1-2"},
+  {"id": "alekseyssurvival:bandage", "w": 5},
+  {"id": "alekseyssurvival:cloth_strip", "w": 5, "n": "1-3"},
+  {"id": "#food", "w": 6}
+ ],
+ "chances": [
+  {"id": "#melee", "tier": "0-1", "p": 0.15},
+  {"id": "@junkgun", "p": 0.02},
+  {"id": "#clothes", "p": 0.3}
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "alekseyshordes:police_baton", "w": 14, "tier": "2-6"},
+  {"id": "alekseyshordes:fire_axe", "w": 12, "tier": "2-6"},
+  {"id": "alekseyshordes:combat_knife", "w": 12, "tier": "3-6"},
+  {"id": "alekseyshordes:sword", "w": 8, "tier": "3-6", "r": 1},
+  {"id": "alekseyshordes:sledgehammer", "w": 8, "tier": "3-6", "r": 1},
+  {"id": "alekseyshordes:katana", "w": 4, "tier": "4-6", "r": 2}
+ ]
+}

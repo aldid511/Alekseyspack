@@ -28,7 +28,7 @@ public class Chart {
         if (k.startsWith("gun:")) return "Guns";
         if (k.startsWith("ammo:")) return "Ammo";
         if (k.startsWith("part:") || id.equals("gun_repair_kit") || id.equals("bandoleer")) return "Gun parts & kit";
-        if (id.matches("(military_h\\d|leather|iron)_(helmet|chestplate|leggings|boots)")) return "Armor";
+        if (id.matches("(leather|iron)_(helmet|chestplate|leggings|boots)|.*_(helmet|carrier|plate|suit|vest)|(police|field|combat|heavy_combat)_pants|(combat|assault)_boots")) return "Armor";
         if (k.startsWith("alekseyssurvival:") || id.equals("panacea_injector")) return "Medicine & stress";
         if (id.matches("bread|baked_potato|carrot|apple|poisonous_potato|.*_soup|.*_stew|cooked_.*|golden_carrot|golden_apple|.*_rations|.*_meal|siege_feast|melon_slice|sweet_berries|honey_bottle|milk_bucket|egg|rotten_flesh|sugar")) return "Food";
         if (id.matches(".*_ingot|coal|gunpowder|redstone|diamond|netherite_scrap|andesite_alloy|precision_mechanism|component_steel|alloy_.*|.*_control_circuit|tnt|fire_charge")) return "Materials";
@@ -56,7 +56,7 @@ public class Chart {
             Set<String> seen = new HashSet<>();
             for (int i = 0; i < samples; i++) {
                 here.clear(); seen.clear();
-                for (LootRoller.Drop d : r.roll(table, new LootRoller.Context(tier, danger), rnd)) here.merge(key(d), d.count(), Integer::sum);
+                for (LootRoller.Drop d : r.roll(table, new LootRoller.Context(tier, danger, 1, ""), rnd)) here.merge(key(d), d.count(), Integer::sum);
                 for (var e : here.entrySet()) {
                     Stat s = items.computeIfAbsent(e.getKey(), k -> new Stat());
                     int n = e.getValue();

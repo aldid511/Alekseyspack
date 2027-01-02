@@ -175,6 +175,7 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
             case "kitchen_cabinet", "fridge", "cooler", "ration_crate" -> "scraps_food";
             case "medicine_cabinet", "medical_chest" -> "scraps_meds";
             case "tool_chest", "parts_crate" -> "scraps_tools";
+            case "dresser", "wardrobe", "locker" -> "scraps_clothes";
             default -> "scraps";
         };
     }
@@ -308,7 +309,8 @@ public class SupplyCrateBlockEntity extends RandomizableContainerBlockEntity {
             picker = null; // the work done so far stays
             return;
         }
-        lock = Math.max(0, lock - LOCK_STEP);
+        boolean crowbar = p.getMainHandItem().is(dev.aleksey.hordes.melee.Weapon.CROWBAR.item());
+        lock = Math.max(0, lock - LOCK_STEP * (crowbar ? LootConfig.CROWBAR.get() : 1));
         setChanged();
         if (lock > 0) {
             int percent = 100 - 100 * lock / block().lockTicks();

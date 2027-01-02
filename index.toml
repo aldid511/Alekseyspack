@@ -6,7 +6,7 @@ hash = "65ed15453c8b68e16db9f839f188e94d77599e6131e5022ee403de447511078d"
 
 [[files]]
 file = "config/commandmenu/10-playtests.json"
-hash = "4de9957d0b64a74d914b7f5e2842710fd06a34dc799a1ccc578b076f4ad71d54"
+hash = "67cb3a6fbcd21644771870dbad1b7e505d02db9d0b7b334dc57ad80368fddb93"
 
 [[files]]
 file = "config/commandmenu/15-opening.json"
@@ -14,7 +14,7 @@ hash = "2188cdafff90a0ee9dff03ff928687148e3fcbd68320d47c049992b84b4f5b84"
 
 [[files]]
 file = "config/commandmenu/20-hotzone.json"
-hash = "cdcee3f5f86d0a93121c8c60836f605eaf261f8588d7b61a93d2396a952ee931"
+hash = "c96830ef99f043a2a0a109978d82418bb4cbb9ffbf37c718a9f19cc56b99a4c5"
 
 [[files]]
 file = "config/commandmenu/25-scenes.json"
@@ -22,11 +22,11 @@ hash = "cbd38b3eab5c5e250abd7cab77643713a63ce5626d9d7b3e39e1707d7aef2fcd"
 
 [[files]]
 file = "config/commandmenu/30-horde.json"
-hash = "a76f0ad30dd64e1173ec55f0eaefba80e60a6854ede8d14156598da6d205b645"
+hash = "a6a1b3a613202bfb3ed2544ea1249388d8aac0fe6a6ad5e4540319ce284354e6"
 
 [[files]]
 file = "config/commandmenu/40-build.json"
-hash = "d7b69f684ac64f80e8aedd5b0302a57eecb2a26f98c7741f9fafd28ec6783b68"
+hash = "3decc0a7c4871c89f88830513a93bdad2f18307d7ef6cf105333dcd702038f67"
 
 [[files]]
 file = "config/commandmenu/60-admin.json"
@@ -598,11 +598,6 @@ hash = "03084ff4f74cedc1b8ac6c85a98842f75956fb4fa811d285d8ca7caa8d54da5d"
 metafile = true
 
 [[files]]
-file = "mods/better-combat.pw.toml"
-hash = "438170e7e704a1b8ed67bf0521dc5d77cdeeaabf6f729dba9f8dfdad75330acf"
-metafile = true
-
-[[files]]
 file = "mods/chunky.pw.toml"
 hash = "1d5cc2b6dcfd1fc3adba4566b1c29b57ff1175316678c1f22e63cbc3e28a5ba0"
 metafile = true
@@ -610,11 +605,6 @@ metafile = true
 [[files]]
 file = "mods/clientsort.pw.toml"
 hash = "bc8f73d505924c9e0f05da43e0a232532b845287b26aa27abde2410971b0e278"
-metafile = true
-
-[[files]]
-file = "mods/cloth-config.pw.toml"
-hash = "9ee624f820caf21d82e85b82e14834285db3191aa718c5eddb8df1e07f405b04"
 metafile = true
 
 [[files]]
@@ -795,11 +785,6 @@ metafile = true
 [[files]]
 file = "mods/modernfix.pw.toml"
 hash = "8eab9f6fec8c18bea930589bb4f2c65406092f503bed2f96c5c1ad7885dfdebc"
-metafile = true
-
-[[files]]
-file = "mods/playeranimator.pw.toml"
-hash = "93284ca7f2f23f0bb76d42b797cabf2aea1914ee9825bec82bf6ffe4c60dda0d"
 metafile = true
 
 [[files]]
@@ -1001,7 +986,7 @@ hash = "242c5e21685601922aa9e021cce11b36ee91af1ba40139613f086382d210628e"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt"
-hash = "8ea2051367a9e60e6dad501a1a0451767b139d24477136f36dc3dea6bd92da0b"
+hash = "0995d69097b282723a2b48d5125e94cbc5e0cc7ea34c8e02177b9f37b7dd345b"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/pack.mcmeta"

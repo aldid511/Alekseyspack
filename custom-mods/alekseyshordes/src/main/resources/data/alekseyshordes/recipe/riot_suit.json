@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MGM",
+    "SMS",
+    "MGM"
+  ],
+  "key": {
+    "M": {
+      "item": "mekanism:alloy_reinforced"
+    },
+    "G": {
+      "item": "mekanism:advanced_control_circuit"
+    },
+    "S": {
+      "item": "immersiveengineering:component_steel"
+    }
+  },
+  "result": {
+    "id": "alekseyssurvival:riot_suit",
+    "count": 1
+  }
+}

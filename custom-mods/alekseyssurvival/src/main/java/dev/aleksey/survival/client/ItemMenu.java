@@ -5,6 +5,8 @@ import dev.aleksey.survival.gear.GearAction;
 import dev.aleksey.survival.gear.GearAction.Kind;
 import dev.aleksey.survival.gear.GridContents.Placed;
 import dev.aleksey.survival.gear.Place;
+import dev.aleksey.survival.gear.PlateItem;
+import dev.aleksey.survival.gear.Rip;
 import dev.aleksey.survival.gear.WorkBagItem;
 import dev.aleksey.survival.gear.Worn;
 import dev.aleksey.survival.med.Treatment;
@@ -88,6 +90,8 @@ final class ItemMenu {
             default -> "use";
         }, send(Kind.USE, bag, x, y));
         if (Worn.placeOf(p, stack) != null) add(out, "wear", send(Kind.EQUIP, bag, x, y));
+        if (stack.getItem() instanceof PlateItem && PlateItem.holder(Worn.get(p, Place.BODY))) add(out, "insert_plate", send(Kind.EQUIP, bag, x, y));
+        if (Rip.strips(stack) > 0) add(out, "rip", send(Kind.RIP, bag, x, y));
     }
 
     /** False if this slot has no menu, so the click does what it always did. */
@@ -106,6 +110,7 @@ final class ItemMenu {
             if (!(mc.screen instanceof GearScreen)) WorkBagItem.openScreen.run();
         });
         add(out, worn ? "take_off" : screen instanceof GearScreen ? "move" : mine ? "store" : "take", () -> mc.gameMode.handleInventoryMouseClick(id, n, 0, ClickType.QUICK_MOVE, p));
+        if (worn && !PlateItem.in(stack).isEmpty()) add(out, "take_plate", send(Kind.TAKE_PLATE, 0, 0, 0));
         if (!worn && !(Worn.get(p, Place.BACK).isEmpty() && Worn.get(p, Place.BODY).isEmpty())) add(out, "stow", send(Kind.STOW, 0, n, 0));
         if (stack.getCount() > 1) add(out, "half", () -> mc.gameMode.handleInventoryMouseClick(id, n, 1, ClickType.PICKUP, p));
         add(out, "drop", () -> mc.gameMode.handleInventoryMouseClick(id, n, 1, ClickType.THROW, p));
@@ -125,6 +130,7 @@ final class ItemMenu {
     static void worn(Screen screen, Place place, double mx, double my) {
         List<Option> out = new ArrayList<>();
         add(out, "take_off", send(Kind.TAKE_OFF, place.ordinal(), 0, 0));
+        if (place == Place.BODY && !PlateItem.in(Worn.get(Minecraft.getInstance().player, place)).isEmpty()) add(out, "take_plate", send(Kind.TAKE_PLATE, 0, 0, 0));
         add(out, "drop", send(Kind.DROP, GearAction.WORN, place.ordinal(), 0));
         open = new ItemMenu(screen, mx, my, out);
     }

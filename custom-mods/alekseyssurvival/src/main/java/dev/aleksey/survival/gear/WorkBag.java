@@ -7,7 +7,8 @@ import net.minecraft.world.item.Item;
 
 /** The five work bags. What each takes is the item tag alekseyssurvival:bag/&lt;id&gt; (data/alekseyssurvival/tags/item/bag). */
 public enum WorkBag {
-    TOOL("tool_bag", 0, 9, 1, false),
+    /** Two high, because a tool is: nine of them stand side by side. */
+    TOOL("tool_bag", 0, 9, 2, false),
     ORE("ore_bag", 0, 9, 1, false),
     BLOCK("block_bag", 0, 9, 1, true),
     BUILDERS("builders_bag", 1, 9, 2, true),

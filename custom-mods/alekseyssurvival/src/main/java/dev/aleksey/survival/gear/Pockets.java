@@ -1,5 +1,6 @@
 package dev.aleksey.survival.gear;
 
+import dev.aleksey.survival.SurvivalConfig;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -27,6 +28,11 @@ public final class Pockets {
         return piece.getOrDefault(Gear.POCKETS.get(), ItemContainerContents.EMPTY).nonEmptyStream();
     }
 
+    /** Whether this carries too much to be carried in clothes or a bag itself: a filled bag, or filled clothes. */
+    public static boolean full(ItemStack stack) {
+        return !GridContents.of(stack).isEmpty() || !SurvivalConfig.FULL_IN_CLOTHES.get() && stream(stack).findAny().isPresent();
+    }
+
     /** Before the piece leaves the body. */
     public static void pack(Player p, Place place, ItemStack piece) {
         int n = count(piece);
@@ -36,8 +42,8 @@ public final class Pockets {
         boolean any = false;
         for (int i = first(place); i < first(place) + n; i++) {
             ItemStack stack = inv.items.get(i);
-            // a full bag stays with you: there are no bags in clothes either
-            if (!GridContents.of(stack).isEmpty()) stack = ItemStack.EMPTY;
+            // a full bag or full clothes stay with you, OpenSlots.sweep finds them a place
+            if (full(stack)) stack = ItemStack.EMPTY;
             else inv.items.set(i, ItemStack.EMPTY);
             in.add(stack);
             any |= !stack.isEmpty();

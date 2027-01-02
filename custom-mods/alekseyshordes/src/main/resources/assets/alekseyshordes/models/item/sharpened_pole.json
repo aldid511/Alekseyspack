@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "alekseyshordes:item/sharpened_pole"
+  }
+}

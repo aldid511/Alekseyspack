@@ -6,7 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Which part of a zombie a swing was aimed at. Better Combat picks everything in the swing's arc; each of those is
+ * Which part of a zombie a swing was aimed at. {@link Reach} picks everything in the swing's arc; each of those is
  * checked here against the crosshair: how high it points at that zombie's distance, and whether it points just
  * beside the torso, at an arm. A zombie well off to the side of the crosshair is judged by height alone.
  */

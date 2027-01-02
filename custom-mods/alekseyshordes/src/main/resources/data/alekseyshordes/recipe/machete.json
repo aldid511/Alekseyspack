@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " I",
+    " I",
+    "H "
+  ],
+  "key": {
+    "H": {
+      "tag": "c:leathers"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "result": {
+    "id": "alekseyshordes:machete"
+  }
+}

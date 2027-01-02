@@ -1,0 +1,15 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "alekseyssurvival:school_bag", "w": 20},
+  {"id": "alekseyssurvival:hoodie", "w": 12},
+  {"id": "alekseyssurvival:t_shirt", "w": 10},
+  {"id": "alekseyssurvival:sneakers", "w": 12},
+  {"id": "alekseyssurvival:jeans", "w": 8},
+  {"id": "alekseyssurvival:sweatpants", "w": 8},
+  {"id": "alekseyssurvival:ball_cap", "w": 6},
+  {"id": "alekseyssurvival:bike_helmet", "w": 8},
+  {"id": "alekseyssurvival:beanie", "w": 5},
+  {"id": "alekseyssurvival:daypack", "w": 5, "tier": "1-6", "r": 1}
+ ]
+}

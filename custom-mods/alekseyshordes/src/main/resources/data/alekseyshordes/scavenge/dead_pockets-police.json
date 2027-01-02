@@ -1,0 +1,12 @@
+{
+ "rolls": "0-1",
+ "entries": [
+  {"id": "@ammo", "w": 28},
+  {"id": "alekseyssurvival:cigarette", "w": 14, "n": "1-2"},
+  {"id": "alekseyssurvival:bandage", "w": 8},
+  {"id": "alekseyssurvival:painkillers", "w": 4}
+ ],
+ "chances": [
+  {"id": "@pistol", "p": 0.02}
+ ]
+}

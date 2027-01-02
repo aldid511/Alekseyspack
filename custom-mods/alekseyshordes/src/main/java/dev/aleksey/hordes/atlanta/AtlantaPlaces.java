@@ -175,6 +175,20 @@ public final class AtlantaPlaces {
         return out;
     }
 
+    /** The lot of the building whose templates start with that name and that stands closest to a spot, as in {@link #lots}; null if none is that near. */
+    @Nullable
+    public int[] nearestLot(String template, int x, int z, int near) {
+        int[] best = null;
+        double least = near;
+        for (Build b : builds) {
+            double d = Math.hypot(b.x + lotX(b) / 2.0 - x, b.z + lotZ(b) / 2.0 - z);
+            if (d >= least || !families[b.family].templates[0].startsWith(template)) continue;
+            least = d;
+            best = new int[] {b.x, b.z, b.x + lotX(b), b.z + lotZ(b)};
+        }
+        return best;
+    }
+
     /** Hands over the ground: each zone's rectangles by its name, then the streets as "street". A rectangle may come twice. */
     public void ground(java.util.function.BiConsumer<String, int[]> to) {
         areas.values().forEach(list -> { for (Rect r : list) to.accept(zone(r).name, new int[] {r.x0, r.z0, r.x1, r.z1}); });

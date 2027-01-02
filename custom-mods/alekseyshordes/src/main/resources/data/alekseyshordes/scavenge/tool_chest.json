@@ -6,10 +6,10 @@
  ],
  "chances": [
   {"id": "alekseyshordes:gun_repair_kit", "r": 1, "p": 0.08},
-  {"id": "#melee", "tier": "0-1", "p": 0.4},
+  {"id": "#melee_tools", "tier": "0-1", "p": 0.4},
+  {"id": "#melee_late", "tier": "2-6", "p": 0.1},
   {"id": "@junkgun", "p": 0.08},
-  {"id": "#clothes", "p": 0.105},
-  {"id": "@junkgear", "p": 0.045},
+  {"id": "#clothes", "p": 0.05},
   {"id": "alekseyshordes:landmine", "n": "1-2", "p": 0.08}
  ]
 }

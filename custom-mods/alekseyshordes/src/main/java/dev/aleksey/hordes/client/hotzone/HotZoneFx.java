@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.aleksey.hordes.AlekseysHordes;
+import dev.aleksey.hordes.hotzone.HotZonePayload;
 import java.io.IOException;
 import java.util.EnumMap;
 import java.util.Map;
@@ -32,8 +33,9 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 
 /**
- * Prototype of how a hot zone looks. Client side only: it repaints the finished picture and never touches the world,
- * and it runs before the hand is drawn, so the gun stays as it is. Switched with /hotzone (HotZoneCommand).
+ * How a hot zone looks. Client side only: it repaints the finished picture and never touches the world, and it runs
+ * before the hand is drawn, so the gun stays as it is. The server switches it on near a real zone ({@link #receive});
+ * /hotzone (HotZoneCommand) shows each part anywhere.
  * The drawing itself is in shaders/core/hotzone.fsh.
  */
 public final class HotZoneFx {
@@ -87,6 +89,9 @@ public final class HotZoneFx {
     /** Middle of the test zone, null = you are inside one wherever you stand. */
     static Vec3 zone;
     static double zoneRadius;
+    /** The server says we are at a real zone; its border moves to this radius. Fading = we just left it. */
+    private static boolean real, fading;
+    private static double realRadius;
     private static Vec3 rippleAt, pulseAt;
     private static long rippleStart, pulseStart, crossStart;
     private static float sunYaw;
@@ -115,6 +120,37 @@ public final class HotZoneFx {
     static void set(Part part, boolean value) {
         if (part == Part.SKY && value && !on.get(part)) faceSun();
         on.put(part, value);
+    }
+
+    /** The server's word on the hot zones. Of a real one you see the picked look: their world rising behind its tower, an amber sun. */
+    public static void receive(HotZonePayload told) {
+        Vec3 at = new Vec3(told.x(), told.y(), told.z());
+        switch (told.what()) {
+            case HotZonePayload.ZONE -> {
+                if (!real) {
+                    zoneRadius = told.radius();
+                    eclipse = Eclipse.LOOMING;
+                    sun = Sun.AMBER;
+                    for (Part p : Part.values()) set(p, true);
+                    Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+                    sunYaw = (float) Math.toDegrees(Math.atan2(cam.x - at.x, at.z - cam.z));
+                }
+                real = true;
+                fading = false;
+                zone = at;
+                realRadius = told.radius();
+            }
+            case HotZonePayload.NONE -> {
+                if (!real) return;
+                for (Part p : Part.values()) set(p, false);
+                real = false;
+                fading = true;
+            }
+            case HotZonePayload.GREEN -> ripple(Ripple.VIRUS, at);
+            case HotZonePayload.RED -> ripple(Ripple.RED, at);
+            case HotZonePayload.PULSE -> pulse(at);
+            default -> { }
+        }
     }
 
     static void faceSun() { sunYaw = Minecraft.getInstance().gameRenderer.getMainCamera().getYRot(); }
@@ -181,12 +217,19 @@ public final class HotZoneFx {
         float dt = Math.min((now - lastFrame) / 1e9f, 0.1f);
         lastFrame = now;
         for (Part p : Part.values()) shown.put(p, Mth.clamp(shown.get(p) + (on.get(p) ? dt : -dt), 0f, 1f));
+        if (real) zoneRadius = approach(zoneRadius, realRadius, dt * Math.max(2, Math.abs(realRadius - zoneRadius) * 0.5));
+        else if (fading && !anyPart()) { // only now: without a middle the whole world counts as a zone
+            zone = null;
+            fading = false;
+        }
         nearShown = Mth.approach(nearShown, near, dt * 0.25f);
         weekShown = Mth.approach(weekShown, week, dt * 0.5f);
         hordeShown = Mth.approach(hordeShown, hordeNight ? 1 : 0, dt * 0.5f);
         if (rippleAt != null && seconds(rippleStart) > RIPPLE_SECONDS) rippleAt = null;
         if (pulseAt != null && seconds(pulseStart) > PULSE_SECONDS) pulseAt = null;
     }
+
+    private static double approach(double from, double to, double step) { return from < to ? Math.min(to, from + step) : Math.max(to, from - step); }
 
     private static void uniforms(RenderLevelStageEvent event, int skyPass) {
         Vec3 cam = event.getCamera().getPosition();
@@ -321,6 +364,9 @@ public final class HotZoneFx {
         }
 
         @SubscribeEvent
-        public static void leave(ClientPlayerNetworkEvent.LoggingOut event) { off(); }
+        public static void leave(ClientPlayerNetworkEvent.LoggingOut event) {
+            off();
+            real = fading = false;
+        }
     }
 }

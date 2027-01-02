@@ -49,7 +49,7 @@ public final class ZombieMatrix {
     public static int zombieClass(Zombie z) {
         BlightedKind kind = z instanceof BlightedZombie bz ? bz.kind() : null;
         if (kind == BlightedKind.BRUTE || kind == BlightedKind.JUGGERNAUT) return BRUTE;
-        int pieces = GearDamage.militaryPieces(z);
+        int pieces = MilitaryGear.pieces(z);
         if (kind == BlightedKind.CAPTAIN || pieces >= 3) return HEAVY;
         if (kind == BlightedKind.ARMORED || kind == BlightedKind.REGULAR_BRUTE || pieces >= 1) return ARMORED;
         return UNARMORED;

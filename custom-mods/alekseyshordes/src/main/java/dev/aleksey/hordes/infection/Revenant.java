@@ -37,6 +37,7 @@ public final class Revenant {
     @SubscribeEvent
     public static void onDrops(LivingDropsEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && player.level() instanceof ServerLevel level
+                && !dev.aleksey.hordes.hotzone.arena.Arenas.inside(player) // what you lose there is lost
                 && (event.getSource().getEntity() instanceof BlightedZombie
                     || player.getPersistentData().getBoolean(dev.aleksey.survival.body.Down.RISES))) {
             ListTag items = new ListTag();
@@ -73,9 +74,9 @@ public final class Revenant {
         ListTag kept = new ListTag();
         for (Tag t : items) {
             ItemStack s = ItemStack.parse(level.registryAccess(), (CompoundTag) t).orElse(ItemStack.EMPTY);
-            if (s.getItem() instanceof dev.aleksey.hordes.gear.MilitaryArmorItem ai) {
-                EquipmentSlot slot = ai.getEquipmentSlot();
-                if (z.getItemBySlot(slot).isEmpty()) {
+            if (dev.aleksey.hordes.gear.MilitaryGear.is(s)) {
+                EquipmentSlot slot = s.getEquipmentSlot(); // null: gloves and tops, which a zombie has no slot for
+                if (slot != null && z.getItemBySlot(slot).isEmpty()) {
                     z.setItemSlot(slot, s);
                     z.setDropChance(slot, 1.0F);
                     continue;

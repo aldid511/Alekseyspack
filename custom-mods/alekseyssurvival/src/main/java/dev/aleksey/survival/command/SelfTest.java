@@ -10,13 +10,18 @@ import dev.aleksey.survival.body.Body;
 import dev.aleksey.survival.body.BodyPart;
 import dev.aleksey.survival.body.Down;
 import dev.aleksey.survival.body.Hits;
+import dev.aleksey.survival.body.Injuries;
 import dev.aleksey.survival.gear.Gear;
+import dev.aleksey.survival.gear.GearAction;
+import dev.aleksey.survival.gear.Carry;
 import dev.aleksey.survival.gear.Grid;
 import dev.aleksey.survival.gear.Load;
 import dev.aleksey.survival.gear.Place;
+import dev.aleksey.survival.gear.PlateItem;
 import dev.aleksey.survival.gear.Pockets;
 import dev.aleksey.survival.gear.Protection;
 import dev.aleksey.survival.gear.Wear;
+import dev.aleksey.survival.gear.WearItem;
 import dev.aleksey.survival.gear.Worn;
 import dev.aleksey.survival.gear.Pickup;
 import dev.aleksey.survival.inv.OpenSlots;
@@ -149,7 +154,9 @@ final class SelfTest {
         zombie.setPos(at.add(1, 0, 0));
         hits(zombie);
         falls();
+        heavy(zombie);
         clothes(zombie);
+        armor(zombie);
         medicine();
         treating();
         hearts();
@@ -212,7 +219,7 @@ final class SelfTest {
         for (int i = 0; i < 40; i++) inv.add(stone.copy());
         check("without clothes the hotbar and one row are open", filled(p) == 18, filled(p));
         inv.clearContent();
-        for (Wear w : List.of(Wear.HOODIE, Wear.JEANS, Wear.CHEST_RIG, Wear.TOURIST_PACK)) Worn.swap(p, w.place, new ItemStack(Gear.CLOTHES.get(w).get()));
+        for (String id : List.of("hoodie", "jeans", "chest_rig", "tourist_pack")) Worn.swap(p, Wear.of(id).place, Gear.stack(id));
         for (int i = 0; i < 40; i++) inv.add(stone.copy());
         check("a hoodie and jeans open eight more", filled(p) == 26, filled(p));
         ItemStack hoodie = Worn.swap(p, Place.TOP, ItemStack.EMPTY);
@@ -223,15 +230,124 @@ final class SelfTest {
         int in = 0;
         while (pack.insert(new ItemStack(net.minecraft.world.item.Items.BREAD, 64)).isEmpty() && in < 99) in++;
         check("a tourist pack holds its 24 stacks", in == 24, in);
-        check("no bag goes into a bag", !new Grid(new ItemStack(Gear.CLOTHES.get(Wear.TOURIST_PACK).get())).insert(new ItemStack(Gear.CLOTHES.get(Wear.SCHOOL_BAG).get())).isEmpty());
+        check("no bag goes into a bag", !new Grid(Gear.stack("tourist_pack")).insert(Gear.stack("school_bag")).isEmpty());
+        ItemStack jeans = Gear.stack("jeans");
+        check("empty clothes go into a bag", new Grid(Gear.stack("tourist_pack")).insert(jeans.copy()).isEmpty());
+        jeans.set(Gear.POCKETS.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(stone.copy())));
+        check("clothes with full pockets don't", !new Grid(Gear.stack("tourist_pack")).insert(jeans.copy()).isEmpty());
+        inv.items.set(Pockets.TOP, jeans);
+        inv.items.set(Pockets.TOP + 1, Gear.stack("jeans"));
+        hoodie = Worn.swap(p, Place.TOP, ItemStack.EMPTY);
+        check("nor into the pockets of others, empty ones do", inv.items.get(Pockets.TOP) == jeans && inv.items.get(Pockets.TOP + 1).isEmpty()
+                && Pockets.stream(hoodie).filter(s -> s.getItem() instanceof WearItem).count() == 1, inv.items.get(Pockets.TOP));
+        hoodie.set(Gear.POCKETS.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.Collections.nCopies(3, stone.copy())));
+        inv.items.set(Pockets.TOP, ItemStack.EMPTY);
+        Worn.swap(p, Place.TOP, hoodie);
         pack.save(Worn.get(p, Place.BACK));
         check("the pack's contents weigh, the pockets' don't", Load.kg(p) > 70 && Load.kg(p) < 80, Load.kg(p));
         float bare = 0, dressed = 0;
-        for (BodyPart part : BodyPart.values()) dressed += Protection.damage(p, part, zombie);
+        for (BodyPart part : BodyPart.values()) dressed += Protection.damage(p, part, zombie, false);
         for (Place place : Place.values()) Worn.setRaw(p, place, ItemStack.EMPTY);
-        for (BodyPart part : BodyPart.values()) bare += Protection.damage(p, part, zombie);
+        for (BodyPart part : BodyPart.values()) bare += Protection.damage(p, part, zombie, false);
         check("clothes take a little of the damage", bare == 7 && dressed < 6.9 && dressed > 6, bare, dressed);
         inv.clearContent();
+        sizes();
+        // ripping: slot 36 of the own menu is the first of the hotbar
+        ItemStack full = Gear.stack("hoodie");
+        full.set(Gear.POCKETS.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 5))));
+        inv.items.set(0, full);
+        new GearAction(GearAction.Kind.RIP, GearAction.SLOT, 36, 0, false).run(p);
+        check("a hoodie rips into three cloth strips and what was in it", inv.countItem(Gear.CLOTH_STRIP.get()) == 3 && inv.countItem(net.minecraft.world.item.Items.GOLD_INGOT) == 5
+                && inv.countItem(Gear.stack("hoodie").getItem()) == 0, inv.countItem(Gear.CLOTH_STRIP.get()), inv.countItem(net.minecraft.world.item.Items.GOLD_INGOT));
+        inv.clearContent();
+        inv.items.set(0, Gear.stack("plate_carrier"));
+        new GearAction(GearAction.Kind.RIP, GearAction.SLOT, 36, 0, false).run(p);
+        check("armor does not rip", inv.countItem(Gear.stack("plate_carrier").getItem()) == 1);
+        inv.clearContent();
+        p.discard();
+    }
+
+    /** Big things take more cells, rounds fill a cell with fewer, and every item in the game weighs something and fits some bag. */
+    private void sizes() {
+        ItemStack sword = new ItemStack(net.minecraft.world.item.Items.IRON_SWORD), pickaxe = new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE);
+        Grid bag = new Grid(Gear.stack("school_bag")); // 3 x 3
+        for (int i = 0; i < 3; i++) check("a sword fits beside the last", bag.insert(sword).isEmpty(), i);
+        check("three swords fill a school bag", !bag.insert(new ItemStack(net.minecraft.world.item.Items.BREAD)).isEmpty() && bag.items().size() == 3, bag.items());
+        Grid rig = new Grid(Gear.stack("chest_rig")); // 4 x 2
+        check("a sword lies down in a rig", rig.insert(sword).isEmpty() && rig.items().getFirst().turned() && rig.at(2, 0) != null && rig.at(3, 0) == null, rig.items());
+        check("and doesn't stand in it", !rig.fits(sword, 3, 0, false));
+        check("a helmet no longer fits there", !rig.insert(Gear.stack("combat_helmet")).isEmpty());
+        check("taking it out frees every cell", rig.take(rig.items().getFirst(), 1).is(sword.getItem()) && rig.insert(Gear.stack("combat_helmet")).isEmpty());
+        Grid tools = new Grid(new ItemStack(Gear.BAGS.get(dev.aleksey.survival.gear.WorkBag.TOOL).get()));
+        int n = 0;
+        while (n < 99 && tools.insert(pickaxe).isEmpty()) n++;
+        check("a tool bag holds nine tools", n == 9, n);
+        // packed when everything was 1 x 1: three swords side by side in the last row, and bread
+        ItemStack old = Gear.stack("tourist_pack");
+        var placed = new ArrayList<dev.aleksey.survival.gear.GridContents.Placed>();
+        for (int x = 0; x < 3; x++) placed.add(new dev.aleksey.survival.gear.GridContents.Placed(x, 3, false, sword.copy()));
+        placed.add(new dev.aleksey.survival.gear.GridContents.Placed(0, 0, false, new ItemStack(net.minecraft.world.item.Items.BREAD, 5)));
+        old.set(Gear.GRID.get(), new dev.aleksey.survival.gear.GridContents(placed));
+        Grid sorted = new Grid(old);
+        check("an old bag is packed anew and loses nothing", sorted.items().size() == 4 && sorted.items().stream().allMatch(i -> i.y() + i.height() <= 4 && sorted.at(i.x(), i.y()) == i), sorted.items());
+        ItemStack rounds = SurvivalCommand.tacz("ammo", "AmmoId", "762x39", 99), pistol = SurvivalCommand.tacz("modern_kinetic_gun", "GunId", "glock_17", 1);
+        if (!rounds.isEmpty()) {
+            Grid ammo = new Grid(Gear.stack("school_bag"));
+            check("a hundred rifle rounds take two cells", ammo.insert(rounds).isEmpty() && ammo.items().size() == 2, ammo.items());
+            ItemStack hand = new Grid(Gear.stack("school_bag")).put(rounds, 0, 0, false, 99);
+            check("by hand fifty go into a cell", hand.getCount() == 49, hand.getCount());
+            check("pistol rounds take one", Carry.most(SurvivalCommand.tacz("ammo", "AmmoId", "9mm", 99)) == 99);
+            check("a pistol is two wide and weighs its own", Carry.of(pistol).width() == 2 && Carry.of(pistol).height() == 1 && Math.abs(Carry.kg(pistol) - 1) < 0.01, Carry.of(pistol));
+        }
+        List<String> wrong = new ArrayList<>();
+        for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            ItemStack s = new ItemStack(item);
+            if (s.isEmpty()) continue;
+            Carry c = Carry.of(s);
+            if (!(Carry.one(s) > 0) || Carry.most(s) < 1 || Math.max(c.width(), c.height()) > 3) wrong.add(item + " " + c);
+        }
+        check("every item weighs something and is at most 3 cells long", wrong.isEmpty(), wrong);
+    }
+
+    /** Every piece can be worn, and armor of a tier stops what balancing.md says, with a plate that breaks and can be swapped. */
+    private void armor(LivingEntity zombie) {
+        ServerPlayer p = player();
+        for (Wear w : Wear.all()) {
+            if (w.place == null) continue;
+            ItemStack piece = Gear.stack(w);
+            check(w.id + " fits its place", Worn.placeOf(p, piece) == w.place, Worn.placeOf(p, piece));
+            Worn.swap(p, w.place, piece);
+            check(w.id + " is worn", Worn.get(p, w.place).is(piece.getItem()));
+        }
+        int tier = dev.aleksey.survival.SurvivalHooks.get().attackerTier(zombie);
+        double before = 0;
+        for (int t = 1; t <= 5; t++) {
+            for (Place place : Place.values()) Worn.setRaw(p, place, Gear.armor(place, t));
+            double stopped = 0;
+            for (BodyPart part : BodyPart.values()) stopped += part.hitShare * (1 - Protection.damage(p, part, zombie, false));
+            check("armor of tier " + t + " stops more than the one before", stopped > before && stopped < 60, tier, stopped);
+            before = stopped;
+        }
+        // one plate carrier by hand
+        for (Place place : Place.values()) Worn.setRaw(p, place, ItemStack.EMPTY);
+        Worn.setRaw(p, Place.BODY, Gear.stack("plate_carrier"));
+        float empty = Protection.damage(p, BodyPart.CHEST, null, true);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, Gear.stack("steel_plate"));
+        ItemStack left = p.getMainHandItem().use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND).getObject();
+        ItemStack carrier = Worn.get(p, Place.BODY);
+        float full = Protection.damage(p, BodyPart.CHEST, null, true);
+        check("a plate goes into the carrier and stops bullets", left.isEmpty() && PlateItem.in(carrier).is(Gear.stack("steel_plate").getItem()) && full < empty - 0.3f, empty, full);
+        check("but not on the arms", Protection.damage(p, BodyPart.LEFT_ARM, null, true) == 1);
+        check("and weighs", Math.abs(Load.kg(p) - Wear.of("plate_carrier").kg - Wear.of("steel_plate").kg) < 0.01, Load.kg(p));
+        for (int i = 0; i < Wear.of("steel_plate").lasts + 5; i++) Protection.wear(p, BodyPart.CHEST);
+        check("it breaks and stops nothing, the carrier still does", Protection.damage(p, BodyPart.CHEST, null, true) == empty, Protection.damage(p, BodyPart.CHEST, null, true));
+        ItemStack old = PlateItem.swap(carrier, Gear.stack("ceramic_plate"));
+        check("a new plate gives the broken one back", WearItem.wornOut(old) && Protection.damage(p, BodyPart.CHEST, null, true) < full, old);
+        Worn.setRaw(p, Place.BODY, Gear.stack("riot_suit"));
+        check("a riot suit covers arms and legs, not the head", Protection.damage(p, BodyPart.LEFT_LEG, null, false) < 0.4f && Protection.damage(p, BodyPart.RIGHT_ARM, null, false) < 0.4f
+                && Protection.damage(p, BodyPart.HEAD, null, false) == 1);
+        Worn.setRaw(p, Place.BODY, ItemStack.EMPTY);
+        p.getInventory().clearContent();
         p.discard();
     }
 
@@ -246,6 +362,9 @@ final class SelfTest {
                 case LIGHT_BLEED -> b.bleed(BodyPart.CHEST, Body.LIGHT);
                 case LOST -> b.damage(BodyPart.LEFT_ARM, 1000);
                 case BROKEN -> b.breakBone(BodyPart.LEFT_LEG);
+                case BURN -> Injuries.acid(p, b, BodyPart.CHEST, Component.literal("test"));
+                case CONCUSSION -> Injuries.concuss(p, b, Component.literal("test"));
+                case PAIN -> b.pain = 50;
                 case HURT -> b.damage(BodyPart.CHEST, 10);
                 case INFECTION -> b.infection = 40;
                 case STRESS -> b.stress = 60;
@@ -253,8 +372,8 @@ final class SelfTest {
             check(med.id + " treats " + need.id, med.refusal(p) == null, med.refusal(p));
         }
         b.reset();
-        Worn.swap(p, Place.BODY, new ItemStack(Gear.CLOTHES.get(Wear.CHEST_RIG).get()));
-        Worn.swap(p, Place.BACK, new ItemStack(Gear.CLOTHES.get(Wear.SCHOOL_BAG).get()));
+        Worn.swap(p, Place.BODY, Gear.stack("chest_rig"));
+        Worn.swap(p, Place.BACK, Gear.stack("school_bag"));
         put(p, Place.BACK, Med.STERILE_GAUZE);
         put(p, Place.BODY, Med.BANDAGE);
         put(p, Place.BODY, Med.TOURNIQUET);
@@ -326,6 +445,71 @@ final class SelfTest {
         b.reset();
         ticks(p, 1);
         check("and healed it is as fast as before", p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_BREAK_SPEED) == mining);
+        p.discard();
+    }
+
+    /** Broken arms, concussions, acid and pain: what causes them, what they do, what helps. */
+    private void heavy(LivingEntity zombie) {
+        ServerPlayer p = player();
+        Body b = Body.of(p);
+        LivingEntity ravager = EntityType.RAVAGER.create(level);
+        ravager.setPos(at.add(1, 0, 0));
+        int arms = 0, heads = 0, weak = 0;
+        for (int i = 0; i < 400; i++) {
+            b.reset();
+            p.setHealth(20);
+            hit(p, ravager, 6);
+            if (b.part(BodyPart.LEFT_ARM).broken() || b.part(BodyPart.RIGHT_ARM).broken()) arms++;
+            if (b.concussion > 0) heads++;
+            b.reset();
+            p.setHealth(20);
+            hit(p, zombie, 4);
+            if (b.broken() || b.concussion > 0) weak++;
+        }
+        check("heavy hits break arms", arms > 12 && arms < 65, arms);
+        check("and cause concussions", heads > 8 && heads < 50, heads);
+        check("a plain zombie does neither", weak == 0, weak);
+        ravager.discard();
+        b.reset();
+        p.setHealth(20);
+        p.invulnerableTime = 0;
+        p.hurt(p.damageSources().explosion(null, null), 14);
+        check("a close blast causes a concussion", b.concussion > 0, b.concussion);
+        b.reset();
+        p.setHealth(20);
+        Injuries.concuss(p, b, Component.literal("test"));
+        ticks(p, SurvivalConfig.CONCUSSION_SECONDS.get() * 20 + 1);
+        check("which wears off", b.concussion == 0, b.concussion);
+
+        b.reset();
+        p.setHealth(20);
+        ticks(p, 1);
+        double hits = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        b.breakBone(BodyPart.RIGHT_ARM);
+        ticks(p, 21);
+        double weaker = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        check("a broken arm hits weaker", weaker < hits * 0.8 && weaker > hits * 0.6, hits, weaker);
+        check("and hurts", b.painFelt() == SurvivalConfig.PAIN_BROKEN.get().floatValue(), b.painFelt());
+        check("painkillers hide the pain", take(p, Med.PAINKILLERS) && b.painFelt() == 0 && b.pain > 0, b.painFelt(), b.pain);
+        b.painkiller = 0;
+        check("a splint mends the arm", take(p, Med.SPLINT) && !b.broken());
+        ticks(p, 400);
+        check("and then the pain ebbs away", b.pain == 0, b.pain);
+
+        b.reset();
+        p.setHealth(20);
+        Injuries.acid(p, b, BodyPart.CHEST, Component.literal("test"));
+        ticks(p, SurvivalConfig.ACID_SECONDS.get() * 20 + 20);
+        float chest = BodyPart.CHEST.max() - b.part(BodyPart.CHEST).health();
+        check("acid eats at the part and the hearts for a few seconds", chest > 4 && chest < 8 && p.getHealth() < 18.5 && p.getHealth() > 15 && !b.part(BodyPart.CHEST).burning(), chest, p.getHealth());
+        check("and leaves a burn that hurts", b.burned() && b.painFelt() > 0, b.painFelt());
+        check("antiseptic cools it", take(p, Med.ANTISEPTIC) && !b.burned());
+        ItemStack shirt = new ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, shirt);
+        b.reset();
+        Injuries.acid(p, b, BodyPart.CHEST, Component.literal("test"));
+        ticks(p, SurvivalConfig.ACID_SECONDS.get() * 10 + 2);
+        check("armor is eaten first and halves it", shirt.getDamageValue() > 5 && !b.part(BodyPart.CHEST).burning(), shirt.getDamageValue());
         p.discard();
     }
 
@@ -521,7 +705,7 @@ final class SelfTest {
         ServerPlayer p = player();
         Mob z = EntityType.ZOMBIE.create(level);
         z.setPos(at);
-        z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Gear.CLOTHES.get(Wear.BEANIE).get()));
+        z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, Gear.stack("beanie"));
         z.setDropChance(net.minecraft.world.entity.EquipmentSlot.HEAD, 2);
         level.addFreshEntity(z);
         z.hurt(p.damageSources().playerAttack(p), 1000);
@@ -529,7 +713,7 @@ final class SelfTest {
         check("a dead zombie leaves one body and nothing on the ground", bodies.size() == 1 && near(ItemEntity.class).isEmpty(), bodies.size(), near(ItemEntity.class).size());
         if (bodies.isEmpty()) return;
         Corpse body = bodies.getFirst();
-        check("with its hat on", body.pieces().getItem(Place.HEAD.ordinal()).is(Gear.CLOTHES.get(Wear.BEANIE).get()));
+        check("with its hat on", body.pieces().getItem(Place.HEAD.ordinal()).is(Gear.stack("beanie").getItem()));
         z.tick();
         check("and is gone itself", z.isRemoved());
         body.findAll();
@@ -540,7 +724,7 @@ final class SelfTest {
         body.discard();
 
         ServerPlayer dead = player();
-        ItemStack pack = new ItemStack(Gear.CLOTHES.get(Wear.FIELD_PACK).get()), hoodie = new ItemStack(Gear.CLOTHES.get(Wear.HOODIE).get());
+        ItemStack pack = Gear.stack("field_pack"), hoodie = Gear.stack("hoodie");
         Pickup.into(pack, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
         Worn.swap(dead, Place.BACK, pack);
         Worn.swap(dead, Place.TOP, hoodie);
@@ -555,7 +739,7 @@ final class SelfTest {
             check("with everything they had, once", count(body).equals(had), count(body), had);
             check("that stays", body.isKept());
             // a jacket with full pockets put onto a body: the pockets lie open, and nothing is lost
-            ItemStack jacket = new ItemStack(Gear.CLOTHES.get(Wear.WORK_JACKET).get());
+            ItemStack jacket = Gear.stack("work_jacket");
             jacket.set(Gear.POCKETS.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 5))));
             body.pieces().setItem(Place.TOP.ordinal(), jacket);
             check("pockets of a piece on a body lie open", count(body).getOrDefault("minecraft:gold_ingot", 0) == 5 && Pockets.stream(jacket).findAny().isEmpty(), count(body));
@@ -582,7 +766,7 @@ final class SelfTest {
         var floor = net.minecraft.core.BlockPos.betweenClosed(mid.offset(-5, -1, -5), mid.offset(5, -1, 5));
         for (var b : floor) level.setBlock(b, net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState(), 2);
 
-        ItemStack pack = new ItemStack(Gear.CLOTHES.get(Wear.DAYPACK).get());
+        ItemStack pack = Gear.stack("daypack");
         Pickup.into(pack, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
         var had = count(List.of(pack));
         ItemEntity thrown = new ItemEntity(level, up.x, up.y, up.z, pack);
@@ -657,6 +841,9 @@ final class SelfTest {
         b.bleed(BodyPart.LEFT_LEG, Body.HEAVY);
         b.stress = 42;
         b.waits.put("bandage", 77);
+        b.concussion = 99;
+        b.pain = 12;
+        Injuries.acid(p, b, BodyPart.CHEST, Component.literal("test"));
         b.doses.put("nicotine", 2.5f);
         CompoundTag saved = p.saveWithoutId(new CompoundTag());
         ServerPlayer q = player();

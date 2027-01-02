@@ -147,6 +147,14 @@ def atlanta_zones(rc, read):
         time.sleep(30)
         print(rc(f'execute positioned {x} 70 {z} run horde loot zone 56'))
         rc('forceload remove all')
+    # buildings of the map know what place they are, by their template, their structure or their zone
+    for name, place in (('town/clinic', 'hospital'), ('town/firehouse', 'fire'), ('landmark/police_station', 'police'), ('military/command_post', 'army'), ('city/factory', 'work')):
+        x, z = next((x + places['families'][f][0] // 2, z + places['families'][f][1] // 2) for f, _, x, z, _ in places['builds'] if places['families'][f][2][0].startswith(name))
+        rc(f'forceload add {x - 8} {z - 8} {x + 8} {z + 8}')
+        time.sleep(10)
+        said = {rc(f'execute positioned {x} {y} {z} run horde loot place').split(':')[-1].strip() for y in range(56, 130, 3)}
+        check(f'{name} counts as {place}', place in said, str(said))
+        rc('forceload remove all')
     lines = dict(re.findall(r'ZONECOUNT zone=(\w+) (.*)', read()))
     for zone, most in ZOMBIES.items():
         m = re.search(r'buildings=(\d+) sleepers=(\d+) containers=(\d+)', lines.get(zone, ''))
@@ -157,6 +165,83 @@ def atlanta_zones(rc, read):
     for zone in ('village', 'suburb'):
         row = re.search(rf'^{zone} +\d+ +[\d.]+ +[\d.]+ +(\d+)', report.stdout, re.M)
         check(f'{zone}: a building often has a first weapon', bool(row) and int(row[1]) >= 35, row[0] if row else report.stderr[-300:])
+
+
+def hot_zone(rc):
+    """The first hot zone: a pretend player in its streets and its tower, growing, healing, and the end of it."""
+    def zone():
+        out = rc('hordezone')
+        m = re.search(r'at (-?\d+) (-?\d+): radius (\d+), grown (\d+) days, streets (\d+) of (\d+), tower (\d+) of (\d+), (\d+) standing', out)
+        return (out, dict(zip(('x', 'z', 'radius', 'days', 'streets', 'streets_full', 'tower', 'tower_full', 'standing'), map(int, m.groups()))) if m else None)
+    rc('horde week 1')
+    out, z = zone()
+    check('the Atlanta map has a hot zone', z is not None and z['streets'] > 0 and z['tower'] > 0, out)
+    if not z:
+        return
+    x0, z0 = z['x'], z['z']
+    rc(f'forceload add {x0 - 110} {z0 - 110} {x0 + 110} {z0 + 110}')
+    time.sleep(45)
+    out = rc(f'execute positioned {x0} 90 {z0} run hordezone spots')
+    check('zombies find room on the floors of its tower', number(out) >= 20, out)
+    # a test player needs a Home Block once; it goes away at once
+    rc(f'setblock {x0} 250 {z0} alekseyshordes:home_block')
+    street = rc(f'execute positioned {x0} 90 {z0 + 42} run hordezone surface')   # outside the tower, 17 blocks from its door
+    out = rc(f'horde testplayer {street.strip()} {x0} 250 {z0}')
+    check('a test player stands in the hot zone', 'placed' in out, f'{street}: {out}')
+    rc(f'setblock {x0} 250 {z0} air')
+    time.sleep(30)
+    out, now = zone()
+    check('its streets fill with zombies around a player', 15 <= now['standing'] <= 45, out)
+    leaders = count(rc, '@e[tag=hot_zone,type=alekseyshordes:blighted_walker]')
+    check('blighted lead them', leaders > 0, str(leaders))
+    tick = rc('tick query')
+    ms = re.search(r'Average time per tick: ([\d.]+)', tick)
+    check('a full hot zone keeps the server fast', bool(ms) and float(ms[1]) < 40, tick)
+    died = count(rc, '@e[tag=hot_zone]')
+    rc('kill @e[tag=hot_zone]')
+    out, after = zone()
+    check('the dead are off its count, and the border moves in', died > 0 and 0 <= now['streets'] - after['streets'] - died <= 8 and after['radius'] < now['radius'], f'{died} killed, {now} then {after}')
+    rc('hordezone left 20 5')
+    _, weak = zone()
+    out = rc('hordezone heal 10')
+    _, healed = zone()
+    check('left alone it heals', healed['streets'] > weak['streets'] and healed['tower'] > weak['tower'] and healed['radius'] >= weak['radius'], out)
+    rc('hordezone heal 1000')
+    _, full = zone()
+    out = rc('hordezone grow 5')
+    _, grown = zone()
+    check('and it grows by the day', grown['radius'] > full['radius'] and grown['streets_full'] > full['streets_full'] and grown['days'] == full['days'] + 5, out)
+    check('a zone survives saving', 'keeps the zone' in rc('hordezone check'), rc('hordezone check'))
+    # up in the tower, with only a few left in all
+    rc('hordezone left 0 6')
+    spot = rc(f'execute positioned {x0} 90 {z0} run hordezone floor')
+    m = re.search(r'(-?\d+) (-?\d+) (-?\d+)', spot)
+    check('a floor to stand on in the tower', bool(m), spot)
+    if m:
+        rc(f'horde testplayer move {m[1]} {m[2]} {m[3]}')
+    seen = 0
+    for _ in range(12):
+        time.sleep(5)
+        seen += count(rc, '@e[tag=hot_zone_tower,tag=hot_zone]')
+        rc('kill @e[tag=hot_zone_tower,tag=hot_zone]')
+        out, left = zone()
+        if not left:
+            break
+    check('its tower sends the last ones, and killing them clears the zone', left is None and 'cleared' in out and seen >= 5, f'{seen} killed: {out}')
+    out = rc('hordezone fight status')
+    at = re.search(r'portal at (-?\d+) (-?\d+) (-?\d+)', out)
+    level = re.search(r'-?\d+ (-?\d+) -?\d+', street)
+    check('its portal stands level with the street before the tower', bool(at) and bool(level) and abs(int(at[2]) - int(level[1])) <= 1 and int(at[3]) > z0, f'{out}, street {street}')
+    rc('hordezone heal 1000')
+    rc('hordezone grow 9')
+    time.sleep(6)
+    out, _ = zone()
+    check('a cleared zone stays cleared', 'cleared' in out and count(rc, '@e[tag=hot_zone]') == 0, out)
+    rc('horde testplayer off')
+    rc('hordezone reset')
+    out, again = zone()
+    check('the test command brings it back', again is not None and again['streets'] == again['streets_full'], out)
+    rc('forceload remove all')
 
 
 def atlanta_world():
@@ -198,6 +283,7 @@ def atlanta_world():
         check('containers in downtown Atlanta can hold map pieces', bool(boxes) and int(boxes[1]) > 20, out)
         rc('forceload remove all')
         atlanta_zones(rc, read)
+        hot_zone(rc)
         out = rc('hordemap spawncheck')
         check('every week has good starts, closer to the middle each week', ', 0 bad' in out, out)
         out = rc('hordemap pieces test')
@@ -320,7 +406,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, walkers, hunt, melee, turrets, bullets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, powers, walkers, hunt, melee, turrets, bullets, compat, lag, mining, arena, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -347,6 +433,10 @@ def body(rc):
     out = rc('execute positioned 8 200 8 positioned over motion_blocking_no_leaves run survival selftest')
     print(out)
     check('survival self test', re.search(r'(\d+) of \1 passed', out) is not None, out[:3000])
+    print(rc('survival weigh all'))
+    rows = [r.split(',') for r in open('item-weights.csv').read().split()[1:]]
+    check('every item has a weight', len(rows) > 1000 and all(float(r[4]) > 0 for r in rows), f'{len(rows)} items')
+    print('big or heavy items:', ' '.join(f'{r[0]}={r[1]}x{r[2]},{float(r[4]):g}' for r in rows if r[1:3] != ['1', '1'] or float(r[4]) >= 1))
     check('Triage is gone', not glob.glob('mods/*riage*.jar'))
 
 
@@ -354,24 +444,37 @@ def loot(rc):
     # loot containers: every pool entry exists, every container fills, restock empties it, caches and airdrops land
     out = rc('horde loot check')
     check('every loot pool entry exists', ' 0 problems' in out and number(out) >= 25, out)
-    rc('forceload add -16 -16 47 15')
+    rc('forceload add -16 -16 63 15')
     time.sleep(5)
-    rc('fill -8 250 -8 47 250 15 grass_block')
+    rc('fill -8 250 -8 56 250 15 grass_block')
     rc('execute positioned 0 251 0 rotated 180 0 run horde loot row')
-    out = rc('execute positioned 20 251 -3 run horde loot open 30 3')
+    out = rc('execute positioned 24 251 -3 run horde loot open 40 3')
     n = number(out)
-    check('one of each container', n == 22, out)
-    spots = [(x, rc(f'data get block {x} 251 -3 Items')) for x in range(0, 48)]
+    check('one of each container', n == 24, out)
+    spots = [(x, rc(f'data get block {x} 251 -3 Items')) for x in range(0, 56)]
     full = [x for x, t in spots if 'has the following block data' in t and 'id:' in t]
     check('nearly every container holds something', len(full) >= 19, f'{len(full)} of {n}')
     looks = sum('passed' in rc(f'execute if block {x} 251 -3 #alekseyshordes:loot_containers[looted=true]') for x in full)
     check('searched containers look searched', looks == len(full), f'{looks} of {len(full)}')
     held = ' '.join(t for _, t in spots)
     check('guns and ammo turn up', 'GunId' in held and 'AmmoId' in held)
-    rc('execute positioned 20 251 -3 run horde loot refill 30')
+    rc('execute positioned 24 251 -3 run horde loot refill 40')
     left = [x for x in full if 'id:' in rc(f'data get block {x} 251 -3 Items')]
     check('refill empties them again', not left, str(left))
-    rc('fill -1 251 -8 47 252 15 air')
+    rc('fill -1 251 -8 56 252 15 air')
+    # places: lockers hold what people wore there, and so do the dead
+    for place, typical, never in (('hospital', 'Scrubs', 'Hard hat'), ('police', 'Police shirt', 'Scrubs'), ('work', 'Hard hat', 'Scrubs')):
+        rc(f'horde loot as {place}')
+        out = rc('horde loot list locker 1')
+        check(f'{place}: its own clothes in lockers', typical in out and never not in out, out)
+        rc('kill @e[type=alekseyssurvival:body]')
+        out = rc('execute positioned 20 251 0 rotated 180 0 run horde loot dead 5')
+        check(f'{place}: dressed bodies', place in out and number(out) == 5, out)
+        bodies = rc('execute as @e[type=alekseyssurvival:body] run data get entity @s Unsearched')
+        check(f'{place}: the bodies know where they are from', bodies.count(f'Place: "{place}"') == 5, bodies)
+    rc('kill @e[type=alekseyssurvival:body]')
+    check('back to the real place', 'itself' in rc('horde loot as real'))
+    check('the open country is no building', 'street' in rc('execute positioned 20 251 0 run horde loot place'))
     out = rc('horde loot list military_crate 3 3')
     check('loot list answers', 'military_crate, H3' in out, out)
     for x in range(0, 40, 4):
@@ -518,6 +621,50 @@ def mobs(rc):
         check(f'week {week} blighted squad', 'Spawned 10' in out, out)
     check('riders sit on horses', count(rc, '@e[type=minecraft:zombie_horse,tag=ah_mount]') > 0)
     rc('horde clear')
+
+
+def powers(rc):
+    # the Blighted's signature powers, each against a stand-in player on a flat stone floor
+    rc('forceload add -48 -48 47 47')
+    time.sleep(5)
+    rc('horde week 9')
+    rc('fill -48 199 -48 47 199 47 stone')
+    rc('setblock 40 200 40 alekseyshordes:home_block')
+    rc('horde testplayer 0 200 0 40 200 40')
+    rc('setblock 40 200 40 air')
+
+    def landed(power, seconds):
+        for _ in range(seconds):
+            out = rc('horde power status')
+            if f'{power}=' in out:
+                return True, out
+            time.sleep(1)
+        return False, out
+
+    for kind, power, what in (('walker', 'mark', 'a scout marks the player'), ('runner', 'leap', 'a stalker leaps from behind'),
+                              ('screamer', 'scream', 'a screamer\'s scream hurts'), ('captain', 'turn', 'a captain turns regulars')):
+        rc('horde clear')
+        rc('horde testplayer move 0 200 0')
+        out = rc(f'execute positioned 0 200 0 run horde power {kind}')
+        check(f'{kind} with three regulars spawns', 'Spawned' in out, out)
+        ok, status = landed(power, 25)
+        check(what, ok, status)
+    rc('horde clear')
+    rc('execute positioned 0 200 0 run horde power walker')
+    rc('kill @e[type=alekseyshordes:blighted_walker]')
+    ok, status = landed('leaderless', 5)
+    check('a squad without its leader loses its head', ok and count(rc, '@e[tag=ah_leaderless]') == 3, status)
+    rc('horde clear')
+    rc('execute positioned 0 200 0 run horde power bloater')
+    rc('kill @e[type=alekseyshordes:blighted_bloater]')
+    ok, status = landed('ground', 5)
+    check('a bloater leaves blighted ground', ok, status)
+    rc('horde clear')
+    rc('execute positioned 20 200 20 run horde power juggernaut')
+    out = rc('effect give @e[type=alekseyshordes:blighted_juggernaut] minecraft:slowness 10')
+    check('nothing slows a juggernaut', 'Unable' in out, out)
+    rc('horde clear')
+    rc('horde testplayer off')
 
 
 def walkers(rc):
@@ -879,10 +1026,10 @@ def compat(rc):
     want = len(re.findall(r'^    "[a-z_]+:', open('kubejs/server_scripts/balance.js').read(), re.M))
     check('every balanced recipe loaded', bool(m) and int(m[1]) == want and int(m[2]) == DEFAULTS_REPLACED, m[0] if m else 'no balance line')
     check('the excavator lock found Immersive Engineering', 'Excavator lock active' in log)
-    rc('setblock 20 200 20 alekseyshordes:loadout_locker[half=lower]{Items:[{Slot:0b,id:"alekseyshordes:military_h3_helmet",count:1},{Slot:44b,id:"minecraft:bread",count:5}]}')
+    rc('setblock 20 200 20 alekseyshordes:loadout_locker[half=lower]{Items:[{Slot:0b,id:"alekseyssurvival:combat_helmet",count:1},{Slot:44b,id:"minecraft:bread",count:5}]}')
     rc('setblock 20 201 20 alekseyshordes:loadout_locker[half=upper]')
     got = rc('data get block 20 200 20 Items')
-    check('a loadout locker keeps its gear', 'military_h3_helmet' in got and 'bread' in got, got)
+    check('a loadout locker keeps its gear', 'combat_helmet' in got and 'bread' in got, got)
     rc('data modify block 20 200 20 Items set value []')
     rc('fill 20 200 20 20 201 20 air')
     rc('fill 0 200 0 6 200 6 obsidian')
@@ -957,6 +1104,85 @@ def mining(rc):
         ores[ore] = 0 if 'No blocks' in (o := rc(f'execute in alekseyshordes:mining run fill 0 1 0 31 30 31 minecraft:stone replace {ore}')) else number(o)
     check('vanilla ore in the mining dimension', ores['minecraft:iron_ore'] > 0, str(ores))
     check('modded ore in the mining dimension', ores['create:zinc_ore'] + ores['mekanism:osmium_ore'] > 0, str(ores))
+
+
+def arena(rc):
+    """A small test zone: clear it, its portal, and the miniboss behind it with a pretend player."""
+    zone = lambda what: rc(f'execute positioned 3000 80 3000 run hordezone {what}')
+    there = lambda cmd: rc(f'execute in alekseyshordes:arena run {cmd}')
+    block = lambda x, y, z, what, where='overworld': 'passed' in rc(f'execute in {where} if block {x} {y} {z} {what}').lower()
+    hall = 'alekseyshordes:arena'
+    health = lambda: float((re.search(r'health ([\d.]+) of', zone('fight status')) or [0, -1])[1])
+    rc('forceload add 2985 2975 3015 3015')
+    there('forceload add -24 -24 24 24')
+    time.sleep(5)
+    zone('place')
+    zone('left 0 0')
+    out = zone('fight status')
+    at = re.search(r'portal at (-?\d+) (-?\d+) (-?\d+)', out)
+    check('clearing a zone opens its portal', bool(at), out)
+    if not at:
+        return
+    x, y, z = map(int, at.groups())
+    check('it stands on its platform', block(x, y + 1, z, 'alekseyshordes:rift') and block(x, y - 1, z + 1, 'alekseyshordes:rift_stone'))
+    rc(f'fill {x - 2} {y - 1} {z - 1} {x + 2} {y + 4} {z + 2} air')
+    time.sleep(4)
+    check('and grows back when it is taken apart', block(x, y + 1, z, 'alekseyshordes:rift') and block(x + 2, y + 4, z, 'alekseyshordes:rift_light'))
+    out = zone('portal exit')
+    spot = re.search(r'(-?\d+) (-?\d+) (-?\d+)', out)
+    check('who comes out has ground to stand on', bool(spot) and block(spot[1], int(spot[2]) - 1, spot[3], 'alekseyshordes:rift_stone'), out)
+    there('setblock 0 250 0 alekseyshordes:home_block')   # a test player needs one once
+    out = there('horde testplayer 0 65 17 0 250 0')
+    there('setblock 0 250 0 air')
+    time.sleep(3)
+    out += zone('fight status')
+    check('the miniboss waits while the players get ready', 'COUNTDOWN' in out and 'players 1' in out and 'ASLEEP' in out, out)
+    check('its hall has a floor, pillars and a ceiling', block(5, 64, 5, 'alekseyshordes:rift_stone', hall) and block(11, 65, 0, 'alekseyshordes:rift_stone', hall) and block(5, 71, 5, 'barrier', hall))
+    out = zone('fight start')
+    check('the fight begins', 'FIGHT' in out and 'HUNT' in out, out)
+    full = health()
+    there('damage @e[type=alekseyshordes:outrider,limit=1] 50 minecraft:mob_attack')
+    armored = full - health()
+    zone('fight charge')
+    time.sleep(2)
+    out = zone('fight status')
+    check('a pillar stuns it', 'STUNNED' in out, out)
+    before = health()
+    there('damage @e[type=alekseyshordes:outrider,limit=1] 50 minecraft:mob_attack')
+    stunned = before - health()
+    check('only then it is really hurt', 0 < armored < 20 and stunned > 60, f'{armored} armored, {stunned} stunned')
+    acts = set()
+    for _ in range(30):
+        acts |= set(re.findall(r'HUNT|WARN|CHARGE|STAGGER', zone('fight status')))
+        time.sleep(.7)
+    check('it hunts, warns and charges by itself', {'HUNT', 'WARN'} <= acts and bool(acts & {'CHARGE', 'STAGGER'}), str(acts))   # a charge takes only a second or two
+    out = zone('fight check')
+    check('dying in the arena costs the gear', 'leaves nothing' in out, out)
+    there('summon item 3 66 3 {Item:{id:"minecraft:diamond",count:1}}')
+    rc('horde testplayer off')
+    time.sleep(2)
+    out = zone('fight status')
+    check('with nobody left alive in there the fight starts over', 'EMPTY' in out and count(rc, '@e[type=alekseyshordes:outrider]') == 0 and 'beaten' not in out, out)
+    check('and nothing is left lying around', count(rc, '@e[type=item,distance=..30]', f'in {hall} positioned 0 65 0') == 0)
+    there('setblock 0 250 0 alekseyshordes:home_block')
+    there('horde testplayer 0 65 17 0 250 0')
+    there('setblock 0 250 0 air')
+    time.sleep(2)
+    zone('fight start')
+    there('kill @e[type=alekseyshordes:outrider]')
+    time.sleep(3)
+    out = zone('fight status')
+    check('killing it wins: the way out and a crate', 'WON' in out and 'miniboss beaten' in out and block(0, 65, 0, 'alekseyshordes:rift', hall) and block(0, 65, 4, 'alekseyshordes:airdrop_crate', hall), out)
+    check('its portal goes dark and its frame stays', block(x, y + 1, z, 'air') and block(x, y + 4, z, 'alekseyshordes:rift_stone'))
+    check('portal and miniboss survive saving', 'keeps the zone' in zone('check'))
+    rc('horde testplayer off')
+    time.sleep(1)
+    out = zone('portal open')
+    check('the test command opens it again', 'miniboss beaten' not in out and block(x, y + 1, z, 'alekseyshordes:rift'), out)
+    zone('remove')
+    check('a removed test zone takes its portal along', not block(x, y + 1, z, 'alekseyshordes:rift'))
+    there('forceload remove all')
+    rc('forceload remove 2985 2975 3015 3015')
 
 
 def prepare_horde():
@@ -1208,6 +1434,7 @@ def melee(rc):
         time.sleep(0.5)
         for slot in ('head', 'chest', 'legs', 'feet'):   # some walkers join in a military piece
             rc(f'item replace entity @e[tag=victim,limit=1] armor.{slot} with air')
+        rc('attribute @e[tag=victim,limit=1] minecraft:generic.armor modifier remove alekseyshordes:gear')
         time.sleep(0.5)
         out = rc(f'horde testplayer hit @e[tag=victim,limit=1] minecraft:{item}')
         got = re.search(r'-> ([\d.]+)', out)
@@ -1222,12 +1449,15 @@ def melee(rc):
         time.sleep(0.5)
         for slot in ('head', 'chest', 'legs', 'feet'):
             rc(f'item replace entity @e[tag=victim,limit=1] armor.{slot} with air')
+        rc('attribute @e[tag=victim,limit=1] minecraft:generic.armor modifier remove alekseyshordes:gear')
         time.sleep(0.5)
         out = rc(f'horde testplayer hit @e[tag=victim,limit=1] minecraft:netherite_axe {part}')
         got = re.search(r'-> ([\d.]+)', out)
         check(f'a netherite axe to the {part}', bool(got) and abs(float(got[1]) - want) < 0.1, out)
         rc('kill @e[tag=victim]')
         time.sleep(1.5)
+
+    melee_swings(rc)
 
     # sleepers: sneaking up behind one, and killing it without waking the room
     rc('horde testplayer sneak true')
@@ -1254,6 +1484,63 @@ def melee(rc):
     rc('kill @e[tag=far]')
     rc('horde testplayer sneak false')
     rc('horde testplayer off')
+
+
+def melee_swings(rc):
+    # our own swings: everybody in the arc, held blows, stuns, and the 16 weapons
+    out = rc('hordemelee table')
+    check('16 melee weapons', out.count('to the head') == 16, out)
+    rc('horde testplayer move 0 200 0')
+
+    def walkers(*spots):   # blocks from the test player
+        rc('kill @e[tag=victim]')
+        time.sleep(1.5)
+        for x, z in spots:
+            rc(f'summon alekseyshordes:regular_walker {x + 0.5} 200 {z + 0.5} {{Tags:["victim"],PersistenceRequired:1b,Rotation:[180f,0f]}}')
+        for slot in ('head', 'chest', 'legs', 'feet'):
+            rc(f'item replace entity @e[tag=victim] armor.{slot} with air')
+
+    def swing(weapon, held):
+        out = rc(f'hordemelee swing {weapon} {held}')
+        hits = [(float(a), float(b), int(s)) for a, b, s in re.findall(r'([\d.]+) -> ([\d.]+) stun (\d+)', out)]
+        return hits, out
+
+    arc = ((0, 2), (1.2, 1.9), (-1.2, 1.9), (0, -2.5))
+    walkers(*arc)
+    hits, out = swing('alekseyshordes:machete', 'false')
+    check('a machete cuts the three in front, not the one behind', len(hits) == 3, out)
+    walkers(*arc)
+    hits, out = swing('alekseyshordes:kitchen_knife', 'false')
+    check('a knife hits one', len(hits) == 1, out)
+    walkers((0, 2))
+    quick, out = swing('alekseyshordes:lead_pipe', 'false')
+    check('a lead pipe does 7 to the head and stuns', len(quick) == 1 and abs(quick[0][0] - quick[0][1] - 7) < 0.1 and quick[0][2] == 13, out)
+    walkers((0, 2))
+    hits, out = swing('alekseyshordes:lead_pipe', 'true')
+    check('held, it does 10.5 and stuns longer', len(hits) == 1 and abs(hits[0][0] - hits[0][1] - 10.5) < 0.1 and hits[0][2] == 38, out)
+    time.sleep(0.8)   # the push has ended, the stun has not
+    a = rc('data get entity @e[tag=victim,limit=1] Pos')
+    time.sleep(0.5)
+    b = rc('data get entity @e[tag=victim,limit=1] Pos')
+    check('a stunned zombie stands still', a == b and 'entity data' in a, a + ' / ' + b)
+    walkers((0, 4))
+    hits, out = swing('alekseyshordes:sharpened_pole', 'false')
+    check('a pole reaches nearly 4 blocks', len(hits) == 1, out)
+    walkers((0, 4))
+    hits, out = swing('alekseyshordes:machete', 'false')
+    check('a machete does not', len(hits) == 0, out)
+    rc('setblock 0 200 1 iron_bars')
+    rc('setblock 0 201 1 iron_bars')
+    walkers((0, 2.5))
+    hits, out = swing('alekseyshordes:sharpened_pole', 'false')
+    check('a pole goes through bars', len(hits) == 1, out)
+    rc('setblock 0 200 1 stone')
+    rc('setblock 0 201 1 stone')
+    hits, out = swing('alekseyshordes:sharpened_pole', 'false')
+    check('but not through stone', len(hits) == 0, out)
+    rc('fill 0 200 1 0 201 1 air')
+    rc('kill @e[tag=victim]')
+    time.sleep(1.5)
 
 
 def check_tier(rc, name, x, z, tier):

@@ -11,7 +11,7 @@ from nbt_top import read
 MAIN = os.path.join(HERE, '../../../custom-mods/alekseyshordes/src/main')
 DATA = MAIN + '/resources/data/alekseyshordes/'
 RULES = {n: (float(q), float(k)) for n, q, k in re.findall(r'new Rule\("(\w+)", ([\d.]+), ([\d.]+)\)', open(MAIN + '/java/dev/aleksey/hordes/sleep/ZoneSleepers.java').read())}
-CONTAINERS = set('supply_crate parts_crate ration_crate cooler kitchen_cabinet fridge tool_chest dresser filing_cabinet duffel_bag trash_pile medical_chest medicine_cabinet ammo_box rifle_case military_crate ordnance_crate gun_safe'.split())
+CONTAINERS = set('supply_crate parts_crate ration_crate cooler kitchen_cabinet fridge tool_chest dresser wardrobe locker filing_cabinet duffel_bag trash_pile medical_chest medicine_cabinet ammo_box rifle_case military_crate ordnance_crate gun_safe'.split())
 P = json.load(open(DATA + 'atlanta/places.json'))
 
 

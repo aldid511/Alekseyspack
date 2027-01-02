@@ -1,0 +1,179 @@
+# Every new outfit on the character, front and back, the gear screen with a plate carrier, and the wardrobe. Whole pack or [""].
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule sendCommandFeedback false
+/time set 6000
+/weather clear
+/gamemode survival
+/clear
+/tp @s 0.5 -60 0.5 0 5
+/survival dress h1
+/clear @s minecraft:air
+wait 10
+gui off
+key f5
+wait 10
+shot h1-back
+key f5
+wait 10
+shot h1-front
+key f5
+gui on
+/survival dress h2
+/clear @s minecraft:air
+wait 10
+gui off
+key f5
+wait 10
+shot h2-back
+key f5
+wait 10
+shot h2-front
+key f5
+gui on
+/survival dress h3
+/clear @s minecraft:air
+wait 10
+gui off
+key f5
+wait 10
+shot h3-back
+key f5
+wait 10
+shot h3-front
+key f5
+gui on
+/survival dress h4
+/clear @s minecraft:air
+wait 10
+gui off
+key f5
+wait 10
+shot h4-back
+key f5
+wait 10
+shot h4-front
+key f5
+gui on
+/survival dress h5
+/clear @s minecraft:air
+wait 10
+gui off
+key f5
+wait 10
+shot h5-back
+key f5
+wait 10
+shot h5-front
+key f5
+gui on
+/survival dress riot
+/clear @s minecraft:air
+wait 10
+gui off
+key f5
+wait 10
+shot riot-back
+key f5
+wait 10
+shot riot-front
+key f5
+gui on
+/survival dress heavy_riot
+/clear @s minecraft:air
+wait 10
+gui off
+key f5
+wait 10
+shot heavy_riot-back
+key f5
+wait 10
+shot heavy_riot-front
+key f5
+gui on
+/survival dress builder
+/clear @s minecraft:air
+wait 10
+gui off
+key f5
+wait 10
+shot builder-back
+key f5
+wait 10
+shot builder-front
+key f5
+gui on
+/survival dress doctor
+/clear @s minecraft:air
+wait 10
+gui off
+key f5
+wait 10
+shot doctor-back
+key f5
+wait 10
+shot doctor-front
+key f5
+gui on
+/survival dress prisoner
+/clear @s minecraft:air
+wait 10
+gui off
+key f5
+wait 10
+shot prisoner-back
+key f5
+wait 10
+shot prisoner-front
+key f5
+gui on
+/survival dress cyclist
+/clear @s minecraft:air
+wait 10
+gui off
+key f5
+wait 10
+shot cyclist-back
+key f5
+wait 10
+shot cyclist-front
+key f5
+gui on
+/kill @e[type=!player]
+/survival dress h3
+have plate-carrier
+key e
+wait 20
+shot gear-screen
+point place body
+wait 5
+shot carrier-tooltip
+xdo click 3
+wait 10
+shot carrier-menu
+xdo key Escape
+wait 10
+/clear
+/survival dress h3
+/clear @s alekseyssurvival:combat_shirt
+/clear @s alekseyssurvival:tactical_gloves
+/give @s alekseyssurvival:composite_plate
+wait 10
+slot 1
+wait 5
+use
+wait 10
+# the ceramic plate must be in the hand now
+have plate-swapped
+/tp @s 20.5 -60 20.5 0 35
+/survival wardrobe
+wait 10
+shot wardrobe
+use
+wait 20
+shot wardrobe-open
+xdo key Escape
+wait 10
+/give @s alekseyshordes:military_h3_helmet
+wait 10
+have old-helmet

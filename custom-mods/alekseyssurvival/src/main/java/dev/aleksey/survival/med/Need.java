@@ -12,8 +12,11 @@ public enum Need {
     LIGHT_BLEED(true, BANDAGE, HERBAL_SALVE, WOUND_GEL, STERILE_GAUZE, MEDKIT, HEMOSTATIC_DRESSING, COMBAT_STIM),
     LOST(true, SURGICAL_KIT),
     BROKEN(true, SPLINT, PLASTER_CAST, BONE_KNIT_SERUM),
+    BURN(true, WOUND_GEL, ANTISEPTIC, HERBAL_SALVE, MEDKIT, COMBAT_STIM),
     HURT(true, HERBAL_SALVE, WOUND_GEL, BANDAGE, MEDKIT, STERILE_GAUZE, HEMOSTATIC_DRESSING, COMBAT_STIM, ANTISEPTIC),
     INFECTION(false, HERBAL_ANTIBIOTICS, ANTIBIOTICS, ANTIVIRAL_INJECTOR, ANTISEPTIC),
+    CONCUSSION(false, PAINKILLERS, POPPY_TEA, MORPHINE, COMBAT_STIM),
+    PAIN(false, PAINKILLERS, POPPY_TEA, MORPHINE, COMBAT_STIM),
     STRESS(false, POPPY_TEA, CALMING_DROPS);
 
     public final String id = name().toLowerCase(java.util.Locale.ROOT);
@@ -26,13 +29,14 @@ public enum Need {
         this.meds = List.of(meds);
     }
 
-    /** From what the client knows too: health in percent (0 = lost), bleed level, broken. */
-    public boolean on(int health, int bleed, boolean broken) {
+    /** From what the client knows too: health in percent (0 = lost), bleed level, broken, burned. */
+    public boolean on(int health, int bleed, boolean broken, boolean burned) {
         return switch (this) {
             case HEAVY_BLEED -> bleed == Body.HEAVY;
             case LIGHT_BLEED -> bleed == Body.LIGHT;
             case LOST -> health == 0;
             case BROKEN -> broken;
+            case BURN -> burned;
             case HURT -> health > 0 && health < 95;
             default -> false;
         };
@@ -40,7 +44,7 @@ public enum Need {
 
     boolean on(Body b, BodyPart p) {
         var s = b.part(p);
-        return on(s.lost() ? 0 : Math.max(1, Math.round(100 * s.health() / p.max())), s.bleed(), s.broken());
+        return on(s.lost() ? 0 : Math.max(1, Math.round(100 * s.health() / p.max())), s.bleed(), s.broken(), s.burned());
     }
 
     /** Worth a medicine from the panic button: scratches, a little infection and stress wait for the body tab. */
@@ -48,6 +52,8 @@ public enum Need {
         return switch (this) {
             case HURT -> java.util.Arrays.stream(BodyPart.values()).anyMatch(p -> !b.lost(p) && b.part(p).health() < p.max() * 0.7f);
             case INFECTION -> b.infection >= 25;
+            case CONCUSSION -> b.concussion > 100;
+            case PAIN -> b.painFelt() >= 30;
             case STRESS -> b.stress >= 75;
             default -> java.util.Arrays.stream(BodyPart.values()).anyMatch(p -> on(b, p));
         };

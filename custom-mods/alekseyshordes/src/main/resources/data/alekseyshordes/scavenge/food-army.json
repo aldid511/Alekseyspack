@@ -1,0 +1,10 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "alekseyssurvival:canned_meat", "w": 12},
+  {"id": "alekseyssurvival:canned_beans", "w": 10},
+  {"id": "alekseyssurvival:canned_soup", "w": 6},
+  {"id": "alekseyshordes:sentry_rations", "w": 4, "tier": "1-6", "r": 1},
+  {"id": "alekseyshordes:field_kit_meal", "w": 4, "tier": "2-6", "r": 1}
+ ]
+}
