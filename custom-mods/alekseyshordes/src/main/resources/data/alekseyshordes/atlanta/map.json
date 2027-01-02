@@ -37,7 +37,7 @@
 {"x":-960,"z":880,"radius":150,"heart":"bunker"},
 {"x":-2500,"z":-2350,"radius":210,"heart":"tower"},
 {"x":3050,"z":-1150,"radius":210,"heart":"tower"},
-{"x":1250,"z":2850,"radius":190,"heart":"bunker"}],
+{"x":1250,"z":2850,"radius":190,"heart":"bunker"},{"x":1071,"z":2633,"radius":190,"heart":"bunker"}],
 "starts":{"1":[[-1930,1060],[1870,-2010],[1790,2270],[-1040,-2140],[3540,760],[-1540,3300]],"2":[[-1230,-560],[1180,700],[1130,-620],[-300,-1200]],"3":[[-830,330],[330,-720],[270,640],[-200,-760]],"4":[[-400,-60],[400,-60]]},
 "army":{"Atlanta":{"forward_base":[[-2,17]],"outposts":[[-12,-13],[14,-10],[16,8],[-16,6],[6,-17]],"command_posts":[[2,-8],[-8,2],[8,3]]},"Marietta":{"forward_base":[],"outposts":[[3,5]],"command_posts":[[-3,-3]]},"Athens":{"forward_base":[],"outposts":[[-4,4]],"command_posts":[[4,-3]]},"Griffin":{"forward_base":[],"outposts":[[-4,-2]],"command_posts":[[2,3]]}},
 "base_spots":[

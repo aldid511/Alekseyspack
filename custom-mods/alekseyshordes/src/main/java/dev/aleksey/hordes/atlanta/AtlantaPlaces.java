@@ -175,7 +175,7 @@ public final class AtlantaPlaces {
         return out;
     }
 
-    /** The lot of the building whose templates start with that name and that stands closest to a spot, as in {@link #lots}; null if none is that near. */
+    /** The lot of the building whose templates start with that name and that stands closest to a spot, as in {@link #lots}, and a fifth number: where its front looks; null if none is that near. */
     @Nullable
     public int[] nearestLot(String template, int x, int z, int near) {
         int[] best = null;
@@ -184,7 +184,7 @@ public final class AtlantaPlaces {
             double d = Math.hypot(b.x + lotX(b) / 2.0 - x, b.z + lotZ(b) / 2.0 - z);
             if (d >= least || !families[b.family].templates[0].startsWith(template)) continue;
             least = d;
-            best = new int[] {b.x, b.z, b.x + lotX(b), b.z + lotZ(b)};
+            best = new int[] {b.x, b.z, b.x + lotX(b), b.z + lotZ(b), b.turn};
         }
         return best;
     }
