@@ -1,8 +1,8 @@
 name = "Aleksey's Survival"
-filename = "alekseyssurvival-0.1.1.jar"
+filename = "alekseyssurvival-0.1.2.jar"
 side = "both"
 
 [download]
-url = "https://github.com/aldid511/Alekseyspack/releases/download/alekseyssurvival-v0.1.1/alekseyssurvival-0.1.1.jar"
+url = "https://github.com/aldid511/Alekseyspack/releases/download/alekseyssurvival-v0.1.2/alekseyssurvival-0.1.2.jar"
 hash-format = "sha256"
-hash = "8ac09daa058d1b6118c776f4412f267b931dc926ea2289680929bfec70b40e8a"
+hash = "9e9707a05dd1339c8d37b04baa3b8d0b4563ab491bed331eea5bf3cbbedc96cd"
