@@ -57,6 +57,8 @@ public final class HordeDirector {
     /** Spawn events per pass; one squad (5-10 mobs by tier) counts as one event. */
     /** No horde mob spawns closer than this to any Home Block or refractory. */
     private static final int SPAWN_RING_MAX = 84;
+    /** How far below the base a squad is put, unless there is nowhere else. */
+    private static final int MAX_BELOW = 40;
     private static final int DAWN_TOD = 23000;
     private static final int DUSK_TOD = 13000;
     /** Skies are still bright at 13000, and zombies burn in daylight, so the night itself starts later. */
@@ -547,12 +549,14 @@ public final class HordeDirector {
     private static BlockPos findSpawn(ServerLevel level, BlockPos anchor, List<BlockPos> safe, RandomSource rnd, double side) {
         boolean raid = !Double.isNaN(side);
         BlockPos center = null;
-        for (int attempt = 0; attempt < 12 && center == null; attempt++) {
+        for (int attempt = 0; attempt < 24 && center == null; attempt++) {
             double ang = raid ? side + (rnd.nextDouble() - 0.5) * 0.8 : rnd.nextDouble() * Math.PI * 2;
             double dist = DirectorConfig.safeRadius() + 2 + rnd.nextDouble() * (SPAWN_RING_MAX - DirectorConfig.safeRadius());
             BlockPos c = ground(level, anchor.getX() + (int) Math.round(Math.cos(ang) * dist),
                     anchor.getZ() + (int) Math.round(Math.sin(ang) * dist));
             if (c == null || !level.isPositionEntityTicking(c)) continue; // a mob in a frozen chunk would never move
+            // A squad at the bottom of a canyon takes minutes to dig up. Only when no other spot turns up.
+            if (attempt < 16 && anchor.getY() - c.getY() > MAX_BELOW) continue;
             boolean ok = true;
             for (BlockPos d : safe) {
                 if (d.distSqr(c) < (double) DirectorConfig.safeRadius() * DirectorConfig.safeRadius()) { ok = false; break; }

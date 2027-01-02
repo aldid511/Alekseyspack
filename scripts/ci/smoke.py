@@ -975,13 +975,15 @@ def bullets(rc):
     for gun, ammo, mag in (('glock_17', '9mm', 17), ('ak47', '762x39', 30)):
         data = json.load(open(f'{ROOT}/kubejs/data/tacz/data/guns/{gun}_data.json'))['bullet']
         rc('summon zombie 38.5 251 0.5 {Tags:["aim"],NoAI:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}')
+        # not always 1000: Enhanced AI makes a few zombies leaders (health x4, up to the game's limit of 1024)
+        before = float(re.search(r'([\d.]+)f', rc('data get entity @e[tag=aim,limit=1] Health'))[1])
         rc('setblock 0 250 0 barrel[facing=up]')
         rc('summon tacz_turrets:turret 0.5 251 0.5 {Tags:["gunner"],Type:"SCRAP",HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":'
            f'{{GunId:"tacz:{gun}",GunFireMode:"SEMI",GunCurrentAmmoCount:{mag},HasBulletInBarrel:1b}}}}}},{{}}],'
            f'Inventory:{{Size:10,Items:[{{Slot:0,id:"tacz:ammo",count:60,components:{{"minecraft:custom_data":{{AmmoId:"tacz:{ammo}"}}}}}}]}}}}')
         time.sleep(6)   # not longer: an empty magazine takes minutes to reload at tick rate 2
         health = re.search(r'([\d.]+)f', rc('data get entity @e[tag=aim,limit=1] Health'))
-        check(f'a {gun} turret hits a zombie 38 blocks away', health and float(health[1]) < 1000, health[1] if health else 'no zombie')
+        check(f'a {gun} turret hits a zombie 38 blocks away', health and float(health[1]) < before, f'{before} -> {health[1]}' if health else 'no zombie')
         rc('kill @e[type=tacz:bullet]')
         rc('tick rate 2')   # slow enough to catch a bullet in the air
         end = time.time() + 60
@@ -1312,6 +1314,13 @@ def hills(rc):
             at = f'positioned {x + round(80 * math.cos(a))} {y} {z + round(80 * math.sin(a))} positioned over motion_blocking_no_leaves'
             # head room too, as in the game's own spawner: a squad put under low leaves never gets out
             if squads < 10 and 'passed' in rc(f'execute {at} unless block ~ ~-1 ~ water if block ~ ~ ~ #minecraft:replaceable if block ~ ~1 ~ #minecraft:replaceable'):
+                # and, as the game's spawner, not deep below the base (HordeDirector.MAX_BELOW): a badlands gully 60 down
+                rc(f'execute {at} run summon marker ~ ~ ~ {{Tags:["spot"]}}')
+                low = y - number(rc('data get entity @e[tag=spot,limit=1] Pos[1]').split('data:')[-1])
+                rc('kill @e[tag=spot]')
+                if low > 40:
+                    print(f'squad spot skipped: {low:.0f} blocks below the base', flush=True)
+                    continue
                 squads += 'Spawned' in rc(f'execute {at} run horde squad 5')
         box = lambda r: f'x={x - r},z={z - r},y=-64,dx={2 * r},dz={2 * r},dy=400'
         total = count(rc, f'@e[{mob}]')
