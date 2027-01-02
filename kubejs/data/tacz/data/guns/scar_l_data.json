@@ -31,7 +31,7 @@
   "bullet": {
     "life": 0.8,
     "bullet_amount": 1,
-    "damage": 7.5,
+    "damage": 8.5,
     "tracer_count_interval": 0,
     "extra_damage": {
       "armor_ignore": 0.497,
@@ -39,27 +39,27 @@
       "damage_adjust": [
         {
           "distance": 44,
-          "damage": 7.5
+          "damage": 8.5
         },
         {
           "distance": 90,
-          "damage": 6.75
+          "damage": 7.65
         },
         {
           "distance": 142,
-          "damage": 6.0
+          "damage": 6.8
         },
         {
           "distance": 200,
-          "damage": 5.25
+          "damage": 5.95
         },
         {
           "distance": 266,
-          "damage": 4.5
+          "damage": 5.1
         },
         {
           "distance": "infinite",
-          "damage": 3.75
+          "damage": 4.25
         }
       ]
     },
@@ -108,36 +108,36 @@
       {
         "time": 0,
         "value": [
-          0.5,
-          0.5
+          0.35,
+          0.35
         ]
       },
       {
         "time": 0.25,
         "value": [
-          0.5,
-          0.5
+          0.35,
+          0.35
         ]
       },
       {
         "time": 0.45,
         "value": [
-          -0.2,
-          -0.2
+          -0.14,
+          -0.14
         ]
       },
       {
         "time": 0.6,
         "value": [
-          0,
-          0
+          0.0,
+          0.0
         ]
       },
       {
         "time": 0.7,
         "value": [
-          0,
-          0
+          0.0,
+          0.0
         ]
       }
     ],

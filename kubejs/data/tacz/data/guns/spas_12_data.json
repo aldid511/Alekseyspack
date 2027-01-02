@@ -19,24 +19,24 @@
       "head_shot_multiplier": 1.8,
       "damage_adjust": [
         {
-          "distance": 4,
+          "distance": 5,
           "damage": 60.0
         },
         {
-          "distance": 5,
-          "damage": 42.0
+          "distance": 12,
+          "damage": 48.0
         },
         {
-          "distance": 6,
-          "damage": 36.0
+          "distance": 14,
+          "damage": 38.4
         },
         {
-          "distance": 7,
-          "damage": 30.0
+          "distance": 16,
+          "damage": 26.4
         },
         {
-          "distance": 8,
-          "damage": 24.0
+          "distance": 18,
+          "damage": 16.8
         },
         {
           "distance": "infinite",
@@ -52,7 +52,7 @@
       "entity": false,
       "block": false
     },
-    "pierce": 1,
+    "pierce": 2,
     "ignite_entity_time": 2,
     "explosion": {
       "explode": false,
