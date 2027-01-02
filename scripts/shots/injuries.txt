@@ -1,0 +1,124 @@
+# Injuries, stress, the safe light, smoking and drinking, and why you can't sprint. Our mods: [""]; whole pack: ["all"].
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set 6000
+/weather clear
+/gamemode survival
+/tp @s 0.5 -60 0.5 0 0
+/survival selftest
+wait 80
+shot 00-selftest
+# the first seconds are slow with the whole pack, and a slow game walks less
+wait 400
+# how far 3 seconds of walking go: healthy, broken leg, two lost legs
+/tp @s 0.5 -60 0.5 0 0
+wait 10
+xdo keydown w
+wait 60
+xdo keyup w
+wait 10
+/data get entity @s Pos
+wait 5
+shot 01-walked-healthy
+/survival injure broken left_leg
+/tp @s 0.5 -60 0.5 0 0
+wait 10
+xdo keydown w
+wait 30
+shot 02-limp-a
+wait 5
+shot 02-limp-b
+wait 25
+xdo keyup w
+wait 10
+/data get entity @s Pos
+wait 5
+shot 03-walked-broken
+/survival injure lost left_leg
+/survival injure lost right_leg
+/tp @s 0.5 -60 0.5 0 0
+wait 10
+xdo keydown w
+wait 60
+xdo keyup w
+wait 10
+/data get entity @s Pos
+wait 5
+shot 04-walked-lost
+/survival heal
+/survival injure lost right_arm
+wait 40
+shot 05-arm
+/survival heal
+/survival injure hurt
+/survival stress 60
+/survival infection 40
+wait 40
+shot 06-badly-hurt
+key k
+wait 20
+shot 07-body-tab
+point line 7
+wait 10
+shot 08-about-infection
+point line 1
+wait 10
+shot 09-about-chest
+xdo key Escape
+wait 10
+/survival heal
+/survival injure heavy_bleed left_arm
+wait 400
+shot 10-bled
+/survival status
+wait 10
+shot 11-bled-status
+/survival heal
+/survival stress 60
+# a placed Home Block, not /setblock: only that one counts as your light
+/tp @s 0.5 -60 0.5 0 50
+slot 1
+wait 10
+use
+wait 20
+click I'm ready
+wait 60
+/tp @s 0.5 -60 0.5 0 0
+wait 20
+shot 12-safe-light
+/survival status
+wait 10
+shot 13-light-status
+/survival heal
+/survival stress 105
+xdo keydown Control_L keydown w
+wait 230
+shot 14-breathless
+xdo keyup w keyup Control_L
+/survival stress 112
+xdo keydown Control_L keydown w
+wait 20
+shot 15-too-stressed
+xdo keyup w keyup Control_L
+/survival heal
+/survival stress 60
+/kill @e[type=!player]
+/clear
+/give @s alekseyssurvival:cigarette 5
+slot 1
+wait 10
+xdo mousedown 3
+wait 60
+shot 16-one-smoke
+wait 140
+xdo mouseup 3
+wait 10
+shot 17-too-many
+/clear
+/give @s alekseyssurvival:vodka 3
+wait 10
+xdo mousedown 3
+wait 130
+xdo mouseup 3
+wait 10
+shot 18-drunk

@@ -1,6 +1,7 @@
 package dev.aleksey.survival.med;
 
 import dev.aleksey.survival.AlekseysSurvival;
+import dev.aleksey.survival.bars.Habit;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -8,8 +9,6 @@ import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -33,10 +32,9 @@ public final class MedItems {
             MEDS.put(med, ITEMS.register(med.id, () -> new MedItem(med, new Item.Properties().stacksTo(16).rarity(rarity))));
             moved(med.id);
         }
-        OTHERS.add(ITEMS.register("cigarette", () -> new RelaxItem(new Item.Properties().stacksTo(20), 3, 40, UseAnim.EAT, null)));
-        OTHERS.add(ITEMS.register("packaged_cigarette", () -> new RelaxItem(new Item.Properties().stacksTo(20), 6, 40, UseAnim.EAT, null)));
-        OTHERS.add(ITEMS.register("vodka", () -> new RelaxItem(new Item.Properties().stacksTo(8), 6, 32, UseAnim.DRINK,
-                () -> new MobEffectInstance(MobEffects.CONFUSION, 200, 0))));
+        OTHERS.add(ITEMS.register("cigarette", () -> new RelaxItem(new Item.Properties().stacksTo(20), 30, 40, UseAnim.EAT, Habit.NICOTINE)));
+        OTHERS.add(ITEMS.register("packaged_cigarette", () -> new RelaxItem(new Item.Properties().stacksTo(20), 60, 40, UseAnim.EAT, Habit.NICOTINE)));
+        OTHERS.add(ITEMS.register("vodka", () -> new RelaxItem(new Item.Properties().stacksTo(8), 60, 32, UseAnim.DRINK, Habit.ALCOHOL)));
         for (String id : List.of("syringe", "medical_alcohol", "auto_injector", "antiviral_compound", "bone_compound")) {
             OTHERS.add(ITEMS.registerSimpleItem(id, new Item.Properties()));
         }

@@ -29,7 +29,8 @@ def find(id, p, n="1", tier="0", r=0):
     return e
 
 
-FOOD = [item("bread", 14, "1-3"), item("baked_potato", 12, "1-4"), item("carrot", 9, "2-4"), item("apple", 9, "1-3"), item("beetroot_soup", 4), item("mushroom_stew", 4),
+FOOD = [item("alekseyssurvival:canned_beans", 9, "1-2"), item("alekseyssurvival:canned_soup", 7, "1-2"), item("alekseyssurvival:canned_meat", 5), item("alekseyssurvival:canned_peaches", 6, "1-2"),
+        item("bread", 6, "1-3"), item("baked_potato", 5, "1-4"), item("carrot", 4, "2-4"), item("apple", 4, "1-3"), item("beetroot_soup", 4), item("mushroom_stew", 4),
         item("cooked_chicken", 7, "1-3", "1"), item("cooked_porkchop", 6, "1-3", "1"), item("cooked_beef", 6, "1-3", "1"), item("farmersdelight:beef_stew", 3, "1", "1", 1),
         item("honey_bottle", 3, "1", "0", 1), item("golden_carrot", 6, "2-5", "3", 1), item("golden_apple", 2, "1", "5", 2)]
 MEDS_BASIC = [item("alekseyssurvival:bandage", 26, "1-3"), item("alekseyssurvival:painkillers", 12, "1-2"), item("alekseyssurvival:antiseptic", 9), item("alekseyssurvival:herbal_salve", 9), item("alekseyssurvival:splint", 6),
@@ -50,6 +51,13 @@ TOOLS = [item("torch", 12, "4-10"), item("flint_and_steel", 4), item("bucket", 4
          item("create:wrench", 3, "1", "0", 1), item(AH + "basic_repair_kit", 6, "1", "0-1", 1), item(AH + "reinforced_repair_kit", 5, "1", "2-3", 1), item(AH + "heavy_repair_kit", 5, "1", "4", 1),
          item(AH + "gun_repair_kit", 5, "1", "0", 1)]
 
+# Clothes and civilian backpacks (Survival mod, gear/Wear.java): empty when found in a box. The two army packs are finds of military crates.
+S = "alekseyssurvival:"
+CLOTHES = [item(S + "t_shirt", 12), item(S + "hoodie", 10), item(S + "sweatpants", 10), item(S + "jeans", 12), item(S + "beanie", 7), item(S + "ball_cap", 7), item(S + "sneakers", 10),
+           item(S + "work_gloves", 7), item(S + "school_bag", 9), item(S + "denim_jacket", 5, tier="1"), item(S + "leather_jacket", 4, tier="1", r=1), item(S + "work_jacket", 4, tier="1", r=1),
+           item(S + "cargo_pants", 5, tier="1", r=1), item(S + "leather_gloves", 4, tier="1"), item(S + "hiking_boots", 5, tier="1"), item(S + "chest_rig", 3, tier="1", r=1),
+           item(S + "duffel", 4, tier="1", r=1), item(S + "daypack", 5, tier="1"), item(S + "tourist_pack", 3, tier="2", r=1)]
+
 # Early melee weapons (H0 and H1 only), so a first weapon turns up within a few ordinary buildings.
 # MELEE_ODDS scales how often: 1 = about 8 in 10 that three small buildings hold a weapon.
 MELEE = [item("stone_sword", 30), item("stone_axe", 20), item("stone_shovel", 15), item("farmersdelight:iron_knife", 15), item("iron_shovel", 8), item("iron_axe", 6), item("iron_sword", 4, r=1)]
@@ -64,7 +72,8 @@ def melee(p): return find("#melee", round(min(1, p * MELEE_ODDS), 3), tier="0-1"
 JUNK_ODDS = 1.0
 
 
-def junk(gun, gear): return [find(id, round(min(1, p * JUNK_ODDS), 3)) for id, p in (("@junkgun", gun), ("@junkgear", gear)) if p]
+# Of the clothing, 7 in 10 are ordinary clothes that open inventory slots, the rest worn leather and chainmail.
+def junk(gun, gear): return [find(id, round(min(1, p * JUNK_ODDS), 3)) for id, p in (("@junkgun", gun), ("#clothes", gear * .7), ("@junkgear", gear * .3)) if p]
 
 
 T = {}
@@ -81,6 +90,19 @@ table("meds", "1", MEDS)
 table("parts", "1", PARTS)
 table("tools", "1", TOOLS)
 table("melee", "1", MELEE)
+table("clothes", "1", CLOTHES)
+
+
+# On dead zombies (survival/BodyHooks.java). Few of them wear anything worth taking, far fewer than boxes hold, because it always comes off.
+# DEAD_CLOTHES = chance per zombie. Pockets: about half are empty. A zombie with a bag rolls its pockets 4 times.
+DEAD_CLOTHES = .10
+table("dead_clothes", "0", [item("#clothes", 1)], [find("#clothes", DEAD_CLOTHES)])
+table("dead_pockets", "0-1", [item(S + "cigarette", 14, "1-2"), item(S + "bandage", 9), item("@ammo", 7), item(S + "canned_beans", 5), item(S + "canned_peaches", 4), item("glass_bottle", 6), item("book", 3),
+                              item("torch", 5, "1-2"), item(S + "painkillers", 3), item("create:cogwheel", 4, "1-2"), item("create:shaft", 4, "1-3"), item("#meds_basic", 3)])
+table("dead_soldier", "0-2", [item("@ammo", 24), item(S + "bandage", 8, "1-2"), item(S + "cigarette", 8, "1-2"), item("#meds", 5), item(S + "canned_meat", 4)], [find(AH + "frag_grenade", .04)])
+
+
+def packs(p): return [find(S + "assault_pack", p, tier="3", r=2), find(S + "field_pack", round(p / 2, 3), tier="5", r=3), find(S + "chest_rig", p, r=1)]
 
 def mines(p, n="1-2"): return find(AH + "landmine", p, n)
 def frags(p, n="1"): return find(AH + "frag_grenade", p, n)
@@ -89,7 +111,7 @@ def frags(p, n="1"): return find(AH + "frag_grenade", p, n)
 # military
 table("military_crate", "3-5", [item("@ammo", 40), item("#meds", 16), item("@armor", 9, r=1), item("#tools", 8), item(AH + "field_kit_meal", 5, "1", "2", 1),
                                 item("@heavy", 4, tier="4", r=2)],
-      [find("@gun", .30), find("@sight", .15, tier="2"), find("@magazine", .08, tier="1"), find("@bayonet", .08), frags(.35, "1-2"), mines(.20)])
+      [find("@gun", .30), find("@sight", .15, tier="2"), find("@magazine", .08, tier="1"), find("@bayonet", .08), frags(.35, "1-2"), mines(.20), *packs(.06)])
 table("ordnance_crate", "2-4", [item("tnt", 10, "1-3", "1", 1), item("@heavy", 18, tier="4", r=1), item("@ammo", 34), item("fire_charge", 6, "1-3", "1")],
       [find("@magazine", .35, tier="1"), find("@launcher", .06, tier="4"), frags(.60, "2-4"), mines(.50, "2-4")])
 table("rifle_case", "1-2", [item("@ammo", 10)], [find("@long", .70), find("@sight", .35, tier="2"), find("@bayonet", .15)])
@@ -97,7 +119,7 @@ table("ammo_box", "2-3", [item("@ammo", 10)], [find("@magazine", .05, tier="1"),
 table("gun_safe", "1-3", [item("@ammo", 30), item(AH + "gun_repair_kit", 6, r=1)],
       [find("@gun", .80), find("@pistol", .30), find("@sight", .30, tier="2"), find("@magazine", .10, tier="1"), find("@bayonet", .15), frags(.15)])
 table("airdrop_crate", "5-7", [item("@ammo", 40), item("#meds", 22), item("#parts", 14), item("@armor", 8, r=1), item("@heavy", 6, tier="4", r=1), item("#food", 8)],
-      [find("@gun", 1), find("@armor", 1), find("@gun", .30), find("@sight", .60, tier="2"), find("@magazine", .50, tier="1"), find(AH + "bandoleer", .15, r=2), frags(.80, "2-3"), mines(.40, "2-3")])
+      [find("@gun", 1), find("@armor", 1), find("@gun", .30), find("@sight", .60, tier="2"), find("@magazine", .50, tier="1"), find(AH + "bandoleer", .15, r=2), frags(.80, "2-3"), mines(.40, "2-3"), *packs(.15)])
 
 # supplies
 table("medical_chest", "3-5", [item("#meds", 10)], [find("alekseyssurvival:medkit", .10, tier="1", r=1)])
@@ -112,7 +134,7 @@ table("kitchen_cabinet", "2-4", [item("#food", 34), item("bowl", 5, "1-2"), item
       [find("#meds_basic", .06), find("flint_and_steel", .04), melee(.20), *junk(0.05, 0.05)])
 table("fridge", "2-3", [item("rotten_flesh", 14, "1-4"), item("#food", 26), item("milk_bucket", 4), item("sweet_berries", 5, "2-5"), item("poisonous_potato", 4), item("egg", 5, "1-4")])
 table("medicine_cabinet", "1-2", [item("#meds_basic", 30), item("glass_bottle", 5)])
-table("dresser", "1-3", [item("alekseyssurvival:cigarette", 10, "1-3"), item("leather_chestplate", 5), item("leather_boots", 5), item("leather_helmet", 4), item("leather_leggings", 4), item("book", 3),
+table("dresser", "1-3", [item("alekseyssurvival:cigarette", 10, "1-3"), item("#clothes", 26), item("book", 3),
                          item("torch", 4, "2-5"), item("#meds_basic", 12), item("@ammo", 8)],
       [find("@pistol", .05), find("clock", .02, r=1), melee(.25), *junk(0.1, 0.45)])
 table("filing_cabinet", "1-3", [item("book", 8), item("alekseyssurvival:cigarette", 10, "1-2"), item("#meds_basic", 7), item("#parts", 8), item("experience_bottle", 5, "1-2", r=1), item("compass", 2, r=1)],
@@ -124,7 +146,7 @@ table("trash_pile", "1-2", [item("rotten_flesh", 14, "1-2"), item("glass_bottle"
 # the many ordinary boxes of a building (LootSpots.java): a little, never gear
 table("scraps", "2-3", [item("alekseyssurvival:cigarette", 12, "1-2"), item("torch", 10, "1-3"), item("glass_bottle", 9), item("alekseyssurvival:bandage", 8), item("book", 3), item("create:shaft", 9, "1-3"),
                         item("create:cogwheel", 8, "1-2")], [find("@ammo", .15), find("#food", .15), find("#meds_basic", .10), melee(.10), *junk(.05, .15)])
-table("scraps_food", "2-3", [item("bread", 9), item("baked_potato", 9, "1-2"), item("carrot", 8, "1-2"), item("apple", 8), item("glass_bottle", 10), item("bowl", 6), item("rotten_flesh", 10, "1-2"),
+table("scraps_food", "2-3", [item("alekseyssurvival:canned_beans", 5), item("alekseyssurvival:canned_peaches", 5), item("bread", 5), item("baked_potato", 5, "1-2"), item("carrot", 8, "1-2"), item("apple", 8), item("glass_bottle", 10), item("bowl", 6), item("rotten_flesh", 10, "1-2"),
                              item("sweet_berries", 7, "1-3"), item("melon_slice", 6, "1-2")], [melee(.06), *junk(0.03, 0.05)])
 table("scraps_meds", "1", [item("glass_bottle", 12), item("alekseyssurvival:bandage", 18, "1-2"), item("alekseyssurvival:painkillers", 7), item("alekseyssurvival:antiseptic", 5), item("alekseyssurvival:cigarette", 6)])
 table("scraps_tools", "2", [item("create:shaft", 14, "2-4"), item("create:cogwheel", 12, "1-3"), item("torch", 10, "1-3"), item("create:fluid_pipe", 6, "1-3"), item("flint_and_steel", 2)],
@@ -196,7 +218,7 @@ def guns():
     java = open(os.path.join(RES, "java/dev/aleksey/hordes/gear/GearTuning.java")).read()
     out = []
     for g, t in re.findall(r'entry\("tacz:(\w+)", (\d)\)', java):
-        d = json.load(open(os.path.join(ROOT, f"tacz/aa_horde_gunpack/data/tacz/data/guns/{g}_data.json")))
+        d = json.load(open(os.path.join(ROOT, f"kubejs/data/tacz/data/guns/{g}_data.json")))
         t = 0 if g in H0 else 6 if g in ENDLESS else int(t)
         kind = "launcher" if g in LAUNCHERS else "pistol" if g in PISTOLS else "long"
         out.append({"id": g, "tier": t, "w": H0.get(g) or (2 if g in RARE else 20 if g in MAIN else 6), "kind": kind, "ammo": d["ammo"].split(":")[1],

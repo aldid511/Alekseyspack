@@ -1,0 +1,65 @@
+# What loose items and piles cost: about 300 items landing at once, then the piles they become.
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 6000
+/weather clear
+/gamemode creative
+/kill @e[type=!player]
+/tp @s 0.5 -60 0.5 0 35
+wait 100
+have empty-world
+/loot spawn -14 -59 2 loot minecraft:chests/simple_dungeon
+/loot spawn -14 -59 6 loot minecraft:chests/simple_dungeon
+/loot spawn -14 -59 10 loot minecraft:chests/simple_dungeon
+/loot spawn -14 -59 14 loot minecraft:chests/simple_dungeon
+/loot spawn -14 -59 18 loot minecraft:chests/simple_dungeon
+/loot spawn -14 -59 22 loot minecraft:chests/simple_dungeon
+/loot spawn -10 -59 2 loot minecraft:chests/simple_dungeon
+/loot spawn -10 -59 6 loot minecraft:chests/simple_dungeon
+/loot spawn -10 -59 10 loot minecraft:chests/simple_dungeon
+/loot spawn -10 -59 14 loot minecraft:chests/simple_dungeon
+/loot spawn -10 -59 18 loot minecraft:chests/simple_dungeon
+/loot spawn -10 -59 22 loot minecraft:chests/simple_dungeon
+/loot spawn -6 -59 2 loot minecraft:chests/simple_dungeon
+/loot spawn -6 -59 6 loot minecraft:chests/simple_dungeon
+/loot spawn -6 -59 10 loot minecraft:chests/simple_dungeon
+/loot spawn -6 -59 14 loot minecraft:chests/simple_dungeon
+/loot spawn -6 -59 18 loot minecraft:chests/simple_dungeon
+/loot spawn -6 -59 22 loot minecraft:chests/simple_dungeon
+/loot spawn -2 -59 2 loot minecraft:chests/simple_dungeon
+/loot spawn -2 -59 6 loot minecraft:chests/simple_dungeon
+/loot spawn -2 -59 10 loot minecraft:chests/simple_dungeon
+/loot spawn -2 -59 14 loot minecraft:chests/simple_dungeon
+/loot spawn -2 -59 18 loot minecraft:chests/simple_dungeon
+/loot spawn -2 -59 22 loot minecraft:chests/simple_dungeon
+/loot spawn 2 -59 2 loot minecraft:chests/simple_dungeon
+/loot spawn 2 -59 6 loot minecraft:chests/simple_dungeon
+/loot spawn 2 -59 10 loot minecraft:chests/simple_dungeon
+/loot spawn 2 -59 14 loot minecraft:chests/simple_dungeon
+/loot spawn 2 -59 18 loot minecraft:chests/simple_dungeon
+/loot spawn 2 -59 22 loot minecraft:chests/simple_dungeon
+/loot spawn 6 -59 2 loot minecraft:chests/simple_dungeon
+/loot spawn 6 -59 6 loot minecraft:chests/simple_dungeon
+/loot spawn 6 -59 10 loot minecraft:chests/simple_dungeon
+/loot spawn 6 -59 14 loot minecraft:chests/simple_dungeon
+/loot spawn 6 -59 18 loot minecraft:chests/simple_dungeon
+/loot spawn 6 -59 22 loot minecraft:chests/simple_dungeon
+/loot spawn 10 -59 2 loot minecraft:chests/simple_dungeon
+/loot spawn 10 -59 6 loot minecraft:chests/simple_dungeon
+/loot spawn 10 -59 10 loot minecraft:chests/simple_dungeon
+/loot spawn 10 -59 14 loot minecraft:chests/simple_dungeon
+/loot spawn 10 -59 18 loot minecraft:chests/simple_dungeon
+/loot spawn 10 -59 22 loot minecraft:chests/simple_dungeon
+/loot spawn 14 -59 2 loot minecraft:chests/simple_dungeon
+/loot spawn 14 -59 6 loot minecraft:chests/simple_dungeon
+/loot spawn 14 -59 10 loot minecraft:chests/simple_dungeon
+/loot spawn 14 -59 14 loot minecraft:chests/simple_dungeon
+/loot spawn 14 -59 18 loot minecraft:chests/simple_dungeon
+/loot spawn 14 -59 22 loot minecraft:chests/simple_dungeon
+wait 100
+have items-5s
+wait 120
+have items-11s
+wait 200
+have piles
+shot 1-piles

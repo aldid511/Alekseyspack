@@ -43,7 +43,7 @@ public final class HomeRules {
         return stack.is(ModRegistry.DEFENSE_ITEMS.get(DefenseKind.HOME).get().asItem());
     }
 
-    static boolean isBound(ItemStack stack) {
+    public static boolean isBound(ItemStack stack) {
         return isHome(stack) || stack.is(ModRegistry.SPAWN_BED_ITEM.get());
     }
 

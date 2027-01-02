@@ -50,6 +50,13 @@ public final class GearScaling {
         return n == 0 ? 1.0 : sum / n;
     }
 
+    /** True for every gun but the ones in GearTuning.SMALL_GUNS. */
+    public static boolean longGun(ItemStack stack) {
+        if (gunTier(stack) < 0) return false;
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data == null || !GearTuning.SMALL_GUNS.contains(data.copyTag().getString("GunId"));
+    }
+
     /** Tier of a TaCZ gun stack from its GunId, or -1 if the stack is not a gun. */
     public static int gunTier(ItemStack stack) {
         var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());

@@ -14,11 +14,11 @@ public final class SurvivalConfig {
     public static final ModConfigSpec SPEC;
 
     public static final Map<BodyPart, DoubleValue> PART_HP = new EnumMap<>(BodyPart.class);
-    public static final DoubleValue LIMB_SHARE, PART_REGEN, SLEEP_HEAL, SLEEP_RESTORES, LOST_STOMACH_HUNGER, LIMP, LIMP_COST, LIMP_FLOOR, LOST_ARM_SPEED;
+    public static final DoubleValue LIMB_SHARE, PART_REGEN, SLEEP_HEAL, SLEEP_RESTORES, LOST_STOMACH_HUNGER, LIMP, LIMP_COST, LIMP_FLOOR, ARM_SWING, ARM_MINING, PAIN_LEFT;
     public static final IntValue CALM_SECONDS;
     public static final DoubleValue HEART_REGEN, WELL_FED, HUNGRY, REGEN_FOOD;
 
-    public static final DoubleValue ORDINARY_ARMOR, OWN_TIER, LIGHT_CHANCE, HEAVY_CHANCE, HEAVY_ZOMBIE_CHANCE, HEAVY_FROM, LOW_BLEED, HEAVY_DRAIN;
+    public static final DoubleValue ORDINARY_ARMOR, OWN_TIER, LIGHT_CHANCE, HEAVY_CHANCE, HEAVY_ZOMBIE_CHANCE, HEAVY_FROM, LOW_BLEED, HEAVY_DRAIN, HEAVY_PART_DRAIN;
     public static final IntValue LIGHT_CLOSES;
     public static final DoubleValue FALL_FROM, FALL_CHANCE, FALL_PER_BLOCK, FALL_BOOTS;
 
@@ -27,8 +27,8 @@ public final class SurvivalConfig {
     public static final DoubleValue DOWN_HP, UP_HP;
 
     public static final BooleanValue STRESS_ENABLED;
-    public static final DoubleValue STRESS_SPRINT, STRESS_FIGHT, STRESS_DARK, STRESS_NIGHT, STRESS_JUMP, CALM_SIT, CALM_ITEM, CALM_BOOST, CALM_LIGHT, CALM_SLEEP;
-    public static final IntValue LIGHT_RANGE, HOT_MEAL, HOT_MEAL_SECONDS, SPRINT_SECONDS, SPRINT_REST;
+    public static final DoubleValue STRESS_SPRINT, STRESS_FIGHT, STRESS_DARK, STRESS_NIGHT, STRESS_JUMP, CALM_REST, CALM_SIT, CALM_ITEM, CALM_BOOST, CALM_LIGHT, CALM_SLEEP;
+    public static final IntValue LIGHT_RANGE, HOT_MEAL, HOT_MEAL_SECONDS, SPRINT_SECONDS, SPRINT_REST, NICOTINE_LIMIT, ALCOHOL_LIMIT, DOSE_MINUTES;
     public static final DoubleValue STRESS_REGEN, STRESS_WEAK;
     public static final IntValue NIGHT_STRESS_CAP, PASS_OUT_AT, WAKE_STRESS, HORDE_WITHIN, HORDE_DISTANCE;
     public static final DoubleValue WAKE_HEALTH;
@@ -42,6 +42,12 @@ public final class SurvivalConfig {
     public static final Map<Med, MedNumbers> MEDS = new EnumMap<>(Med.class);
     public static final DoubleValue SURGERY_SHARE;
 
+    public static final BooleanValue CLOSED_SLOTS, ITEM_MENU, GUNS_WEIGH;
+    public static final DoubleValue MEDIUM_KG, HEAVY_KG, OVERLOADED_KG, MEDIUM_SLOW, HEAVY_SLOW, HEAVY_HUNGER;
+
+    public static final BooleanValue BODIES, GEAR_LIES, PILES, BLASTS_DROP_NOTHING;
+    public static final IntValue MAX_BODIES, BODY_MINUTES, CLOTHES_MINUTES, FULL_BAG_DAYS, PILE_SECONDS, JUNK_DAYS;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("Hearts and body parts. HP numbers: 2 = one heart").push("body");
@@ -51,11 +57,14 @@ public final class SurvivalConfig {
         PART_REGEN = num(b, "HP each part gets back per minute, unless it is broken or lost", "partHealPerMinute", 1.5, 0, 100);
         SLEEP_HEAL = num(b, "Share of its HP each part gets back from a night's sleep, unless lost", "sleepHealShare", 0.3, 0, 1);
         SLEEP_RESTORES = num(b, "Share at which a night's sleep brings lost parts back; 0 = only surgery and the field hospital do", "sleepRestoresLostAt", 0, 0, 1);
-        LOST_STOMACH_HUNGER = num(b, "How much faster you get hungry with a lost stomach", "lostStomachHunger", 4, 1, 20);
-        LIMP = num(b, "How much slower you walk with a broken or lost leg", "limpSlowdown", 0.2, 0, 0.9);
+        LOST_STOMACH_HUNGER = num(b, "How much faster you get hungry with a lost stomach; less when it is only broken or badly hurt", "lostStomachHunger", 4, 1, 20);
+        b.comment("Injuries count by how bad they are: a lost part in full, a broken one 0.75 of it, a badly hurt one (under half its HP) 0.4; a second bad limb adds a third of its own");
+        LIMP = num(b, "How much slower you walk with a lost leg", "legSlowdown", 0.4, 0, 0.7);
         LIMP_COST = num(b, "HP that sprinting on a broken or lost leg costs every 3 seconds; painkillers stop it", "limpSprintCost", 1, 0, 20);
         LIMP_FLOOR = num(b, "The limp never takes you below this many HP", "limpFloor", 2, 0, 20);
-        LOST_ARM_SPEED = num(b, "How much slower you swing with a lost arm", "lostArmSwing", 0.3, 0, 0.9);
+        ARM_SWING = num(b, "How much slower you swing with a lost arm", "armSwing", 0.35, 0, 0.7);
+        ARM_MINING = num(b, "How much slower you mine with a lost arm", "armMining", 0.5, 0, 0.7);
+        PAIN_LEFT = num(b, "Share of the slowdown from arms and legs that is left with painkillers; shaking stops completely", "slowdownWithPainkillers", 0.35, 0, 1);
         b.pop();
 
         b.comment("How hearts come back on their own").push("hearts");
@@ -75,6 +84,7 @@ public final class SurvivalConfig {
         HEAVY_FROM = num(b, "See heavyBleedChance", "heavyFrom", 9, 1, 1000);
         LOW_BLEED = num(b, "Times this for den zombies and anything tagged low_bleed: they hit hard, but bleed you less", "denBleedFactor", 0.4, 0, 1);
         HEAVY_DRAIN = num(b, "HP a heavy bleed takes per second", "heavyBleedPerSecond", 0.2, 0, 20);
+        HEAVY_PART_DRAIN = num(b, "HP it takes per second from the part that bleeds, down to the last one: bleeding alone never costs you the part", "heavyBleedPartPerSecond", 0.3, 0, 20);
         LIGHT_CLOSES = whole(b, "Seconds until a light bleed closes by itself, 0 = never", "lightBleedClosesAfter", 180, 0, 36000);
         FALL_FROM = num(b, "Fall in blocks from which a leg can break", "breakFallFrom", 5, 1, 256);
         FALL_CHANCE = num(b, "Chance at that height", "breakChance", 0.25, 0, 1);
@@ -100,18 +110,22 @@ public final class SurvivalConfig {
         STRESS_NIGHT = num(b, "Up at night (about 14000 to 23000) in the overworld, unless nobody can sleep", "upAtNight", 7, 0, 100);
         NIGHT_STRESS_CAP = whole(b, "Staying up never pushes the bar past this; other things still can", "upAtNightStopsAt", 100, 0, 120);
         STRESS_JUMP = num(b, "Points per jump", "jump", 0.05, 0, 10);
-        CALM_SIT = num(b, "Lost while sitting", "sitting", 2, 0, 100);
-        CALM_ITEM = num(b, "Lost while Relaxed (cigarette, drink, hot meal)", "relaxed", 4, 0, 100);
+        CALM_REST = num(b, "Lost whenever nothing above is going on", "restingCalm", 0.5, 0, 100);
+        CALM_SIT = num(b, "Lost while sitting", "sittingCalm", 4, 0, 100);
+        CALM_ITEM = num(b, "Lost while Relaxed (cigarette, drink, hot meal), also in a fight", "relaxedCalm", 24, 0, 200);
         CALM_BOOST = num(b, "Times this when you also sit or are by a campfire", "relaxedByCampfire", 2, 1, 10);
-        CALM_LIGHT = num(b, "Lost near your Home Block or a refractory, even while you work", "ownLight", 1, 0, 100);
+        CALM_LIGHT = num(b, "Lost near your Home Block or a refractory, even while you work", "ownLightCalm", 3, 0, 100);
         LIGHT_RANGE = whole(b, "How many blocks that light reaches; also for the immune system", "ownLightRange", 32, 1, 256);
         CALM_SLEEP = num(b, "Points lost by a night's sleep", "sleep", 50, 0, 120);
         HOT_MEAL = whole(b, "Nutrition from which food counts as a hot meal", "hotMealFrom", 8, 1, 100);
-        HOT_MEAL_SECONDS = whole(b, "Seconds of Relaxed from one", "hotMealSeconds", 180, 0, 3600);
-        STRESS_REGEN = num(b, "From 50: hearts come back this much as fast; from 100 not at all", "heartsFrom50", 0.5, 0, 1);
-        SPRINT_SECONDS = whole(b, "From 75: seconds you can sprint in one go", "sprintSecondsFrom75", 10, 1, 600);
-        SPRINT_REST = whole(b, "From 75: seconds before you can sprint again", "sprintRestFrom75", 4, 0, 600);
+        HOT_MEAL_SECONDS = whole(b, "Seconds of Relaxed from one", "hotMealCalmSeconds", 30, 0, 3600);
+        STRESS_REGEN = num(b, "From 75: hearts come back this much as fast; from 100 not at all", "heartsFrom75", 0.75, 0, 1);
+        SPRINT_SECONDS = whole(b, "From 100, or after too many cigarettes: seconds you can sprint in one go", "sprintSecondsFrom100", 10, 1, 600);
+        SPRINT_REST = whole(b, "Seconds before you can sprint again", "sprintRestFrom100", 4, 0, 600);
         STRESS_WEAK = num(b, "From 100: how much weaker you hit", "weakerFrom100", 0.4, 0, 1);
+        NICOTINE_LIMIT = whole(b, "Cigarettes in your body that are fine; one more makes you sick", "cigarettesAtOnce", 3, 1, 100);
+        ALCOHOL_LIMIT = whole(b, "Drinks in your body that are fine; one more makes you drunk", "drinksAtOnce", 2, 1, 100);
+        DOSE_MINUTES = whole(b, "Minutes until your body is rid of one cigarette or one drink", "minutesPerDose", 5, 1, 1000);
         b.pop();
 
         b.comment("At the top of the stress bar you pass out and wake up beside the nearest horde").push("passingOut");
@@ -140,6 +154,29 @@ public final class SurvivalConfig {
                     opt(b, "painkillerSeconds", m.pain, 36000), opt(b, "infectionOff", m.infection, 100), opt(b, "stressOff", m.stress, 120), opt(b, "waitMinutes", m.wait, 1000)));
             b.pop();
         }
+        b.pop();
+        b.comment("Inventory").push("inventory");
+        CLOSED_SLOTS = b.comment("You start with the hotbar and one row; clothes open the other two. False = all slots, as in vanilla").define("closedSlots", true);
+        ITEM_MENU = b.comment("Right-click on an item in a screen opens a list of what to do with it. Off: right-click takes half, as in Minecraft").define("itemMenu", true);
+        GUNS_WEIGH = b.comment("Guns count as weight wherever you carry them. Everything else in the hotbar and main rows never does").define("gunsWeigh", true);
+        MEDIUM_KG = num(b, "From this many kg on you are a little slower", "mediumKg", 25, 0, 10000);
+        HEAVY_KG = num(b, "From this many kg on you are much slower and sprinting makes you hungry", "heavyKg", 45, 0, 10000);
+        OVERLOADED_KG = num(b, "From this many kg on you cannot sprint", "overloadedKg", 70, 0, 10000);
+        MEDIUM_SLOW = num(b, "How much slower with a medium load", "mediumSlowdown", 0.07, 0, 0.9);
+        HEAVY_SLOW = num(b, "How much slower with a heavy load or more", "heavySlowdown", 0.2, 0, 0.9);
+        HEAVY_HUNGER = num(b, "Extra exhaustion per second of sprinting with a heavy load", "heavyHunger", 0.3, 0, 10);
+        b.pop();
+        b.comment("What lies around in the world").push("world");
+        BODIES = b.comment("The dead leave a body you search. False: their things fall to the ground").define("bodies", true);
+        MAX_BODIES = whole(b, "Bodies per world at most; the oldest go first, never one with a player's things", "maxBodies", 60, 1, 1000);
+        BODY_MINUTES = whole(b, "Minutes a body lies there, counted again from each time it is searched", "bodyMinutes", 10, 1, 1000);
+        GEAR_LIES = b.comment("Dropped clothes and bags lie there as themselves, with what is in them. False: as items").define("droppedClothes", true);
+        CLOTHES_MINUTES = whole(b, "Minutes until a dropped piece with nothing in it is gone", "emptyClothesMinutes", 20, 1, 100000);
+        FULL_BAG_DAYS = whole(b, "Game days until one with something in it is gone; only counts while the place is loaded", "fullBagDays", 7, 1, 10000);
+        PILES = b.comment("Loose items turn into piles").define("piles", true);
+        PILE_SECONDS = whole(b, "Seconds an item has to lie still first", "pileSeconds", 15, 3, 250);
+        JUNK_DAYS = whole(b, "Game days until a pile is gone in which nothing was dropped by a player", "junkPileDays", 3, 1, 10000);
+        BLASTS_DROP_NOTHING = b.comment("Explosions drop no blocks; what players stored in chests ends up in piles").define("explosionsDropNothing", true);
         b.pop();
         SPEC = b.build();
     }

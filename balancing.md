@@ -103,7 +103,7 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
 ## 4. Weapons and ammo
 
 - **Gun tier bonus (live):** a player's gun does +25% damage for every tier it is above the mob. Turret shots do not get this bonus.
-- **Bullet flight (live):** every gun has its real muzzle speed, and its bullet slows and drops like the real cartridge (`tools/gunpack/ballistics.py`; bullet weights and drag in `CALIBERS`, gun speeds in `MUZZLE_MPS` of `gen_gunpack.py`). Damage follows the energy left, in steps of a tenth: full to about 25 blocks for 9mm, 70 for .45 (slow bullets lose little speed), 45 to 60 for rifles, 90 and up for .50 and .338. Shotguns keep their own steep range steps.
+- **Bullet flight (live):** every gun has its real muzzle speed, and its bullet slows and drops like the real cartridge (`tools/gunpack/ballistics.py`; bullet weights and drag in `CALIBERS`, gun speeds in `MUZZLE_MPS` of `gen_gunpack.py`). Damage follows the energy left, in steps of a tenth: full to about 25 blocks for 9mm, 70 for .45 (slow bullets lose little speed), 45 to 60 for rifles, 90 and up for .50 and .338. Shotguns: 125% to 5 blocks, 100% to 12, then down to 15% past 18, and each pellet passes through one zombie (`SHOTGUN_FALLOFF`, `SHOTGUN_PIERCE`; played 0.7.79). Assault rifles are set around the M4A1 (`AR_CHARACTER`).
 - **Rounds one player fires on a night**, at 50% hits, doing half of the killing: H0 160, H1 250, H2 500 (week 6), H3 2,650, H4 2,700, H5 1,650 of .50 cal (or about 6,800 of `762x54`). Calculated from live mob HP, gun damage and bullet resistance, scaled up to the current counts; not measured with a player.
 - **Rounds all turrets fire together in 5 minutes with no player** (measured from turret inventories on 0.7.54, with the old hordes of 15 to 140; H0 to H2 can be higher because those turrets also refill from their barrel): H0 850, H1 870, H2 1,340, H3 1,880, H4 2,340, H5 1,630, E 2,170. Estimate for a whole night now: H0 1,100, H1 1,000, H2 2,600, H3 4,700, H4 6,900, H5 5,800, E 7,700, which fits inside the turrets from H3 on.
 - **Stock before a night (target): three times those numbers.** A miss-heavy player should not run dry.
@@ -132,6 +132,29 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
 A full matching military set stops 42% of a zombie hit. Each tier the set is behind costs a quarter of that: 31.5%, then 21%, then 10.5%, then nothing.
 Vanilla-style armor keeps only 5% of its protection against zombies, so iron, diamond and netherite armor are for mining, not for horde night.
 MekaSuit pieces (item tag `alekseyshordes:power_armor`) count as `military_h5`.
+
+### 5a. Clothes, backpacks and weight (first guesses, not playtested)
+
+Numbers: `gear/Wear.java` in the Survival mod. Without clothes a player has the hotbar and one row (18 slots). A top opens 2 to 6 slots, pants 3 to 6, so a dressed player has 26 to 30 and never all 36. Rigs (8 cells) and backpacks (9 to 45) are extra room with their own grid.
+
+| | H0 | H1 | H2 | H3 | H5 |
+|---|---|---|---|---|---|
+| Backpack, cells (rifle slots) | school bag 9 | daypack 18, duffel 24 (1), 5% slower | tourist pack 24 (1) | assault pack 30 (1) | field pack 45 (2) |
+
+- **Clothes are found, not made.** Boxes hold them empty: about 1.4 pieces in a house of 6 containers (calculated). They replace leather armor in dressers and 7 in 10 of the junk gear. The two army packs only come from military crates and airdrops, from their tier on.
+- **Protection is small:** 2 to 20% less damage and 8 to 50% fewer bleeds and infections on the part they cover; each tier the attacker is ahead halves it. A worn-out piece keeps its slots and stops protecting. Horde nights still need military armor.
+- **Work bags are made**, prices in `scripts/gen-clothes.py`: tool bag (5 wool, 1 leather, 1 iron), ore bag (5 leather, 2 iron) and block bag (4 wool, 2 leather, 1 iron) at H0, builder's bag at H1 (block bag, 5 leather, 2 brass), electronics bag at H2 (tool bag, 2 brass, 2 copper, 2 electron tubes).
+- **Weight:** worn pieces, rig, backpack and every gun count; hotbar and main rows don't. From 25 kg 7% slower, from 45 kg 20% slower and hungrier when sprinting, from 70 kg no sprinting. Never below a walk. A full stack weighs 3 kg, of blocks 6 kg, a gun 3.5 kg. Settings: `config/alekseyssurvival*.toml`, `[inventory]`.
+- **Long guns** only go in the hotbar or a rifle slot.
+- **Gloves** make searching 15 to 20% faster.
+
+- **Bodies:** every killed mob leaves one; at most 60 in the world, older ones go first, each for 10 minutes. A player's own body and a Revenant's stay. 1 zombie in 10 wears clothes, about half have empty pockets (`scripts/gen-loot-tables.py`, pools `dead_*`). Kills by machines and mob farms drop items as before.
+- **On the ground:** dropped clothes and bags keep what is in them; empty ones are gone after 20 minutes, filled ones after 7 game days near players. Loose items become a pile after 15 seconds (27 slots, 3 blocks around); a pile nobody dropped anything into is gone after 3 game days. Explosions drop no blocks. Settings: `config/alekseyssurvival*.toml`, `[world]`.
+
+### 5b. Food and spirits (first guesses, not playtested)
+
+- **Cans** are the common food in boxes: beans and soup 6 hunger, meat 8, peaches 4. Any tool or blade you carry opens one while you eat (3 s) and loses 1 durability.
+- **A good meal motivates.** Food with 8 hunger or more gives 2 golden hearts for 4 minutes, with 14 or more 4 golden hearts for 6 minutes; half a heart fades every 30 seconds. Cans and the tag `plain_food` give none. Golden hearts never mend the body.
 
 ## 6. Turrets
 
@@ -216,6 +239,10 @@ Recipes come from `scripts/gen-med-recipes.py`. What each medicine does is in `M
 
 Staying up from about 14000 to 23000 adds 7 stress a minute (about 50 a night, the same as a night's sleep takes off), never past 100. It does not count on a horde night.
 
+**Injuries outweigh stress.** Each injured part has an effect by how bad it is: lost in full, broken 0.75, badly hurt (under half its HP) 0.4. Lost leg: 40% slower; lost arm: 35% slower swings, 50% slower mining, the aim drifts 2 degrees; chest: hearts come back slower; stomach: up to 4 times as hungry; head: dizzy and dark. Two lost legs still walk at half speed: injuries never stop you. Painkillers stop the shaking and leave 35% of the slowdown. A heavy bleed takes 0.3 HP a second from its part, but never the last one.
+
+**Stress** below 100 only weakens the immune system (3/4 from 50, half from 75) and slows healing a little from 75. It falls by 0.5 a minute at rest, 4 sitting, 3 more near your own light. A cigarette or hot meal takes off 12 in 30 seconds, a packaged cigarette or vodka 24 in 60, double when sitting. The 4th cigarette or 3rd drink at once makes you ill; the body clears one every 5 minutes.
+
 **Carry per player for one night (target):** bandages 4, 6, 8, 10, 12, 16 for H0 to H5; painkillers 2, 2, 4, 4, 6, 8; one infection cure from H1, two from H3; one medkit from H3, two from H4; one full-cure injector at H5, three in endless.
 
 ## 9. Gaps: where the pack disagrees today
@@ -290,7 +317,7 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 
 **First weapon (H0 and H1):** ordinary boxes can hold a melee weapon (stone tools, a knife, now and then iron; `MELEE_ODDS` in `scripts/gen-loot-tables.py`). About half of all small buildings hold a weapon and 9 in 10 runs of three buildings find one (calculated; before: 1 in 3). 
 
-**Junk gear** (`JUNK_ODDS`): ordinary boxes also hold beat-up starter guns (60 to 85% worn, so they jam; 4 to 12 rounds) and worn leather or chainmail (40 to 70% worn). Calculated per small building at H0: 0.33 guns and 1.0 pieces of clothing (before: 0.07 and 0.28). Worn guns do full damage; less damage from wear needs a TaCZ damage hook, not built.
+**Junk gear** (`JUNK_ODDS`): ordinary boxes also hold beat-up starter guns (60 to 85% worn, so they jam; 4 to 12 rounds) and worn leather or chainmail (40 to 70% worn; since the clothes update 7 in 10 of these are ordinary clothes instead, section 5a). Calculated per small building at H0: 0.33 guns and 1.0 pieces of clothing (before: 0.07 and 0.28). Worn guns do full damage; less damage from wear needs a TaCZ damage hook, not built.
 
 | Trip | H0 | H1 | H2 | H3 | H4 | H5 | E | Guns | Rounds, H0 / H3 / H5 | Medicine |
 |---|---|---|---|---|---|---|---|---|---|---|

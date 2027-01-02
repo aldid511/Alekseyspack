@@ -53,8 +53,7 @@ public class MedItem extends Item {
         String no = player instanceof ServerPlayer sp ? med.refusal(sp) : null;
         if (no != null) {
             ServerPlayer sp = (ServerPlayer) player;
-            int wait = Body.of(sp).waits.getOrDefault(med.id, 0);
-            sp.displayClientMessage(Component.translatable("message.alekseyssurvival.med." + no, (wait + 1199) / 1200), true);
+            refuse(sp, med, no);
             if (sp.connection.hasChannel(Refused.TYPE)) PacketDistributor.sendToPlayer(sp, new Refused()); // the client already started
             return InteractionResultHolder.fail(stack);
         }
@@ -63,7 +62,19 @@ public class MedItem extends Item {
         return InteractionResultHolder.consume(stack);
     }
 
-    private static void sound(Level level, LivingEntity at, net.minecraft.sounds.SoundEvent sound, float pitch) {
+    static void refuse(ServerPlayer p, Med med, String why) {
+        int wait = Body.of(p).waits.getOrDefault(med.id, 0);
+        p.displayClientMessage(Component.translatable("message.alekseyssurvival.med." + why, (wait + 1199) / 1200), true);
+    }
+
+    static void progress(ServerPlayer p, ItemStack what, int total, int remaining) {
+        int filled = Math.clamp(Math.round(10F * (total - remaining) / total), 0, 10);
+        p.displayClientMessage(what.getHoverName().copy().append(" ")
+                .append(Component.literal("▌".repeat(filled)).withStyle(ChatFormatting.GREEN))
+                .append(Component.literal("▌".repeat(10 - filled)).withStyle(ChatFormatting.DARK_GRAY)), true);
+    }
+
+    static void sound(Level level, LivingEntity at, net.minecraft.sounds.SoundEvent sound, float pitch) {
         level.playSound(null, at.getX(), at.getY(), at.getZ(), sound, SoundSource.PLAYERS, 0.7F, pitch);
     }
 
@@ -71,12 +82,7 @@ public class MedItem extends Item {
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
         if (!(user instanceof Player player)) return;
         if (med.still) still(player, true);
-        if (player instanceof ServerPlayer sp && remaining % 5 == 0) {
-            int total = med.useTicks(), filled = Math.clamp(Math.round(10F * (total - remaining) / total), 0, 10);
-            sp.displayClientMessage(getDescription().copy().append(" ")
-                    .append(Component.literal("▌".repeat(filled)).withStyle(ChatFormatting.GREEN))
-                    .append(Component.literal("▌".repeat(10 - filled)).withStyle(ChatFormatting.DARK_GRAY)), true);
-        }
+        if (player instanceof ServerPlayer sp && remaining % 5 == 0) progress(sp, stack, med.useTicks(), remaining);
     }
 
     @Override
@@ -107,7 +113,7 @@ public class MedItem extends Item {
         tip.add(Component.translatable("tooltip.alekseyssurvival.tier", med.tier).withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    private static void still(Player player, boolean on) {
+    static void still(Player player, boolean on) {
         for (var which : List.of(Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH)) {
             AttributeInstance a = player.getAttribute(which);
             if (a == null || a.hasModifier(STILL) == on) continue;
@@ -131,7 +137,7 @@ public class MedItem extends Item {
         @SubscribeEvent
         public static void onTick(PlayerTickEvent.Post event) {
             Player p = event.getEntity();
-            if (p.tickCount % 10 == 0 && !(p.getUseItem().getItem() instanceof MedItem)) still(p, false);
+            if (p.tickCount % 10 == 0 && !(p.getUseItem().getItem() instanceof MedItem) && !(p instanceof ServerPlayer sp && Treatment.running(sp))) still(p, false);
         }
 
         /** The grey sweep over the icon isn't saved by the game; the real wait is. */

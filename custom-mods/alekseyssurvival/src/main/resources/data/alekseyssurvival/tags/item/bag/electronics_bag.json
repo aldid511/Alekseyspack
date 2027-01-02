@@ -1,0 +1,184 @@
+{
+  "values": [
+    {
+      "id": "#c:dusts/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:gears",
+      "required": false
+    },
+    {
+      "id": "#c:wires",
+      "required": false
+    },
+    {
+      "id": "#c:rods",
+      "required": false
+    },
+    {
+      "id": "#c:plates",
+      "required": false
+    },
+    {
+      "id": "#c:circuits",
+      "required": false
+    },
+    {
+      "id": "#mekanism:alloys",
+      "required": false
+    },
+    {
+      "id": "ae2:cable_anchor",
+      "required": false
+    },
+    {
+      "id": "create:cogwheel",
+      "required": false
+    },
+    {
+      "id": "create:large_cogwheel",
+      "required": false
+    },
+    {
+      "id": "create:shaft",
+      "required": false
+    },
+    {
+      "id": "create:gearbox",
+      "required": false
+    },
+    {
+      "id": "create:belt_connector",
+      "required": false
+    },
+    {
+      "id": "create:electron_tube",
+      "required": false
+    },
+    {
+      "id": "create:precision_mechanism",
+      "required": false
+    },
+    {
+      "id": "create:andesite_alloy",
+      "required": false
+    },
+    {
+      "id": "create:mechanical_piston",
+      "required": false
+    },
+    {
+      "id": "create:fluid_pipe",
+      "required": false
+    },
+    {
+      "id": "create:mechanical_pump",
+      "required": false
+    },
+    {
+      "id": "create:andesite_casing",
+      "required": false
+    },
+    {
+      "id": "create:brass_casing",
+      "required": false
+    },
+    {
+      "id": "create:copper_casing",
+      "required": false
+    },
+    {
+      "id": "immersiveengineering:component_iron",
+      "required": false
+    },
+    {
+      "id": "immersiveengineering:component_steel",
+      "required": false
+    },
+    {
+      "id": "immersiveengineering:component_electronic",
+      "required": false
+    },
+    {
+      "id": "immersiveengineering:component_electronic_adv",
+      "required": false
+    },
+    {
+      "id": "immersiveengineering:wirecoil_copper",
+      "required": false
+    },
+    {
+      "id": "immersiveengineering:wirecoil_electrum",
+      "required": false
+    },
+    {
+      "id": "immersiveengineering:wirecoil_steel",
+      "required": false
+    },
+    {
+      "id": "mekanism:basic_universal_cable",
+      "required": false
+    },
+    {
+      "id": "mekanism:basic_mechanical_pipe",
+      "required": false
+    },
+    {
+      "id": "mekanism:basic_logistical_transporter",
+      "required": false
+    },
+    {
+      "id": "mekanism:steel_casing",
+      "required": false
+    },
+    {
+      "id": "minecraft:repeater",
+      "required": false
+    },
+    {
+      "id": "minecraft:comparator",
+      "required": false
+    },
+    {
+      "id": "minecraft:observer",
+      "required": false
+    },
+    {
+      "id": "minecraft:piston",
+      "required": false
+    },
+    {
+      "id": "minecraft:sticky_piston",
+      "required": false
+    },
+    {
+      "id": "minecraft:hopper",
+      "required": false
+    },
+    {
+      "id": "minecraft:lever",
+      "required": false
+    },
+    {
+      "id": "minecraft:tripwire_hook",
+      "required": false
+    },
+    {
+      "id": "minecraft:daylight_detector",
+      "required": false
+    },
+    {
+      "id": "minecraft:rail",
+      "required": false
+    },
+    {
+      "id": "minecraft:powered_rail",
+      "required": false
+    },
+    {
+      "id": "#minecraft:buttons",
+      "required": false
+    }
+  ]
+}

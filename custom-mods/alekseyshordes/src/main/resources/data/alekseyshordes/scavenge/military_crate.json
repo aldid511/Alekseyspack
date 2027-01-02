@@ -14,6 +14,9 @@
   {"id": "@magazine", "tier": "1-6", "p": 0.08},
   {"id": "@bayonet", "p": 0.08},
   {"id": "alekseyshordes:frag_grenade", "n": "1-2", "p": 0.35},
-  {"id": "alekseyshordes:landmine", "n": "1-2", "p": 0.2}
+  {"id": "alekseyshordes:landmine", "n": "1-2", "p": 0.2},
+  {"id": "alekseyssurvival:assault_pack", "tier": "3-6", "r": 2, "p": 0.06},
+  {"id": "alekseyssurvival:field_pack", "tier": "5-6", "r": 3, "p": 0.03},
+  {"id": "alekseyssurvival:chest_rig", "r": 1, "p": 0.06}
  ]
 }

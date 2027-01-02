@@ -2,10 +2,14 @@ package dev.aleksey.survival.body;
 
 import dev.aleksey.survival.AlekseysSurvival;
 import dev.aleksey.survival.SurvivalConfig;
+import dev.aleksey.survival.bars.Habit;
 import dev.aleksey.survival.bars.Infection;
 import dev.aleksey.survival.bars.PassOut;
 import dev.aleksey.survival.bars.Stress;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -23,7 +27,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /** The body's clock: hearts coming back, bleeding, limping, parts healing. Runs the other clocks too, in a fixed order. */
 @EventBusSubscriber(modid = AlekseysSurvival.MODID)
 public final class Hearts {
-    private static final ResourceLocation LIMP = AlekseysSurvival.id("limp"), ARM = AlekseysSurvival.id("lost_arm"),
+    private static final ResourceLocation LIMP = AlekseysSurvival.id("limp"), SWING = AlekseysSurvival.id("bad_arm"), MINING = AlekseysSurvival.id("bad_arm_mining"),
             WEAK = AlekseysSurvival.id("stress_weak"), STILL = AlekseysSurvival.id("cannot_move");
 
     private Hearts() {}
@@ -32,10 +36,14 @@ public final class Hearts {
     public static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !p.isAlive()) return;
         Body body = Body.of(p);
-        if (Body.tracks(p)) tick(p, body);
-        else if (body.down() || body.passingOut > 0) { // switched to creative on the ground
-            body.passingOut = 0;
-            Down.standUp(p, body, p.getHealth());
+        if (Body.tracks(p)) {
+            tick(p, body);
+        } else {
+            if (p.hasEffect(AlekseysSurvival.SAFE_LIGHT)) p.removeEffect(AlekseysSurvival.SAFE_LIGHT);
+            if (body.down() || body.passingOut > 0) { // switched to creative on the ground
+                body.passingOut = 0;
+                Down.standUp(p, body, p.getHealth());
+            }
         }
         modifiers(p, body);
         if (p.tickCount % 5 == 0) BodyPayload.send(p, body);
@@ -64,8 +72,11 @@ public final class Hearts {
         if (p.tickCount % 60 == 0 && p.isSprinting() && body.limping() && body.painkiller == 0) {
             float cost = SurvivalConfig.LIMP_COST.get().floatValue();
             if (p.getHealth() - cost >= SurvivalConfig.LIMP_FLOOR.get()) p.setHealth(p.getHealth() - cost);
+            p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_HURT, p.getSoundSource(), 0.5f, 0.8f);
+            p.displayClientMessage(Component.translatable("message.alekseyssurvival.leg_sprint").withStyle(ChatFormatting.RED), true);
         }
         Stress.tick(p, body);
+        Habit.tick(p, body);
         Infection.tick(p, body);
     }
 
@@ -73,6 +84,7 @@ public final class Hearts {
         int closes = SurvivalConfig.LIGHT_CLOSES.get() * 20;
         for (BodyPart part : BodyPart.values()) {
             Body.State s = body.part(part);
+            if (s.bleed == Body.HEAVY) body.drain(part, SurvivalConfig.HEAVY_PART_DRAIN.get().floatValue());
             if (s.bleed == Body.LIGHT && closes > 0 && (s.bleedTicks += 20) >= closes) s.bleed = Body.NONE;
         }
         if (body.worstBleed() < Body.HEAVY) return;
@@ -90,7 +102,9 @@ public final class Hearts {
         double per = SurvivalConfig.HEART_REGEN.get();
         if (food >= 14) per *= SurvivalConfig.WELL_FED.get();
         else if (food <= 6) per *= SurvivalConfig.HUNGRY.get();
-        if (body.stress >= Stress.WORN) per *= SurvivalConfig.STRESS_REGEN.get();
+        if (body.stress >= Stress.TIRED) per *= SurvivalConfig.STRESS_REGEN.get();
+        if (p.hasEffect(AlekseysSurvival.NICOTINE_SICK)) per *= 0.5;
+        per *= 1 - body.trouble(BodyPart.CHEST);
         return (float) per;
     }
 
@@ -109,8 +123,10 @@ public final class Hearts {
 
     private static void modifiers(ServerPlayer p, Body body) {
         boolean on = Body.tracks(p);
-        set(p, Attributes.MOVEMENT_SPEED, LIMP, -SurvivalConfig.LIMP.get(), on && body.limping());
-        set(p, Attributes.ATTACK_SPEED, ARM, -SurvivalConfig.LOST_ARM_SPEED.get(), on && body.lostArm() && body.painkiller == 0);
+        double pain = body.painkiller > 0 ? SurvivalConfig.PAIN_LEFT.get() : 1, legs = pain * body.legs(), arms = pain * body.arms();
+        set(p, Attributes.MOVEMENT_SPEED, LIMP, -SurvivalConfig.LIMP.get() * legs, on && legs > 0);
+        set(p, Attributes.ATTACK_SPEED, SWING, -SurvivalConfig.ARM_SWING.get() * arms, on && arms > 0);
+        set(p, Attributes.BLOCK_BREAK_SPEED, MINING, -SurvivalConfig.ARM_MINING.get() * arms, on && arms > 0);
         set(p, Attributes.ATTACK_DAMAGE, WEAK, -SurvivalConfig.STRESS_WEAK.get(), on && body.stress >= Stress.PUNISHED);
         boolean still = on && body.passingOut > 0;
         set(p, Attributes.MOVEMENT_SPEED, STILL, -1, still);
@@ -119,9 +135,13 @@ public final class Hearts {
 
     private static void set(ServerPlayer p, Holder<Attribute> attribute, ResourceLocation id, double amount, boolean on) {
         AttributeInstance a = p.getAttribute(attribute);
-        if (a == null || a.hasModifier(id) == on) return;
-        if (on) a.addTransientModifier(new AttributeModifier(id, amount, Operation.ADD_MULTIPLIED_TOTAL));
-        else a.removeModifier(id);
+        if (a == null) return;
+        AttributeModifier now = a.getModifier(id);
+        if (!on) {
+            if (now != null) a.removeModifier(id);
+        } else if (now == null || now.amount() != amount) {
+            a.addOrUpdateTransientModifier(new AttributeModifier(id, amount, Operation.ADD_MULTIPLIED_TOTAL));
+        }
     }
 
     /** A full night's sleep: parts heal a good bit, and half the stress bar is gone. */

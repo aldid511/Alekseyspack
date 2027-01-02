@@ -1,12 +1,17 @@
 package dev.aleksey.survival.client;
 
 import dev.aleksey.survival.AlekseysSurvival;
+import dev.aleksey.survival.body.Body;
 import dev.aleksey.survival.body.BodyPart;
 import dev.aleksey.survival.bars.Infection;
 import dev.aleksey.survival.bars.Stress;
+import dev.aleksey.survival.gear.Load;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -26,7 +31,9 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  */
 @EventBusSubscriber(modid = AlekseysSurvival.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class BodyHud {
-    private static final int BAR_WIDTH = 84, BAR_HEIGHT = 7;
+    /** A little stress is nothing to look at. */
+    private static final int STRESS_SHOWN = 25;
+    private static final int BAR_WIDTH = 90, BAR_HEIGHT = 7;
     private static final ResourceLocation EMPTY_HEART = ResourceLocation.withDefaultNamespace("hud/heart/container"),
             FULL_HEART = ResourceLocation.withDefaultNamespace("hud/heart/full");
 
@@ -58,7 +65,7 @@ public final class BodyHud {
         int bottom = g.guiHeight() - 4, x = 4;
         List<Component> signs = signs();
         boolean hurt = !signs.isEmpty();
-        for (BodyPart p : BodyPart.values()) hurt |= ClientBody.part(p)[0] < 60;
+        for (BodyPart p : BodyPart.values()) hurt |= ClientBody.part(p)[0] < 90;
         if (hurt) {
             figure(g, x, bottom - 28, 1);
             x += 21;
@@ -67,13 +74,22 @@ public final class BodyHud {
         int infection = ClientBody.get("infection"), stress = ClientBody.get("stress"), turning = ClientBody.get("turning");
         if (infection > 0) {
             Component name = turning > 0 ? Component.translatable("hud.alekseyssurvival.turning", clock(turning)) : Component.translatable("hud.alekseyssurvival.infection", infection);
-            bar(g, x, y, infection / 100f, -1, turning > 0 && blink() ? 0xFFE0FF60 : 0xFF5E8C31, name, 0);
+            bar(g, x, y, infection / 100f, -1, turning > 0 && blink() ? 0xFFE0FF60 : 0xFF5E8C31, name,
+                    turning > 0 || ClientBody.get("immune") >= 100 ? null : Component.translatable("hud.alekseyssurvival.immune", ClientBody.get("immune")), 0xFFFFC080);
             y -= BAR_HEIGHT + 2;
         }
-        if (stress > 0) {
+        if (stress >= STRESS_SHOWN) {
+            String calm = ClientBody.text("calm");
             int color = stress >= Stress.PUNISHED ? blink() || stress < Stress.MORTAL ? 0xFFD03030 : 0xFFFF9090 : stress >= Stress.TIRED ? 0xFFC87830 : stress >= Stress.WORN ? 0xFFB8A040 : 0xFF6F8F9F;
-            bar(g, x, y, stress / (float) Stress.MAX, 100f / Stress.MAX, color, Component.translatable("hud.alekseyssurvival.stress", stress), ClientBody.get("calm"));
+            bar(g, x, y, stress / (float) Stress.MAX, 100f / Stress.MAX, color, Component.translatable("hud.alekseyssurvival.stress", stress),
+                    calm.isEmpty() ? null : Component.literal("▼ ").append(Component.translatable("hud.alekseyssurvival.calm." + calm)), 0xFF90F0A0);
             y -= BAR_HEIGHT + 2;
+        }
+        sprint(g, mc);
+        List<Component> effects = effects();
+        if (!effects.isEmpty()) {
+            small(g, effects.get((int) (System.currentTimeMillis() / 2500 % effects.size())), x, y, 0.75f, 0xFFC8C8C8);
+            y -= 8;
         }
         if (signs.isEmpty()) return;
         // two lines at a time, so a bad day doesn't cover the chat
@@ -91,13 +107,27 @@ public final class BodyHud {
         g.pose().popPose();
     }
 
-    /** trend: 1 = going down (you are resting), 0 = still, -1 = going up. */
-    private static void bar(GuiGraphics g, int x, int y, float share, float mark, int color, Component name, int trend) {
+    /** note: a few words at the right end, or null. */
+    private static void bar(GuiGraphics g, int x, int y, float share, float mark, int color, Component name, @Nullable Component note, int noteColor) {
         g.fill(x - 1, y - 1, x + BAR_WIDTH + 1, y + BAR_HEIGHT + 1, 0xA0000000);
         g.fill(x, y, x + Math.round(BAR_WIDTH * Mth.clamp(share, 0, 1)), y + BAR_HEIGHT, color);
-        if (mark > 0) g.fill(x + Math.round(BAR_WIDTH * mark), y, x + Math.round(BAR_WIDTH * mark) + 1, y + BAR_HEIGHT, 0xFFFFFFFF);
+        if (mark > 0) g.fill(x + Math.round(BAR_WIDTH * mark), y + BAR_HEIGHT - 2, x + Math.round(BAR_WIDTH * mark) + 1, y + BAR_HEIGHT, 0xFFFFFFFF);
         small(g, name, x + 2, y + 1, 0.7f, 0xFFFFFFFF);
-        if (trend > 0) small(g, Component.literal("▼"), x + BAR_WIDTH - 7, y + 1, 0.7f, 0xFF90F0A0);
+        if (note != null) small(g, note, x + BAR_WIDTH - 1 - Mth.ceil(Minecraft.getInstance().font.width(note) * 0.7f), y + 1, 0.7f, noteColor);
+    }
+
+    /** Why you can't sprint, above the hotbar: when your breath runs out, or while you hold the key for nothing. */
+    private static void sprint(GuiGraphics g, Minecraft mc) {
+        var p = mc.player;
+        if (p.isSprinting() || p.isPassenger() || !p.input.hasForwardImpulse() || ClientBody.get("down") > 0) return;
+        String why;
+        if (ClientBody.is("breathless")) why = ClientBody.get("stress") >= Stress.PUNISHED ? "breath_stress" : "breath_smoke";
+        else if (!mc.options.keySprint.isDown()) return;
+        else if (ClientBody.is("noSprint")) why = "stress";
+        else if (Load.level(p) == Load.Level.OVERLOADED) why = "weight";
+        else if (p.getFoodData().getFoodLevel() <= 6) why = "hungry";
+        else return;
+        g.drawCenteredString(mc.font, Component.translatable("hud.alekseyssurvival.no_sprint." + why), g.guiWidth() / 2, g.guiHeight() - 84, 0xFFFFC080);
     }
 
     /** Parts from grey over orange to red, black when lost; a red corner bleeds, a white line is a break. */
@@ -120,23 +150,33 @@ public final class BodyHud {
     /** The injuries in words, worst first. */
     static List<Component> signs() {
         List<Component> out = new ArrayList<>();
-        list(out, "bleed_heavy", 0xFF5050, 1, 2);
-        list(out, "bleed_light", 0xFFA050, 1, 1);
-        list(out, "lost", 0xFF5050, 0, 0);
-        list(out, "broken", 0xFFE080, 2, 1);
+        list(out, "bleed_heavy", 0xFF5050, v -> v[1] == Body.HEAVY);
+        list(out, "bleed_light", 0xFFA050, v -> v[1] == Body.LIGHT);
+        list(out, "lost", 0xFF5050, v -> v[0] == 0);
+        list(out, "broken", 0xFFE080, v -> v[2] == 1);
+        list(out, "bad", 0xFFB070, v -> v[0] > 0 && v[0] < Body.BAD && v[2] == 0);
         return out;
     }
 
-    private static void list(List<Component> out, String key, int color, int field, int value) {
+    /** What the injuries do to you, in a few words each. */
+    static List<Component> effects() {
+        List<Component> out = new ArrayList<>();
+        if (ClientBody.legs() > 0) out.add(effect("leg"));
+        if (ClientBody.arms() > 0) out.add(effect("arm"));
+        for (BodyPart p : BodyPart.values()) if (!p.limb() && ClientBody.trouble(p) > 0) out.add(effect(p.id));
+        return out;
+    }
+
+    private static Component effect(String id) { return Component.translatable("hud.alekseyssurvival.effect." + id); }
+    static Component effect(BodyPart p) { return effect(p.leg() ? "leg" : p.arm() ? "arm" : p.id); }
+
+    private static void list(List<Component> out, String key, int color, Predicate<int[]> which) {
+        List<BodyPart> found = Arrays.stream(BodyPart.values()).filter(p -> which.test(ClientBody.part(p))).toList();
+        if (found.isEmpty()) return;
         MutableComponent parts = Component.empty();
-        boolean any = false;
-        for (BodyPart p : BodyPart.values()) {
-            if (ClientBody.part(p)[field] != value) continue;
-            if (any) parts.append(", ");
-            parts.append(p.title());
-            any = true;
-        }
-        if (any) out.add(Component.translatable("hud.alekseyssurvival." + key, parts).withStyle(s -> s.withColor(color)));
+        if (found.size() > 2) parts.append(Component.translatable("hud.alekseyssurvival.parts", found.size())); // no room for more beside the hotbar
+        else for (BodyPart p : found) parts.append(p == found.getFirst() ? "" : ", ").append(p.title());
+        out.add(Component.translatable("hud.alekseyssurvival." + key, parts).withStyle(s -> s.withColor(color)));
     }
 
     // ---- hearts that stay empty ----
@@ -177,7 +217,8 @@ public final class BodyHud {
         } else if (stress >= Stress.PUNISHED) {
             edge(g, 0x300000, 0.5f, 0.18f);
         }
-        if (!ClientBody.is("painkiller") && ClientBody.lost(BodyPart.HEAD)) edge(g, 0x000000, 0.7f, 0.22f);
+        float head = ClientBody.trouble(BodyPart.HEAD);
+        if (!ClientBody.is("painkiller") && head > 0f) edge(g, 0x000000, 0.35f + 0.45f * head, 0.15f + 0.12f * head);
         if (ClientBody.get("down") > 0) edge(g, 0x400000, 0.8f, 0.30f);
     }
 

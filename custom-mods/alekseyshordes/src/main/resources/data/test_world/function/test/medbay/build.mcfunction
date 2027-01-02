@@ -64,7 +64,7 @@ tellraw @s {"text": "Lost arm: only a surgical kit brings it back, or the field 
 tellraw @s {"text": "Badly hurt: medkit, combat stim and panacea heal the parts.", "color": "white"}
 tellraw @s {"text": "Infection 80: each medicine takes off a fixed amount, then has its own wait.", "color": "white"}
 tellraw @s {"text": "Turning: you have 5 minutes: any infection medicine pulls you back.", "color": "white"}
-tellraw @s {"text": "Stress 90: sit by the fire (X); drops take 25 off at once; tea, a smoke and vodka lower it slowly.", "color": "white"}
+tellraw @s {"text": "Stress 90: sit by the fire (;); drops take 25 off at once; tea, a smoke and vodka lower it slowly.", "color": "white"}
 tellraw @s {"text": "Stress 118: two points from passing out: jump around, or take the drops.", "color": "white"}
 tellraw @s {"text": "Knocked down: a combat stim in your hand gets you up; alone you get up after 30 seconds, once in 10 minutes.", "color": "white"}
 tellraw @s ["", {"text": "[Reset] ", "color": "green", "clickEvent": {"action": "run_command", "value": "/function test_world:test/medbay"}}, {"text": "[Remove area] ", "color": "red", "clickEvent": {"action": "run_command", "value": "/execute at @e[type=marker,tag=lab_medbay,limit=1,sort=nearest] align xyz run function test_world:test/medbay/remove"}}, {"text": "[All tests]", "color": "aqua", "clickEvent": {"action": "run_command", "value": "/function test_world:tests"}}]
