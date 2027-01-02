@@ -435,7 +435,7 @@ def body(rc):
     check('survival self test', re.search(r'(\d+) of \1 passed', out) is not None, out[:3000])
     print(rc('survival weigh all'))
     rows = [r.split(',') for r in open('item-weights.csv').read().split()[1:]]
-    check('every item has a weight', len(rows) > 1000 and all(float(r[4]) > 0 for r in rows), len(rows))
+    check('every item has a weight', len(rows) > 1000 and all(float(r[4]) > 0 for r in rows), f'{len(rows)} items')
     print('big or heavy items:', ' '.join(f'{r[0]}={r[1]}x{r[2]},{float(r[4]):g}' for r in rows if r[1:3] != ['1', '1'] or float(r[4]) >= 1))
     check('Triage is gone', not glob.glob('mods/*riage*.jar'))
 
