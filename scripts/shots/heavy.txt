@@ -56,15 +56,15 @@ wait 10
 shot 11-status
 /survival heal
 /clear
+# They face you: zombies do not notice what is behind them. Killed with its fuse lit, a bloater does not burst.
 # the real causes: a bloater that bursts, a spitter that spits, a brute that hits
 /effect give @s minecraft:resistance 600 1 true
-/summon alekseyshordes:blighted_bloater ~ ~ ~2 {NeoForgeData:{ah_week:7}}
-wait 10
+/summon alekseyshordes:blighted_bloater ~ ~ ~2 {Rotation:[180f,0f],NeoForgeData:{ah_week:7}}
 /kill @e[type=alekseyshordes:blighted_bloater]
 wait 20
 shot 12-bloater
 /survival heal
-/summon alekseyshordes:blighted_spitter ~ ~ ~10 {NeoForgeData:{ah_week:7}}
+/summon alekseyshordes:blighted_spitter ~ ~ ~10 {Rotation:[180f,0f],NeoForgeData:{ah_week:7}}
 wait 200
 shot 13-spitter-a
 wait 200
@@ -74,7 +74,7 @@ wait 10
 shot 14-spitter-status
 /kill @e[type=!player]
 /survival heal
-/summon alekseyshordes:blighted_brute ~ ~ ~3 {NeoForgeData:{ah_week:7}}
+/summon alekseyshordes:blighted_brute ~ ~ ~3 {Rotation:[180f,0f],NeoForgeData:{ah_week:7}}
 wait 200
 shot 15-brute-a
 wait 200
