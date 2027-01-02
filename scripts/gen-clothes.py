@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Clothes, armor and bags of the Survival mod: gear.json (what the mod reads), icons, item models, names, worn looks, what
-each work bag takes, sizes and weights. Every number is in scripts/data/gear.csv (columns: scripts/gear.py); gear/WorkBag.java has the work bags.
+each work bag takes. Every number is in scripts/data/gear.csv (columns: scripts/gear.py); gear/WorkBag.java has the work bags,
+scripts/gen-carry.py the sizes and weights of all items.
 
 Usage: python3 scripts/gen-clothes.py [art-bank INPUT folder]    the folder is only needed to bring in new pictures
 New piece: a row in gear.csv and a look in WORN, run this, then gen-loot-tables.py and gen-balance-recipes.py. Without a
@@ -86,6 +87,11 @@ lang.update({
     "menu.alekseyssurvival.rip": "Rip into cloth strips",
     "item.alekseyssurvival.cloth_strip": "Cloth strip",
     T + "wear.kg": "%s kg",
+    T + "carry.kg": "%s kg",
+    T + "carry.size": "Takes %s x %s in a bag",
+    T + "carry.size_turns": "Takes %s x %s in a bag, R turns it",
+    T + "carry.rifle": "Only in the hotbar or a rifle slot",
+    T + "carry.most": "At most %s in one place of a bag",
     T + "tool_bag": "For wrenches, hammers, pickaxes and other tools. No weapons.",
     T + "ore_bag": "For raw ore, coal, gems, dust and scrap.",
     T + "block_bag": "For dirt, sand, gravel, stone and other fill.",
@@ -141,15 +147,6 @@ TAKES = {
 }
 for bag, takes in TAKES.items():
     write(f"{DATA}/tags/item/bag/{bag}.json", {"values": [{"id": t, "required": False} for t in takes.split()]})
-
-# Cells and kg of one item; what is not here is 1x1 and weighed by kind (gear/Carry.java). Sizes of guns come with the item phase.
-CARRY = {**{f"alekseyssurvival:canned_{c}": {"kg": 0.4} for c in ("beans", "soup", "meat", "peaches")}, 
-    "tacz:modern_kinetic_gun": {"kg": 3.5},
-    "alekseyssurvival:cloth_strip": {"kg": 0.02},
-    "tacz:ammo": {"kg": 0.012},
-    "tacz:attachment": {"kg": 0.3},
-}
-write(f"{DATA}/data_maps/item/carry.json", {"values": {k: {**v, **({"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": k.split(":")[0]}]} if ":" in k and not k.startswith("minecraft") else {})} for k, v in CARRY.items()}})
 
 # ---- the work bags are made, clothes and backpacks only found. Prices and gates: balancing.md, section 5a
 def bag(name, rows, mods=(), **key):

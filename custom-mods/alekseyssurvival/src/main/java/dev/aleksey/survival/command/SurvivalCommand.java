@@ -1,6 +1,9 @@
 package dev.aleksey.survival.command;
 
 import dev.aleksey.survival.gear.Worn;
+import dev.aleksey.survival.gear.Carry;
+import dev.aleksey.survival.gear.Grid;
+import dev.aleksey.survival.gear.Load;
 import dev.aleksey.survival.gear.Wear;
 import dev.aleksey.survival.gear.WearItem;
 import dev.aleksey.survival.gear.Gear;
@@ -36,7 +39,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * /survival, for tests (op level 2): status | heal | injure &lt;kind&gt; [part] | stress &lt;0-120&gt; | infection &lt;0-100&gt; | pain &lt;0-100&gt; |
- * down | passout | nowait | dress &lt;outfit&gt; | wear &lt;piece&gt; | wardrobe | selftest. Each has its entry in commandmenu.json (the Command Menu mod's Survival tab).
+ * down | passout | nowait | dress &lt;outfit&gt; | wear &lt;piece&gt; | wardrobe | packed |
+ * weigh [all] | selftest. Each has its entry in commandmenu.json (the Command Menu mod's Survival tab).
  */
 @EventBusSubscriber(modid = AlekseysSurvival.MODID)
 public final class SurvivalCommand {
@@ -129,6 +133,9 @@ public final class SurvivalCommand {
                 .then(literal("wear").then(argument("piece", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(Wear.all().stream().map(w -> w.id), b))
                         .executes(c -> wear(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "piece"), c.getSource()))))
                 .then(literal("wardrobe").executes(c -> wardrobe(c.getSource().getPlayerOrException(), c.getSource())))
+                .then(literal("packed").executes(c -> packed(c.getSource().getPlayerOrException(), c.getSource())))
+                .then(literal("weigh").executes(c -> weigh(c.getSource().getPlayerOrException(), c.getSource()))
+                        .then(literal("all").executes(c -> weighAll(c.getSource()))))
                 .then(literal("selftest").executes(c -> SelfTest.run(c.getSource()))));
     }
 
@@ -183,6 +190,74 @@ public final class SurvivalCommand {
             at = at.relative(ahead.getClockWise());
         }
         src.sendSuccess(() -> Component.literal("Four barrels, left to right: tops and pants; hats, gloves and shoes; rigs, armor and plates; backpacks."), false);
+        return 1;
+    }
+
+    /** A rig and a tourist pack with one of every size in them, to try moving and turning things. */
+    private static int packed(ServerPlayer p, CommandSourceStack src) {
+        ItemStack rig = Gear.stack("chest_rig"), pack = Gear.stack("tourist_pack");
+        fill(rig, List.of(tacz("modern_kinetic_gun", "GunId", "glock_17", 1), tacz("ammo", "AmmoId", "9mm", 99), new ItemStack(MedItems.MEDS.get(dev.aleksey.survival.med.Med.MEDKIT).get()),
+                new ItemStack(MedItems.MEDS.get(dev.aleksey.survival.med.Med.BANDAGE).get(), 4)));
+        fill(pack, List.of(tacz("modern_kinetic_gun", "GunId", "ak47", 1), tacz("modern_kinetic_gun", "GunId", "deagle", 1), new ItemStack(net.minecraft.world.item.Items.IRON_SWORD),
+                new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE), Gear.stack("combat_helmet"), tacz("ammo", "AmmoId", "762x39", 99), new ItemStack(net.minecraft.world.item.Items.BREAD, 12)));
+        putOn(p, rig);
+        putOn(p, pack);
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "You wear a packed rig and backpack, %.1f kg in all. Open your inventory; R turns what you hold.", Load.kg(p))), false);
+        return 1;
+    }
+
+    private static void fill(ItemStack bag, List<ItemStack> things) {
+        Grid grid = new Grid(bag);
+        for (ItemStack s : things) if (!s.isEmpty()) grid.insert(s);
+        grid.save(bag);
+    }
+
+    /** A gun, rounds or an attachment of TaCZ, or nothing without that mod. */
+    static ItemStack tacz(String item, String key, String id, int count) {
+        var found = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tacz", item));
+        if (found.isEmpty()) return ItemStack.EMPTY;
+        ItemStack stack = new ItemStack(found.get(), count);
+        if (count > 1) stack.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, 99);
+        var data = new net.minecraft.nbt.CompoundTag();
+        data.putString(key, "tacz:" + id);
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(data));
+        return stack;
+    }
+
+    private static int weigh(ServerPlayer p, CommandSourceStack src) {
+        ItemStack held = p.getMainHandItem();
+        if (held.isEmpty()) {
+            src.sendFailure(Component.literal("Take something in your hand first."));
+            return 0;
+        }
+        Carry c = Carry.of(held);
+        src.sendSuccess(() -> held.getHoverName().copy().append(String.format(Locale.ROOT, ": %.3f kg each, %.2f kg in your hand. In a bag it takes %d x %d, at most %d in one place. You carry %.1f kg that count.",
+                Carry.one(held), Carry.kg(held), c.width(), c.height(), Carry.most(held), Load.kg(p))), false);
+        return 1;
+    }
+
+    /** Every item of the pack with its numbers, into a file to sort in a spreadsheet. "guess" = weighed by kind, no rule fits it. */
+    private static int weighAll(CommandSourceStack src) {
+        StringBuilder out = new StringBuilder("item,width,height,most,kg,kg_full,guess\n");
+        int guessed = 0, all = 0;
+        for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            ItemStack s = new ItemStack(item);
+            if (s.isEmpty()) continue;
+            Carry c = Carry.of(s);
+            boolean guess = c.kg() < 0 && !(item instanceof WearItem) && !(item instanceof dev.aleksey.survival.gear.PlateItem);
+            if (guess) guessed++;
+            all++;
+            out.append(String.format(Locale.ROOT, "%s,%d,%d,%d,%.3f,%.2f,%s%n", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item), c.width(), c.height(), Carry.most(s),
+                    Carry.one(s), Carry.one(s) * Carry.most(s), guess ? "guess" : ""));
+        }
+        try {
+            java.nio.file.Files.writeString(net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve("item-weights.csv"), out);
+        } catch (java.io.IOException e) {
+            src.sendFailure(Component.literal("Could not write item-weights.csv: " + e));
+            return 0;
+        }
+        String said = all + " items, " + guessed + " weighed by kind. Written to item-weights.csv in the game's folder.";
+        src.sendSuccess(() -> Component.literal(said), false);
         return 1;
     }
 
