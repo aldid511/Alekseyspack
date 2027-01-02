@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Clothes and bags of the Survival mod: icons, item models, names, what each work bag takes, sizes and weights.
-The rows themselves (slots, grids, protection) are gear/Wear.java and gear/WorkBag.java.
+"""Clothes, armor and bags of the Survival mod: gear.json (what the mod reads), icons, item models, names, worn looks, what
+each work bag takes, sizes and weights. Every number is in scripts/data/gear.csv (columns: scripts/gear.py); gear/WorkBag.java has the work bags.
 
 Usage: python3 scripts/gen-clothes.py [art-bank INPUT folder]    the folder is only needed to bring in new pictures
-New piece: a row in Wear.java, its name in NAMES, run this with the folder."""
+New piece: a row in gear.csv and a look in WORN, run this, then gen-loot-tables.py and gen-balance-recipes.py. Without a
+picture in the art bank it gets a plain colored icon; a better one later replaces textures/item/<id>.png under the same name."""
 import json, os, re, shutil, sys
+
+from gear import GEAR
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "custom-mods", "alekseyssurvival", "src", "main")
 RES = os.path.join(ROOT, "resources")
@@ -26,7 +29,22 @@ def write(path, obj):
         f.write("\n")
 
 
-CLOTHES = rows("Wear.java")
+CLOTHES = [g["id"] for g in GEAR]
+
+
+def row(g):
+    """One piece as the mod reads it; what is 0 is left out."""
+    out = {"place": g["place"], "armor": int(g["kind"] == "armor"), "kg": g["kg"], **{k: g[k] for k in ("tier", "slots", "rifles", "plate", "melee", "shot", "wounds", "lasts", "search", "speed")}}
+    if g["grid"]: out["width"], out["height"] = map(int, g["grid"].split("x"))
+    if g["covers"]: out["covers"] = g["covers"]
+    if g["shape"]:
+        n = g["shape"].split()
+        out["shape"] = {**dict(zip(("w", "h", "d", "top"), map(int, n))), "roll": n[-1] == "roll"}
+    return {k: v for k, v in out.items() if v != 0 or k == "kg"}
+
+
+with open(f"{DATA}/gear.json", "w") as f:
+    f.write("{\n" + ",\n".join(f'  "{g["id"]}": {json.dumps(row(g))}' for g in GEAR) + "\n}\n")
 BAGS = [b + "_bag" for b in rows("WorkBag.java")]
 
 for item in CLOTHES + BAGS:
@@ -41,13 +59,22 @@ for item in CLOTHES + BAGS: lang[f"item.alekseyssurvival.{item}"] = NAMES.get(it
 lang["item.alekseyssurvival.builders_bag"] = "Builder's bag"
 P, T = "alekseyssurvival.place.", "tooltip.alekseyssurvival."
 lang.update({
-    "itemGroup.alekseyssurvival.gear": "Clothes and bags",
+    "itemGroup.alekseyssurvival.gear": "Clothes, armor and bags",
     P + "head": "Head", P + "top": "Top", P + "body": "Rig or armor", P + "pants": "Pants", P + "gloves": "Gloves", P + "shoes": "Shoes", P + "back": "Backpack",
     T + "wear.worn": "Worn: %s",
     T + "wear.slots": "Opens %s inventory slots",
     T + "wear.grid": "Room: %s (%s x %s)",
     T + "wear.rifles": "Rifle slots: %s",
     T + "wear.stops": "Stops %s%% of the damage and %s%% of bleeds and infection",
+    T + "wear.stops_shots": "Stops %s%% of bullets, things thrown and blasts",
+    T + "wear.plate": "Armor plate: %s",
+    T + "wear.no_plate": "none",
+    T + "wear.goes_in_carrier": "Goes into a plate carrier: right-click while you wear one",
+    T + "wear.broken": "Broken: swap it for another plate",
+    "message.alekseyssurvival.no_carrier": "Put on a plate carrier first",
+    "message.alekseyssurvival.plate_broken": "Your armor plate broke",
+    "menu.alekseyssurvival.insert_plate": "Into the carrier",
+    "menu.alekseyssurvival.take_plate": "Take the plate out",
     T + "wear.search": "Search %s%% faster",
     T + "wear.faster": "%s%% faster on your feet",
     T + "wear.slower": "%s%% slower on your feet",
@@ -219,11 +246,79 @@ def rig(fabric, tint):
     return s
 
 
+def helmet(fabric, tint, rows=5, rim=0.7, visor=None, rails=False, ears=False, ridge=None):
+    """A shell over the head; the face stays free unless there is a visor."""
+    s = Skin(); c = s.cloth(fabric, tint)
+    s.wrap("head", c, 0, rows, cap=True); s.wrap("head", dark(c, rim), rows - 1, 0.5)
+    s.front("head", dark(c, rim), 0, 3, 8, 0.5)
+    u, v, w, h, d = PARTS["head"]
+    x0, y0 = (u + d) * 2, int((v + d + 3.5) * 2)
+    s.px[y0:(v + d + 8) * 2, x0:x0 + w * 2] = 0                                    # the face
+    if ears:
+        for x in (u, u + d + w): s.rect(dark(c, 0.8), x + 2, v + d + 3, 4, 4)
+    if rails:
+        for x in (u, u + d + w): s.rect(dark(c, 0.55), x + 1, v + d + 3, 6, 1, shade=False)
+    if ridge:
+        for x in range(1, 8, 2): s.rect(np.full((128, 128, 3), ridge, np.uint8), u + d + x, v, 0.5, d, shade=False)
+    if visor:
+        for y in range(y0, (v + d + 7) * 2):
+            for x in range(x0, x0 + w * 2):
+                if (x + y) % 2 or y == y0: s.px[y, x] = (*visor, 255)                  # every other pixel: see-through
+    return s
+
+
+def camo_sleeves(): return two("khaki", 0.9, "woodland_camo", 1.0)
+
+
+def two(body, tint, sleeves, tint2):
+    """A combat shirt: thin cloth under the vest, sleeves of another."""
+    s = top(body, tint); c = s.cloth(sleeves, tint2)
+    s.wrap("arm", c, 0, 11, cap=True); s.wrap("arm", dark(c, 0.8), 10, 1); s.wrap("body", c, 0, 1.5, cap=True)
+    return s
+
+
+def carrier(fabric, tint, pouches=3, side=False, shoulders=False, back_pouch=False, plain=False):
+    s = Skin(); c = s.cloth(fabric, tint)
+    for back in (False, True):
+        for x in (1, 5.5): s.front("body", dark(c, 0.8), x, 0, 1.5, 2, back=back)
+        s.front("body", c, 0.75, 1.5, 6.5, 7.5, back=back)
+    s.wrap("body", dark(c, 0.75), 6, 2.5 if side else 1.5)
+    s.front("body", c, 0.75, 1.5, 6.5, 7.5)
+    if plain: s.wrap("body", c, 1, 9); s.front("body", dark(c, 0.6), 3.75, 1, 0.5, 9, shade=False); return s
+    for i in range(pouches):
+        w = 6.5 / pouches
+        s.front("body", dark(c, 1.25), 0.75 + i * w + 0.15, 5, w - 0.3, 3.5)
+    if back_pouch: s.front("body", dark(c, 1.2), 2, 3.5, 4, 4, back=True); s.front("body", (40, 42, 40), 6, 1, 1, 3)
+    if shoulders: s.wrap("body", c, 0, 1, cap=True)
+    return s
+
+
+def suit(fabric, tint, thick):
+    """Riot armor: plates over the torso, arms and legs."""
+    s = Skin(); c = s.cloth(fabric, tint); gap = dark(c, 0.45)
+    s.wrap("body", c, 0, 11, cap=True); s.wrap("arm", gap, 0, 9.5, cap=True); s.wrap("leg", gap, 0, 10)
+    for y in (4, 7): s.wrap("body", gap, y, 0.5)
+    for part, rows in (("arm", ((0, 3.5), (4, 2), (6.5, 3))), ("leg", ((1, 3.5), (5, 1.5), (7, 3)))):
+        for y, h in rows: s.wrap(part, dark(c, 1.1 if thick else 1), y, h)
+    if thick: s.wrap("body", dark(c, 1.25), 0, 1.5, cap=True); s.wrap("arm", dark(c, 1.25), 0, 2, cap=True)
+    return s
+
+
+def knees(s, color, thighs=False):
+    s.front("leg", color, 0.5, 4, 3, 2.5)
+    if thighs: s.front("leg", color, 0.5, 0.75, 3, 2.75)
+    return s
+
+
+def knuckles(s, color):
+    s.wrap("arm", np.full((128, 128, 3), color, np.uint8), 10, 0.75)
+    return s
+
+
 def pack(name, fabric, tint, strap=0.65):
-    """Backpacks: the boxes of client/Packs.java."""
-    java = open(os.path.join(ROOT, "java/dev/aleksey/survival/client/Packs.java")).read()
-    w, h, d, _, roll = re.search(rf"Wear\.{name.upper()}, new Shape\((\d+), (\d+), (\d+), (-?\d+), (\w+)\)", java).groups()
-    w, h, d = int(w), int(h), int(d)
+    """Backpacks: boxes of the size in the table's shape column (client/Packs.java draws them)."""
+    size = next(g["shape"] for g in GEAR if g["id"] == name).split()
+    w, h, d = map(int, size[:3]); roll = size[-1]
     s = Skin(); c = s.cloth(fabric, tint)
 
     def box(u, v, w, h, d, c):
@@ -234,7 +329,7 @@ def pack(name, fabric, tint, strap=0.65):
     s.rect(dark(c, 0.6), 2 * d + w, d + 2.5, w, 0.5, shade=False)                        # the lid's seam
     box(0, 24, w - 2, h // 2 - 1, 2, dark(c, 0.92))
     s.rect(dark(c, 0.55), 2 * 2 + w - 2, 24 + 2 + 1, w - 2, 0.5, shade=False)
-    if roll == "true": box(0, 44, w + 2, 3, 3, s.cloth("olive_cloth", 1.1) if fabric != "olive_cloth" else s.cloth("khaki", 0.8))
+    if roll == "roll": box(0, 44, w + 2, 3, 3, s.cloth("olive_cloth", 1.1) if fabric != "olive_cloth" else s.cloth("khaki", 0.8))
     return s
 
 
@@ -243,6 +338,20 @@ WORN = {
     "t_shirt": top("white_cotton", 0.92, sleeve=5), "hoodie": top("grey_fleece", 0.8, hood=True, pocket=True),
     "denim_jacket": top("blue_denim", 0.95, zipper=(70, 80, 95), collar=True), "leather_jacket": top("brown_leather", 0.8, zipper=(150, 140, 120), collar=True),
     "work_jacket": top("work_orange", 0.95, zipper=(60, 50, 40), collar=True, bands=(190, 192, 185)),
+    "bike_helmet": helmet("blue_denim", 1.25, 4, ridge=(30, 32, 38)), "hard_hat": helmet("work_orange", 1.25, 4, 0.85, ridge=(225, 190, 60)),
+    "police_helmet": helmet("navy_uniform", 0.9), "light_combat_helmet": helmet("olive_cloth", 0.75), "combat_helmet": helmet("khaki", 0.95, rails=True),
+    "riot_helmet": helmet("riot_plate", 0.9, 6, visor=(150, 175, 190)), "heavy_combat_helmet": helmet("black_nylon", 1.15, 6, rails=True, ears=True),
+    "scrubs": top("teal_scrubs", 1.0, sleeve=5), "prison_shirt": top("prison_orange", 0.95, sleeve=5),
+    "police_shirt": top("navy_uniform", 1.0, collar=True, zipper=(150, 145, 110)), "field_jacket": top("olive_cloth", 0.95, collar=True, zipper=(60, 62, 48), pocket=True),
+    "combat_shirt": camo_sleeves(), "softshell": top("black_nylon", 1.35, collar=True, zipper=(20, 20, 22)),
+    "stab_vest": carrier("black_nylon", 0.95, plain=True), "light_carrier": carrier("khaki", 0.85, 2), "plate_carrier": carrier("olive_cloth", 0.8, 3),
+    "heavy_carrier": carrier("olive_cloth", 0.55, 3, side=True, shoulders=True), "assault_carrier": carrier("black_nylon", 0.9, 4, side=True, back_pouch=True),
+    "riot_suit": suit("riot_plate", 0.75, False), "heavy_riot_suit": suit("riot_plate", 1.2, True),
+    "work_pants": pants("brown_canvas", 0.9, belt=(58, 40, 28), knee=True), "police_pants": pants("navy_uniform", 0.85, belt=(24, 24, 26)),
+    "field_pants": pants("olive_cloth", 0.85, cargo=True), "combat_pants": knees(pants("woodland_camo", 0.95, cargo=True), (52, 54, 44)),
+    "heavy_combat_pants": knees(pants("urban_camo", 0.7, cargo=True), (38, 40, 42), True),
+    "mechanic_gloves": gloves("black_nylon", 1.3), "tactical_gloves": knuckles(gloves("olive_cloth", 0.8), (44, 46, 38)), "armored_gloves": knuckles(gloves("black_leather", 0.9), (128, 130, 134)),
+    "work_boots": shoes("khaki", 0.8, 4, (70, 56, 40), (96, 92, 86)), "combat_boots": shoes("black_leather", 0.9, 5, (18, 18, 18), (46, 46, 46)), "assault_boots": shoes("khaki", 0.6, 5, (34, 30, 26), (70, 62, 48)),
     "chest_rig": rig("olive_cloth", 0.85),
     "sweatpants": pants("grey_fleece", 0.95), "jeans": pants("blue_denim", 0.72, belt=(58, 40, 28), knee=True), "cargo_pants": pants("khaki", 0.85, belt=(60, 50, 36), cargo=True),
     "work_gloves": gloves("khaki", 0.95), "leather_gloves": gloves("brown_leather", 0.9),
@@ -251,6 +360,13 @@ WORN = {
     "tourist_pack": pack("tourist_pack", "work_orange", 0.85), "assault_pack": pack("assault_pack", "khaki", 0.9), "field_pack": pack("field_pack", "olive_cloth", 0.9),
 }
 os.makedirs(f"{ASSETS}/textures/clothes", exist_ok=True)
-for item in CLOTHES: Image.fromarray(WORN[item].px).save(f"{ASSETS}/textures/clothes/{item}.png")
+for g in GEAR:
+    if g["place"] != "plate": Image.fromarray(WORN[g["id"]].px).save(f"{ASSETS}/textures/clothes/{g['id']}.png")
+    icon = f"{ASSETS}/textures/item/{g['id']}.png"
+    if not os.path.exists(icon):                            # no drawing yet: a square of the worn cloth
+        px = WORN[g["id"]].px if g["place"] != "plate" else np.full((128, 128, 4), 120, np.uint8)
+        seen = px[px[..., 3] > 0][:, :3].mean(0)
+        im = np.zeros((32, 32, 4), np.uint8); im[5:27, 5:27] = (*(seen * .6), 255); im[6:26, 6:26] = (*seen, 255)
+        Image.fromarray(im).save(icon)
 
-print(len(CLOTHES), "clothes and backpacks,", len(BAGS), "work bags")
+print(len(CLOTHES), "pieces to wear,", len(BAGS), "work bags")

@@ -14,9 +14,11 @@ import dev.aleksey.survival.gear.Gear;
 import dev.aleksey.survival.gear.Grid;
 import dev.aleksey.survival.gear.Load;
 import dev.aleksey.survival.gear.Place;
+import dev.aleksey.survival.gear.PlateItem;
 import dev.aleksey.survival.gear.Pockets;
 import dev.aleksey.survival.gear.Protection;
 import dev.aleksey.survival.gear.Wear;
+import dev.aleksey.survival.gear.WearItem;
 import dev.aleksey.survival.gear.Worn;
 import dev.aleksey.survival.gear.Pickup;
 import dev.aleksey.survival.inv.OpenSlots;
@@ -150,6 +152,7 @@ final class SelfTest {
         hits(zombie);
         falls();
         clothes(zombie);
+        armor(zombie);
         medicine();
         treating();
         hearts();
@@ -212,7 +215,7 @@ final class SelfTest {
         for (int i = 0; i < 40; i++) inv.add(stone.copy());
         check("without clothes the hotbar and one row are open", filled(p) == 18, filled(p));
         inv.clearContent();
-        for (Wear w : List.of(Wear.HOODIE, Wear.JEANS, Wear.CHEST_RIG, Wear.TOURIST_PACK)) Worn.swap(p, w.place, new ItemStack(Gear.CLOTHES.get(w).get()));
+        for (String id : List.of("hoodie", "jeans", "chest_rig", "tourist_pack")) Worn.swap(p, Wear.of(id).place, Gear.stack(id));
         for (int i = 0; i < 40; i++) inv.add(stone.copy());
         check("a hoodie and jeans open eight more", filled(p) == 26, filled(p));
         ItemStack hoodie = Worn.swap(p, Place.TOP, ItemStack.EMPTY);
@@ -223,15 +226,57 @@ final class SelfTest {
         int in = 0;
         while (pack.insert(new ItemStack(net.minecraft.world.item.Items.BREAD, 64)).isEmpty() && in < 99) in++;
         check("a tourist pack holds its 24 stacks", in == 24, in);
-        check("no bag goes into a bag", !new Grid(new ItemStack(Gear.CLOTHES.get(Wear.TOURIST_PACK).get())).insert(new ItemStack(Gear.CLOTHES.get(Wear.SCHOOL_BAG).get())).isEmpty());
+        check("no bag goes into a bag", !new Grid(Gear.stack("tourist_pack")).insert(Gear.stack("school_bag")).isEmpty());
         pack.save(Worn.get(p, Place.BACK));
         check("the pack's contents weigh, the pockets' don't", Load.kg(p) > 70 && Load.kg(p) < 80, Load.kg(p));
         float bare = 0, dressed = 0;
-        for (BodyPart part : BodyPart.values()) dressed += Protection.damage(p, part, zombie);
+        for (BodyPart part : BodyPart.values()) dressed += Protection.damage(p, part, zombie, false);
         for (Place place : Place.values()) Worn.setRaw(p, place, ItemStack.EMPTY);
-        for (BodyPart part : BodyPart.values()) bare += Protection.damage(p, part, zombie);
+        for (BodyPart part : BodyPart.values()) bare += Protection.damage(p, part, zombie, false);
         check("clothes take a little of the damage", bare == 7 && dressed < 6.9 && dressed > 6, bare, dressed);
         inv.clearContent();
+        p.discard();
+    }
+
+    /** Every piece can be worn, and armor of a tier stops what balancing.md says, with a plate that breaks and can be swapped. */
+    private void armor(LivingEntity zombie) {
+        ServerPlayer p = player();
+        for (Wear w : Wear.all()) {
+            if (w.place == null) continue;
+            ItemStack piece = Gear.stack(w);
+            check(w.id + " fits its place", Worn.placeOf(p, piece) == w.place, Worn.placeOf(p, piece));
+            Worn.swap(p, w.place, piece);
+            check(w.id + " is worn", Worn.get(p, w.place).is(piece.getItem()));
+        }
+        int tier = dev.aleksey.survival.SurvivalHooks.get().attackerTier(zombie);
+        double before = 0;
+        for (int t = 1; t <= 5; t++) {
+            for (Place place : Place.values()) Worn.setRaw(p, place, Gear.armor(place, t));
+            double stopped = 0;
+            for (BodyPart part : BodyPart.values()) stopped += part.hitShare * (1 - Protection.damage(p, part, zombie, false));
+            check("armor of tier " + t + " stops more than the one before", stopped > before && stopped < 60, tier, stopped);
+            before = stopped;
+        }
+        // one plate carrier by hand
+        for (Place place : Place.values()) Worn.setRaw(p, place, ItemStack.EMPTY);
+        Worn.setRaw(p, Place.BODY, Gear.stack("plate_carrier"));
+        float empty = Protection.damage(p, BodyPart.CHEST, null, true);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, Gear.stack("steel_plate"));
+        ItemStack left = p.getMainHandItem().use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND).getObject();
+        ItemStack carrier = Worn.get(p, Place.BODY);
+        float full = Protection.damage(p, BodyPart.CHEST, null, true);
+        check("a plate goes into the carrier and stops bullets", left.isEmpty() && PlateItem.in(carrier).is(Gear.stack("steel_plate").getItem()) && full < empty - 0.3f, empty, full);
+        check("but not on the arms", Protection.damage(p, BodyPart.LEFT_ARM, null, true) == 1);
+        check("and weighs", Math.abs(Load.kg(p) - Wear.of("plate_carrier").kg - Wear.of("steel_plate").kg) < 0.01, Load.kg(p));
+        for (int i = 0; i < Wear.of("steel_plate").lasts + 5; i++) Protection.wear(p, BodyPart.CHEST);
+        check("it breaks and stops nothing, the carrier still does", Protection.damage(p, BodyPart.CHEST, null, true) == empty, Protection.damage(p, BodyPart.CHEST, null, true));
+        ItemStack old = PlateItem.swap(carrier, Gear.stack("ceramic_plate"));
+        check("a new plate gives the broken one back", WearItem.wornOut(old) && Protection.damage(p, BodyPart.CHEST, null, true) < full, old);
+        Worn.setRaw(p, Place.BODY, Gear.stack("riot_suit"));
+        check("a riot suit covers arms and legs, not the head", Protection.damage(p, BodyPart.LEFT_LEG, null, false) < 0.4f && Protection.damage(p, BodyPart.RIGHT_ARM, null, false) < 0.4f
+                && Protection.damage(p, BodyPart.HEAD, null, false) == 1);
+        Worn.setRaw(p, Place.BODY, ItemStack.EMPTY);
+        p.getInventory().clearContent();
         p.discard();
     }
 
@@ -253,8 +298,8 @@ final class SelfTest {
             check(med.id + " treats " + need.id, med.refusal(p) == null, med.refusal(p));
         }
         b.reset();
-        Worn.swap(p, Place.BODY, new ItemStack(Gear.CLOTHES.get(Wear.CHEST_RIG).get()));
-        Worn.swap(p, Place.BACK, new ItemStack(Gear.CLOTHES.get(Wear.SCHOOL_BAG).get()));
+        Worn.swap(p, Place.BODY, Gear.stack("chest_rig"));
+        Worn.swap(p, Place.BACK, Gear.stack("school_bag"));
         put(p, Place.BACK, Med.STERILE_GAUZE);
         put(p, Place.BODY, Med.BANDAGE);
         put(p, Place.BODY, Med.TOURNIQUET);
@@ -521,7 +566,7 @@ final class SelfTest {
         ServerPlayer p = player();
         Mob z = EntityType.ZOMBIE.create(level);
         z.setPos(at);
-        z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Gear.CLOTHES.get(Wear.BEANIE).get()));
+        z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, Gear.stack("beanie"));
         z.setDropChance(net.minecraft.world.entity.EquipmentSlot.HEAD, 2);
         level.addFreshEntity(z);
         z.hurt(p.damageSources().playerAttack(p), 1000);
@@ -529,7 +574,7 @@ final class SelfTest {
         check("a dead zombie leaves one body and nothing on the ground", bodies.size() == 1 && near(ItemEntity.class).isEmpty(), bodies.size(), near(ItemEntity.class).size());
         if (bodies.isEmpty()) return;
         Corpse body = bodies.getFirst();
-        check("with its hat on", body.pieces().getItem(Place.HEAD.ordinal()).is(Gear.CLOTHES.get(Wear.BEANIE).get()));
+        check("with its hat on", body.pieces().getItem(Place.HEAD.ordinal()).is(Gear.stack("beanie").getItem()));
         z.tick();
         check("and is gone itself", z.isRemoved());
         body.findAll();
@@ -540,7 +585,7 @@ final class SelfTest {
         body.discard();
 
         ServerPlayer dead = player();
-        ItemStack pack = new ItemStack(Gear.CLOTHES.get(Wear.FIELD_PACK).get()), hoodie = new ItemStack(Gear.CLOTHES.get(Wear.HOODIE).get());
+        ItemStack pack = Gear.stack("field_pack"), hoodie = Gear.stack("hoodie");
         Pickup.into(pack, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
         Worn.swap(dead, Place.BACK, pack);
         Worn.swap(dead, Place.TOP, hoodie);
@@ -555,7 +600,7 @@ final class SelfTest {
             check("with everything they had, once", count(body).equals(had), count(body), had);
             check("that stays", body.isKept());
             // a jacket with full pockets put onto a body: the pockets lie open, and nothing is lost
-            ItemStack jacket = new ItemStack(Gear.CLOTHES.get(Wear.WORK_JACKET).get());
+            ItemStack jacket = Gear.stack("work_jacket");
             jacket.set(Gear.POCKETS.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 5))));
             body.pieces().setItem(Place.TOP.ordinal(), jacket);
             check("pockets of a piece on a body lie open", count(body).getOrDefault("minecraft:gold_ingot", 0) == 5 && Pockets.stream(jacket).findAny().isEmpty(), count(body));
@@ -582,7 +627,7 @@ final class SelfTest {
         var floor = net.minecraft.core.BlockPos.betweenClosed(mid.offset(-5, -1, -5), mid.offset(5, -1, 5));
         for (var b : floor) level.setBlock(b, net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState(), 2);
 
-        ItemStack pack = new ItemStack(Gear.CLOTHES.get(Wear.DAYPACK).get());
+        ItemStack pack = Gear.stack("daypack");
         Pickup.into(pack, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
         var had = count(List.of(pack));
         ItemEntity thrown = new ItemEntity(level, up.x, up.y, up.z, pack);

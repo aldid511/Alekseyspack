@@ -6,7 +6,6 @@ import dev.aleksey.hordes.defense.HomeRules;
 import dev.aleksey.hordes.gear.GearDamage;
 import dev.aleksey.hordes.gear.GearScaling;
 import dev.aleksey.hordes.gear.GearTuning;
-import dev.aleksey.hordes.gear.MilitaryArmorItem;
 import dev.aleksey.hordes.infection.Revenant;
 import dev.aleksey.hordes.loot.Scavenge;
 import dev.aleksey.hordes.loot.SupplyCrateBlockEntity;
@@ -55,7 +54,6 @@ public final class BodyHooks implements SurvivalHooks {
 
     @Override
     public int armorTier(ItemStack stack) {
-        if (stack.getItem() instanceof MilitaryArmorItem m) return m.tier();
         return stack.is(GearDamage.POWER_ARMOR) ? GearTuning.POWER_ARMOR_TIER : -1;
     }
 
@@ -69,7 +67,7 @@ public final class BodyHooks implements SurvivalHooks {
     public boolean storable(ItemStack stack) { return !HomeRules.isBound(stack); }
 
     @Override
-    public int attackerTier(Entity attacker) { return attacker instanceof Zombie z ? GearDamage.mobTier(z) : 1; }
+    public int attackerTier(Entity attacker) { return attacker instanceof Zombie z ? GearDamage.mobTier(z) : attacker instanceof GravewardenEntity ? GearTuning.BOSS_TIER : 1; }
 
     /** What a dead zombie was: its tier, and whether it was a soldier. */
     @Override

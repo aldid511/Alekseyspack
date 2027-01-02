@@ -879,10 +879,10 @@ def compat(rc):
     want = len(re.findall(r'^    "[a-z_]+:', open('kubejs/server_scripts/balance.js').read(), re.M))
     check('every balanced recipe loaded', bool(m) and int(m[1]) == want and int(m[2]) == DEFAULTS_REPLACED, m[0] if m else 'no balance line')
     check('the excavator lock found Immersive Engineering', 'Excavator lock active' in log)
-    rc('setblock 20 200 20 alekseyshordes:loadout_locker[half=lower]{Items:[{Slot:0b,id:"alekseyshordes:military_h3_helmet",count:1},{Slot:44b,id:"minecraft:bread",count:5}]}')
+    rc('setblock 20 200 20 alekseyshordes:loadout_locker[half=lower]{Items:[{Slot:0b,id:"alekseyssurvival:combat_helmet",count:1},{Slot:44b,id:"minecraft:bread",count:5}]}')
     rc('setblock 20 201 20 alekseyshordes:loadout_locker[half=upper]')
     got = rc('data get block 20 200 20 Items')
-    check('a loadout locker keeps its gear', 'military_h3_helmet' in got and 'bread' in got, got)
+    check('a loadout locker keeps its gear', 'combat_helmet' in got and 'bread' in got, got)
     rc('data modify block 20 200 20 Items set value []')
     rc('fill 20 200 20 20 201 20 air')
     rc('fill 0 200 0 6 200 6 obsidian')
@@ -1208,6 +1208,7 @@ def melee(rc):
         time.sleep(0.5)
         for slot in ('head', 'chest', 'legs', 'feet'):   # some walkers join in a military piece
             rc(f'item replace entity @e[tag=victim,limit=1] armor.{slot} with air')
+        rc('attribute @e[tag=victim,limit=1] minecraft:generic.armor modifier remove alekseyshordes:gear')
         time.sleep(0.5)
         out = rc(f'horde testplayer hit @e[tag=victim,limit=1] minecraft:{item}')
         got = re.search(r'-> ([\d.]+)', out)
@@ -1222,6 +1223,7 @@ def melee(rc):
         time.sleep(0.5)
         for slot in ('head', 'chest', 'legs', 'feet'):
             rc(f'item replace entity @e[tag=victim,limit=1] armor.{slot} with air')
+        rc('attribute @e[tag=victim,limit=1] minecraft:generic.armor modifier remove alekseyshordes:gear')
         time.sleep(0.5)
         out = rc(f'horde testplayer hit @e[tag=victim,limit=1] minecraft:netherite_axe {part}')
         got = re.search(r'-> ([\d.]+)', out)

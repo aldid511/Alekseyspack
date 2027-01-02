@@ -45,6 +45,10 @@ final class DroppedGearRenderer extends EntityRenderer<DroppedGear> {
             // laid out by hand: sleeves and legs a little apart, gloves and shoes side by side
             switch (place) {
                 case TOP -> spread(m.rightArm, m.leftArm, 0.3f);
+                case BODY -> {
+                    spread(m.rightArm, m.leftArm, 0.3f);
+                    spread(m.rightLeg, m.leftLeg, 0.08f);
+                }
                 case PANTS -> spread(m.rightLeg, m.leftLeg, 0.08f);
                 case GLOVES -> {
                     m.rightArm.x = -2.4f;
@@ -117,7 +121,12 @@ final class DroppedGearRenderer extends EntityRenderer<DroppedGear> {
             }
         }
         pose.scale(-1, -1, 1);
-        models.get(wear.place).renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(AlekseysSurvival.id("textures/clothes/" + wear.id + ".png"))), light, OverlayTexture.NO_OVERLAY);
+        HumanoidModel<LivingEntity> model = models.get(wear.place);
+        if (wear.place == Place.BODY) {
+            model.leftArm.visible = model.rightArm.visible = wear.coversArms();
+            model.leftLeg.visible = model.rightLeg.visible = wear.coversLegs();
+        }
+        model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(AlekseysSurvival.id("textures/clothes/" + wear.id + ".png"))), light, OverlayTexture.NO_OVERLAY);
     }
 
     @Override

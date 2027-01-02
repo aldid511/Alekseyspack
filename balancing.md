@@ -28,7 +28,7 @@ Status tags: **live** = in the code. **target** = decided here, not enforced by 
 | Gate material | iron | iron + redstone, gold | Create brass | IE steel | Mekanism alloys | netherite + elite circuits | ultimate circuits, atomic alloy, nether star |
 | Main gun | `glock_17`, `db_short` | `m9a4`, `m870`, `deagle` | `ump45`, `uzi`, `p90` | `ak47`, `m4a1`, `fn_fal` | `mk14`, `rpk`, `svd` | `pkm`, `m107`, `ai_awp` | `fn_evolys`, `minigun`, `m107`, `hm50b` |
 | Ammo | 9mm, 12g | 9mm, 12g | 45acp, 9mm | 762x39, 556x45, 308 | 308, 762x39 | 762x54, 50bmg | 308, 50bmg |
-| Armor | leather or iron | `military_h1` | `military_h2` | `military_h3` | `military_h4` | `military_h5` | `military_h5` |
+| Armor | leather or iron | police gear | light carrier, `steel_plate` | plate carrier, `ceramic_plate` | heavy carrier, `composite_plate`, or riot suit | assault carrier, `heavy_plate`, or heavy riot suit | H5 |
 | Turret | Scrap | Scrap | Brass | Steel | Advanced | Elite | Ultimate |
 | Turret count | 3 | 4 | 6 | 8 | 10 | 12 | 16 |
 | Turret guns | `glock_17` | `m9a4`, `m870` | `ump45`, `m1014` | `ak47`, `fn_fal` | `rpk`, `mk14` | `pkm`, `m107` | `fn_evolys`, `m107` |
@@ -129,20 +129,36 @@ A gun's tier is `GearTuning.GUN_TIERS`, and its recipe uses that tier's gate ite
 
 ## 5. Armor (live numbers)
 
-A full matching military set stops 42% of a zombie hit. Each tier the set is behind costs a quarter of that: 31.5%, then 21%, then 10.5%, then nothing.
+Police and army gear of the Survival mod (`scripts/data/gear.csv`) replaced the military sets; old pieces in a world turn into the new one of their place and tier. First guesses, not playtested.
+
+- **A hit lands on one body part** (head 10%, chest 30, stomach 18, arms 28, legs 14) and only what covers it counts. Layers multiply, up to 75%. Melee and shots (bullets, thrown things, blasts) have their own number.
+- **Each tier a piece is behind the attacker costs it a quarter**, as before. The Gravewarden counts as tier 3.
+- **Average over the body at the zombie's own tier** (calculated; the old sets stopped 42% at every tier):
+
+| | H1 | H2 | H3 | H4 | H5 | Riot suit H4, H5 |
+|---|---|---|---|---|---|---|
+| Melee stopped | 34% | 37% | 41% | 47% | 50% | 73% |
+| Shots stopped | 4% | 27% | 37% | 39% | 50% | 29%, more at H5 |
+| Same, one tier behind | 26% | 28% | 32% | 36% | 38% | |
+| Weight | 6 kg | 11 kg | 11 kg | 13 kg | 18 kg | 15 kg and 8% slower, 22 kg and 14% slower |
+
+- **Plates** go into a carrier (light, plate, heavy, assault): right-click. They take 180 to 450 hits to the torso, then break and are swapped. Without one a carrier stops about half as much.
+- **Bleeds and infection:** about 1 hit in 10 gets through on the torso at the own tier, 1 in 5 one tier behind.
+- **Made at a crafting table** with the tier's gate material, prices as before: H1 29, H2 38, H3 86, H4 79, H5 265 iron for helmet, carrier, pants, boots and plate; riot suit 46, heavy riot suit 126 (`scripts/gen-balance-recipes.py`). H2 wears H1's boots, H4 wears H3's pants and boots. Armor tops and gloves are only found.
+
 Vanilla-style armor keeps only 5% of its protection against zombies, so iron, diamond and netherite armor are for mining, not for horde night.
-MekaSuit pieces (item tag `alekseyshordes:power_armor`) count as `military_h5`.
+MekaSuit pieces (item tag `alekseyshordes:power_armor`) are good for H5; a full suit stops 42%.
 
 ### 5a. Clothes, backpacks and weight (first guesses, not playtested)
 
-Numbers: `gear/Wear.java` in the Survival mod. Without clothes a player has the hotbar and one row (18 slots). A top opens 2 to 6 slots, pants 3 to 6, so a dressed player has 26 to 30 and never all 36. Rigs (8 cells) and backpacks (9 to 45) are extra room with their own grid.
+Numbers: `scripts/data/gear.csv`; to try one without a build, `config/alekseyssurvival-gear.json`, for example `{"hoodie": {"slots": 5}}` (server and players need the same file). Without clothes a player has the hotbar and one row (18 slots). A top opens 2 to 6 slots, pants 3 to 6, so a dressed player has 26 to 30 and never all 36. Rigs (8 cells) and backpacks (9 to 45) are extra room with their own grid.
 
 | | H0 | H1 | H2 | H3 | H5 |
 |---|---|---|---|---|---|
 | Backpack, cells (rifle slots) | school bag 9 | daypack 18, duffel 24 (1), 5% slower | tourist pack 24 (1) | assault pack 30 (1) | field pack 45 (2) |
 
 - **Clothes are found, not made.** Boxes hold them empty: about 1.4 pieces in a house of 6 containers (calculated). They replace leather armor in dressers and 7 in 10 of the junk gear. The two army packs only come from military crates and airdrops, from their tier on.
-- **Protection is small:** 2 to 20% less damage and 8 to 50% fewer bleeds and infections on the part they cover; each tier the attacker is ahead halves it. A worn-out piece keeps its slots and stops protecting. Horde nights still need military armor.
+- **Protection is small:** 2 to 20% less damage and 8 to 50% fewer bleeds and infections on the part they cover; each tier the attacker is ahead costs a quarter of it. A worn-out piece keeps its slots and stops protecting. Horde nights still need armor.
 - **Work bags are made**, prices in `scripts/gen-clothes.py`: tool bag (5 wool, 1 leather, 1 iron), ore bag (5 leather, 2 iron) and block bag (4 wool, 2 leather, 1 iron) at H0, builder's bag at H1 (block bag, 5 leather, 2 brass), electronics bag at H2 (tool bag, 2 brass, 2 copper, 2 electron tubes).
 - **Weight:** worn pieces, rig, backpack and every gun count; hotbar and main rows don't. From 25 kg 7% slower, from 45 kg 20% slower and hungrier when sprinting, from 70 kg no sprinting. Never below a walk. A full stack weighs 3 kg, of blocks 6 kg, a gun 3.5 kg. Settings: `config/alekseyssurvival*.toml`, `[inventory]`.
 - **Long guns** only go in the hotbar or a rifle slot.
@@ -253,7 +269,7 @@ Staying up from about 14000 to 23000 adds 7 stress a minute (about 50 a night, t
 4. **The iron prices are estimates.** Check the weekly budget in section 3 after a real playthrough.
 5. **Mekanism laser turrets** are decoration (section 6).
 6. **The big hordes (40 to 1,000) are not balanced yet.** Turrets, walls, armor and prices were tuned for 15 to 140. Ammo for one night from H3 on, player and turrets together, now costs an estimated 550 to 1,000 iron even on a Create line, against a guns and ammo budget of 300 (H3), 600 (H4) and 1,250 (H5). Decide after playing: cheaper ammo, a bigger budget, or fewer mobs.
-7. **Blighted horde mobs still drop iron and `military_h1` armor.** Each slot has a 25% chance of either. The regular ones, most of a horde, now carry as little as world zombies.
+7. **Blighted horde mobs still drop iron and H1 police gear.** Each slot has a 25% chance of either. The regular ones, most of a horde, now carry as little as world zombies.
 8. **The live cap (100 per base) is provisional** until it is tested in game.
 
 ## 10. Life between horde nights
@@ -266,12 +282,12 @@ The world follows the same tiers as the horde, one step behind the player's gear
 | 1, days 4 to 7 | H0 | first pistol or `db_short`, about 50 rounds, bandages, first cure | rising to 4 / 10 | 4 every 15 min | 20, 3 | none |
 | 2 | H0 | Home Block placed, scouting party beaten, first walls | 4 / 10 to 4 / 12 | 4 every 15 min | 20, 3 | none |
 | 3, horde on day 21 | H0 | walls, first turrets, about 160 rounds for the night | 4 / 12 to 5 / 14 | 4 every 15 min | 20, 3 | none |
-| 4 | H1 | `m9a4` or `m870`, `military_h1`, splints, salve | 5 / 14 to 7 / 20 | 6 every 10 min | 25, 3.5 | 11%: runner, screamer |
-| 5 | H2 | `ump45` or `uzi`, `military_h2`, gauze | 7 / 20 to 9 / 25 | 7 every 8 min | 30, 3.9 | 14%: also brute |
+| 4 | H1 | `m9a4` or `m870`, H1 armor, splints, salve | 5 / 14 to 7 / 20 | 6 every 10 min | 25, 3.5 | 11%: runner, screamer |
+| 5 | H2 | `ump45` or `uzi`, H2 armor, gauze | 7 / 20 to 9 / 25 | 7 every 8 min | 30, 3.9 | 14%: also brute |
 | 6 | H2 | same, plus stock | 9 / 25 to 11 / 30 | 8 every 7 min | 30, 3.9 | 14% |
-| 7 | H3 | rifle, `military_h3`, medkit | 11 / 30 to 13 / 35 | 10 every 6 min | 35, 4.4 | 18% |
-| 8 | H4 | machine gun, `military_h4` | 13 / 35 to 15 / 40 | 12 every 5 min | 40, 4.8 | 23% |
-| 9 | H5 | `military_h5` | 15 / 40 to 16 / 40 | 14 every 5 min | 45, 5.3 | 24% |
+| 7 | H3 | rifle, H3 armor, medkit | 11 / 30 to 13 / 35 | 10 every 6 min | 35, 4.4 | 18% |
+| 8 | H4 | machine gun, H4 armor | 13 / 35 to 15 / 40 | 12 every 5 min | 40, 4.8 | 23% |
+| 9 | H5 | H5 armor | 15 / 40 to 16 / 40 | 14 every 5 min | 45, 5.3 | 24% |
 | 10+ | H5 | | 16 / 40 | 14 every 5 min | +10% and +4% per week | 24% |
 
 - HP and damage are for the walker. No blighted walk the open world (`worldBlighted` in the config, 0%); caves have the full mix of a horde's regulars, one tier up from 36 blocks down and two from 71. `biomeWalkers` brings back the older biome looks.
@@ -286,7 +302,7 @@ The world follows the same tiers as the horde, one step behind the player's gear
 - **Horde night:** nothing spawns here while one runs.
 - **Infection (live):** a bar that fills by 2 for a hit that gets through from a regular infected and by 5 from a blighted, from day 4 on (`regularHit`, `blightedHit` and `fromDay` in `config/alekseyssurvival.toml`; medicine in section 8).
 - **What they carry:** 12% of walkers a player kills drop one thing: 2 to 6 rounds of 9mm (40%), string, iron nuggets, a bandage, food, a cigarette or garlic seeds. That is about 0.2 rounds a kill, a find and not an ammo supply.
-- **Armor on them:** none until the first horde night, then 3% per slot and tier for iron and, from H2, military armor of the tier before. It drops at the vanilla rate, so it can't replace crafting.
+- **Armor on them:** none until the first horde night, then 3% per slot and tier for iron and, from H2, police and army gear of the tier before (carriers without a plate). It drops at the vanilla rate, so it can't replace crafting.
 - **Armor and guns against them** use the walker's own tier, like on a horde night.
 - **Scouting parties** (`story/Opening.java`, **live**, **assumed**): the first Home Block and every refractory bring one: 6 to 8 regular zombies at H0 (refractories always 7), one more per tier, at the week's tier, about 66 to 84 blocks out. One of them is an outlined blighted scout. The first party can't take the Home Block below 25% health.
 - Horde walkers are one HP step behind world walkers of the same tier, because they come in hundreds.

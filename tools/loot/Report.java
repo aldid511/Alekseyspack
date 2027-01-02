@@ -15,13 +15,13 @@ public class Report {
         String s = "create:shaft .1 create:cogwheel .2 create:large_cogwheel .3 create:belt_connector .3 create:fluid_pipe .2 create:propeller 2 create:whisk 1 create:andesite_casing .5 create:electron_tube 1 create:wrench 2 create:precision_mechanism 4 "
                 + "immersiveengineering:component_iron 2 immersiveengineering:component_steel 8 mekanism:basic_control_circuit 2 mekanism:advanced_control_circuit 5 mekanism:elite_control_circuit 13 "
                 + "mekanism:ultimate_control_circuit 29 basic_repair_kit 4 reinforced_repair_kit 23 heavy_repair_kit 36 gun_repair_kit 5 bucket 3 iron_pickaxe 3 iron_axe 3 shears 2 "
-                + "flint_and_steel 1 tnt 1 military_h1 7.5 military_h2 10 military_h3 19 military_h4 26 military_h5 60 iron_ 6";
+                + "flint_and_steel 1 tnt 1 police_helmet 6 stab_vest 9 police_pants 8 work_boots 6 light_combat_helmet 8 light_carrier 11 field_pants 10 steel_plate 9 combat_helmet 16 plate_carrier 16 combat_pants 20 combat_boots 16 ceramic_plate 18 riot_helmet 21 heavy_carrier 33 composite_plate 25 riot_suit 46 heavy_combat_helmet 56 assault_carrier 56 heavy_combat_pants 64 assault_boots 56 heavy_plate 33 heavy_riot_suit 126 iron_ 6";
         String[] p = s.split(" ");
         for (int i = 0; i < p.length; i += 2) ITEM.put(p[i], Double.parseDouble(p[i + 1]));
     }
 
     /** Clothes and backpacks of the Survival mod (pool "clothes"): counted apart from its medicine. */
-    static final String WEAR = "(alekseyssurvival:)(.*_shirt|.*_jacket|hoodie|beanie|ball_cap|.*pants|jeans|.*_gloves|sneakers|hiking_boots|chest_rig|school_bag|duffel|.*pack)";
+    static final String WEAR = "(alekseyssurvival:)(.*_shirt|.*_jacket|hoodie|beanie|ball_cap|.*pants|jeans|.*_gloves|sneakers|hiking_boots|work_boots|scrubs|bike_helmet|hard_hat|chest_rig|school_bag|duffel|.*pack)";
 
     /** More in a box: SupplyCrateBlockEntity.BONUS. */
     static double amount = 1;
@@ -40,11 +40,12 @@ public class Report {
                     String a = d.spec().replaceAll(".*AmmoId:\"tacz:", "").replaceAll("\".*", "");
                     if (!a.equals("40mm") && !a.equals("rpg_rocket")) rounds += d.count();
                     iron += d.count() * ROUND.getOrDefault(a, tier < 2 ? .03 : .06);
-                } else if (id.matches(WEAR)) wear++;
+                } else if (ITEM.containsKey(id.replace("alekseyssurvival:", ""))) iron += ITEM.get(id.replace("alekseyssurvival:", "")); // armor
+                else if (id.matches(WEAR)) wear++;
                 else if (id.contains(":canned_")) food += d.count();
                 else if (id.startsWith("alekseyssurvival:") || id.endsWith("panacea_injector")) meds += d.count();
                 else if (id.matches("bread|baked_potato|carrot|apple|.*_soup|.*_stew|cooked_.*|golden_carrot|golden_apple|.*_rations|.*_meal|siege_feast|melon_slice|sweet_berries")) food += d.count();
-                else for (var p : ITEM.entrySet()) if (id.equals(p.getKey()) || (p.getKey().startsWith("military") || p.getKey().endsWith("_")) && id.startsWith(p.getKey())) { iron += p.getValue() * d.count(); break; }
+                else for (var p : ITEM.entrySet()) if (id.equals(p.getKey()) || p.getKey().endsWith("_") && id.startsWith(p.getKey())) { iron += p.getValue() * d.count(); break; }
             }
         double n = times;
         return new Sum(stacks / n, guns / n, rounds / n, meds / n, food / n, iron / n, ahead / n, wear / n);
@@ -130,7 +131,7 @@ public class Report {
                         else if (id.equals("tacz:ammo")) { ro += d.count(); ir += d.count() * .03; }
                         else if (id.matches("(stone|iron)_(sword|axe|shovel)|farmersdelight:iron_knife")) { m++; armed = true; }
                         else if (id.startsWith("alekseyssurvival:") && !id.matches(WEAR) && !id.contains(":canned_")) me += d.count();
-                        else for (var p : ITEM.entrySet()) if (id.equals(p.getKey()) || (p.getKey().startsWith("military") || p.getKey().endsWith("_")) && id.startsWith(p.getKey())) { ir += p.getValue() * d.count(); break; }
+                        else for (var p : ITEM.entrySet()) if (id.equals(p.getKey()) || p.getKey().endsWith("_") && id.startsWith(p.getKey())) { ir += p.getValue() * d.count(); break; }
                     }
                     if (!armed) without++;
                 }

@@ -84,7 +84,7 @@ public final class LootRoller {
         }
         for (JsonElement e : o.getAsJsonArray("ammo_by_week")) ammoByWeek.add(e.getAsDouble());
         for (JsonElement e : o.getAsJsonArray("ammo")) ammo.add(parts(e.getAsJsonArray()));
-        for (String k : List.of("heavy", "sights", "magazines", "bayonets")) parts.put(k, parts(o.getAsJsonArray(k)));
+        for (String k : List.of("heavy", "sights", "magazines", "bayonets", "armor")) parts.put(k, parts(o.getAsJsonArray(k)));
     }
 
     private static List<Part> parts(JsonArray a) {
@@ -123,6 +123,7 @@ public final class LootRoller {
         Set<String> out = new HashSet<>();
         for (Table t : tables.values()) for (List<Entry> l : List.of(t.entries(), t.chances())) for (Entry e : l)
             if (e.id().charAt(0) != '@' && e.id().charAt(0) != '#') out.add(e.id());
+        for (Part p : parts.getOrDefault("armor", List.of())) out.add("alekseyssurvival:" + p.id());
         return out;
     }
 
@@ -273,11 +274,10 @@ public final class LootRoller {
         return plain(ammoSpec(id), Math.max(1, (int) Math.round(count * share)), 0);
     }
 
-    private static void armor(List<Drop> out, Context c, RandomGenerator rnd) {
+    private void armor(List<Drop> out, Context c, RandomGenerator rnd) {
         int tier = Math.min(5, gearTier(c, rnd));
-        String piece = new String[] {"helmet", "chestplate", "leggings", "boots"}[rnd.nextInt(4)];
-        String id = tier == 0 ? "minecraft:" + (rnd.nextInt(3) == 0 ? "iron_" : "leather_") + piece : "alekseyshordes:military_h" + tier + "_" + piece;
-        out.add(plain(id, 1, tier > c.tier() ? 3 : tier == 0 ? 1 : 2));
+        List<Part> ofTier = parts.getOrDefault("armor", List.of()).stream().filter(p -> p.tier() == tier).toList();
+        if (!ofTier.isEmpty()) out.add(plain("alekseyssurvival:" + pick(ofTier, rnd).id(), 1, tier > c.tier() ? 3 : tier == 0 ? 1 : 2));
     }
 
     private void attachment(List<Drop> out, String kind, Context c, RandomGenerator rnd, int rarity) {

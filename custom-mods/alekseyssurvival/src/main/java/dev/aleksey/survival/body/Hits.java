@@ -55,13 +55,13 @@ public final class Hits {
             fall(p, body, damage);
         } else if (source.is(DamageTypeTags.IS_EXPLOSION)) {
             for (BodyPart part : BodyPart.values()) {
-                hurt(p, body, part, damage * part.hitShare / 60f * Protection.damage(p, part, source.getEntity()));
+                hurt(p, body, part, damage * part.hitShare / 60f * Protection.damage(p, part, source.getEntity(), true));
                 Protection.wear(p, part);
             }
         } else if (source.getDirectEntity() != null || source.is(DamageTypes.FALLING_BLOCK) || source.is(DamageTypes.FALLING_ANVIL)) {
             BodyPart part = source.getDirectEntity() == null ? BodyPart.HEAD : place(p, source);
             boolean soft = part.limb() && !body.lost(part);
-            damage *= Protection.damage(p, part, source.getEntity());
+            damage *= Protection.damage(p, part, source.getEntity(), source.getDirectEntity() != source.getEntity());
             hurt(p, body, part, damage);
             wound(p, body, part, source.getEntity(), damage);
             Protection.wear(p, part);
@@ -132,9 +132,9 @@ public final class Hits {
         else if (type.is(INFECTS_A_LITTLE)) Infection.fromHit(p, SurvivalConfig.INFECT_REGULAR.get().floatValue());
     }
 
-    /** Chance that a hit gets through this piece: always on bare skin, seldom through military armor of the attacker's tier. */
+    /** Chance that a hit gets through this piece: always on bare skin, seldom through power armor of the attacker's tier. */
     static double through(ItemStack worn, Entity attacker) {
-        if (worn.isEmpty() || worn.getItem() instanceof WearItem) return 1; // clothes: Protection
+        if (worn.isEmpty() || worn.getItem() instanceof WearItem) return 1; // ours: Protection
         int tier = SurvivalHooks.get().armorTier(worn);
         if (tier < 0) return SurvivalConfig.ORDINARY_ARMOR.get();
         int behind = Math.max(0, SurvivalHooks.get().attackerTier(attacker) - tier);

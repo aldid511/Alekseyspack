@@ -345,7 +345,7 @@ def armor_area():
     a = Area('armor', 'Armor against mob tiers', 14, 30)
     a.begin()
     a.note('Put on a set, go to survival, stand in the pen and send a mob. Heal between hits.')
-    a.note('Expect: a full set stops 42% of an on-tier hit; 31.5/21/10.5/0% when 1 to 4 tiers behind. Vanilla armor: almost nothing.')
+    a.note('Expect: full H1 to H5 armor stops about 34, 38, 41, 45 and 50% of an on-tier hit, a quarter less per tier behind. Vanilla armor: almost nothing.')
     a.ring_at(-7, 12, 7, 26, 0, 2, 'stone_bricks')
     a.fill(-1, 0, 12, 1, 1, 12, 'air')
     for x in (-6, 6):
@@ -354,9 +354,9 @@ def armor_area():
     for i in range(1, 6):
         x = -8 + 3 * (i - 1)
         a.action(x, 2, ['Wear H%d' % i, 'armor'], 'wear%d' % i, ['hordekit %d armor' % i])
-        parts = ','.join(item('%s:military_h%d_%s' % (MOD, i, p)) for p in ('boots', 'leggings', 'chestplate', 'helmet'))
+        parts = ','.join(item(s) for s in reversed(fort2.armor(i)))
         a.cmds.append(a.summon('armor_stand', x + .5, 0, 8.5, 'ShowArms:1b,Rotation:[180f,0f],ArmorItems:[%s]' % parts))
-        a.sign(x, 0, 7, ['Military H%d' % i])
+        a.sign(x, 0, 7, ['Armor of H%d' % i])
     for x, mat in ((7, 'iron'), (10, 'netherite')):
         a.action(x, 2, ['Wear ' + mat, 'armor'], 'wear_' + mat,
                  ['item replace entity @s armor.%s with minecraft:%s_%s' % (s, mat, p)
@@ -618,24 +618,22 @@ def stock():
     spots = [(-22 + 3 * i, 0, z) for z in (4, 9, 14, 19) for i in range(15)]
     lang = json.load(open(LANG))
     survival_lang = json.load(open(LANG.replace('alekseyshordes', 'alekseyssurvival')))
-    worn = sorted(f[:-4] for f in os.listdir(os.path.join(os.path.dirname(os.path.dirname(LANG)).replace('alekseyshordes', 'alekseyssurvival'), 'textures/clothes')))
+    worn = [g['id'] for g in fort2.gear.GEAR]
     worn += [b + '_bag' for b in ('tool', 'ore', 'block', 'builders', 'electronics')]
-    skip = ('_crop', 'spawn_egg', 'turret_wreck', 'unfinished_med', 'supply_crate', 'military_h', 'medicine_crate')
+    skip = ('_crop', 'spawn_egg', 'turret_wreck', 'unfinished_med', 'supply_crate', 'medicine_crate')
     ids = list(dict.fromkeys(k.split('.')[2] for k in lang
                              if re.fullmatch(r'(item|block)\.%s\.[a-z0-9_]+' % MOD, k)))
     # the rusted ruin blocks have a name but no item, so no item model either
     models = os.path.join(os.path.dirname(os.path.dirname(LANG)), 'models/item')
     ids = [i for i in ids if os.path.exists(os.path.join(models, i + '.json'))]
     a.chests(spots, [('%s:%s' % (MOD, i), 1) for i in ids if not any(s in i for s in skip)], ['Pack items'])
-    a.chests(spots, [('%s:military_h%d_%s' % (MOD, t, p), 1) for t in range(1, 6)
-                     for p in ('helmet', 'chestplate', 'leggings', 'boots')], ['Armor'])
     a.chests(spots, [(any_gun(g), 1) for g in sorted(gun_data())], ['Guns'])
     a.chests(spots, [(ammo(i), stack_size(i)) for i in AMMO_IDS], ['Ammo'])
     a.chests(spots, [(attachment(i), 2) for i in SIGHTS + AMMO_MODS + BAYONETS], ['Attachments'])
     a.chests(spots, [('tacz_turrets:%s_turret' % t, 4) for t in ('scrap', 'brass', 'modern', 'steel', 'industrial', 'basic',
                                                                   'advanced', 'tactical', 'elite', 'ultimate')], ['Turrets'])
     a.chests(spots, [(k.replace('item.', '', 1).replace('.', ':'), 8) for k in survival_lang if k.startswith('item.') and 'unfinished' not in k and k.split('.')[2] not in worn], ['Medicine', 'and cans'])
-    a.chests(spots, [(SURVIVAL + i, 1) for i in worn], ['Clothes', 'and bags'])
+    a.chests(spots, [(SURVIVAL + i, 1) for i in worn], ['Clothes, armor', 'and bags'])
     a.chests(spots, [('minecraft:' + i, 64) for i in ('cooked_beef', 'golden_carrot', 'golden_apple', 'iron_ingot', 'cobblestone',
                                                       'stone_bricks', 'oak_planks', 'torch', 'iron_bars', 'ladder')]
              + [('minecraft:iron_pickaxe', 1), ('minecraft:diamond_pickaxe', 1), ('minecraft:shield', 1)], ['Food, blocks', 'and tools'])

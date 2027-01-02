@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "MGM"
+  ],
+  "key": {
+    "M": {
+      "tag": "c:plates/iron"
+    },
+    "G": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "alekseyssurvival:steel_plate",
+    "count": 1
+  }
+}

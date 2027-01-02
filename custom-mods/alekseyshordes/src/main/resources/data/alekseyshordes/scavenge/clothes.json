@@ -19,6 +19,13 @@
   {"id": "alekseyssurvival:chest_rig", "w": 3, "tier": "1-6", "r": 1},
   {"id": "alekseyssurvival:duffel", "w": 4, "tier": "1-6", "r": 1},
   {"id": "alekseyssurvival:daypack", "w": 5, "tier": "1-6"},
-  {"id": "alekseyssurvival:tourist_pack", "w": 3, "tier": "2-6", "r": 1}
+  {"id": "alekseyssurvival:tourist_pack", "w": 3, "tier": "2-6", "r": 1},
+  {"id": "alekseyssurvival:work_pants", "w": 6},
+  {"id": "alekseyssurvival:scrubs", "w": 3},
+  {"id": "alekseyssurvival:prison_shirt", "w": 2},
+  {"id": "alekseyssurvival:bike_helmet", "w": 4},
+  {"id": "alekseyssurvival:hard_hat", "w": 3},
+  {"id": "alekseyssurvival:mechanic_gloves", "w": 3, "tier": "1-6"},
+  {"id": "alekseyssurvival:work_boots", "w": 4, "tier": "1-6"}
  ]
 }

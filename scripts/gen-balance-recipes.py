@@ -23,7 +23,7 @@ ITEMS = {
     "ironblock": ("minecraft:iron_block", 9, 0), "glass": ("minecraft:glass", .1, 0), "lapis": ("#c:gems/lapis", .25, 0),
     "gold": ("#c:ingots/gold", 2, 1), "redstone": ("#c:dusts/redstone", .25, 1), "goldblock": ("minecraft:gold_block", 18, 1),
     "brass": ("#c:ingots/brass", .4, 2), "casing": ("create:brass_casing", .5, 2), "cog": ("create:cogwheel", .1, 2),
-    "andesite": ("create:andesite_alloy", .2, 2), "precision": ("create:precision_mechanism", 4, 2),
+    "andesite": ("create:andesite_alloy", .2, 2), "precision": ("create:precision_mechanism", 4, 2), "ironplate": ("#c:plates/iron", 1, 2),
     "steel": ("#c:ingots/steel", 2, 3), "steelplate": ("#c:plates/steel", 2, 3), "steelblock": ("#c:storage_blocks/steel", 18, 3),
     "component": ("immersiveengineering:component_steel", 8, 3), "lighteng": ("immersiveengineering:light_engineering", 4, 3),
     "treated": ("immersiveengineering:treated_wood_horizontal", .1, 3), "crate": ("alekseyshordes:crate_shell", 8, 3),
@@ -169,27 +169,37 @@ def turrets():
 
 
 # ---------------------------------------------------------------- this mod's own crafting table recipes
-def shaped(name, tier, kind, pattern, key, target=None):
+def shaped(name, tier, kind, pattern, key, target=None, mod="alekseyshordes"):
     m = {}
     for ch in "".join(pattern).replace(" ", ""): m[key[ch]] = m.get(key[ch], 0) + 1
     c = check(kind, name, tier, m, target)
     with open(os.path.join(OUT, name + ".json"), "w") as f:
         json.dump({"type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern, "key": {c: ing(k) for c, k in key.items()},
-                   "result": {"id": "alekseyshordes:" + name, "count": 1}}, f, indent=2)
+                   "result": {"id": f"{mod}:{name}", "count": 1}}, f, indent=2)
         f.write("\n")
     return c
 
 
-ARMOR = {1: ("iron", "gold", 30), 2: ("iron", "precision", 40), 3: ("steelplate", "component", 75), 4: ("reinforced", "advanced", 105),
-         5: ("reinforced", "netherite", 240)}
-PIECES = {"helmet": ["MGM", "M M"], "chestplate": ["M M", "MGM", "MMM"], "leggings": ["MGM", "M M", "M M"], "boots": ["M M", "MGM"]}
+# Police and army gear (the Survival mod's): helmet, carrier or suit, pants, boots and plate of a tier. H2 wears H1's boots, H4 wears H3's pants and boots.
+H, C, P, B, V, L = ["MGM", "M M"], ["M M", "MGM"], ["MGM", "M M", "M M"], ["M M", "MGM"], ["M M", "MGM", "MMM"], ["MMM", "MGM"]
+ARMOR = {
+    1: (28, {"police_helmet": (H, "iron", "gold"), "stab_vest": (V, "iron", "gold"), "police_pants": (P, "iron", "gold"), "work_boots": (B, "iron", "gold")}),
+    2: (36, {"light_combat_helmet": (H, "iron", "precision"), "light_carrier": (V, "iron", "precision"), "field_pants": (P, "iron", "precision"), "steel_plate": (L, "ironplate", "precision")}),
+    3: (85, {"combat_helmet": (H, "steelplate", "component"), "plate_carrier": (C, "steelplate", "component"), "combat_pants": (P, "steelplate", "component"),
+             "combat_boots": (B, "steelplate", "component"), "ceramic_plate": (L, "steelplate", "component")}),
+    4: (80, {"riot_helmet": (H, "reinforced", "advanced"), "heavy_carrier": (V, "reinforced", "advanced"), "composite_plate": (L, "reinforced", "advanced")}),
+    5: (265, {"heavy_combat_helmet": (H, "reinforced", "netherite"), "assault_carrier": (C, "reinforced", "netherite"), "heavy_combat_pants": (P, "reinforced", "netherite"),
+              "assault_boots": (B, "reinforced", "netherite"), "heavy_plate": (L, "reinforced", "elite")})}
+SUITS = {"riot_suit": (4, ["MGM", "SMS", "MGM"], {"M": "reinforced", "G": "advanced", "S": "component"}, 46),
+         "heavy_riot_suit": (5, ["MGM", "EME", "MGM"], {"M": "reinforced", "G": "netherite", "E": "elite"}, 126)}
 
 
 def own():
-    for t, (m, g, target) in ARMOR.items():
-        total = sum(shaped(f"military_h{t}_{p}", t, "armor piece", pat, {"M": m, "G": g}) for p, pat in PIECES.items())
-        rows.append(("armor set", t, f"military_h{t}", total, target))
+    for t, (target, pieces) in ARMOR.items():
+        total = sum(shaped(name, t, "armor piece", pat, {"M": m, "G": g}, mod="alekseyssurvival") for name, (pat, m, g) in pieces.items())
+        rows.append(("armor set", t, f"armor of H{t}", total, target))
         if abs(total - target) > target * .15: problems.append(f"armor h{t}: {total:.0f}, target {target}")
+    for name, (t, pattern, key, target) in SUITS.items(): shaped(name, t, "armor piece", pattern, key, target, "alekseyssurvival")
     X = ["CEC", "EME", "CEC"]
     shaped("basic_repair_kit", 0, "repair kit", X, {"C": "planks", "E": "iron", "M": "chest"}, 4)
     shaped("reinforced_repair_kit", 1, "repair kit", ["CIC", "GMG", "CIC"], {"C": "bricks", "I": "ironblock", "G": "gold", "M": "chest"}, 23)

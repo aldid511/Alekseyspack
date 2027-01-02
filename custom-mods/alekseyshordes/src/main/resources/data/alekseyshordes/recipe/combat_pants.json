@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MGM",
+    "M M",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "tag": "c:plates/steel"
+    },
+    "G": {
+      "item": "immersiveengineering:component_steel"
+    }
+  },
+  "result": {
+    "id": "alekseyssurvival:combat_pants",
+    "count": 1
+  }
+}

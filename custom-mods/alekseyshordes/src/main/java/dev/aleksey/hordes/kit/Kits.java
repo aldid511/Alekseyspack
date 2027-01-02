@@ -1,6 +1,9 @@
 package dev.aleksey.hordes.kit;
 
 import com.mojang.brigadier.StringReader;
+import dev.aleksey.survival.gear.Gear;
+import dev.aleksey.survival.gear.Place;
+import dev.aleksey.survival.gear.Worn;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.commands.arguments.item.ItemParser;
@@ -33,13 +36,6 @@ public final class Kits {
 
     private static String attach(String id) {
         return "tacz:attachment[custom_data={AttachmentId:\"tacz:" + id + "\"}]";
-    }
-
-    /** Armor, head to feet, as item ids plus component text. */
-    public static List<String> armor(int tier) {
-        int t = Math.max(1, Math.min(MAX_TIER, tier));
-        return List.of("alekseyshordes:military_h" + t + "_helmet", "alekseyshordes:military_h" + t + "_chestplate",
-                "alekseyshordes:military_h" + t + "_leggings", "alekseyshordes:military_h" + t + "_boots");
     }
 
     /** Spare magazines per gun: T1 1, T2-3 2, T4-5 3 (4 would be too much for a test fight). */
@@ -136,9 +132,6 @@ public final class Kits {
         }
     }
 
-    private static final net.minecraft.world.entity.EquipmentSlot[] SLOTS = {
-            net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
-            net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
 
     /** Fixed slot for the kit layout (hotbar 0-8), or -1 to put it anywhere. */
     private static int slotFor(String spec) {
@@ -161,12 +154,10 @@ public final class Kits {
     /** Equips the tier's armor (old armor goes to the inventory) and, if asked, fills the inventory. */
     public static void apply(net.minecraft.server.level.ServerPlayer sp, int tier, boolean everything) {
         HolderLookup.Provider reg = sp.level().registryAccess();
-        List<String> armor = armor(tier);
-        for (int i = 0; i < 4; i++) {
-            ItemStack a = parse(reg, armor.get(i), 1);
-            if (a.isEmpty()) continue;
-            ItemStack old = sp.getItemBySlot(SLOTS[i]).copy();
-            sp.setItemSlot(SLOTS[i], a);
+        for (Place place : Place.values()) {
+            ItemStack piece = Gear.armor(place, tier);
+            if (piece.isEmpty()) continue;
+            ItemStack old = Worn.swap(sp, place, piece);
             if (!old.isEmpty()) give(sp, old);
         }
         if (!everything) return;

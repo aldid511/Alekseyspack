@@ -25,7 +25,7 @@ public final class RevenantArmor {
         if (source.getDirectEntity() == source.getEntity()) {
             event.setAmount((float) (event.getAmount() * GearTuning.REVENANT_MELEE_MULT));
         } else {
-            double absorb = Math.min(GearTuning.MIL_CAP, GearDamage.militaryAbsorb(target, 0));
+            double absorb = Math.min(GearTuning.MIL_CAP, MilitaryGear.pieces(target) * GearTuning.MIL_PER_PIECE);
             event.setAmount((float) (event.getAmount() * (1.0 - absorb)));
         }
     }
