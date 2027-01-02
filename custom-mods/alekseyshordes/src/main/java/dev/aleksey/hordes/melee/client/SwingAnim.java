@@ -27,21 +27,21 @@ public final class SwingAnim {
 
     private static final Map<Family, Moves> MOVES = Map.of(
             Family.KNIFE, new Moves(new float[] {35, 10, 15}, new float[] {-95, -15, 0},
-                    new float[] {.08f, -.02f, .22f, -10, 0, 0}, new float[] {-.28f, .14f, -.5f, -65, 0, 5}, false),
+                    new float[] {-.08f, .02f, .08f, 5, 0, 0}, new float[] {-.28f, .14f, -.5f, -65, 0, 5}, false),
             Family.BLADE, new Moves(new float[] {-85, 55, 0}, new float[] {-70, -65, 0},
-                    new float[] {.22f, .12f, .05f, 5, -35, -35}, new float[] {-.75f, .02f, -.3f, -45, 40, 65}, false),
+                    new float[] {-.02f, .12f, -.05f, 5, -20, -30}, new float[] {-.75f, .02f, -.3f, -45, 40, 65}, false),
             Family.CLUB, new Moves(new float[] {-150, 25, 10}, new float[] {-40, -40, 0},
                     new float[] {.1f, .28f, .12f, 30, 0, -20}, new float[] {-.5f, -.1f, -.4f, -75, 15, 30}, false),
             Family.HEAVY, new Moves(new float[] {-175, -15, 0}, new float[] {-35, -20, 0},
                     new float[] {-.12f, .38f, .18f, 45, 0, 0}, new float[] {-.38f, -.2f, -.45f, -90, 0, 12}, true),
             Family.SPEAR, new Moves(new float[] {-25, 15, 0}, new float[] {-90, -15, 0},
-                    new float[] {.05f, .02f, .3f, -55, 0, 0}, new float[] {-.28f, .16f, -.75f, -78, 0, 0}, true));
+                    new float[] {-.06f, .06f, .12f, -45, 0, 0}, new float[] {-.28f, .16f, -.75f, -78, 0, 0}, true));
 
     private static final class State {
         int what;
         float since;
-        /** Blades cut from alternating sides. */
-        boolean mirrored;
+        /** Blades cut from alternating sides, the first from the right. */
+        boolean mirrored = true;
     }
 
     private static final Map<Integer, State> STATES = new HashMap<>();
