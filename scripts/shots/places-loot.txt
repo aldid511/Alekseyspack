@@ -7,7 +7,8 @@
 /clear
 /tp @s 0.5 -60 0.5 0 20
 /survival selftest
-wait 60
+wait 240
+/tp @s 0.5 -60 0.5 0 10
 /horde loot check
 /fill -3 -60 5 3 -58 5 minecraft:stone_bricks
 /setblock -2 -60 4 alekseyshordes:locker[facing=north]
