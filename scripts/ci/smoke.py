@@ -256,11 +256,13 @@ def bunker_zone(rc):
     here = lambda command: rc(f'execute positioned {x0} 90 {z0} run {command}')
     rc(f'forceload add {x0 - 60} {z0 - 60} {x0 + 60} {z0 + 60}')
     time.sleep(30)
-    out = here('hordezone spots')
+    # asked from down in it (the land here is at 70), so only the rooms count, not the yard or the hatch house roof
+    below = lambda command: rc(f'execute positioned {x0} 60 {z0} run {command}')
+    out = below('hordezone spots')
     check('zombies find room inside the bunker', number(out) >= 10, out)
-    spot = here('hordezone floor')
+    spot = below('hordezone floor')
     at = re.search(r'(-?\d+) (-?\d+) (-?\d+)', spot)
-    check('a floor to stand on in the bunker', bool(at), spot)
+    check('a floor to stand on down in the bunker', bool(at) and int(at[2]) < 70, spot)
     if not at:
         return
     rc(f'setblock {x0} 250 {z0} alekseyshordes:home_block')
