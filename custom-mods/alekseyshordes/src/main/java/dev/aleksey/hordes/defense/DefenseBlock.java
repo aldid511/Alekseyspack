@@ -2,6 +2,7 @@ package dev.aleksey.hordes.defense;
 
 import com.mojang.serialization.MapCodec;
 import dev.aleksey.hordes.ModRegistry;
+import dev.aleksey.hordes.director.DirectorConfig;
 import dev.aleksey.hordes.director.HordeState;
 import dev.aleksey.hordes.story.HomePrompt;
 import dev.aleksey.hordes.story.Opening;
@@ -31,8 +32,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Home Block or refractory. Unbreakable by normal means; only horde damage destroys it.
- * Right-click shows its health, a repair item heals it, and the owner can pick it up by
- * sneak-right-clicking with an empty hand.
+ * Right-click shows its health (the owner of a Home Block gets its screen instead), a repair item heals it, and the
+ * owner can pick it up by sneak-right-clicking with an empty hand.
  */
 public class DefenseBlock extends Block implements EntityBlock {
     public static final MapCodec<DefenseBlock> CODEC = simpleCodec(p -> new DefenseBlock(DefenseKind.HOME, p));
@@ -74,6 +75,16 @@ public class DefenseBlock extends Block implements EntityBlock {
                 sp.displayClientMessage(Component.translatable("message.alekseyshordes.already_placed",
                         getName()).withStyle(ChatFormatting.RED), true);
                 return null;
+            }
+            if (!kind.isHome() && !sp.isCreative() && DirectorConfig.refractoryRange() > 0) {
+                BlockPos home = Refractories.home(reg, sp.getUUID(), level.dimension());
+                if (home == null || !Refractories.inRange(home, ctx.getClickedPos())) {
+                    sp.displayClientMessage((home == null ? Component.translatable("message.alekseyshordes.need_home")
+                            : Component.translatable("message.alekseyshordes.out_of_range", DirectorConfig.refractoryRange(),
+                                    Refractories.distance(home, ctx.getClickedPos()))).withStyle(ChatFormatting.RED), true);
+                    sp.containerMenu.sendAllDataToRemote(); // their own game already took the block out of the hand
+                    return null;
+                }
             }
             if (kind.isHome() && !sp.isCreative() && tooDeep(level, ctx.getClickedPos())) {
                 sp.displayClientMessage(Component.translatable("message.alekseyshordes.too_deep", MAX_DEPTH).withStyle(ChatFormatting.RED), true);
@@ -127,7 +138,10 @@ public class DefenseBlock extends Block implements EntityBlock {
                 player.displayClientMessage(Component.translatable("message.alekseyshordes.no_move_night").withStyle(ChatFormatting.RED), true);
                 return InteractionResult.CONSUME;
             }
-            if (!kind.isHome() || !HomePrompt.askToPickUp((ServerPlayer) player, pos)) pickUp(serverLevel, pos, (ServerPlayer) player, be);
+            if (!kind.isHome() || !HomeScreen.askToPickUp((ServerPlayer) player, pos)) pickUp(serverLevel, pos, (ServerPlayer) player, be);
+            return InteractionResult.CONSUME;
+        }
+        if (kind.isHome() && player instanceof ServerPlayer sp && sp.getUUID().equals(be.owner()) && HomeScreen.open(sp, pos, false)) {
             return InteractionResult.CONSUME;
         }
         player.displayClientMessage(status(be), true);
