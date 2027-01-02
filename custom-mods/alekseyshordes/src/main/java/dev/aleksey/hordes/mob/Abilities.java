@@ -197,8 +197,7 @@ public final class Abilities {
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(1.5))) {
                     if (e instanceof BlightedZombie || e instanceof net.minecraft.world.entity.monster.Enemy) continue;
                     if (e instanceof Player pl && (pl.isCreative() || pl.isSpectator())) continue;
-                    e.hurt(level.damageSources().mobAttack(sp.owner()), 4f);
-                    e.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
+                    acid(sp.owner(), e, 4f, 80);
                 }
                 BlockDamage.splash(level, net.minecraft.core.BlockPos.containing(end.add(v.normalize().scale(0.3))), 20f);
                 done = true;
@@ -241,6 +240,15 @@ public final class Abilities {
         }
     }
 
+    /** Players get an acid burn from the Survival mod, unless a shield caught it; everything else is poisoned. */
+    private static void acid(BlightedZombie by, LivingEntity victim, float damage, int poison) {
+        net.minecraft.world.damagesource.DamageSource source = by.damageSources().mobAttack(by);
+        boolean blocked = victim.isDamageSourceBlocked(source);
+        victim.hurt(source, damage);
+        if (!(victim instanceof net.minecraft.server.level.ServerPlayer p)) victim.addEffect(new MobEffectInstance(MobEffects.POISON, poison, 0));
+        else if (!blocked) dev.aleksey.survival.body.Injuries.acid(p, by);
+    }
+
     /** The burst: block damage in 3 blocks (defense blocks take a big hit), poison for living things, then it is gone. */
     static void burst(BlightedZombie z, ServerLevel level) {
         // Horde bloaters hit harder every night after the third: +10% each, at most double.
@@ -259,8 +267,7 @@ public final class Abilities {
         }
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, z.getBoundingBox().inflate(4))) {
             if (e == z || e instanceof BlightedZombie) continue;
-            e.hurt(z.damageSources().mobAttack(z), e instanceof Player ? 6f : 4f);
-            e.addEffect(new MobEffectInstance(MobEffects.POISON, 120, 0));
+            acid(z, e, e instanceof Player ? 6f : 4f, 120);
         }
         z.discard();
     }

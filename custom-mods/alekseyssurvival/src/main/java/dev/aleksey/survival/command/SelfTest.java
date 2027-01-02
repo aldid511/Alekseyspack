@@ -10,6 +10,7 @@ import dev.aleksey.survival.body.Body;
 import dev.aleksey.survival.body.BodyPart;
 import dev.aleksey.survival.body.Down;
 import dev.aleksey.survival.body.Hits;
+import dev.aleksey.survival.body.Injuries;
 import dev.aleksey.survival.gear.Gear;
 import dev.aleksey.survival.gear.Grid;
 import dev.aleksey.survival.gear.Load;
@@ -149,6 +150,7 @@ final class SelfTest {
         zombie.setPos(at.add(1, 0, 0));
         hits(zombie);
         falls();
+        heavy(zombie);
         clothes(zombie);
         medicine();
         treating();
@@ -246,6 +248,9 @@ final class SelfTest {
                 case LIGHT_BLEED -> b.bleed(BodyPart.CHEST, Body.LIGHT);
                 case LOST -> b.damage(BodyPart.LEFT_ARM, 1000);
                 case BROKEN -> b.breakBone(BodyPart.LEFT_LEG);
+                case BURN -> Injuries.acid(p, b, BodyPart.CHEST, Component.literal("test"));
+                case CONCUSSION -> Injuries.concuss(p, b, Component.literal("test"));
+                case PAIN -> b.pain = 50;
                 case HURT -> b.damage(BodyPart.CHEST, 10);
                 case INFECTION -> b.infection = 40;
                 case STRESS -> b.stress = 60;
@@ -326,6 +331,71 @@ final class SelfTest {
         b.reset();
         ticks(p, 1);
         check("and healed it is as fast as before", p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_BREAK_SPEED) == mining);
+        p.discard();
+    }
+
+    /** Broken arms, concussions, acid and pain: what causes them, what they do, what helps. */
+    private void heavy(LivingEntity zombie) {
+        ServerPlayer p = player();
+        Body b = Body.of(p);
+        LivingEntity ravager = EntityType.RAVAGER.create(level);
+        ravager.setPos(at.add(1, 0, 0));
+        int arms = 0, heads = 0, weak = 0;
+        for (int i = 0; i < 400; i++) {
+            b.reset();
+            p.setHealth(20);
+            hit(p, ravager, 6);
+            if (b.part(BodyPart.LEFT_ARM).broken() || b.part(BodyPart.RIGHT_ARM).broken()) arms++;
+            if (b.concussion > 0) heads++;
+            b.reset();
+            p.setHealth(20);
+            hit(p, zombie, 4);
+            if (b.broken() || b.concussion > 0) weak++;
+        }
+        check("heavy hits break arms", arms > 12 && arms < 65, arms);
+        check("and cause concussions", heads > 8 && heads < 50, heads);
+        check("a plain zombie does neither", weak == 0, weak);
+        ravager.discard();
+        b.reset();
+        p.setHealth(20);
+        p.invulnerableTime = 0;
+        p.hurt(p.damageSources().explosion(null, null), 14);
+        check("a close blast causes a concussion", b.concussion > 0, b.concussion);
+        b.reset();
+        p.setHealth(20);
+        Injuries.concuss(p, b, Component.literal("test"));
+        ticks(p, SurvivalConfig.CONCUSSION_SECONDS.get() * 20 + 1);
+        check("which wears off", b.concussion == 0, b.concussion);
+
+        b.reset();
+        p.setHealth(20);
+        ticks(p, 1);
+        double hits = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        b.breakBone(BodyPart.RIGHT_ARM);
+        ticks(p, 21);
+        double weaker = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        check("a broken arm hits weaker", weaker < hits * 0.8 && weaker > hits * 0.6, hits, weaker);
+        check("and hurts", b.painFelt() == SurvivalConfig.PAIN_BROKEN.get().floatValue(), b.painFelt());
+        check("painkillers hide the pain", take(p, Med.PAINKILLERS) && b.painFelt() == 0 && b.pain > 0, b.painFelt(), b.pain);
+        b.painkiller = 0;
+        check("a splint mends the arm", take(p, Med.SPLINT) && !b.broken());
+        ticks(p, 400);
+        check("and then the pain ebbs away", b.pain == 0, b.pain);
+
+        b.reset();
+        p.setHealth(20);
+        Injuries.acid(p, b, BodyPart.CHEST, Component.literal("test"));
+        ticks(p, SurvivalConfig.ACID_SECONDS.get() * 20 + 20);
+        float chest = BodyPart.CHEST.max() - b.part(BodyPart.CHEST).health();
+        check("acid eats at the part and the hearts for a few seconds", chest > 4 && chest < 8 && p.getHealth() < 18.5 && p.getHealth() > 15 && !b.part(BodyPart.CHEST).burning(), chest, p.getHealth());
+        check("and leaves a burn that hurts", b.burned() && b.painFelt() > 0, b.painFelt());
+        check("antiseptic cools it", take(p, Med.ANTISEPTIC) && !b.burned());
+        ItemStack shirt = new ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, shirt);
+        b.reset();
+        Injuries.acid(p, b, BodyPart.CHEST, Component.literal("test"));
+        ticks(p, SurvivalConfig.ACID_SECONDS.get() * 10 + 2);
+        check("armor is eaten first and halves it", shirt.getDamageValue() > 5 && !b.part(BodyPart.CHEST).burning(), shirt.getDamageValue());
         p.discard();
     }
 
@@ -657,6 +727,9 @@ final class SelfTest {
         b.bleed(BodyPart.LEFT_LEG, Body.HEAVY);
         b.stress = 42;
         b.waits.put("bandage", 77);
+        b.concussion = 99;
+        b.pain = 12;
+        Injuries.acid(p, b, BodyPart.CHEST, Component.literal("test"));
         b.doses.put("nicotine", 2.5f);
         CompoundTag saved = p.saveWithoutId(new CompoundTag());
         ServerPlayer q = player();

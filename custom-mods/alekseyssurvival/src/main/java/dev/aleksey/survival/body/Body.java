@@ -32,10 +32,14 @@ public final class Body implements INBTSerializable<CompoundTag> {
         float health;
         int bleed, bleedTicks;
         boolean broken;
+        /** Ticks the acid still eats at it, and ticks until the burn it left is gone by itself. */
+        int acid, burn;
 
         public float health() { return health; }
         public int bleed() { return bleed; }
         public boolean broken() { return broken; }
+        public boolean burning() { return acid > 0; }
+        public boolean burned() { return burn > 0; }
         public boolean lost() { return health <= 0f; }
     }
 
@@ -48,6 +52,12 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public int down, revive, soloWait;
     /** Pain relief left. */
     public int painkiller;
+    /** Left of a concussion. */
+    public int concussion;
+    /** 0 to 100: rises at once with what hurts, ebbs away when that is treated. Painkillers only hide it. */
+    public float pain;
+    /** Where the last hit landed, for what comes with it (Injuries.acid). Not saved. */
+    BodyPart lastHit;
     public float stress, infection;
     /** Left before you turn, while the infection bar is full. */
     public int turning;
@@ -91,6 +101,7 @@ public final class Body implements INBTSerializable<CompoundTag> {
     public boolean bleeding() { return worstBleed() > NONE; }
     public boolean bleeds(int level) { return any(p -> part(p).bleed == level); }
     public int worstBleed() { return Arrays.stream(parts).mapToInt(s -> s.bleed).max().orElse(NONE); }
+    public boolean burned() { return any(p -> part(p).burned()); }
     public boolean down() { return down > 0; }
     /** A broken or lost leg. */
     public boolean limping() { return any(p -> p.leg() && (lost(p) || part(p).broken)); }
@@ -132,6 +143,21 @@ public final class Body implements INBTSerializable<CompoundTag> {
 
     public void breakBone(BodyPart p) { part(p).broken = true; }
 
+    /** What the injuries hurt together: breaks, burns and lost parts. */
+    public float painNow() {
+        double sum = 0;
+        for (State s : parts) {
+            if (s.lost()) sum += SurvivalConfig.PAIN_LOST.get();
+            else if (s.broken) sum += SurvivalConfig.PAIN_BROKEN.get();
+            if (s.acid > 0) sum += SurvivalConfig.PAIN_ACID.get();
+            else if (s.burn > 0) sum += SurvivalConfig.PAIN_BURN.get();
+        }
+        return (float) Math.min(100, sum);
+    }
+
+    /** Pain you notice. */
+    public float painFelt() { return painkiller > 0 ? 0f : pain; }
+
     // ---- treatments ----
 
     /** The part a treatment starts with, if somebody chose one. Only set while a medicine is applied. */
@@ -148,6 +174,11 @@ public final class Body implements INBTSerializable<CompoundTag> {
     /** A tourniquet: up to count heavy bleeds become light ones. */
     public void tieOff(int count) {
         Arrays.stream(parts).filter(s -> s.bleed == HEAVY).sorted(Comparator.comparingInt(this::turn)).limit(count).forEach(s -> { s.bleed = LIGHT; s.bleedTicks = 0; });
+    }
+
+    /** Cools up to count acid burns. */
+    public void coolBurns(int count) {
+        Arrays.stream(parts).filter(State::burned).sorted(Comparator.comparingInt((State s) -> turn(s)).thenComparingInt(s -> -s.acid)).limit(count).forEach(s -> s.acid = s.burn = 0);
     }
 
     /** Spends HP on the most damaged parts first. Lost parts need surgery and are skipped. */
@@ -172,11 +203,11 @@ public final class Body implements INBTSerializable<CompoundTag> {
         s.health = Math.max(Math.min(s.health, 1f), s.health - amount);
     }
 
-    /** The slow healing of every tick's worth: parts that are not lost, broken or bleeding. */
+    /** The slow healing of every tick's worth: parts that are not lost, broken, burned or bleeding. */
     void mendSlowly(float amount) {
         for (BodyPart p : BodyPart.values()) {
             State s = part(p);
-            if (!s.lost() && !s.broken && s.bleed == NONE) s.health = Math.min(p.max(), s.health + amount);
+            if (!s.lost() && !s.broken && !s.burned() && s.bleed == NONE) s.health = Math.min(p.max(), s.health + amount);
         }
     }
 
@@ -195,7 +226,10 @@ public final class Body implements INBTSerializable<CompoundTag> {
             s.health = p.max();
             s.bleed = NONE;
             s.broken = false;
+            s.acid = s.burn = 0;
         }
+        concussion = 0;
+        pain = 0f;
         down = revive = soloWait = painkiller = turning = passingOut = sprinted = 0;
         stress = infection = 0f;
         waits.clear();
@@ -214,11 +248,15 @@ public final class Body implements INBTSerializable<CompoundTag> {
             c.putInt("bleed", s.bleed);
             c.putInt("bleedTicks", s.bleedTicks);
             c.putBoolean("broken", s.broken);
+            c.putInt("acid", s.acid);
+            c.putInt("burn", s.burn);
             t.put(p.id, c);
         }
         t.putInt("down", down);
         t.putInt("soloWait", soloWait);
         t.putInt("painkiller", painkiller);
+        t.putInt("concussion", concussion);
+        t.putFloat("pain", pain);
         t.putFloat("stress", stress);
         t.putFloat("infection", infection);
         t.putInt("turning", turning);
@@ -242,10 +280,14 @@ public final class Body implements INBTSerializable<CompoundTag> {
             s.bleed = c.getInt("bleed");
             s.bleedTicks = c.getInt("bleedTicks");
             s.broken = c.getBoolean("broken");
+            s.acid = c.getInt("acid");
+            s.burn = c.getInt("burn");
         }
         down = t.getInt("down");
         soloWait = t.getInt("soloWait");
         painkiller = t.getInt("painkiller");
+        concussion = t.getInt("concussion");
+        pain = t.getFloat("pain");
         stress = t.getFloat("stress");
         infection = t.getFloat("infection");
         turning = t.getInt("turning");
@@ -263,13 +305,16 @@ public final class Body implements INBTSerializable<CompoundTag> {
         CompoundTag t = new CompoundTag();
         for (BodyPart p : BodyPart.values()) {
             State s = part(p);
-            // health in percent (0 only when lost), bleed level, broken
-            t.putIntArray(p.id, new int[] {percent(p), s.bleed, s.broken ? 1 : 0});
+            // health in percent (0 only when lost), bleed level, broken, burn (1 = burned, 2 = acid still eats it)
+            t.putIntArray(p.id, new int[] {percent(p), s.bleed, s.broken ? 1 : 0, s.burning() ? 2 : s.burned() ? 1 : 0});
         }
         t.putBoolean("on", tracks(player));
         t.putInt("down", Mth.positiveCeilDiv(down, 20));
         t.putInt("revive", Math.round(100f * revive / (20f * SurvivalConfig.REVIVE_SECONDS.get())));
         t.putBoolean("painkiller", painkiller > 0);
+        t.putInt("numb", Mth.positiveCeilDiv(painkiller, 1200));
+        t.putInt("pain", Math.round(painFelt()));
+        t.putInt("concussion", Mth.positiveCeilDiv(concussion, 20));
         t.putInt("stress", (int) stress);
         Stress.Calm calm = Stress.calming(player, this);
         t.putString("calm", calm == null ? "" : calm.id);

@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = AlekseysSurvival.MODID)
 public final class Hearts {
     private static final ResourceLocation LIMP = AlekseysSurvival.id("limp"), SWING = AlekseysSurvival.id("bad_arm"), MINING = AlekseysSurvival.id("bad_arm_mining"),
-            WEAK = AlekseysSurvival.id("stress_weak"), STILL = AlekseysSurvival.id("cannot_move");
+            WEAK = AlekseysSurvival.id("stress_weak"), WEAK_ARM = AlekseysSurvival.id("bad_arm_weak"), STILL = AlekseysSurvival.id("cannot_move");
 
     private Hearts() {}
 
@@ -75,6 +75,7 @@ public final class Hearts {
             p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_HURT, p.getSoundSource(), 0.5f, 0.8f);
             p.displayClientMessage(Component.translatable("message.alekseyssurvival.leg_sprint").withStyle(ChatFormatting.RED), true);
         }
+        Injuries.tick(p, body);
         Stress.tick(p, body);
         Habit.tick(p, body);
         Infection.tick(p, body);
@@ -126,6 +127,7 @@ public final class Hearts {
         double pain = body.painkiller > 0 ? SurvivalConfig.PAIN_LEFT.get() : 1, legs = pain * body.legs(), arms = pain * body.arms();
         set(p, Attributes.MOVEMENT_SPEED, LIMP, -SurvivalConfig.LIMP.get() * legs, on && legs > 0);
         set(p, Attributes.ATTACK_SPEED, SWING, -SurvivalConfig.ARM_SWING.get() * arms, on && arms > 0);
+        set(p, Attributes.ATTACK_DAMAGE, WEAK_ARM, -SurvivalConfig.ARM_WEAK.get() * arms, on && arms > 0);
         set(p, Attributes.BLOCK_BREAK_SPEED, MINING, -SurvivalConfig.ARM_MINING.get() * arms, on && arms > 0);
         set(p, Attributes.ATTACK_DAMAGE, WEAK, -SurvivalConfig.STRESS_WEAK.get(), on && body.stress >= Stress.PUNISHED);
         boolean still = on && body.passingOut > 0;

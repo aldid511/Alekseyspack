@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.aleksey.survival.AlekseysSurvival;
+import dev.aleksey.survival.SurvivalHooks;
 import dev.aleksey.survival.bars.Stress;
 import dev.aleksey.survival.body.BodyPart;
 import dev.aleksey.survival.gear.GearAction;
@@ -99,6 +100,7 @@ public final class ClientEvents {
             while (BODY.consumeClick()) if (mc.screen == null && !p.isCreative()) mc.setScreen(new GearScreen(p, true));
             while (HEAL.consumeClick()) PacketDistributor.sendToServer(new Treatment.Request(-1, -1));
             while (DROP_PACK.consumeClick()) PacketDistributor.sendToServer(new GearAction(GearAction.Kind.DROP_PACK, 0, 0, 0, false));
+            Daze.tick(mc);
             boolean lying = ClientBody.get("down") > 0 || ClientBody.get("passOut") > 0;
             if (lying != (p.getForcedPose() == Pose.SWIMMING)) p.setForcedPose(lying ? Pose.SWIMMING : null);
             if (ClientBody.get("stress") >= Stress.MORTAL && p.isAlive() && !mc.isPaused() && p.tickCount % 24 == 0) {
@@ -123,6 +125,7 @@ public final class ClientEvents {
             if (p == null || mc.getCameraEntity() != p) return;
             drift(mc, p);
             limp(event, p);
+            if (ClientBody.get("concussion") > 0) event.setRoll(event.getRoll() + 5f * ClientBody.daze() * Mth.sin(System.currentTimeMillis() % 100000 / 1000f * 1.3f));
         }
 
         /** Unsteady hands turn the player, not just the picture: shots always go where the crosshair is. */
@@ -145,7 +148,12 @@ public final class ClientEvents {
         private static float swayDegrees(LocalPlayer p) {
             if (!ClientBody.on()) return 0f;
             float s = ClientBody.get("stress") >= Stress.PUNISHED ? 0.8f : 0f;
-            if (!ClientBody.is("painkiller")) s += 2f * ClientBody.arms() + 1.5f * ClientBody.trouble(BodyPart.HEAD);
+            if (!ClientBody.is("painkiller")) {
+                // a pistol is steadier in one good hand than a rifle
+                float gun = SurvivalHooks.get().longGun(p.getMainHandItem()) ? 1.3f : SurvivalHooks.get().gun(p.getMainHandItem()) ? 0.6f : 1f;
+                s += 2f * gun * ClientBody.arms() + 1.5f * ClientBody.trouble(BodyPart.HEAD) + 0.8f * ClientBody.get("pain") / 100f;
+            }
+            if (ClientBody.get("concussion") > 0) s += 2.5f * ClientBody.daze();
             return p.hasEffect(AlekseysSurvival.DRUNK) ? s + 2.5f : s;
         }
 
@@ -178,6 +186,7 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void leave(ClientPlayerNetworkEvent.LoggingOut event) {
             ClientBody.clear();
+            Daze.clear(Minecraft.getInstance());
             sway = swayYaw = swayPitch = 0f;
             Treatment.Show.now = ItemStack.EMPTY;
         }
