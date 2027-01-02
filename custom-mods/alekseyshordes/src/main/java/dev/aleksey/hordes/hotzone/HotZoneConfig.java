@@ -17,6 +17,7 @@ public final class HotZoneConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends Integer>> BLIGHTED;
     public static final ModConfigSpec.BooleanValue BAR, CLEAN_STAYS_CLEAN, LOOK_UNTIL_BOSS, DEATH_COSTS_GEAR, CRATES;
     public static final ModConfigSpec.IntValue ENTER_SECONDS, COUNTDOWN, BOSS_XP, CHARGE_REST;
+    public static final ModConfigSpec.IntValue STRONG_SAMPLE, CAPTAIN_SAMPLE, JUGGERNAUT_SAMPLES, BOSS_SAMPLES, FLESH_CHANCE, FERTILE_BONUS;
     public static final ModConfigSpec.DoubleValue BOSS_HEALTH, BOSS_HEALTH_PER_PLAYER, ARMORED_SHARE, STUNNED_SHARE, HIT_MOST, CHARGE_DAMAGE, LANCE_DAMAGE, CHARGE_SPEED, WARN_SECONDS, STUN_SECONDS;
 
     static {
@@ -72,6 +73,14 @@ public final class HotZoneConfig {
         WARN_SECONDS = b.comment("How long it rears up before a charge: your time to get behind a pillar. 30% shorter below half health").defineInRange("warningSeconds", 1.6, 0.1, 30.0);
         STUN_SECONDS = b.comment("How long a pillar stuns it").defineInRange("stunSeconds", 5.0, 0.0, 60.0);
         CHARGE_REST = b.comment("Seconds between charges").defineInRange("secondsBetweenCharges", 4, 0, 60);
+        b.pop();
+        b.comment("Blight samples (blight/Blight.java) and blight fertilized farmland").push("samples");
+        STRONG_SAMPLE = b.comment("Percent chance that a brute, spitter or screamer of a hot zone carries a blight sample").defineInRange("strongChance", 25, 0, 100);
+        CAPTAIN_SAMPLE = b.comment("The same for a captain of a hot zone").defineInRange("captainChance", 60, 0, 100);
+        JUGGERNAUT_SAMPLES = b.comment("Samples a hot zone juggernaut always carries").defineInRange("juggernautSamples", 2, 0, 64);
+        BOSS_SAMPLES = b.comment("Samples for each player who is there when a miniboss dies").defineInRange("minibossSamples", 4, 0, 64);
+        FLESH_CHANCE = b.comment("Percent chance that any zombie carries a piece of rotten flesh, which grows into samples").defineInRange("fleshChance", 35, 0, 100);
+        FERTILE_BONUS = b.comment("How much faster medicine herbs grow on blight fertilized farmland, in percent").defineInRange("fertileBonus", 20, 0, 500);
         b.pop();
         SPEC = b.build();
     }

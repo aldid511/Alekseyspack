@@ -99,18 +99,31 @@ hand("surgical_kit", ["s:medkit", "s:medical_alcohol", "s:sterile_gauze", "minec
 mix("plaster_cast", ["s:sterile_gauze", "s:sterile_gauze", "minecraft:calcite", "minecraft:bone_meal"], "s:plaster_cast", 2, water=250, heat=None)
 line("packaged_cigarette", "minecraft:paper", ["cured_tobacco", "cured_tobacco", "press"], "s:packaged_cigarette", 6)
 
-# ---- H4: Mekanism compounds and plastic packaging. When the hot zones come, these take blight samples and the campus herbs.
+# ---- Blight samples (blight/Blight.java): from the strong Blighted of hot zones, or grown here, slow and power hungry
+def react(name, item, count, water, oxygen, ticks, power, result):
+    """Mekanism pressurized reaction chamber. power: joules a tick on top of the machine's own."""
+    write(name, {"type": "mekanism:reaction", "item_input": {"count": count, **ing(item)},
+                 "fluid_input": {"amount": water, "tag": "minecraft:water"},
+                 "chemical_input": {"amount": oxygen, "chemical": "mekanism:oxygen"},
+                 "duration": ticks, "energy_required": power, "item_output": {"count": 1, "id": full(result)}}, "mekanism")
+
+
+react("blight_culture", "minecraft:rotten_flesh", 8, 1000, 100, 600, 100, "blight_culture")
+react("blight_sample", "blight_culture", 1, 500, 500, 3600, 200, "blight_sample")
+hand("blight_fertilizer", ["farmersdelight:organic_compost"] * 2 + ["blight_sample"] * 2, "blight_fertilizer", 1, "farmersdelight")
+
+# ---- H4: Mekanism compounds and plastic packaging. The late ones take a blight sample. When the campus comes, these take its herbs too.
 hand("auto_injector", ["s:syringe", "#c:plates/steel", "mekanism:hdpe_sheet", "mekanism:alloy_infused"], "s:auto_injector", 1,
      "immersiveengineering", "mekanism")
 infuse("antiviral_compound", "wolfsbane", "mekanism:bio", 40, "s:antiviral_compound")
 infuse("bone_compound", "minecraft:bone_block", "mekanism:bio", 40, "s:bone_compound")
 line("hemostatic_dressing", "s:sterile_gauze", ["surgical_cotton", "s:medical_alcohol", "mekanism:hdpe_sheet", "press"], "s:hemostatic_dressing", 2,
      mods=("mekanism",))
-line("antiviral_injector", "s:auto_injector", ["s:antiviral_compound", "s:medical_alcohol", "press"], "s:antiviral_injector")
-line("bone_knit_serum", "s:auto_injector", ["s:bone_compound", "regenerative_aloe", "s:medical_alcohol", "press"], "s:bone_knit_serum")
+line("antiviral_injector", "s:auto_injector", ["s:antiviral_compound", "s:medical_alcohol", "blight_sample", "press"], "s:antiviral_injector")
+line("bone_knit_serum", "s:auto_injector", ["s:bone_compound", "regenerative_aloe", "s:medical_alcohol", "blight_sample", "press"], "s:bone_knit_serum")
 
 # ---- H5: expensive on purpose
-line("combat_stim", "s:auto_injector", ["opiate_poppy", "regenerative_aloe", "s:medical_alcohol", "minecraft:netherite_scrap", "press"], "s:combat_stim",
+line("combat_stim", "s:auto_injector", ["opiate_poppy", "regenerative_aloe", "s:medical_alcohol", "blight_sample", "minecraft:netherite_scrap", "press"], "s:combat_stim",
      mods=("mekanism",))
 line("panacea_injector", "s:combat_stim", ["s:antiviral_injector", "s:bone_knit_serum", "s:hemostatic_dressing", "mekanism:alloy_atomic", "press"],
      "panacea_injector", mods=("mekanism",))

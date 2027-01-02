@@ -391,5 +391,10 @@
   "message.alekseyshordes.power.mark": "A blighted scout is marking you: break its line of sight, or kill it",
   "message.alekseyshordes.power.scream": "She draws breath: get a wall between you, or kill her",
   "message.alekseyshordes.power.turn": "The captain is turning the dead: kill it to stop this",
-  "message.alekseyshordes.power.ground": "Blighted ground: get off it"
+  "message.alekseyshordes.power.ground": "Blighted ground: get off it",
+  "item.alekseyshordes.blight_sample": "Blight Sample",
+  "item.alekseyshordes.blight_culture": "Blight Culture",
+  "item.alekseyshordes.blight_fertilizer": "Blight Fertilizer",
+  "block.alekseyshordes.blight_farmland": "Blight Fertilized Farmland",
+  "message.alekseyshordes.blight.reward": "You cut %s blight samples from it."
 }

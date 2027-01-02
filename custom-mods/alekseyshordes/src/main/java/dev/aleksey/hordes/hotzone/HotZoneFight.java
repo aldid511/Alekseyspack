@@ -197,6 +197,9 @@ public final class HotZoneFight {
         return null;
     }
 
+    /** True for a zombie a hot zone put in the world, also after its death was counted. */
+    public static boolean fromZone(BlightedZombie z) { return z.getPersistentData().contains(ZONE); }
+
     // ---- killing them -----------------------------------------------------------------------------------
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

@@ -286,6 +286,7 @@ public final class Arenas {
             if (body.down()) dev.aleksey.survival.body.Down.standUp(p, body, p.getMaxHealth() / 2); // won is won
             p.sendSystemMessage(Component.translatable("message.alekseyshordes.arena.won").withStyle(ChatFormatting.GREEN));
             p.giveExperiencePoints(HotZoneConfig.BOSS_XP.get());
+            dev.aleksey.hordes.blight.Blight.reward(p);
         }
         ServerLevel over = arena.getServer().overworld();
         if (zone.portal() != null && over.isLoaded(zone.portal())) Portals.keep(over, zone.portal(), false);
