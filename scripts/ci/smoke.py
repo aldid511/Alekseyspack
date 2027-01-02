@@ -147,6 +147,14 @@ def atlanta_zones(rc, read):
         time.sleep(30)
         print(rc(f'execute positioned {x} 70 {z} run horde loot zone 56'))
         rc('forceload remove all')
+    # buildings of the map know what place they are, by their template, their structure or their zone
+    for name, place in (('town/clinic', 'hospital'), ('town/firehouse', 'fire'), ('landmark/police_station', 'police'), ('military/command_post', 'army'), ('city/factory', 'work')):
+        x, z = next((x + places['families'][f][0] // 2, z + places['families'][f][1] // 2) for f, _, x, z, _ in places['builds'] if places['families'][f][2][0].startswith(name))
+        rc(f'forceload add {x - 8} {z - 8} {x + 8} {z + 8}')
+        time.sleep(10)
+        said = {rc(f'execute positioned {x} {y} {z} run horde loot place').split(':')[-1].strip() for y in range(56, 130, 3)}
+        check(f'{name} counts as {place}', place in said, str(said))
+        rc('forceload remove all')
     lines = dict(re.findall(r'ZONECOUNT zone=(\w+) (.*)', read()))
     for zone, most in ZOMBIES.items():
         m = re.search(r'buildings=(\d+) sleepers=(\d+) containers=(\d+)', lines.get(zone, ''))

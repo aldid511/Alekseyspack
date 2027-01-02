@@ -37,7 +37,7 @@ Status tags: **live** = in the code. **target** = decided here, not enforced by 
 | Power | none | none | rotation, 64 rpm | IE, LV to MV | Mekanism, advanced cube | Mekanism, elite cube | Mekanism, ultimate cube |
 | Home defence | Home Block | + R1 | + R2 | + R3 | + R4 | + R5 | + R6, R7 |
 | Repair kit | Basic | Reinforced | Reinforced | Reinforced | Heavy | Heavy | Military |
-| Food | bread, baked potato | cooked meat | cooked meat | golden carrot | golden carrot | golden carrot, golden apple | same |
+| Food (own cooking; boxes hold cans) | bread, baked potato | cooked meat | cooked meat | golden carrot | golden carrot | golden carrot, golden apple | same |
 
 All gun names are `tacz:` ids. Refractory blocks are `alekseyshordes:refractory_r1` to `_r7`.
 
@@ -166,6 +166,8 @@ Numbers: `scripts/data/gear.csv`; to try one without a build, `config/alekseyssu
 
 - **Bodies:** every killed mob leaves one; at most 60 in the world, older ones go first, each for 10 minutes. A player's own body and a Revenant's stay. 1 zombie in 10 wears clothes, about half have empty pockets (`scripts/gen-loot-tables.py`, pools `dead_*`). Kills by machines and mob farms drop items as before.
 - **On the ground:** dropped clothes and bags keep what is in them; empty ones are gone after 20 minutes, filled ones after 7 game days near players. Loose items become a pile after 15 seconds (27 slots, 3 blocks around); a pile nobody dropped anything into is gone after 3 game days. Explosions drop no blocks. Settings: `config/alekseyssurvival*.toml`, `[world]`.
+
+**Cloth strips:** right-click a piece of cloth clothing and rip it: 1 to 4 strips (column `strips` of the table), one less when more than half worn. Leather, helmets and armor don't rip. 2 strips = a bandage, 2 and a stick = a tourniquet, 1 and two sticks = a splint.
 
 ### 5b. Food and spirits (first guesses, not playtested)
 
@@ -301,7 +303,7 @@ The world follows the same tiers as the horde, one step behind the player's gear
 - **Noise:** zombies within 48 blocks walk to a gunshot (72 for an explosion). Each wall or floor on the way takes 12 off, a closed door 6, a window 4 (half that for explosions), so a shot indoors reaches its own building and about one more. About 90 shots in a row draw a herd, at most once in 6 minutes. This is the price of using guns outside.
 - **Horde night:** nothing spawns here while one runs.
 - **Infection (live):** a bar that fills by 2 for a hit that gets through from a regular infected and by 5 from a blighted, from day 4 on (`regularHit`, `blightedHit` and `fromDay` in `config/alekseyssurvival.toml`; medicine in section 8).
-- **What they carry:** 12% of walkers a player kills drop one thing: 2 to 6 rounds of 9mm (40%), string, iron nuggets, a bandage, food, a cigarette or garlic seeds. That is about 0.2 rounds a kill, a find and not an ammo supply.
+- **What they carry:** only what is on the body: pockets and, 1 in 10, a piece of clothing (section 12, "The dead"). Ammo comes to about 0.05 stacks a kill, a find and not a supply.
 - **Armor on them:** none until the first horde night, then 3% per slot and tier for iron and, from H2, police and army gear of the tier before (carriers without a plate). It drops at the vanilla rate, so it can't replace crafting.
 - **Armor and guns against them** use the walker's own tier, like on a horde night.
 - **Scouting parties** (`story/Opening.java`, **live**, **assumed**): the first Home Block and every refractory bring one: 6 to 8 regular zombies at H0 (refractories always 7), one more per tier, at the week's tier, about 66 to 84 blocks out. One of them is an outlined blighted scout. The first party can't take the Home Block below 25% health.
@@ -329,11 +331,15 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 3. **Loot fits the place.** Every container has its own pool: food in kitchens, medicine in bathrooms and hospitals, guns in safes, rifle cases and military crates.
 4. **Danger pays.** Danger 0 is homes and shops, 1 landmarks, 2 police, fire stations, field hospitals, supermarkets and crash sites, 3 military places, the big hospital, the power plant and den towers (structure tags `loot_danger_1` to `_3`). Each step gives 12% more stacks, 30% more chance for the extra finds, and more weight on uncommon (+30%), rare (+60%) and epic (+100%) items. More than 1,500 blocks from spawn counts one step higher, up to 2 (not on the Atlanta map, where the zone decides; section 12a).
 
+5. **Nothing useless.** No rotten flesh, bottles, bowls, books, clocks or eggs (list `USELESS`, the generator refuses them). Leftover slots hold cloth strips, cigarettes, torches and bandages.
+6. **Food is cans.** Only farms have fresh vegetables, only ration crates army meals. Calculated: one house 1.8 cans (5.9 foods before), 40 boxes of a town 13 (about 80 hunger), a ration crate 5 (18 before).
+7. **Clothes fit the place** (below).
+
 **Worth of a trip, in iron-equivalent (section 3 prices), with guns, rounds and medicine found**
 
 **First weapon (H0 and H1):** ordinary boxes can hold a melee weapon (stone tools, a knife, now and then iron; `MELEE_ODDS` in `scripts/gen-loot-tables.py`). About half of all small buildings hold a weapon and 9 in 10 runs of three buildings find one (calculated; before: 1 in 3). 
 
-**Junk gear** (`JUNK_ODDS`): ordinary boxes also hold beat-up starter guns (60 to 85% worn, so they jam; 4 to 12 rounds) and worn leather or chainmail (40 to 70% worn; since the clothes update 7 in 10 of these are ordinary clothes instead, section 5a). Calculated per small building at H0: 0.33 guns and 1.0 pieces of clothing (before: 0.07 and 0.28). Worn guns do full damage; less damage from wear needs a TaCZ damage hook, not built.
+**Junk gear** (`JUNK_ODDS`): ordinary boxes also hold beat-up starter guns (60 to 85% worn, so they jam; 4 to 12 rounds). Calculated per small building at H0: 0.35 guns and 1.25 pieces of clothing. Worn guns do full damage; less damage from wear needs a TaCZ damage hook, not built.
 
 | Trip | H0 | H1 | H2 | H3 | H4 | H5 | E | Guns | Rounds, H0 / H3 / H5 | Medicine |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -355,6 +361,10 @@ Containers, pools and rolls are **live** in code; the worth of a trip is **calcu
 | command post | 2 | 100 / 100 / 100 | 2.62 / 2.59 / 2.61 |
 | city fob | 3 | 100 / 100 / 100 | 5.14 / 5.13 / 5.81 |
 
+- **Places** (`PLACES` in `scripts/gen-loot-tables.py`): every building is one of army, police, prison, hospital, fire, school, work, office, farm, camp or home, by its template, its structure or its zone. A pool `<pool>-<place>` replaces the usual one there, so `clothes-hospital` is scrubs and sneakers, `clothes-work` hard hats and work boots, `clothes-police` police gear. Armor lies only with police, army and prison, from its H tier on.
+- **Lockers and wardrobes:** part of the boxes stand as a locker (work places) or a wardrobe (homes) instead (`LOCKERS`). A locker gives 1 to 1.6 pieces, a house 1.25 in all. Old leather and chainmail is gone from the boxes.
+- **The dead** (`dead_*` pools): 1 zombie in 10 wears one piece, of the place where it slept (or died, if it never slept); soldiers wear army things, miners work clothes. Pockets fit the place too, about half are empty. Zombies drop nothing else any more (no flesh, string or nuggets).
+- **Den tower:** its chests are our containers now (ammo boxes, duffel bags, cabinets; an airdrop crate and a gun safe behind the boss).
 - **Plain crates become themed ones:** in new land, most supply crates of a building turn into a container that fits their kind and the danger (`loot/LootVariety.java`): homes get dressers, fridges and trash piles, military places get military crates and ammo boxes. Towns hold about 28% food, 24% medical, 29% utility and 19% weapon crates. Change the shares there and in `tools/loot/Report.java` together.
 - **No bad luck without end:** after 12 containers without a gun, each further one that can hold a gun adds 4% for one.
 - **Ammo for your gun:** 35% of ammo stacks fit a gun the searcher carries, if this week or an earlier one has that ammo.
