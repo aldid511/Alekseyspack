@@ -12,7 +12,10 @@ Layout (x east, z south, y=0 is where you stand, the Home Block goes at 0,0,0):
   inner yard: medbay (west), armory (east), kitchen, well, firing range
   keep 11x11, two floors: Home Block, supplies and two loadout lockers below, bunks and command above, turrets on the roof
 """
-import argparse, json, os, re, shutil
+import argparse, json, os, re, shutil, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'scripts'))
+import gear
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 OUT = os.path.join(ROOT, 'custom-mods/alekseyshordes/src/main/resources/data/test_world/function')
@@ -57,14 +60,14 @@ def tier(**kw):
 TIERS = {
     'h0': tier(n=0, label='H0', outer='oak_log', inner='cobblestone', trim='stripped_oak_log', room='oak_planks',
                door='oak_door', floor='coarse_dirt', yard='dirt_path', light='torch', turret='SCRAP', count=3,
-               gun='glock_17', gun2='glock_17', guns=['glock_17', 'db_short'], armor='minecraft:iron_{}',
+               gun='glock_17', gun2='glock_17', guns=['glock_17', 'db_short'], armor=0,
                kit='basic', refractory=[], attach=[],
                food=[('minecraft:bread', 32), ('minecraft:baked_potato', 32)],
                meds=[('alekseyssurvival:bandage', 8), ('alekseyssurvival:painkillers', 4), ('alekseyssurvival:splint', 4),
                      ('alekseyssurvival:antiseptic', 4)]),
     'h1': tier(n=1, label='H1', outer='cobblestone', inner='stone_bricks', trim='oak_log', room='oak_planks',
                door='iron_door', floor='coarse_dirt', yard='gravel', light='lantern', turret='SCRAP', count=4,
-               gun='m9a4', gun2='m870', guns=['m9a4', 'm870', 'deagle'], armor='alekseyshordes:military_h1_{}',
+               gun='m9a4', gun2='m870', guns=['m9a4', 'm870', 'deagle'], armor=1,
                kit='reinforced', refractory=[1], attach=[],
                food=[('minecraft:cooked_beef', 64), ('minecraft:bread', 32)],
                meds=[('alekseyssurvival:bandage', 12), ('alekseyssurvival:painkillers', 4), ('alekseyssurvival:splint', 6),
@@ -72,7 +75,7 @@ TIERS = {
                      ('alekseyssurvival:herbal_antibiotics', 2), ('alekseyssurvival:poppy_tea', 2), ('alekseyssurvival:cigarette', 4)]),
     'h2': tier(n=2, label='H2', outer='stone_bricks', inner='deepslate_bricks', trim='spruce_log', room='spruce_planks',
                door='iron_door', floor='gravel', yard='stone', light='lantern', turret='BRASS', count=6,
-               gun='ump45', gun2='m1014', guns=['ump45', 'uzi', 'p90'], armor='alekseyshordes:military_h2_{}',
+               gun='ump45', gun2='m1014', guns=['ump45', 'uzi', 'p90'], armor=2,
                kit='reinforced', refractory=[1, 2], attach=['SCOPE=sight_t2'],
                food=[('minecraft:cooked_beef', 64), ('minecraft:cooked_porkchop', 64)],
                meds=[('alekseyssurvival:sterile_gauze', 12), ('alekseyssurvival:bandage', 8), ('alekseyssurvival:painkillers', 8),
@@ -82,7 +85,7 @@ TIERS = {
     'h3': tier(n=3, label='H3', outer='deepslate_bricks', inner='gray_concrete', trim='polished_deepslate',
                room='light_gray_concrete', door='iron_door', floor='gravel', yard='smooth_stone', light='sea_lantern',
                turret='STEEL', count=8, gun='ak47', gun2='fn_fal', guns=['ak47', 'm4a1', 'fn_fal'],
-               armor='alekseyshordes:military_h3_{}', kit='reinforced', refractory=[1, 2, 3],
+               armor=3, kit='reinforced', refractory=[1, 2, 3],
                attach=['SCOPE=sight_t2', 'MUZZLE=muzzle_brake_cyclone_d2'],
                food=[('minecraft:golden_carrot', 64), ('minecraft:cooked_beef', 64)],
                meds=[('alekseyssurvival:sterile_gauze', 20), ('alekseyssurvival:painkillers', 8), ('alekseyssurvival:plaster_cast', 4),
@@ -93,7 +96,7 @@ TIERS = {
     'h4': tier(n=4, label='H4', outer='gray_concrete', inner='immersiveengineering:sheetmetal_iron', trim='polished_andesite',
                room='white_concrete', door='iron_door', floor='andesite', yard='smooth_stone', light='sea_lantern',
                turret='ADVANCED', count=10, gun='rpk', gun2='mk14', guns=['mk14', 'rpk', 'svd', 'm320'],
-               armor='alekseyshordes:military_h4_{}', kit='heavy', refractory=[1, 2, 3, 4],
+               armor=4, kit='heavy', refractory=[1, 2, 3, 4],
                attach=['SCOPE=scope_acog_ta31', 'EXTENDED_MAG=extended_mag_1'],
                food=[('minecraft:golden_carrot', 64), ('minecraft:golden_carrot', 64)],
                meds=[('alekseyssurvival:hemostatic_dressing', 16), ('alekseyssurvival:sterile_gauze', 12), ('alekseyssurvival:painkillers', 12),
@@ -104,7 +107,7 @@ TIERS = {
     'h5': tier(n=5, label='H5', outer='immersiveengineering:sheetmetal_iron', inner='immersiveengineering:sheetmetal_steel', trim='polished_blackstone',
                room='white_concrete', door='iron_door', floor='andesite', yard='polished_andesite', light='sea_lantern',
                turret='ELITE', count=12, gun='pkm', gun2='m107', guns=['pkm', 'm107', 'ai_awp', 'rpg7'],
-               armor='alekseyshordes:military_h5_{}', kit='heavy', refractory=[1, 2, 3, 4, 5],
+               armor=5, kit='heavy', refractory=[1, 2, 3, 4, 5],
                attach=['SCOPE=scope_standard_8x'],
                food=[('minecraft:golden_carrot', 64), ('minecraft:golden_apple', 16)],
                meds=[('alekseyssurvival:hemostatic_dressing', 24), ('alekseyssurvival:painkillers', 16), ('alekseyssurvival:bone_knit_serum', 6),
@@ -115,7 +118,7 @@ TIERS = {
     'endless': tier(n=6, label='Endless', outer='immersiveengineering:sheetmetal_steel', inner='immersiveengineering:sheetmetal_steel', thick=True, trim='polished_blackstone',
                     room='white_concrete', door='iron_door', floor='polished_andesite', yard='polished_deepslate',
                     light='sea_lantern', turret='ULTIMATE', count=16, gun='fn_evolys', gun2='m107',
-                    guns=['fn_evolys', 'hm50b', 'm107', 'rpg7'], armor='alekseyshordes:military_h5_{}', kit='military',
+                    guns=['fn_evolys', 'hm50b', 'm107', 'rpg7'], armor=5, kit='military',
                     refractory=[1, 2, 3, 4, 5, 6, 7], attach=['SCOPE=scope_standard_8x'],
                     food=[('minecraft:golden_carrot', 64), ('minecraft:golden_apple', 32)],
                     meds=[('alekseyssurvival:hemostatic_dressing', 36), ('alekseyssurvival:painkillers', 24), ('alekseyssurvival:bone_knit_serum', 9),
@@ -159,8 +162,22 @@ def stack_size(ammo):
 def item(spec, count=1, slot=None):
     s = '' if slot is None else 'Slot:%db,' % slot
     if isinstance(spec, tuple):
-        return '{%sid:"%s",count:%d,components:{"minecraft:custom_data":%s}}' % (s, spec[0], count, spec[1])
+        return '{%sid:"%s",count:%d,components:{"%s":%s}}' % (s, spec[0], count, spec[2] if len(spec) > 2 else 'minecraft:custom_data', spec[1])
     return '{%sid:"%s",count:%d}' % (s, spec, count)
+
+
+def armor(tier):
+    """Helmet, body, pants and boots of a tier (scripts/data/gear.csv), the carrier with its plate; iron before the first horde night."""
+    if not tier:
+        return ['minecraft:iron_' + p for p in ('helmet', 'chestplate', 'leggings', 'boots')]
+    out = []
+    for place in ('head', 'body', 'pants', 'shoes'):
+        g = gear.best(place, tier)
+        spec = 'alekseyssurvival:' + g['id']
+        if g['plate']:
+            spec = (spec, '[{slot:0,item:{id:"alekseyssurvival:%s",count:1}}]' % gear.best('plate', tier)['id'], 'alekseyssurvival:plate')
+        out.append(spec)
+    return out
 
 
 def gun(gid, attach=()):
@@ -191,7 +208,7 @@ def loadout(name, t, main, second):
     """Contents of a loadout locker. Its slots follow the player's screen (LockerBlockEntity): armor 0-3, offhand 4,
     main inventory 9-35, hotbar 36-44."""
     n = t['n']
-    slots = {i: item(t['armor'].format(p), 1, i) for i, p in enumerate(('helmet', 'chestplate', 'leggings', 'boots'))}
+    slots = {i: item(a, 1, i) for i, a in enumerate(armor(t['armor']))}
     slots[4] = item('minecraft:shield', 1, 4)
     meds = {k: (MEDS[k][n], c[n]) for k, c in CARRY if c[n]}
     sword = 'minecraft:%s_sword' % ('iron' if n < 3 else 'diamond' if n < 5 else 'netherite')
@@ -454,9 +471,9 @@ def armory(f, t):
     f.room(t, 7, -4, x1, 4, 3, (7, 0), 'west')
     f.fill(8, -1, -3, x1 - 1, -1, 3, 'polished_deepslate')
     guns = [(gun(g, t['attach']), 1) for g in t['guns'] for _ in (0, 1)]
-    armor = [(t['armor'].format(p), 1) for p in ('helmet', 'chestplate', 'leggings', 'boots') for _ in (0, 1)]
+    worn = [(a, 1) for a in armor(t['armor']) for _ in (0, 1)]
     f.put(x1 - 1, 0, -1, 'chest[facing=west]',
-          container(guns + armor + [('alekseyshordes:bandoleer', 1)] * 2 + [('alekseyshordes:gun_repair_kit', 8)]))
+          container(guns + worn + [('alekseyshordes:bandoleer', 1)] * 2 + [('alekseyshordes:gun_repair_kit', 8)]))
     kinds = list(dict.fromkeys(GUNS[g][0] for g in t['guns']))
     per = 24 // len(kinds)
     f.put(x1 - 1, 0, 1, 'barrel[facing=up]', container([s for a in kinds for s in ammo_stacks(a, per)]))
@@ -467,10 +484,9 @@ def armory(f, t):
     f.put(x1 - 1, 1, 2, 'barrel[facing=west]', container(ammo_stacks(tk[0], 27)))
     f.put(x1 - 1, 0, -3, 'smithing_table')
     for z, g in ((-2, t['guns'][0]), (2, t['guns'][1])):
-        a = t['armor']
         f.c('summon armor_stand ~8.5 ~ ~%s {Tags:["fort2"],ShowArms:1b,Rotation:[%df,0f],HandItems:[%s,{}],ArmorItems:[%s]}' % (
             z + .5, 0 if z < 0 else 180, item(gun(g)),
-            ','.join(item(a.format(p)) for p in ('boots', 'leggings', 'chestplate', 'helmet'))))
+            ','.join(item(a) for a in reversed(armor(t['armor'])))))
 
 
 def inner_yard(f, t):

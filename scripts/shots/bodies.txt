@@ -86,7 +86,7 @@ wait 10
 /tp @s 0.5 -60 0.5 0 45
 /survival dress soldier
 /give @s minecraft:diamond 11
-/give @s alekseyshordes:military_h1_helmet
+/give @s alekseyssurvival:police_helmet
 /summon alekseyshordes:blighted_walker 4 -60 4 {NoAI:1b,Tags:["biter"]}
 wait 10
 have before-bite

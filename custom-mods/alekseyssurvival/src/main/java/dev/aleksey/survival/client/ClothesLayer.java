@@ -61,7 +61,11 @@ public final class ClothesLayer extends RenderLayer<AbstractClientPlayer, Player
                 case HEAD -> model.head.visible = true;
                 case GLOVES -> model.leftArm.visible = model.rightArm.visible = true;
                 case TOP -> model.body.visible = model.leftArm.visible = model.rightArm.visible = true;
-                case BODY -> model.body.visible = true;
+                case BODY -> {
+                    model.body.visible = true;
+                    model.leftArm.visible = model.rightArm.visible = wear.coversArms();
+                    model.leftLeg.visible = model.rightLeg.visible = wear.coversLegs();
+                }
                 default -> model.leftLeg.visible = model.rightLeg.visible = true;
             }
             var texture = AlekseysSurvival.id("textures/clothes/" + wear.id + ".png");

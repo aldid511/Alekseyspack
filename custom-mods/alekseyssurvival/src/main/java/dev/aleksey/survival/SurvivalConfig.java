@@ -45,7 +45,8 @@ public final class SurvivalConfig {
     public static final Map<Med, MedNumbers> MEDS = new EnumMap<>(Med.class);
     public static final DoubleValue SURGERY_SHARE;
 
-    public static final BooleanValue CLOSED_SLOTS, ITEM_MENU, GUNS_WEIGH;
+    public static final BooleanValue CLOSED_SLOTS, FULL_IN_CLOTHES, ITEM_MENU, GUNS_WEIGH;
+    public static final DoubleValue MOST_STOPPED, TIER_BEHIND;
     public static final DoubleValue MEDIUM_KG, HEAVY_KG, OVERLOADED_KG, MEDIUM_SLOW, HEAVY_SLOW, HEAVY_HUNGER;
 
     public static final BooleanValue BODIES, GEAR_LIES, PILES, BLASTS_DROP_NOTHING;
@@ -180,8 +181,11 @@ public final class SurvivalConfig {
         b.pop();
         b.comment("Inventory").push("inventory");
         CLOSED_SLOTS = b.comment("You start with the hotbar and one row; clothes open the other two. False = all slots, as in vanilla").define("closedSlots", true);
+        FULL_IN_CLOTHES = b.comment("Tops and pants with something in their pockets may go into other clothes, rigs and backpacks. Off, or storage would have no end; empty ones always may").define("fullClothesInClothes", false);
         ITEM_MENU = b.comment("Right-click on an item in a screen opens a list of what to do with it. Off: right-click takes half, as in Minecraft").define("itemMenu", true);
         GUNS_WEIGH = b.comment("Guns count as weight wherever you carry them. Everything else in the hotbar and main rows never does").define("gunsWeigh", true);
+        MOST_STOPPED = num(b, "Most of a hit that clothes and armor can stop together. Single pieces: config/alekseyssurvival-gear.json", "mostStopped", 0.75, 0, 1);
+        TIER_BEHIND = num(b, "Share of its protection a piece loses for every tier the attacker is ahead of it", "lostPerTierBehind", 0.25, 0, 1);
         MEDIUM_KG = num(b, "From this many kg on you are a little slower", "mediumKg", 25, 0, 10000);
         HEAVY_KG = num(b, "From this many kg on you are much slower and sprinting makes you hungry", "heavyKg", 45, 0, 10000);
         OVERLOADED_KG = num(b, "From this many kg on you cannot sprint", "overloadedKg", 70, 0, 10000);

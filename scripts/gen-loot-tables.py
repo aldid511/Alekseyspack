@@ -10,6 +10,8 @@ rolls = how many stacks; chances = extra finds, each with its own chance (also h
 """
 import json, os, re
 
+from gear import GEAR
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RES = os.path.join(ROOT, "custom-mods/alekseyshordes/src/main")
 OUT = os.path.join(RES, "resources/data/alekseyshordes/scavenge")
@@ -51,12 +53,13 @@ TOOLS = [item("torch", 12, "4-10"), item("flint_and_steel", 4), item("bucket", 4
          item("create:wrench", 3, "1", "0", 1), item(AH + "basic_repair_kit", 6, "1", "0-1", 1), item(AH + "reinforced_repair_kit", 5, "1", "2-3", 1), item(AH + "heavy_repair_kit", 5, "1", "4", 1),
          item(AH + "gun_repair_kit", 5, "1", "0", 1)]
 
-# Clothes and civilian backpacks (Survival mod, gear/Wear.java): empty when found in a box. The two army packs are finds of military crates.
+# Clothes and civilian backpacks (Survival mod, scripts/data/gear.csv): empty when found in a box. The two army packs are finds of military crates.
 S = "alekseyssurvival:"
 CLOTHES = [item(S + "t_shirt", 12), item(S + "hoodie", 10), item(S + "sweatpants", 10), item(S + "jeans", 12), item(S + "beanie", 7), item(S + "ball_cap", 7), item(S + "sneakers", 10),
            item(S + "work_gloves", 7), item(S + "school_bag", 9), item(S + "denim_jacket", 5, tier="1"), item(S + "leather_jacket", 4, tier="1", r=1), item(S + "work_jacket", 4, tier="1", r=1),
            item(S + "cargo_pants", 5, tier="1", r=1), item(S + "leather_gloves", 4, tier="1"), item(S + "hiking_boots", 5, tier="1"), item(S + "chest_rig", 3, tier="1", r=1),
-           item(S + "duffel", 4, tier="1", r=1), item(S + "daypack", 5, tier="1"), item(S + "tourist_pack", 3, tier="2", r=1)]
+           item(S + "duffel", 4, tier="1", r=1), item(S + "daypack", 5, tier="1"), item(S + "tourist_pack", 3, tier="2", r=1),
+           item(S + "work_pants", 6), item(S + "scrubs", 3), item(S + "prison_shirt", 2), item(S + "bike_helmet", 4), item(S + "hard_hat", 3), item(S + "mechanic_gloves", 3, tier="1"), item(S + "work_boots", 4, tier="1")]
 
 # Early melee weapons (H0 and H1 only), so a first weapon turns up within a few ordinary buildings.
 # MELEE_ODDS scales how often: 1 = about 8 in 10 that three small buildings hold a weapon.
@@ -247,11 +250,17 @@ MAGAZINES = [("ammo_mod_slug", 1, 10), ("ammo_mod_hp", 2, 10), ("extended_mag_1"
 BAYONETS = [("horde_bayonet_rusted", 1, 60), ("horde_bayonet_surplus", 2, 30), ("horde_bayonet_tempered", 3, 15), ("horde_bayonet_warden", 5, 4)]
 
 
+# @armor: police and army gear of the week's tier; before the first horde night what people had at home. Plates are found more often, suits seldom.
+def armor():
+    first = [{"id": i, "tier": 0, "w": 10} for i in ("bike_helmet", "hard_hat", "work_pants", "police_shirt")]
+    return first + [{"id": g["id"], "tier": g["tier"], "w": 20 if g["place"] == "plate" else 4 if "suit" in g["id"] else 10} for g in GEAR if g["kind"] == "armor"]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT): os.remove(os.path.join(OUT, f))
     parts = lambda rows: [{"id": i, "tier": t, "w": w} for i, t, w in rows]
-    files = dict(T); files["_gear"] = {"guns": guns(), "ammo": AMMO, "ammo_by_week": AMMO_BY_WEEK, "heavy": HEAVY, "sights": parts(SIGHTS), "magazines": parts(MAGAZINES), "bayonets": parts(BAYONETS)}
+    files = dict(T); files["_gear"] = {"guns": guns(), "ammo": AMMO, "ammo_by_week": AMMO_BY_WEEK, "heavy": HEAVY, "sights": parts(SIGHTS), "magazines": parts(MAGAZINES), "bayonets": parts(BAYONETS), "armor": armor()}
     for name, v in files.items():
         text = json.dumps(v, indent=1)
         text = re.sub(r"\{\s+([^{}\[\]]*?)\s+\}", lambda m: "{" + re.sub(r"\s*\n\s*", " ", m[1]) + "}", text)     # one entry per line

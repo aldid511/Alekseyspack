@@ -35,9 +35,9 @@ public record Carry(int width, int height, float kg) {
     /** The whole stack, with everything inside it. */
     public static float kg(ItemStack stack) {
         if (stack.isEmpty()) return 0;
-        float one = stack.getItem() instanceof WearItem w ? w.wear.kg : of(stack).kg;
+        float one = stack.getItem() instanceof WearItem w ? w.wear.kg : stack.getItem() instanceof PlateItem p ? p.wear.kg : of(stack).kg;
         if (one < 0) one = stack.getMaxStackSize() == 1 ? SINGLE : (stack.getItem() instanceof BlockItem ? BLOCKS : STACK) / stack.getMaxStackSize();
-        return one * stack.getCount() + GridContents.of(stack).kg();
+        return one * stack.getCount() + GridContents.of(stack).kg() + (PlateItem.holder(stack) ? kg(PlateItem.in(stack)) : 0);
     }
 
     @EventBusSubscriber(modid = AlekseysSurvival.MODID, bus = EventBusSubscriber.Bus.MOD)

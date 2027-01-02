@@ -4,8 +4,9 @@ import dev.aleksey.hordes.AlekseysHordes;
 import dev.aleksey.hordes.mob.BlightedZombie;
 import dev.aleksey.hordes.mob.WorldSpawner;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,30 +43,22 @@ public final class ZombieGear {
             military = b.worldTier() > 1 ? civilian : 0;
             gearTier = Math.max(1, b.worldTier() - 1);
         }
+        int points = 0;
         for (EquipmentSlot slot : SLOTS) {
             if (!z.getItemBySlot(slot).isEmpty()) continue;
             double roll = rnd.nextDouble();
             ItemStack stack = ItemStack.EMPTY;
             if (roll < military) {
-                stack = militaryFor(slot, gearTier).getDefaultInstance();
+                stack = MilitaryGear.piece(slot, gearTier);
+                points += GearTuning.ZOMBIE_ARMOR[EquipmentSlot.HEAD.getIndex() - slot.getIndex()];
             } else if (roll < military + civilian) {
                 stack = civilianFor(slot).getDefaultInstance();
             }
             if (!stack.isEmpty()) z.setItemSlot(slot, stack);
         }
-    }
-
-    private static Item militaryFor(EquipmentSlot slot, int tier) {
-        return MilitaryGear.piece(tier, typeOf(slot));
-    }
-
-    private static ArmorItem.Type typeOf(EquipmentSlot slot) {
-        return switch (slot) {
-            case HEAD -> ArmorItem.Type.HELMET;
-            case CHEST -> ArmorItem.Type.CHESTPLATE;
-            case LEGS -> ArmorItem.Type.LEGGINGS;
-            default -> ArmorItem.Type.BOOTS;
-        };
+        // our gear has no armor points of its own: on a player it protects by body part
+        var armor = z.getAttribute(Attributes.ARMOR);
+        if (points > 0 && armor != null) armor.addPermanentModifier(new AttributeModifier(AlekseysHordes.id("gear"), points, AttributeModifier.Operation.ADD_VALUE));
     }
 
     private static Item civilianFor(EquipmentSlot slot) {
