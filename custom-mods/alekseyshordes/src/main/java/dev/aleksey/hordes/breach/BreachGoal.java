@@ -107,6 +107,7 @@ public class BreachGoal extends Goal {
     private static final String TOLD = "ah_told";
     private long seenTold;
     private boolean keepIfNotMuchShorter;
+    private boolean wasLost;
     private static final int TELL_RANGE = 5, TELL_COUNT = 8;
 
     /** A zombie broke a block: tell the nearest few horde zombies within 5 blocks to look for a shorter way. */
@@ -169,6 +170,12 @@ public class BreachGoal extends Goal {
             String sq0 = squadKey();
             if (sq0 != null) SquadPlans.drop(level, sq0);
         }
+        // Its last leader died: forget the clever route.
+        boolean lost = mob.getTags().contains(dev.aleksey.hordes.mob.Squads.LEADERLESS);
+        if (lost && !wasLost) {
+            wasLost = true;
+            path = null;
+        }
         CrowdControl.tick(mob, target);
         if (CrowdControl.yielding(mob)) { bestAt = now(); return; }
         if (gap != null && walkGap(level)) return;
@@ -194,7 +201,7 @@ public class BreachGoal extends Goal {
             boolean climbs = BreachPathfinder.fitsLadder(body());
             // Routes shared through the cache may use ladders, so wide mobs (brutes) search on their own.
             String squad = climbs && BreachPathfinder.cellsTall(body()) <= 2 && !BreachPathfinder.isWide(body()) ? squadKey() : null;
-            if (stuckFar > 0) squad = null; // the squad's route did not work for this one
+            if (stuckFar > 0 || wasLost) squad = null; // the squad's route did not work for this one, or there is no squad left
             BreachPath shared = null;
             if (squad != null) {
                 // Squad brain: join the leader's route and target; if its target is gone, plan anew.
@@ -225,7 +232,7 @@ public class BreachGoal extends Goal {
                 }
                 long began = System.nanoTime();
                 shared = horde()
-                        ? stuckFar >= DIG_AFTER ? BreachPathfinder.tunnel(level, standing(level), nearest)
+                        ? stuckFar >= DIG_AFTER || wasLost && !far() ? BreachPathfinder.tunnel(level, standing(level), nearest)
                         : BreachPathfinder.findSiegeSpread(level, standing(level), nearest, climbs, tall, wide, (mob.getId() + stuckFar) % 6)
                         : BreachPathfinder.findSiege(level, body().blockPosition(), nearest, climbs, tall, wide);
                 BreachBudget.searched(System.nanoTime() - began);

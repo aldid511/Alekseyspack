@@ -65,6 +65,8 @@ They get +25% HP, +15% damage and 1 armor per tier. On a horde night that starts
 | H5 | Juggernaut (about 4 a night) | 400 | 25 | .50 cal, RPG |
 | E | stats only | +10% per week, no cap | +4% per week, max +60% | resistance also +2% per week, max 60% |
 
+**Blighted powers (built, not played; numbers assumed, `blighted_powers` in `config/alekseyshordes-world-walkers.toml`).** Scout: marks a player it keeps in sight 1.5 s, 10 s. Stalker: hisses, then leaps while not looked at. Screamer: 1.75 s breath, then 2 hearts through armor (never the last one, a wall stops it) and +8 stress; her zombies run faster for 8 s. Captain: 4 s warning, then two regulars become base-stat scouts or stalkers, at most 6 per captain. Bloater: blighted ground 15 s, +1 infection a second. Spitter and bloater acid eats 10% of a turret's health. Juggernaut: can't be slowed. A squad whose Blighted are all dead shares no breach plan and digs straight at the base.
+
 **Horde size (live):** the count is the whole night. At most 100 of them are alive at once per base (`liveCap` in `config/alekseyshordes-director.toml`, or `/horde cap <n>` in game); the rest wait and move in as these die. So weeks 1 and 2 come all at once, and from week 3 the horde stays at the cap until its queue is empty. The night does not end before the last one is dead. The safety that ends it anyway needs 20 minutes without a single kill.
 
 ## 3. Gate materials and weekly budget

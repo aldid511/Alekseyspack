@@ -406,7 +406,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, walkers, hunt, melee, turrets, bullets, compat, lag, mining, arena, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, powers, walkers, hunt, melee, turrets, bullets, compat, lag, mining, arena, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -617,6 +617,50 @@ def mobs(rc):
         check(f'week {week} blighted squad', 'Spawned 10' in out, out)
     check('riders sit on horses', count(rc, '@e[type=minecraft:zombie_horse,tag=ah_mount]') > 0)
     rc('horde clear')
+
+
+def powers(rc):
+    # the Blighted's signature powers, each against a stand-in player on a flat stone floor
+    rc('forceload add -48 -48 47 47')
+    time.sleep(5)
+    rc('horde week 9')
+    rc('fill -48 199 -48 47 199 47 stone')
+    rc('setblock 40 200 40 alekseyshordes:home_block')
+    rc('horde testplayer 0 200 0 40 200 40')
+    rc('setblock 40 200 40 air')
+
+    def landed(power, seconds):
+        for _ in range(seconds):
+            out = rc('horde power status')
+            if f'{power}=' in out:
+                return True, out
+            time.sleep(1)
+        return False, out
+
+    for kind, power, what in (('walker', 'mark', 'a scout marks the player'), ('runner', 'leap', 'a stalker leaps from behind'),
+                              ('screamer', 'scream', 'a screamer\'s scream hurts'), ('captain', 'turn', 'a captain turns regulars')):
+        rc('horde clear')
+        rc('horde testplayer move 0 200 0')
+        out = rc(f'execute positioned 0 200 0 run horde power {kind}')
+        check(f'{kind} with three regulars spawns', 'Spawned' in out, out)
+        ok, status = landed(power, 25)
+        check(what, ok, status)
+    rc('horde clear')
+    rc('execute positioned 0 200 0 run horde power walker')
+    rc('kill @e[type=alekseyshordes:blighted_walker]')
+    ok, status = landed('leaderless', 5)
+    check('a squad without its leader loses its head', ok and count(rc, '@e[tag=ah_leaderless]') == 3, status)
+    rc('horde clear')
+    rc('execute positioned 0 200 0 run horde power bloater')
+    rc('kill @e[type=alekseyshordes:blighted_bloater]')
+    ok, status = landed('ground', 5)
+    check('a bloater leaves blighted ground', ok, status)
+    rc('horde clear')
+    rc('execute positioned 20 200 20 run horde power juggernaut')
+    out = rc('effect give @e[type=alekseyshordes:blighted_juggernaut] minecraft:slowness 10')
+    check('nothing slows a juggernaut', 'Unable' in out, out)
+    rc('horde clear')
+    rc('horde testplayer off')
 
 
 def walkers(rc):

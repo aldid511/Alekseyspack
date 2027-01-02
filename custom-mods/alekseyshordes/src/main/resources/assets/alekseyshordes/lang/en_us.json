@@ -370,5 +370,9 @@
   "tooltip.alekseyshordes.melee.stun": "Stuns: %s s, held %s s",
   "tooltip.alekseyshordes.melee.two_hands": "Needs two good arms",
   "tooltip.alekseyshordes.melee.pry": "Opens locked containers and doors quickly",
-  "message.alekseyshordes.melee.two_hands": "You need two good arms for this"
+  "message.alekseyshordes.melee.two_hands": "You need two good arms for this",
+  "message.alekseyshordes.power.mark": "A blighted scout is marking you: break its line of sight, or kill it",
+  "message.alekseyshordes.power.scream": "She draws breath: get a wall between you, or kill her",
+  "message.alekseyshordes.power.turn": "The captain is turning the dead: kill it to stop this",
+  "message.alekseyshordes.power.ground": "Blighted ground: get off it"
 }
