@@ -6,7 +6,7 @@ hash = "65ed15453c8b68e16db9f839f188e94d77599e6131e5022ee403de447511078d"
 
 [[files]]
 file = "config/commandmenu/10-playtests.json"
-hash = "81f45ebbda69567f59e553ddf3bbefa227301b5b0af20e3246b85b168103b95a"
+hash = "67cb3a6fbcd21644771870dbad1b7e505d02db9d0b7b334dc57ad80368fddb93"
 
 [[files]]
 file = "config/commandmenu/15-opening.json"
