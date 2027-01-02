@@ -55,6 +55,16 @@ public final class DefenseHud {
         }
     }
 
+    /** Health now, or as last seen if the block's chunk is not loaded. */
+    public static int health(MinecraftServer server, DefenseRegistry.Entry e) {
+        long key = e.pos().asLong();
+        ServerLevel level = server.getLevel(e.dimension());
+        if (level != null && level.isLoaded(e.pos()) && level.getBlockEntity(e.pos()) instanceof DefenseBlockEntity be) {
+            lastHealth.put(key, be.health());
+        }
+        return lastHealth.getOrDefault(key, e.kind().maxHealth());
+    }
+
     public static void onHealthChanged(BlockPos pos, int health) {
         lastHealth.put(pos.asLong(), health);
     }
@@ -73,15 +83,8 @@ public final class DefenseHud {
                 registry.ownedBy(id).stream()
                         .sorted(Comparator.comparingInt(e -> e.kind().ordinal()))
                         .forEach(e -> {
-                            long key = e.pos().asLong();
-                            int health = lastHealth.getOrDefault(key, e.kind().maxHealth());
-                            ServerLevel level = server.getLevel(e.dimension());
-                            if (level != null && level.isLoaded(e.pos())
-                                    && level.getBlockEntity(e.pos()) instanceof DefenseBlockEntity be) {
-                                health = be.health();
-                                lastHealth.put(key, health);
-                            }
-                            Long hit = lastHit.get(key);
+                            int health = health(server, e);
+                            Long hit = lastHit.get(e.pos().asLong());
                             boolean attacked = hit != null && now - hit < ATTACK_FLAG_TICKS;
                             lines.add(new DefenseStatusPayload.Line(e.kind().id(), health, e.kind().maxHealth(), attacked));
                         });

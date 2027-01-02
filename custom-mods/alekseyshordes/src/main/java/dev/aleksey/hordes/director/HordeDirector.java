@@ -367,10 +367,12 @@ public final class HordeDirector {
         }
     }
 
+    /** The blocks no horde mob spawns near: Home Blocks and the refractories that are lit. */
     private static List<BlockPos> defenses(ServerLevel level) {
         List<BlockPos> out = new ArrayList<>();
-        for (DefenseRegistry.Entry en : DefenseRegistry.get(level.getServer()).entries()) {
-            if (en.dimension().equals(level.dimension())) out.add(en.pos());
+        DefenseRegistry reg = DefenseRegistry.get(level.getServer());
+        for (DefenseRegistry.Entry en : reg.entries()) {
+            if (en.dimension().equals(level.dimension()) && dev.aleksey.hordes.defense.Refractories.lit(reg, en)) out.add(en.pos());
         }
         return out;
     }
