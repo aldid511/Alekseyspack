@@ -220,6 +220,10 @@ def hot_zone(rc):
         if not left:
             break
     check('its tower sends the last ones, and killing them clears the zone', left is None and 'cleared' in out and seen >= 5, f'{seen} killed: {out}')
+    out = rc('hordezone fight status')
+    at = re.search(r'portal at (-?\d+) (-?\d+) (-?\d+)', out)
+    level = re.search(r'-?\d+ (-?\d+) -?\d+', street)
+    check('its portal stands level with the street before the tower', bool(at) and bool(level) and abs(int(at[2]) - int(level[1])) <= 1 and int(at[3]) > z0, f'{out}, street {street}')
     rc('hordezone heal 1000')
     rc('hordezone grow 9')
     time.sleep(6)
@@ -394,7 +398,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, walkers, hunt, melee, turrets, bullets, compat, lag, mining, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, walkers, hunt, melee, turrets, bullets, compat, lag, mining, arena, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -1031,6 +1035,85 @@ def mining(rc):
         ores[ore] = 0 if 'No blocks' in (o := rc(f'execute in alekseyshordes:mining run fill 0 1 0 31 30 31 minecraft:stone replace {ore}')) else number(o)
     check('vanilla ore in the mining dimension', ores['minecraft:iron_ore'] > 0, str(ores))
     check('modded ore in the mining dimension', ores['create:zinc_ore'] + ores['mekanism:osmium_ore'] > 0, str(ores))
+
+
+def arena(rc):
+    """A small test zone: clear it, its portal, and the miniboss behind it with a pretend player."""
+    zone = lambda what: rc(f'execute positioned 3000 80 3000 run hordezone {what}')
+    there = lambda cmd: rc(f'execute in alekseyshordes:arena run {cmd}')
+    block = lambda x, y, z, what, where='overworld': 'passed' in rc(f'execute in {where} if block {x} {y} {z} {what}').lower()
+    hall = 'alekseyshordes:arena'
+    health = lambda: float((re.search(r'health ([\d.]+) of', zone('fight status')) or [0, -1])[1])
+    rc('forceload add 2985 2975 3015 3015')
+    there('forceload add -24 -24 24 24')
+    time.sleep(5)
+    zone('place')
+    zone('left 0 0')
+    out = zone('fight status')
+    at = re.search(r'portal at (-?\d+) (-?\d+) (-?\d+)', out)
+    check('clearing a zone opens its portal', bool(at), out)
+    if not at:
+        return
+    x, y, z = map(int, at.groups())
+    check('it stands on its platform', block(x, y + 1, z, 'alekseyshordes:rift') and block(x, y - 1, z + 1, 'alekseyshordes:rift_stone'))
+    rc(f'fill {x - 2} {y - 1} {z - 1} {x + 2} {y + 4} {z + 2} air')
+    time.sleep(4)
+    check('and grows back when it is taken apart', block(x, y + 1, z, 'alekseyshordes:rift') and block(x + 2, y + 4, z, 'alekseyshordes:rift_light'))
+    out = zone('portal exit')
+    spot = re.search(r'(-?\d+) (-?\d+) (-?\d+)', out)
+    check('who comes out has ground to stand on', bool(spot) and block(spot[1], int(spot[2]) - 1, spot[3], 'alekseyshordes:rift_stone'), out)
+    there('setblock 0 250 0 alekseyshordes:home_block')   # a test player needs one once
+    out = there('horde testplayer 0 65 17 0 250 0')
+    there('setblock 0 250 0 air')
+    time.sleep(3)
+    out += zone('fight status')
+    check('the miniboss waits while the players get ready', 'COUNTDOWN' in out and 'players 1' in out and 'ASLEEP' in out, out)
+    check('its hall has a floor, pillars and a ceiling', block(5, 64, 5, 'alekseyshordes:rift_stone', hall) and block(0, 65, 11, 'alekseyshordes:rift_stone', hall) and block(5, 71, 5, 'barrier', hall))
+    out = zone('fight start')
+    check('the fight begins', 'FIGHT' in out and 'HUNT' in out, out)
+    full = health()
+    there('damage @e[type=alekseyshordes:outrider,limit=1] 50 minecraft:mob_attack')
+    armored = full - health()
+    zone('fight charge')
+    time.sleep(2)
+    out = zone('fight status')
+    check('a pillar stuns it', 'STUNNED' in out, out)
+    before = health()
+    there('damage @e[type=alekseyshordes:outrider,limit=1] 50 minecraft:mob_attack')
+    stunned = before - health()
+    check('only then it is really hurt', 0 < armored < 20 and stunned > 60, f'{armored} armored, {stunned} stunned')
+    acts = set()
+    for _ in range(30):
+        acts |= set(re.findall(r'HUNT|WARN|CHARGE|STAGGER', zone('fight status')))
+        time.sleep(.7)
+    check('it hunts, warns and charges by itself', {'HUNT', 'WARN', 'CHARGE'} <= acts, str(acts))
+    out = zone('fight check')
+    check('dying in the arena costs the gear', 'leaves nothing' in out, out)
+    there('summon item 3 66 3 {Item:{id:"minecraft:diamond",count:1}}')
+    rc('horde testplayer off')
+    time.sleep(2)
+    out = zone('fight status')
+    check('with nobody left alive in there the fight starts over', 'EMPTY' in out and count(rc, '@e[type=alekseyshordes:outrider]') == 0 and 'beaten' not in out, out)
+    check('and nothing is left lying around', count(rc, '@e[type=item,distance=..30]', f'in {hall} positioned 0 65 0') == 0)
+    there('setblock 0 250 0 alekseyshordes:home_block')
+    there('horde testplayer 0 65 17 0 250 0')
+    there('setblock 0 250 0 air')
+    time.sleep(2)
+    zone('fight start')
+    there('kill @e[type=alekseyshordes:outrider]')
+    time.sleep(3)
+    out = zone('fight status')
+    check('killing it wins: the way out and a crate', 'WON' in out and 'miniboss beaten' in out and block(0, 65, 0, 'alekseyshordes:rift', hall) and block(0, 65, 4, 'alekseyshordes:airdrop_crate', hall), out)
+    check('its portal goes dark and its frame stays', block(x, y + 1, z, 'air') and block(x, y + 4, z, 'alekseyshordes:rift_stone'))
+    check('portal and miniboss survive saving', 'keeps the zone' in zone('check'))
+    rc('horde testplayer off')
+    time.sleep(1)
+    out = zone('portal open')
+    check('the test command opens it again', 'miniboss beaten' not in out and block(x, y + 1, z, 'alekseyshordes:rift'), out)
+    zone('remove')
+    check('a removed test zone takes its portal along', not block(x, y + 1, z, 'alekseyshordes:rift'))
+    there('forceload remove all')
+    rc('forceload remove 2985 2975 3015 3015')
 
 
 def prepare_horde():

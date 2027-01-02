@@ -414,3 +414,20 @@ One is **live**: the office tower in Athens (`hotzone/`, every number in `config
 - **Who:** the calendar's H tier, mixed like a horde. Each street squad has a blighted leader, and 10 / 15 / 18 / 22 / 26 / 30% of the rest are blighted (H0 to H5).
 - **Attacks:** every 90 seconds the closest 6 (+2 per tier) go for a player, more often as the zone weakens. The last 10 all come.
 - A day with 10 kills or more does not count as growth.
+
+## 12c. The portal and the first miniboss
+
+Clearing a zone opens a portal before the tower's south door. Behind it waits the **Outrider**, an armored lancer on a dead horse. Numbers: `arena` and `outrider` in `config/alekseyshordes-hotzones.toml`. First guesses, **not playtested**.
+
+| | |
+|---|---|
+| Health | 600, +35% per player after the first |
+| Damage it takes | 20% while armored, 150% while stunned, at most 75 per hit before that |
+| Charge | 14 damage, 1.6 s warning, 4 s between charges |
+| Lance, up close | 8 damage |
+| Stun from a pillar | 5 s |
+| Below half health | 30% shorter warning, and a charge that hit no pillar is followed by a second |
+
+- **Winning:** be seen, step behind a pillar during the warning, shoot while it is stunned. **Losing:** shooting its plates in the open, running away in a straight line, standing beside it.
+- **Dying inside destroys everything you carried** (the Home Block is safe) and, once nobody alive is left in there, the fight starts over.
+- **Reward:** an airdrop crate per player (4 at most) and 300 experience points.

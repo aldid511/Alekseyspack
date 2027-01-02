@@ -71,6 +71,15 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> FROSTBITTEN_WALKER = blighted(BlightedKind.FROSTBITTEN, 0.6f, 1.95f, 1.7f);
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> SODDEN_WALKER = blighted(BlightedKind.SODDEN, 0.6f, 1.95f, 1.7f);
 
+    /** The miniboss of a hot zone's arena. Never saved: its arena makes a new one. */
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.aleksey.hordes.hotzone.arena.OutriderEntity>> OUTRIDER = ENTITY_TYPES.register("outrider",
+            () -> EntityType.Builder.<dev.aleksey.hordes.hotzone.arena.OutriderEntity>of(dev.aleksey.hordes.hotzone.arena.OutriderEntity::new, MobCategory.MONSTER)
+                    .sized(1.9f, 3.3f)
+                    .eyeHeight(3.1f)
+                    .clientTrackingRange(8)
+                    .noSave()
+                    .build("outrider"));
+
     /** The regular infected: the normal zombies of the world and the bulk of a horde. */
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> REGULAR_WALKER = blighted(BlightedKind.REGULAR_WALKER, 0.6f, 1.95f, 1.7f);
     public static final DeferredHolder<EntityType<?>, EntityType<BlightedZombie>> REGULAR_RUNNER = blighted(BlightedKind.REGULAR_RUNNER, 0.6f, 1.95f, 1.6f);
@@ -161,6 +170,7 @@ public final class ModEntities {
         event.put(BLIGHTED_CAPTAIN.get(), BlightedKind.CAPTAIN.attributes().build());
         event.put(BLIGHTED_JUGGERNAUT.get(), BlightedKind.JUGGERNAUT.attributes().build());
         event.put(BLIGHTED_STEED.get(), BlightedKind.STEED.attributes().build());
+        event.put(OUTRIDER.get(), dev.aleksey.hordes.hotzone.arena.OutriderEntity.createAttributes().build());
         event.put(PARCHED_WALKER.get(), BlightedKind.PARCHED.attributes().build());
         event.put(TATTERED_WALKER.get(), BlightedKind.TATTERED.attributes().build());
         event.put(FROSTBITTEN_WALKER.get(), BlightedKind.FROSTBITTEN.attributes().build());

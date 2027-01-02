@@ -29,6 +29,9 @@ public final class HotZone {
     private long today;
     private int killsToday;
     private boolean cleared;
+    /** Where its portal stands once it is cleared, and whether the miniboss behind it is dead. */
+    @Nullable private BlockPos portal;
+    private boolean beaten;
     /** Game time when a player was last in it. */
     long visited;
 
@@ -47,6 +50,22 @@ public final class HotZone {
     // ---- how it stands ----------------------------------------------------------------------------------
 
     public boolean cleared() { return cleared; }
+
+    /** Null until it opens. It stays where it is afterwards. */
+    @Nullable public BlockPos portal() { return portal; }
+
+    public boolean beaten() { return beaten; }
+
+    /** Opens it there, or opens it again for another fight. */
+    public void openPortal(@Nullable BlockPos at) {
+        portal = at;
+        beaten = false;
+    }
+
+    public void beat() { beaten = true; }
+
+    /** Whether its sky and fog are still there. */
+    public boolean shows() { return !cleared || !beaten && HotZoneConfig.LOOK_UNTIL_BOSS.get(); }
 
     public int days() { return days; }
 
@@ -158,6 +177,8 @@ public final class HotZone {
         t.putInt("KillsToday", killsToday);
         t.putBoolean("Cleared", cleared);
         t.putLong("Visited", visited);
+        if (portal != null) t.putLong("Portal", portal.asLong());
+        t.putBoolean("Beaten", beaten);
         return t;
     }
 
@@ -171,6 +192,8 @@ public final class HotZone {
         h.killsToday = t.getInt("KillsToday");
         h.cleared = t.getBoolean("Cleared");
         h.visited = t.getLong("Visited");
+        if (t.contains("Portal")) h.portal = BlockPos.of(t.getLong("Portal"));
+        h.beaten = t.getBoolean("Beaten");
         return h;
     }
 }
