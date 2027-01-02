@@ -972,26 +972,18 @@ def bullets(rc):
     time.sleep(8)
     rc('fill -4 250 -4 45 250 4 obsidian')
     rc('fill 46 235 -15 46 275 15 obsidian')   # stops the misses, which would wait at the edge of the loaded land
-    # TEMPORARY: what gives a plain zombie more than the 1000 health it was summoned with?
-    rc('scoreboard objectives add hp dummy')
-    for i in range(200):
-        rc(f'summon zombie {i % 40 + 0.5} 251 {i // 40 - 2.5} {{Tags:["probe"],NoAI:1b,PersistenceRequired:1b,attributes:[{{id:"minecraft:generic.max_health",base:1000}}],Health:1000f}}')
-    rc('execute as @e[tag=probe] store result score @s hp run attribute @s minecraft:generic.max_health get')
-    print(f'PROBE {count(rc, "@e[tag=probe,scores={hp=1001..}]")} of {count(rc, "@e[tag=probe]")} over 1000', flush=True)
-    for what in ('attributes', 'Health', 'IsBaby', 'HandItems', 'ArmorItems'):
-        print(rc(f'data get entity @e[tag=probe,scores={{hp=1001..}},limit=1] {what}'), flush=True)
-    rc('kill @e[tag=probe]')
-    time.sleep(2)
     for gun, ammo, mag in (('glock_17', '9mm', 17), ('ak47', '762x39', 30)):
         data = json.load(open(f'{ROOT}/kubejs/data/tacz/data/guns/{gun}_data.json'))['bullet']
         rc('summon zombie 38.5 251 0.5 {Tags:["aim"],NoAI:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}')
+        # not always 1000: Enhanced AI makes a few zombies leaders (health x4, up to the game's limit of 1024)
+        before = float(re.search(r'([\d.]+)f', rc('data get entity @e[tag=aim,limit=1] Health'))[1])
         rc('setblock 0 250 0 barrel[facing=up]')
         rc('summon tacz_turrets:turret 0.5 251 0.5 {Tags:["gunner"],Type:"SCRAP",HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":'
            f'{{GunId:"tacz:{gun}",GunFireMode:"SEMI",GunCurrentAmmoCount:{mag},HasBulletInBarrel:1b}}}}}},{{}}],'
            f'Inventory:{{Size:10,Items:[{{Slot:0,id:"tacz:ammo",count:60,components:{{"minecraft:custom_data":{{AmmoId:"tacz:{ammo}"}}}}}}]}}}}')
         time.sleep(6)   # not longer: an empty magazine takes minutes to reload at tick rate 2
         health = re.search(r'([\d.]+)f', rc('data get entity @e[tag=aim,limit=1] Health'))
-        check(f'a {gun} turret hits a zombie 38 blocks away', health and float(health[1]) < 1000, health[1] if health else 'no zombie')
+        check(f'a {gun} turret hits a zombie 38 blocks away', health and float(health[1]) < before, f'{before} -> {health[1]}' if health else 'no zombie')
         rc('kill @e[type=tacz:bullet]')
         rc('tick rate 2')   # slow enough to catch a bullet in the air
         end = time.time() + 60
