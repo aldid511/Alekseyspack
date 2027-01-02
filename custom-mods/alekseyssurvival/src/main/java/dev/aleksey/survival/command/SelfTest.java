@@ -13,6 +13,7 @@ import dev.aleksey.survival.body.Hits;
 import dev.aleksey.survival.body.Injuries;
 import dev.aleksey.survival.gear.Gear;
 import dev.aleksey.survival.gear.GearAction;
+import dev.aleksey.survival.gear.Carry;
 import dev.aleksey.survival.gear.Grid;
 import dev.aleksey.survival.gear.Load;
 import dev.aleksey.survival.gear.Place;
@@ -250,6 +251,7 @@ final class SelfTest {
         for (BodyPart part : BodyPart.values()) bare += Protection.damage(p, part, zombie, false);
         check("clothes take a little of the damage", bare == 7 && dressed < 6.9 && dressed > 6, bare, dressed);
         inv.clearContent();
+        sizes();
         // ripping: slot 36 of the own menu is the first of the hotbar
         ItemStack full = Gear.stack("hoodie");
         full.set(Gear.POCKETS.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 5))));
@@ -263,6 +265,48 @@ final class SelfTest {
         check("armor does not rip", inv.countItem(Gear.stack("plate_carrier").getItem()) == 1);
         inv.clearContent();
         p.discard();
+    }
+
+    /** Big things take more cells, rounds fill a cell with fewer, and every item in the game weighs something and fits some bag. */
+    private void sizes() {
+        ItemStack sword = new ItemStack(net.minecraft.world.item.Items.IRON_SWORD), pickaxe = new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE);
+        Grid bag = new Grid(Gear.stack("school_bag")); // 3 x 3
+        for (int i = 0; i < 3; i++) check("a sword fits beside the last", bag.insert(sword).isEmpty(), i);
+        check("three swords fill a school bag", !bag.insert(new ItemStack(net.minecraft.world.item.Items.BREAD)).isEmpty() && bag.items().size() == 3, bag.items());
+        Grid rig = new Grid(Gear.stack("chest_rig")); // 4 x 2
+        check("a sword lies down in a rig", rig.insert(sword).isEmpty() && rig.items().getFirst().turned() && rig.at(2, 0) != null && rig.at(3, 0) == null, rig.items());
+        check("and doesn't stand in it", !rig.fits(sword, 3, 0, false));
+        check("a helmet no longer fits there", !rig.insert(Gear.stack("combat_helmet")).isEmpty());
+        check("taking it out frees every cell", rig.take(rig.items().getFirst(), 1).is(sword.getItem()) && rig.insert(Gear.stack("combat_helmet")).isEmpty());
+        Grid tools = new Grid(new ItemStack(Gear.BAGS.get(dev.aleksey.survival.gear.WorkBag.TOOL).get()));
+        int n = 0;
+        while (n < 99 && tools.insert(pickaxe).isEmpty()) n++;
+        check("a tool bag holds nine tools", n == 9, n);
+        // packed when everything was 1 x 1: three swords side by side in the last row, and bread
+        ItemStack old = Gear.stack("tourist_pack");
+        var placed = new ArrayList<dev.aleksey.survival.gear.GridContents.Placed>();
+        for (int x = 0; x < 3; x++) placed.add(new dev.aleksey.survival.gear.GridContents.Placed(x, 3, false, sword.copy()));
+        placed.add(new dev.aleksey.survival.gear.GridContents.Placed(0, 0, false, new ItemStack(net.minecraft.world.item.Items.BREAD, 5)));
+        old.set(Gear.GRID.get(), new dev.aleksey.survival.gear.GridContents(placed));
+        Grid sorted = new Grid(old);
+        check("an old bag is packed anew and loses nothing", sorted.items().size() == 4 && sorted.items().stream().allMatch(i -> i.y() + i.height() <= 4 && sorted.at(i.x(), i.y()) == i), sorted.items());
+        ItemStack rounds = SurvivalCommand.tacz("ammo", "AmmoId", "762x39", 99), pistol = SurvivalCommand.tacz("modern_kinetic_gun", "GunId", "glock_17", 1);
+        if (!rounds.isEmpty()) {
+            Grid ammo = new Grid(Gear.stack("school_bag"));
+            check("a hundred rifle rounds take two cells", ammo.insert(rounds).isEmpty() && ammo.items().size() == 2, ammo.items());
+            ItemStack hand = new Grid(Gear.stack("school_bag")).put(rounds, 0, 0, false, 99);
+            check("by hand fifty go into a cell", hand.getCount() == 49, hand.getCount());
+            check("pistol rounds take one", Carry.most(SurvivalCommand.tacz("ammo", "AmmoId", "9mm", 99)) == 99);
+            check("a pistol is two wide and weighs its own", Carry.of(pistol).width() == 2 && Carry.of(pistol).height() == 1 && Math.abs(Carry.kg(pistol) - 1) < 0.01, Carry.of(pistol));
+        }
+        List<String> wrong = new ArrayList<>();
+        for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            ItemStack s = new ItemStack(item);
+            if (s.isEmpty()) continue;
+            Carry c = Carry.of(s);
+            if (!(Carry.one(s) > 0) || Carry.most(s) < 1 || Math.max(c.width(), c.height()) > 3) wrong.add(item + " " + c);
+        }
+        check("every item weighs something and is at most 3 cells long", wrong.isEmpty(), wrong);
     }
 
     /** Every piece can be worn, and armor of a tier stops what balancing.md says, with a plate that breaks and can be swapped. */

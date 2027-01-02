@@ -39,7 +39,7 @@ public class WorkBagItem extends Item implements Carrier {
 
     /** The stack it builds with, or null. */
     public static Placed chosen(ItemStack bag) {
-        List<Placed> in = GridContents.of(bag).items().stream().filter(p -> p.stack().getItem() instanceof BlockItem)
+        List<Placed> in = new Grid(bag).items().stream().filter(p -> p.stack().getItem() instanceof BlockItem)
                 .sorted(java.util.Comparator.comparingInt(p -> p.y() * 100 + p.x())).toList();
         return in.isEmpty() ? null : in.get(Math.floorMod(bag.getOrDefault(Gear.CHOSEN.get(), 0), in.size()));
     }

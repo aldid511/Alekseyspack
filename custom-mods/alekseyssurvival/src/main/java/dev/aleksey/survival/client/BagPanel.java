@@ -151,7 +151,10 @@ final class BagPanel {
             return true;
         }
         if (button == 1 && Screen.hasControlDown()) kind = GearAction.Kind.HALF_OR_ONE;
-        if (free) turned = false;
+        if (free) { // it stays the way round it lay
+            Placed on = grid.at(c[0], c[1]);
+            turned = on != null && on.turned();
+        }
         PacketDistributor.sendToServer(new GearAction(kind, bag, c[0], c[1], turned));
         return true;
     }
