@@ -227,6 +227,18 @@ final class SelfTest {
         while (pack.insert(new ItemStack(net.minecraft.world.item.Items.BREAD, 64)).isEmpty() && in < 99) in++;
         check("a tourist pack holds its 24 stacks", in == 24, in);
         check("no bag goes into a bag", !new Grid(Gear.stack("tourist_pack")).insert(Gear.stack("school_bag")).isEmpty());
+        ItemStack jeans = Gear.stack("jeans");
+        check("empty clothes go into a bag", new Grid(Gear.stack("tourist_pack")).insert(jeans.copy()).isEmpty());
+        jeans.set(Gear.POCKETS.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(stone.copy())));
+        check("clothes with full pockets don't", !new Grid(Gear.stack("tourist_pack")).insert(jeans.copy()).isEmpty());
+        inv.items.set(Pockets.TOP, jeans);
+        inv.items.set(Pockets.TOP + 1, Gear.stack("jeans"));
+        hoodie = Worn.swap(p, Place.TOP, ItemStack.EMPTY);
+        check("nor into the pockets of others, empty ones do", inv.items.get(Pockets.TOP) == jeans && inv.items.get(Pockets.TOP + 1).isEmpty()
+                && Pockets.stream(hoodie).filter(s -> s.getItem() instanceof WearItem).count() == 1, inv.items.get(Pockets.TOP));
+        hoodie.set(Gear.POCKETS.get(), net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.Collections.nCopies(3, stone.copy())));
+        inv.items.set(Pockets.TOP, ItemStack.EMPTY);
+        Worn.swap(p, Place.TOP, hoodie);
         pack.save(Worn.get(p, Place.BACK));
         check("the pack's contents weigh, the pockets' don't", Load.kg(p) > 70 && Load.kg(p) < 80, Load.kg(p));
         float bare = 0, dressed = 0;

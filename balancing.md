@@ -162,6 +162,7 @@ Numbers: `scripts/data/gear.csv`; to try one without a build, `config/alekseyssu
 - **Work bags are made**, prices in `scripts/gen-clothes.py`: tool bag (5 wool, 1 leather, 1 iron), ore bag (5 leather, 2 iron) and block bag (4 wool, 2 leather, 1 iron) at H0, builder's bag at H1 (block bag, 5 leather, 2 brass), electronics bag at H2 (tool bag, 2 brass, 2 copper, 2 electron tubes).
 - **Weight:** worn pieces, rig, backpack and every gun count; hotbar and main rows don't. From 25 kg 7% slower, from 45 kg 20% slower and hungrier when sprinting, from 70 kg no sprinting. Never below a walk. A full stack weighs 3 kg, of blocks 6 kg, a gun 3.5 kg. Settings: `config/alekseyssurvival*.toml`, `[inventory]`.
 - **Long guns** only go in the hotbar or a rifle slot.
+- **No endless storage:** filled bags and clothes with something in their pockets go into no other clothes, rig or backpack; empty clothes do. Setting: `fullClothesInClothes`.
 - **Gloves** make searching 15 to 20% faster.
 
 - **Bodies:** every killed mob leaves one; at most 60 in the world, older ones go first, each for 10 minutes. A player's own body and a Revenant's stay. 1 zombie in 10 wears clothes, about half have empty pockets (`scripts/gen-loot-tables.py`, pools `dead_*`). Kills by machines and mob farms drop items as before.

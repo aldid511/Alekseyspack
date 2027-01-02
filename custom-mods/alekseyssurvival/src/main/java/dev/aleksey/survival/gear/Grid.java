@@ -28,10 +28,10 @@ public final class Grid {
 
     public List<Placed> items() { return items; }
 
-    /** No bag inside a bag, except an empty rig; nothing that is itself a filled box. */
+    /** No bag inside a bag, except an empty rig; no clothes with full pockets; nothing that is itself a filled box. */
     public static boolean storable(ItemStack stack) {
         if (stack.getItem() instanceof WorkBagItem || stack.getItem() instanceof WearItem w && w.wear.place == Place.BACK) return false;
-        return GridContents.of(stack).isEmpty() && stack.getItem().canFitInsideContainerItems() && SurvivalHooks.get().storable(stack);
+        return !Pockets.full(stack) && stack.getItem().canFitInsideContainerItems() && SurvivalHooks.get().storable(stack);
     }
 
     public boolean takes(ItemStack stack, boolean rifleSlot) {
