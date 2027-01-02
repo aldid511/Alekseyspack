@@ -1,0 +1,23 @@
+# AppleSkin client config (food and saturation display). Set for the Horde pack.
+# Food does not heal by itself in this pack, so the estimated health overlay is off.
+[client]
+    # Shows hunger and saturation in tooltips while Shift is held.
+    showFoodValuesInTooltip = true
+    # Shows hunger and saturation in tooltips without holding Shift.
+    showFoodValuesInTooltipAlways = true
+    # Shows the hunger and saturation a held food would restore on the food bar.
+    showFoodValuesHudOverlay = true
+    # Overlays current saturation on the hunger bar.
+    showSaturationHudOverlay = true
+    # Off: food does not heal by itself in this pack (alekseyssurvival).
+    showFoodHealthHudOverlay = false
+    # Shows food exhaustion as a bar behind the hunger icons.
+    showFoodExhaustionHudUnderlay = true
+    # Makes the health and hunger overlay shake like vanilla icons.
+    showVanillaAnimationsOverlay = true
+    # Adds hunger, saturation and exhaustion to the F3 debug overlay.
+    showFoodStatsInDebugOverlay = true
+    # Enables the overlays for food held in the off-hand.
+    showFoodValuesHudOverlayWhenOffhand = true
+    # Peak opacity of flashing overlay icons, 0.0 to 1.0.
+    maxHudOverlayFlashAlpha = 0.65
