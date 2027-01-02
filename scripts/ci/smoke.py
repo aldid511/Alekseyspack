@@ -157,6 +157,79 @@ def atlanta_zones(rc, read):
         check(f'{zone}: a building often has a first weapon', bool(row) and int(row[1]) >= 35, row[0] if row else report.stderr[-300:])
 
 
+def hot_zone(rc):
+    """The first hot zone: a pretend player in its streets and its tower, growing, healing, and the end of it."""
+    def zone():
+        out = rc('hordezone')
+        m = re.search(r'at (-?\d+) (-?\d+): radius (\d+), grown (\d+) days, streets (\d+) of (\d+), tower (\d+) of (\d+), (\d+) standing', out)
+        return (out, dict(zip(('x', 'z', 'radius', 'days', 'streets', 'streets_full', 'tower', 'tower_full', 'standing'), map(int, m.groups()))) if m else None)
+    rc('horde week 1')
+    out, z = zone()
+    check('the Atlanta map has a hot zone', z is not None and z['streets'] > 0 and z['tower'] > 0, out)
+    if not z:
+        return
+    x0, z0 = z['x'], z['z']
+    rc(f'forceload add {x0 - 110} {z0 - 110} {x0 + 110} {z0 + 110}')
+    time.sleep(45)
+    out = rc(f'execute positioned {x0} 90 {z0} run hordezone spots')
+    check('zombies find room on the floors of its tower', number(out) >= 20, out)
+    # a test player needs a Home Block once; it goes away at once
+    rc(f'setblock {x0} 250 {z0} alekseyshordes:home_block')
+    street = rc(f'execute positioned {x0} 90 {z0 + 42} run hordezone surface')   # outside the tower, 17 blocks from its door
+    out = rc(f'horde testplayer {street.strip()} {x0} 250 {z0}')
+    check('a test player stands in the hot zone', 'placed' in out, f'{street}: {out}')
+    rc(f'setblock {x0} 250 {z0} air')
+    time.sleep(30)
+    out, now = zone()
+    check('its streets fill with zombies around a player', 15 <= now['standing'] <= 45, out)
+    leaders = count(rc, '@e[tag=hot_zone,type=alekseyshordes:blighted_walker]')
+    check('blighted lead them', leaders > 0, str(leaders))
+    tick = rc('tick query')
+    ms = re.search(r'Average time per tick: ([\d.]+)', tick)
+    check('a full hot zone keeps the server fast', bool(ms) and float(ms[1]) < 40, tick)
+    died = count(rc, '@e[tag=hot_zone]')
+    rc('kill @e[tag=hot_zone]')
+    out, after = zone()
+    check('the dead are off its count, and the border moves in', died > 0 and 0 <= now['streets'] - after['streets'] - died <= 8 and after['radius'] < now['radius'], f'{died} killed, {now} then {after}')
+    rc('hordezone left 20 5')
+    _, weak = zone()
+    out = rc('hordezone heal 10')
+    _, healed = zone()
+    check('left alone it heals', healed['streets'] > weak['streets'] and healed['tower'] > weak['tower'] and healed['radius'] >= weak['radius'], out)
+    rc('hordezone heal 1000')
+    _, full = zone()
+    out = rc('hordezone grow 5')
+    _, grown = zone()
+    check('and it grows by the day', grown['radius'] > full['radius'] and grown['streets_full'] > full['streets_full'] and grown['days'] == full['days'] + 5, out)
+    check('a zone survives saving', 'keeps the zone' in rc('hordezone check'), rc('hordezone check'))
+    # up in the tower, with only a few left in all
+    rc('hordezone left 0 6')
+    spot = rc(f'execute positioned {x0} 90 {z0} run hordezone floor')
+    m = re.search(r'(-?\d+) (-?\d+) (-?\d+)', spot)
+    check('a floor to stand on in the tower', bool(m), spot)
+    if m:
+        rc(f'horde testplayer move {m[1]} {m[2]} {m[3]}')
+    seen = 0
+    for _ in range(12):
+        time.sleep(5)
+        seen += count(rc, '@e[tag=hot_zone_tower,tag=hot_zone]')
+        rc('kill @e[tag=hot_zone_tower,tag=hot_zone]')
+        out, left = zone()
+        if not left:
+            break
+    check('its tower sends the last ones, and killing them clears the zone', left is None and 'cleared' in out and seen >= 5, f'{seen} killed: {out}')
+    rc('hordezone heal 1000')
+    rc('hordezone grow 9')
+    time.sleep(6)
+    out, _ = zone()
+    check('a cleared zone stays cleared', 'cleared' in out and count(rc, '@e[tag=hot_zone]') == 0, out)
+    rc('horde testplayer off')
+    rc('hordezone reset')
+    out, again = zone()
+    check('the test command brings it back', again is not None and again['streets'] == again['streets_full'], out)
+    rc('forceload remove all')
+
+
 def atlanta_world():
     """Another boot, in a new world of the type Atlanta: its start, its land and one road, with every mod of the pack."""
     subprocess.run(['sed', '-i', '/^level-/d', 'server.properties'], check=True)
@@ -196,6 +269,7 @@ def atlanta_world():
         check('containers in downtown Atlanta can hold map pieces', bool(boxes) and int(boxes[1]) > 20, out)
         rc('forceload remove all')
         atlanta_zones(rc, read)
+        hot_zone(rc)
         out = rc('hordemap spawncheck')
         check('every week has good starts, closer to the middle each week', ', 0 bad' in out, out)
         out = rc('hordemap pieces test')

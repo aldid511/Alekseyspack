@@ -262,6 +262,7 @@ public final class Abilities {
             e.hurt(z.damageSources().mobAttack(z), e instanceof Player ? 6f : 4f);
             e.addEffect(new MobEffectInstance(MobEffects.POISON, 120, 0));
         }
+        dev.aleksey.hordes.hotzone.HotZoneFight.died(level, z);
         z.discard();
     }
 
@@ -356,7 +357,10 @@ public final class Abilities {
             z.getNavigation().stop();
             d.putInt(T, t + 1);
             if (t == hitTick) {
-                if (z.kind() == BlightedKind.SCREAMER) Rally.call(level, z);
+                if (z.kind() == BlightedKind.SCREAMER) {
+                    Rally.call(level, z);
+                    dev.aleksey.hordes.hotzone.HotZoneView.screamed(level, z);
+                }
                 for (BlightedZombie ally : level.getEntitiesOfClass(BlightedZombie.class, z.getBoundingBox().inflate(radius))) {
                     if (ally == z) continue;
                     ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, buffTicks, amplifier));
