@@ -1264,11 +1264,11 @@ def melee_swings(rc):
     check('16 melee weapons', out.count('to the head') == 16, out)
     rc('horde testplayer move 0 200 0')
 
-    def walkers(*spots):
+    def walkers(*spots):   # blocks from the test player
         rc('kill @e[tag=victim]')
         time.sleep(1.5)
         for x, z in spots:
-            rc(f'summon alekseyshordes:regular_walker {x} 200 {z} {{Tags:["victim"],PersistenceRequired:1b,Rotation:[180f,0f]}}')
+            rc(f'summon alekseyshordes:regular_walker {x + 0.5} 200 {z + 0.5} {{Tags:["victim"],PersistenceRequired:1b,Rotation:[180f,0f]}}')
         for slot in ('head', 'chest', 'legs', 'feet'):
             rc(f'item replace entity @e[tag=victim] armor.{slot} with air')
 
@@ -1295,10 +1295,10 @@ def melee_swings(rc):
     time.sleep(0.5)
     b = rc('data get entity @e[tag=victim,limit=1] Pos')
     check('a stunned zombie stands still', a == b and 'entity data' in a, a + ' / ' + b)
-    walkers((0, 3.9))
+    walkers((0, 4))
     hits, out = swing('alekseyshordes:sharpened_pole', 'false')
     check('a pole reaches nearly 4 blocks', len(hits) == 1, out)
-    walkers((0, 3.9))
+    walkers((0, 4))
     hits, out = swing('alekseyshordes:machete', 'false')
     check('a machete does not', len(hits) == 0, out)
     rc('setblock 0 200 1 iron_bars')
