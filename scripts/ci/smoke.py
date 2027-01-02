@@ -972,6 +972,16 @@ def bullets(rc):
     time.sleep(8)
     rc('fill -4 250 -4 45 250 4 obsidian')
     rc('fill 46 235 -15 46 275 15 obsidian')   # stops the misses, which would wait at the edge of the loaded land
+    # TEMPORARY: what gives a plain zombie more than the 1000 health it was summoned with?
+    rc('scoreboard objectives add hp dummy')
+    for i in range(200):
+        rc(f'summon zombie {i % 40 + 0.5} 251 {i // 40 - 2.5} {{Tags:["probe"],NoAI:1b,PersistenceRequired:1b,attributes:[{{id:"minecraft:generic.max_health",base:1000}}],Health:1000f}}')
+    rc('execute as @e[tag=probe] store result score @s hp run attribute @s minecraft:generic.max_health get')
+    print(f'PROBE {count(rc, "@e[tag=probe,scores={hp=1001..}]")} of {count(rc, "@e[tag=probe]")} over 1000', flush=True)
+    for what in ('attributes', 'Health', 'IsBaby', 'HandItems', 'ArmorItems'):
+        print(rc(f'data get entity @e[tag=probe,scores={{hp=1001..}},limit=1] {what}'), flush=True)
+    rc('kill @e[tag=probe]')
+    time.sleep(2)
     for gun, ammo, mag in (('glock_17', '9mm', 17), ('ak47', '762x39', 30)):
         data = json.load(open(f'{ROOT}/kubejs/data/tacz/data/guns/{gun}_data.json'))['bullet']
         rc('summon zombie 38.5 251 0.5 {Tags:["aim"],NoAI:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}')
@@ -1312,6 +1322,13 @@ def hills(rc):
             at = f'positioned {x + round(80 * math.cos(a))} {y} {z + round(80 * math.sin(a))} positioned over motion_blocking_no_leaves'
             # head room too, as in the game's own spawner: a squad put under low leaves never gets out
             if squads < 10 and 'passed' in rc(f'execute {at} unless block ~ ~-1 ~ water if block ~ ~ ~ #minecraft:replaceable if block ~ ~1 ~ #minecraft:replaceable'):
+                # and, as the game's spawner, not deep below the base (HordeDirector.MAX_BELOW): a badlands gully 60 down
+                rc(f'execute {at} run summon marker ~ ~ ~ {{Tags:["spot"]}}')
+                low = y - number(rc('data get entity @e[tag=spot,limit=1] Pos[1]').split('data:')[-1])
+                rc('kill @e[tag=spot]')
+                if low > 40:
+                    print(f'squad spot skipped: {low:.0f} blocks below the base', flush=True)
+                    continue
                 squads += 'Spawned' in rc(f'execute {at} run horde squad 5')
         box = lambda r: f'x={x - r},z={z - r},y=-64,dx={2 * r},dz={2 * r},dy=400'
         total = count(rc, f'@e[{mob}]')
