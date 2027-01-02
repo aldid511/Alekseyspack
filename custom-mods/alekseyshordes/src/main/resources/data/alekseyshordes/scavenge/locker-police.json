@@ -1,0 +1,15 @@
+{
+ "rolls": "2-3",
+ "entries": [
+  {"id": "#clothes", "w": 34},
+  {"id": "@ammo", "w": 24},
+  {"id": "alekseyssurvival:bandage", "w": 8, "n": "1-2"},
+  {"id": "alekseyssurvival:cigarette", "w": 6, "n": "1-2"}
+ ],
+ "chances": [
+  {"id": "@pistol", "p": 0.12},
+  {"id": "#melee", "tier": "0-1", "p": 0.35},
+  {"id": "@junkgun", "p": 0.05},
+  {"id": "#clothes", "p": 0.35}
+ ]
+}

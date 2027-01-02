@@ -1,0 +1,16 @@
+{
+ "rolls": "1-3",
+ "entries": [
+  {"id": "#clothes", "w": 36},
+  {"id": "alekseyssurvival:cigarette", "w": 9, "n": "1-2"},
+  {"id": "alekseyssurvival:bandage", "w": 5},
+  {"id": "alekseyssurvival:cloth_strip", "w": 5, "n": "1-3"},
+  {"id": "#parts", "w": 16},
+  {"id": "#tools", "w": 8}
+ ],
+ "chances": [
+  {"id": "#melee_tools", "tier": "0-1", "p": 0.35},
+  {"id": "@junkgun", "p": 0.05},
+  {"id": "#clothes", "p": 0.3}
+ ]
+}

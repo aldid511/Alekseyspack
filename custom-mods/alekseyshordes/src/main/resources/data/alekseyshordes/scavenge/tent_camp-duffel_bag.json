@@ -2,7 +2,8 @@
  "rolls": "3-4",
  "entries": [
   {"id": "#meds", "w": 26},
-  {"id": "#food", "w": 26},
+  {"id": "#food", "w": 16},
+  {"id": "#clothes", "w": 12},
   {"id": "@ammo", "w": 14}
  ],
  "chances": [

@@ -152,7 +152,7 @@ public final class Sleepers {
     }
 
     /** Where the mob slept: the middle of the area it guards until it spots a player. */
-    static BlockPos home(Mob m) {
+    public static BlockPos home(Mob m) {
         CompoundTag d = data(m);
         return d.contains("hx") ? new BlockPos(d.getInt("hx"), d.getInt("hy"), d.getInt("hz")) : m.blockPosition();
     }

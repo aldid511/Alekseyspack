@@ -1,7 +1,10 @@
 {
- "rolls": "3-5",
+ "rolls": "2-3",
  "entries": [
   {"id": "#food", "w": 20},
-  {"id": "minecraft:golden_carrot", "w": 3, "n": "1-3", "tier": "2-6", "r": 1}
+  {"id": "alekseyssurvival:vodka", "w": 1, "r": 1}
+ ],
+ "chances": [
+  {"id": "#food", "p": 0.3}
  ]
 }

@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -32,17 +33,15 @@ public final class LootRoller {
     private static final int DRY_FREE = 12;
     private static final double DRY_STEP = 0.04;
 
-    /** What the searcher and the place add to a roll. amount scales the number of stacks (config, group size, restock). */
-    public record Context(int tier, int danger, double amount, Set<String> wantedAmmo, int dry, int week) {
-        public Context(int tier, int danger) { this(tier, danger, 1, Set.of(), 0); }
-
+    /** What the searcher and the place add to a roll. amount scales the number of stacks (config, group size, restock), place is where it is ({@link #placeOf}). */
+    public record Context(int tier, int danger, double amount, Set<String> wantedAmmo, int dry, int week, String place) {
         /** No calendar week (week 0): full ammo stacks. */
-        public Context(int tier, int danger, double amount, Set<String> wantedAmmo, int dry) { this(tier, danger, amount, wantedAmmo, dry, 0); }
+        public Context(int tier, int danger, double amount, String place) { this(tier, danger, amount, Set.of(), 0, 0, place); }
     }
 
     /** One stack to hand out. spec is a /give item, rarity 0 to 3, wear the percent range of a gun (0, 0 for others). */
-    /** Least wear, in percent, of junk guns and junk clothes. */
-    private static final int JUNK_GUN_WORN = 60, JUNK_GEAR_WORN = 40;
+    /** Least wear, in percent, of junk guns. */
+    private static final int JUNK_GUN_WORN = 60;
 
     public record Drop(String spec, int count, int rarity, int gearTier, int wearMin, int wearMax) {
         public boolean isGun() { return gearTier >= 0; }
@@ -58,7 +57,13 @@ public final class LootRoller {
 
     private record Part(String id, int tier, int weight, int min, int max) {}
 
+    /** What kind of place a building is: what its template or structure begins with, or the zone it stands in. */
+    private record Place(String name, List<String> templates, List<String> structures, List<String> zones) {}
+
     private final Map<String, Table> tables = new HashMap<>();
+    private final List<Place> places = new ArrayList<>();
+    /** Place, container as drawn, container that stands there instead: share. */
+    private final Map<String, Map<String, Map<String, Double>>> lockers = new HashMap<>();
     private final List<Gun> guns = new ArrayList<>();
     private final List<List<Part>> ammo = new ArrayList<>();
     private final Map<String, List<Part>> parts = new HashMap<>();
@@ -70,6 +75,7 @@ public final class LootRoller {
         files.forEach((name, json) -> {
             JsonObject o = json.getAsJsonObject();
             if (name.equals("_gear")) { gear(o); return; }
+            if (name.equals("_places")) { places(o); return; }
             int[] rolls = range(o.get("rolls").getAsString());
             tables.put(name, new Table(rolls[0], rolls[1], entries(o.getAsJsonArray("entries")), entries(o.getAsJsonArray("chances"))));
         });
@@ -85,6 +91,51 @@ public final class LootRoller {
         for (JsonElement e : o.getAsJsonArray("ammo_by_week")) ammoByWeek.add(e.getAsDouble());
         for (JsonElement e : o.getAsJsonArray("ammo")) ammo.add(parts(e.getAsJsonArray()));
         for (String k : List.of("heavy", "sights", "magazines", "bayonets", "armor")) parts.put(k, parts(o.getAsJsonArray(k)));
+    }
+
+    private void places(JsonObject o) {
+        o.getAsJsonObject("places").entrySet().forEach(e -> {
+            JsonObject p = e.getValue().getAsJsonObject();
+            places.add(new Place(e.getKey(), strings(p, "templates"), strings(p, "structures"), strings(p, "zones")));
+        });
+        o.getAsJsonObject("lockers").entrySet().forEach(place -> place.getValue().getAsJsonObject().entrySet().forEach(from -> from.getValue().getAsJsonObject().entrySet().forEach(to ->
+                lockers.computeIfAbsent(place.getKey(), k -> new HashMap<>()).computeIfAbsent(from.getKey(), k -> new LinkedHashMap<>()).put(to.getKey(), to.getValue().getAsDouble()))));
+    }
+
+    private static List<String> strings(JsonObject o, String key) {
+        List<String> out = new ArrayList<>();
+        if (o.has(key)) for (JsonElement e : o.getAsJsonArray(key)) out.add(e.getAsString());
+        return out;
+    }
+
+    /** The kind of place with this building template and structure (empty = no building of ours) in this zone (or empty). */
+    public String placeOf(String template, String structure, String zone) {
+        for (Place p : places) if (!template.isEmpty() && p.templates().stream().anyMatch(template::startsWith)) return p.name();
+        for (Place p : places) if (!structure.isEmpty() && p.structures().stream().anyMatch(structure::startsWith)) return p.name();
+        for (Place p : places) if (p.zones().contains(zone)) return p.name();
+        return structure.isEmpty() ? "street" : "home";
+    }
+
+    public List<String> placeNames() {
+        List<String> out = new ArrayList<>(places.stream().map(Place::name).toList());
+        out.add("home");
+        out.add("street");
+        return out;
+    }
+
+    /** What stands in this place where a container of that name was drawn; roll is 0 to 1. */
+    public String standsThere(String place, String container, double roll) {
+        for (var e : lockers.getOrDefault(place, Map.of()).getOrDefault(container, Map.of()).entrySet()) {
+            roll -= e.getValue();
+            if (roll < 0) return e.getKey();
+        }
+        return container;
+    }
+
+    /** The pool that counts in this place: "clothes-police" for "clothes" if there is one, else the pool itself. */
+    public String pool(String table, String place) {
+        String own = table + "-" + place;
+        return tables.containsKey(own) ? own : table;
     }
 
     private static List<Part> parts(JsonArray a) {
@@ -140,7 +191,7 @@ public final class LootRoller {
     /** Contents of a container; guns gives the drought bonus only to containers whose pool can hold one. */
     public List<Drop> roll(String table, Context c, RandomGenerator rnd) {
         List<Drop> out = new ArrayList<>();
-        Table t = tables.get(table);
+        Table t = tables.get(pool(table, c.place()));
         if (t == null) return out;
         double stacks = (t.min() + rnd.nextInt(t.max() - t.min() + 1)) * (1 + DANGER_ROLLS * c.danger()) * c.amount();
         int n = (int) stacks + (rnd.nextDouble() < stacks - (int) stacks ? 1 : 0);
@@ -185,7 +236,6 @@ public final class LootRoller {
             case "@launcher" -> gun(out, c, rnd, g -> g.kind().equals("launcher"));
             case "@armor" -> armor(out, c, rnd);
             case "@junkgun" -> junkGun(out, c, rnd);
-            case "@junkgear" -> junkGear(out, rnd);
             case "@heavy" -> {
                 Part p = part("heavy", c.tier(), rnd);
                 if (p != null) out.add(plain(ammoSpec(p.id()), between(p.min(), p.max(), rnd), 2));
@@ -195,7 +245,7 @@ public final class LootRoller {
             case "@bayonet" -> attachment(out, "bayonets", c, rnd, 2);
             default -> {
                 if (e.id().charAt(0) == '#') {
-                    Table t = tables.get(e.id().substring(1));
+                    Table t = tables.get(pool(e.id().substring(1), c.place()));
                     Entry inner = t == null ? null : pick(t.entries(), c, rnd);
                     if (inner != null) give(out, inner, c, rnd);
                 } else out.add(plain(e.id(), between(e.min(), e.max(), rnd), e.rarity()));
@@ -248,12 +298,6 @@ public final class LootRoller {
                 + ",HasBulletInBarrel:" + (loaded > 0 ? "1b" : "0b") + "}]";
         out.add(new Drop(spec, 1, 0, 0, JUNK_GUN_WORN, JUNK_GUN_WORN + 25));
         out.add(rounds(gun.ammo(), between(4, 12, rnd), c));
-    }
-
-    /** Worn clothes to equip a group with: leather, now and then chainmail. */
-    private static void junkGear(List<Drop> out, RandomGenerator rnd) {
-        String piece = new String[] {"helmet", "chestplate", "leggings", "boots"}[rnd.nextInt(4)];
-        out.add(new Drop("minecraft:" + (rnd.nextInt(5) == 0 ? "chainmail_" : "leather_") + piece, 1, 0, -1, JUNK_GEAR_WORN, JUNK_GEAR_WORN + 30));
     }
 
     private void ammo(List<Drop> out, Context c, RandomGenerator rnd) {

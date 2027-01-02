@@ -4,11 +4,11 @@ gen-clothes.py (the mod's items), gen-loot-tables.py and gen-balance-recipes.py.
 place: head top body pants gloves shoes back, or plate (goes into a body piece with plate = 1). tier: H tier it is good for.
 kind: cloth, or armor = police and army gear that replaces the old military sets. slots: inventory slots it opens.
 grid: cells of its own, width x height. rifles: rifle slots. melee, shot: percent of the damage it stops, hits and bullets.
-wounds: percent of bleeds and infections. lasts: hits. search, speed: percent faster (- = slower).
+wounds: percent of bleeds and infections. lasts: hits. search, speed: percent faster (- = slower). strips: cloth strips it rips into, empty = it does not rip.
 covers: body parts, when not the usual ones of its place. shape: backpacks, width height depth top [roll]."""
 import csv, os
 
-NUMBERS = ("tier", "slots", "rifles", "plate", "melee", "shot", "wounds", "lasts", "search", "speed")
+NUMBERS = ("tier", "slots", "rifles", "plate", "melee", "shot", "wounds", "lasts", "search", "speed", "strips")
 
 
 def load():

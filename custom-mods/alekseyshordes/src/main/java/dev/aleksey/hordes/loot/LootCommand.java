@@ -4,7 +4,11 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import dev.aleksey.hordes.ModEntities;
 import dev.aleksey.hordes.kit.Kits;
+import dev.aleksey.hordes.mob.BlightedZombie;
+import dev.aleksey.hordes.mob.WorldSpawner;
+import dev.aleksey.hordes.survival.BodyHooks;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,6 +18,7 @@ import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -27,6 +32,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * /horde loot list &lt;container&gt; [tier 0-6] [danger] | row | open &lt;radius&gt; [danger] | refill &lt;radius&gt; | where &lt;radius&gt; | newweek &lt;radius&gt; | theme &lt;radius&gt; [danger] | airdrop | check.
+ * place = what kind of place this spot is, as &lt;place|real&gt; = every spot counts as that place until the server stops, dead &lt;count&gt; =
+ * bodies of dressed zombies of this place in front of you.
  * list = what a container can hold and how often, row = one of each in front of you, open = fill all containers around you
  * at once, refill = make them unsearched again, where = list them, newweek = treat
  * the buildings here as if a horde night had passed, theme = turn plain supply
@@ -75,11 +82,56 @@ public final class LootCommand {
                     c.getSource().sendFailure(Component.literal("No room for an airdrop there."));
                     return 0;
                 }))
+                .then(Commands.literal("place").executes(c -> {
+                    BlockPos at = BlockPos.containing(c.getSource().getPosition());
+                    c.getSource().sendSuccess(() -> Component.literal("This place counts as: " + LootPlace.at(c.getSource().getLevel(), at)), false);
+                    return 1;
+                }))
+                .then(Commands.literal("as").then(Commands.argument("place", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Stream.concat(Stream.of("real"), Scavenge.roller().placeNames().stream()), b))
+                        .executes(c -> as(c.getSource(), StringArgumentType.getString(c, "place")))))
+                .then(Commands.literal("dead").then(Commands.argument("count", IntegerArgumentType.integer(1, 20))
+                        .executes(c -> dead(c.getSource(), IntegerArgumentType.getInteger(c, "count")))))
                 .then(Commands.literal("check").executes(c -> {
                     List<String> bad = Scavenge.problems(c.getSource().getLevel());
                     c.getSource().sendSuccess(() -> Component.literal(Scavenge.roller().tableNames().size() + " loot pools, " + bad.size() + " problems. " + String.join(", ", bad)), false);
                     return bad.size();
                 }));
+    }
+
+    private static int as(CommandSourceStack s, String place) {
+        boolean real = place.equals("real");
+        if (!real && !Scavenge.roller().placeNames().contains(place)) {
+            s.sendFailure(Component.literal("Places: real, " + String.join(", ", Scavenge.roller().placeNames())));
+            return 0;
+        }
+        LootPlace.force(real ? null : place);
+        s.sendSuccess(() -> Component.literal(real ? "Every place is itself again." : "Every box and every zombie now counts as: " + place), true);
+        return 1;
+    }
+
+    /** Zombies that surely wear something, killed on the spot, two blocks apart in front of you. */
+    private static int dead(CommandSourceStack s, int count) {
+        ServerLevel level = s.getLevel();
+        Direction ahead = facing(s), along = ahead.getClockWise();
+        BlockPos first = BlockPos.containing(s.getPosition()).relative(ahead, 3);
+        int n = 0;
+        for (int i = 0; i < count; i++) {
+            BlightedZombie z = ModEntities.REGULAR_WALKER.get().create(level);
+            if (z == null) continue;
+            BlockPos at = first.relative(along, i % 5 * 2 - 4).relative(ahead, i / 5 * 2);
+            z.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+            z.addTag(WorldSpawner.TAG);
+            int tier = Math.min(5, Scavenge.tier(level));
+            z.setWorldTier(tier, tier);
+            z.getPersistentData().putBoolean(BodyHooks.DRESSED, true);
+            if (!level.addFreshEntity(z)) continue;
+            z.kill();
+            n++;
+        }
+        int made = n;
+        s.sendSuccess(() -> Component.literal(made + " bodies, dressed for: " + LootPlace.at(level, first)), true);
+        return n;
     }
 
     private static Direction facing(CommandSourceStack s) { return Direction.fromYRot(s.getRotation().y); }
@@ -141,7 +193,7 @@ public final class LootCommand {
         Map<String, String> names = new HashMap<>();
         for (int i = 0; i < SAMPLES; i++) {
             Set<String> here = new HashSet<>();
-            for (LootRoller.Drop d : roller.roll(table, new LootRoller.Context(tier, danger), rnd)) {
+            for (LootRoller.Drop d : roller.roll(table, new LootRoller.Context(tier, danger, 1, LootPlace.at(s.getLevel(), BlockPos.containing(s.getPosition()))), rnd)) {
                 String key = d.isGun() ? d.spec().replaceAll("GunCurrentAmmoCount.*", "") : d.spec();
                 String name = names.computeIfAbsent(key, k -> {
                     ItemStack st = Kits.parse(s.registryAccess(), d.spec(), 1);

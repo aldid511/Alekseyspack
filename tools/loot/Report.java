@@ -25,6 +25,8 @@ public class Report {
 
     /** More in a box: SupplyCrateBlockEntity.BONUS. */
     static double amount = 1;
+    /** Where the boxes stand (LootRoller.placeOf): decides the clothes and lockers. */
+    static String place = "home";
 
     record Sum(double stacks, double guns, double rounds, double meds, double food, double iron, double ahead, double wear) {}
 
@@ -32,7 +34,7 @@ public class Report {
         SplittableRandom rnd = new SplittableRandom(7);
         double stacks = 0, guns = 0, rounds = 0, meds = 0, food = 0, iron = 0, ahead = 0, wear = 0;
         for (int i = 0; i < times; i++) for (var e : places.entrySet()) for (int k = 0; k < e.getValue(); k++)
-            for (LootRoller.Drop d : r.roll(e.getKey(), new LootRoller.Context(tier, danger, amount, Set.of(), 0), rnd)) {
+            for (LootRoller.Drop d : r.roll(e.getKey(), new LootRoller.Context(tier, danger, amount, place), rnd)) {
                 String id = d.spec().replaceAll("\\[.*", "").replace("minecraft:", "").replace("alekseyshordes:", "");
                 stacks++;
                 if (d.isGun()) { guns++; iron += GUN[d.gearTier()] * (1 - (d.wearMin() + d.wearMax()) / 200.0); if (d.gearTier() > tier) ahead++; }
@@ -42,6 +44,7 @@ public class Report {
                     iron += d.count() * ROUND.getOrDefault(a, tier < 2 ? .03 : .06);
                 } else if (ITEM.containsKey(id.replace("alekseyssurvival:", ""))) iron += ITEM.get(id.replace("alekseyssurvival:", "")); // armor
                 else if (id.matches(WEAR)) wear++;
+                else if (id.endsWith(":cloth_strip")) continue;
                 else if (id.contains(":canned_")) food += d.count();
                 else if (id.startsWith("alekseyssurvival:") || id.endsWith("panacea_injector")) meds += d.count();
                 else if (id.matches("bread|baked_potato|carrot|apple|.*_soup|.*_stew|cooked_.*|golden_carrot|golden_apple|.*_rations|.*_meal|siege_feast|melon_slice|sweet_berries")) food += d.count();
@@ -91,6 +94,7 @@ public class Report {
         print("police station or hospital, 12 containers, danger 2", all(r, Map.of("filing_cabinet", 3, "ammo_box", 2, "gun_safe", 1, "medical_chest", 2, "supply_crate_weapons", 1, "duffel_bag", 1, "ration_crate", 1, "medicine_cabinet", 1), 2));
         print("bunker or checkpoint, 14 containers, danger 3", all(r, Map.of("military_crate", 4, "ammo_box", 3, "rifle_case", 1, "ordnance_crate", 1, "medical_chest", 2, "ration_crate", 2, "duffel_bag", 1), 3));
         print("airdrop", all(r, Map.of("airdrop_crate", 1), 2));
+        places(r);
         // military places: the key containers of each design; danger as in tags loot_danger_*
         site(r, "street_roadblock", 0, "ammo_box 1 military_crate 1 duffel_bag 1");
         site(r, "tent_camp", 0, "medical_chest 1 duffel_bag 1 ration_crate 1");
@@ -125,12 +129,12 @@ public class Report {
                 double g = 0, m = 0, ro = 0, me = 0, ir = 0;
                 for (int i = 0; i < times; i++) {
                     boolean armed = false;
-                    for (LootRoller.Drop d : r.roll(pool.substring(0, mark), new LootRoller.Context(0, danger, more, Set.of(), 0), rnd)) {
+                    for (LootRoller.Drop d : r.roll(pool.substring(0, mark), new LootRoller.Context(0, danger, more, ""), rnd)) {
                         String id = d.spec().replaceAll("\\[.*", "").replace("minecraft:", "").replace("alekseyshordes:", "");
                         if (d.isGun()) { g++; armed = true; ir += GUN[d.gearTier()] * (1 - (d.wearMin() + d.wearMax()) / 200.0); }
                         else if (id.equals("tacz:ammo")) { ro += d.count(); ir += d.count() * .03; }
                         else if (id.matches("(stone|iron)_(sword|axe|shovel)|farmersdelight:iron_knife")) { m++; armed = true; }
-                        else if (id.startsWith("alekseyssurvival:") && !id.matches(WEAR) && !id.contains(":canned_")) me += d.count();
+                        else if (id.startsWith("alekseyssurvival:") && !id.endsWith(":cloth_strip") && !id.matches(WEAR) && !id.contains(":canned_")) me += d.count();
                         else for (var p : ITEM.entrySet()) if (id.equals(p.getKey()) || p.getKey().endsWith("_") && id.startsWith(p.getKey())) { ir += p.getValue() * d.count(); break; }
                     }
                     if (!armed) without++;
@@ -141,6 +145,23 @@ public class Report {
             System.out.printf("%-10s %9d %8.1f %8.1f %8.0f %7.2f %7.2f %7.1f %7.1f %8.1f%n", f.get("zone"), buildings,
                     Integer.parseInt(f.get("sleepers")) / (double) buildings, Integer.parseInt(f.get("containers")) / (double) buildings,
                     100 * (1 - Math.exp(none / buildings)), guns / buildings, melee / buildings, rounds / buildings, meds / buildings, iron / buildings);
+        }
+    }
+
+    /** What people wore in each place: pieces in a locker, and its five commonest at H1 and H4. */
+    static void places(LootRoller r) {
+        System.out.println("one locker by place: pieces of clothing and armor, commonest first");
+        for (String where : r.placeNames()) for (int tier : new int[] {1, 4}) {
+            Map<String, Integer> seen = new HashMap<>();
+            SplittableRandom rnd = new SplittableRandom(3);
+            int n = 0, times = 4000;
+            for (int i = 0; i < times; i++) for (LootRoller.Drop d : r.roll("locker", new LootRoller.Context(tier, 0, 1, where), rnd)) {
+                String id = d.spec().replace("alekseyssurvival:", "");
+                if (!d.spec().matches(WEAR) && !ITEM.containsKey(id)) continue;
+                seen.merge(id, 1, Integer::sum);
+                n++;
+            }
+            System.out.printf("  %-9s H%d %5.2f  %s%n", where, tier, n / (double) times, String.join(", ", seen.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(5).map(Map.Entry::getKey).toList()));
         }
     }
 
@@ -157,7 +178,7 @@ public class Report {
             for (int i = 0; i < 4000; i++) {
                 boolean gun = false;
                 for (var e : in.entrySet()) for (int k = 0; k < e.getValue(); k++)
-                    for (LootRoller.Drop d : r.roll(e.getKey(), new LootRoller.Context(t, danger), rnd)) gun |= d.isGun();
+                    for (LootRoller.Drop d : r.roll(e.getKey(), new LootRoller.Context(t, danger, 1, ""), rnd)) gun |= d.isGun();
                 if (gun) with++;
             }
             b.append(String.format("%8d", with / 40));

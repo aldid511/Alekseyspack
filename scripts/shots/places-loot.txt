@@ -1,0 +1,70 @@
+# Loot by place: closed and searched lockers and wardrobe, one locker each of five places, dressed bodies, ripping a shirt.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set 6000
+/weather clear
+/gamemode survival
+/clear
+/tp @s 0.5 -60 0.5 0 20
+/survival selftest
+wait 240
+/tp @s 0.5 -60 0.5 0 10
+/horde loot check
+/fill -3 -60 5 3 -58 5 minecraft:stone_bricks
+/setblock -2 -60 4 alekseyshordes:locker[facing=north]
+/setblock -1 -60 4 alekseyshordes:locker[facing=north,looted=true]
+/setblock 1 -60 4 alekseyshordes:wardrobe[facing=north]
+/setblock 2 -60 4 alekseyshordes:wardrobe[facing=north,looted=true]
+wait 20
+shot 1-lockers
+/horde loot as hospital
+/setblock 0 -60 2 alekseyshordes:locker[facing=north]
+/horde loot open 3 0
+/tp @s 0.5 -60 0.5 0 40
+slot 9
+wait 10
+use
+wait 20
+shot 2-hospital-locker
+have hospital
+xdo key Escape
+/horde loot as police
+/setblock 0 -60 2 minecraft:air
+/setblock 0 -60 2 alekseyshordes:locker[facing=north]
+/horde loot open 3 0
+wait 10
+use
+wait 20
+shot 3-police-locker
+xdo key Escape
+/setblock 0 -60 2 minecraft:air
+/horde loot as work
+/fill -3 -60 4 3 -58 5 minecraft:air
+/execute positioned 0 -60 0 rotated 0 0 run horde loot dead 5
+wait 60
+shot 4-dead-workers
+/tp @s 0.5 -60 1.9 0 50
+wait 10
+use
+wait 80
+shot 5-dead-worker
+have body
+xdo key Escape
+/survival dress starter
+/give @s alekseyssurvival:hoodie
+wait 20
+slot 1
+key e
+wait 20
+point inv 0
+wait 5
+xdo click 3
+wait 8
+shot 6-menu-rip
+point option 1
+wait 5
+xdo click 1
+wait 15
+shot 7-strips
+have strips
+xdo key Escape

@@ -1,0 +1,148 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "front": "alekseyshordes:block/loot/wardrobe_front",
+  "side": "alekseyshordes:block/loot/wardrobe_side",
+  "top": "alekseyshordes:block/loot/wardrobe_top",
+  "shared_dark": "alekseyshordes:block/loot/shared_dark",
+  "particle": "alekseyshordes:block/loot/wardrobe_front"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    3
+   ],
+   "to": [
+    15,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      0,
+      15,
+      16
+     ],
+     "texture": "#front"
+    },
+    "south": {
+     "uv": [
+      1,
+      0,
+      15,
+      16
+     ],
+     "texture": "#side"
+    },
+    "west": {
+     "uv": [
+      3,
+      0,
+      16,
+      16
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      16,
+      0,
+      3,
+      16
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      15,
+      13,
+      1,
+      0
+     ],
+     "texture": "#top"
+    },
+    "down": {
+     "uv": [
+      1,
+      3,
+      15,
+      16
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    1,
+    2
+   ],
+   "to": [
+    15,
+    15,
+    3
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      1,
+      15,
+      15
+     ],
+     "texture": "#front"
+    },
+    "south": {
+     "uv": [
+      1,
+      1,
+      15,
+      15
+     ],
+     "texture": "#side"
+    },
+    "west": {
+     "uv": [
+      2,
+      1,
+      3,
+      15
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      3,
+      1,
+      2,
+      15
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      15,
+      14,
+      1,
+      13
+     ],
+     "texture": "#top"
+    },
+    "down": {
+     "uv": [
+      1,
+      2,
+      15,
+      3
+     ],
+     "texture": "#shared_dark"
+    }
+   }
+  }
+ ]
+}

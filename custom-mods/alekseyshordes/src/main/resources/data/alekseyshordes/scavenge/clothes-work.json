@@ -1,0 +1,14 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "alekseyssurvival:work_pants", "w": 14},
+  {"id": "alekseyssurvival:hard_hat", "w": 12},
+  {"id": "alekseyssurvival:work_gloves", "w": 12},
+  {"id": "alekseyssurvival:t_shirt", "w": 6},
+  {"id": "alekseyssurvival:jeans", "w": 4},
+  {"id": "alekseyssurvival:work_jacket", "w": 12, "tier": "1-6", "r": 1},
+  {"id": "alekseyssurvival:work_boots", "w": 12, "tier": "1-6", "r": 1},
+  {"id": "alekseyssurvival:mechanic_gloves", "w": 9, "tier": "1-6", "r": 1},
+  {"id": "alekseyssurvival:duffel", "w": 4, "tier": "1-6", "r": 1}
+ ]
+}

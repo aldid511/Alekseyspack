@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alekseyssurvival:cloth_strip"
+    },
+    {
+      "item": "alekseyssurvival:cloth_strip"
+    }
+  ],
+  "result": {
+    "id": "alekseyssurvival:bandage",
+    "count": 1
+  }
+}

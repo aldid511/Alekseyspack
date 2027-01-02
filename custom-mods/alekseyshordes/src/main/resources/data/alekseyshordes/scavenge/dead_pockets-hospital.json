@@ -1,0 +1,9 @@
+{
+ "rolls": "0-1",
+ "entries": [
+  {"id": "#meds_basic", "w": 34},
+  {"id": "alekseyssurvival:bandage", "w": 14, "n": "1-2"},
+  {"id": "alekseyssurvival:cigarette", "w": 8, "n": "1-2"},
+  {"id": "alekseyssurvival:cloth_strip", "w": 4, "n": "1-2"}
+ ]
+}

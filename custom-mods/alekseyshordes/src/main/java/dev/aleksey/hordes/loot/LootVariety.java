@@ -108,8 +108,9 @@ public final class LootVariety {
         if (type != null) place(level, pos, type);
     }
 
-    /** Stands a container there, looking into the room. False when it does not fit. */
-    static boolean place(ServerLevel level, BlockPos pos, ContainerType type) {
+    /** Stands a container there, looking into the room; where people changed for work some are lockers instead. False when it does not fit. */
+    static boolean place(ServerLevel level, BlockPos pos, ContainerType drawn) {
+        ContainerType type = ContainerType.valueOf(Scavenge.roller().standsThere(LootPlace.at(level, pos), drawn.id(), level.getRandom().nextDouble()).toUpperCase(java.util.Locale.ROOT));
         Direction facing = facing(level, pos, type, level.getRandom());
         if (facing == null) return false;
         if (type.isLong && byDoor(level, pos.relative(LongContainerBlock.toRight(facing)))) return false;

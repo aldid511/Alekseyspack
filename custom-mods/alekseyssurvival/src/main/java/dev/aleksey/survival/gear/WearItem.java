@@ -81,6 +81,7 @@ public class WearItem extends Item implements Carrier {
         int inside = GridContents.of(stack).items().size() + (int) Pockets.stream(stack).count();
         if (inside > 0) line(tip, "inside", inside);
         about(stack, wear, tip, "worn_out");
+        if (wear.strips > 0) line(tip, "rips", Rip.strips(stack));
     }
 
     /** What plates have too. */

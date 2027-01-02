@@ -46,6 +46,9 @@ public final class Gear {
     public static final Map<Wear, DeferredItem<Item>> CLOTHES = new LinkedHashMap<>();
     public static final Map<WorkBag, DeferredItem<WorkBagItem>> BAGS = new EnumMap<>(WorkBag.class);
 
+    /** What clothes rip into ({@link Rip}): bandages and the like are made of it. */
+    public static final DeferredItem<Item> CLOTH_STRIP = ITEMS.registerSimpleItem("cloth_strip");
+
     static {
         for (Wear w : Wear.all()) {
             Item.Properties props = w.lasts > 0 ? new Item.Properties().durability(w.lasts) : new Item.Properties().stacksTo(1);
@@ -58,6 +61,7 @@ public final class Gear {
                 .displayItems((params, out) -> {
                     CLOTHES.values().forEach(i -> out.accept(i.get()));
                     BAGS.values().forEach(i -> out.accept(i.get()));
+                    out.accept(CLOTH_STRIP.get());
                 }).build());
     }
 

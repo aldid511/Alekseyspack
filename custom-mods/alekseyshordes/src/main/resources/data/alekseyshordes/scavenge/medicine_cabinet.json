@@ -2,6 +2,6 @@
  "rolls": "1-2",
  "entries": [
   {"id": "#meds_basic", "w": 30},
-  {"id": "minecraft:glass_bottle", "w": 5}
+  {"id": "alekseyssurvival:cloth_strip", "w": 4, "n": "1-2"}
  ]
 }

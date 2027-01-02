@@ -26,7 +26,7 @@ hash = "a76f0ad30dd64e1173ec55f0eaefba80e60a6854ede8d14156598da6d205b645"
 
 [[files]]
 file = "config/commandmenu/40-build.json"
-hash = "d7b69f684ac64f80e8aedd5b0302a57eecb2a26f98c7741f9fafd28ec6783b68"
+hash = "3decc0a7c4871c89f88830513a93bdad2f18307d7ef6cf105333dcd702038f67"
 
 [[files]]
 file = "config/commandmenu/60-admin.json"
@@ -986,7 +986,7 @@ hash = "242c5e21685601922aa9e021cce11b36ee91af1ba40139613f086382d210628e"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/data/test_world/structure/den_skyscraper.nbt"
-hash = "8ea2051367a9e60e6dad501a1a0451767b139d24477136f36dc3dea6bd92da0b"
+hash = "0995d69097b282723a2b48d5125e94cbc5e0cc7ea34c8e02177b9f37b7dd345b"
 
 [[files]]
 file = "saves/GravewardenCity/datapacks/test_world/pack.mcmeta"

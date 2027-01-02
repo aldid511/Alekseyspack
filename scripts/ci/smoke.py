@@ -147,6 +147,14 @@ def atlanta_zones(rc, read):
         time.sleep(30)
         print(rc(f'execute positioned {x} 70 {z} run horde loot zone 56'))
         rc('forceload remove all')
+    # buildings of the map know what place they are, by their template, their structure or their zone
+    for name, place in (('town/clinic', 'hospital'), ('town/firehouse', 'fire'), ('landmark/police_station', 'police'), ('military/command_post', 'army'), ('city/factory', 'work')):
+        x, z = next((x + places['families'][f][0] // 2, z + places['families'][f][1] // 2) for f, _, x, z, _ in places['builds'] if places['families'][f][2][0].startswith(name))
+        rc(f'forceload add {x - 8} {z - 8} {x + 8} {z + 8}')
+        time.sleep(10)
+        said = {rc(f'execute positioned {x} {y} {z} run horde loot place').split(':')[-1].strip() for y in range(56, 130, 3)}
+        check(f'{name} counts as {place}', place in said, str(said))
+        rc('forceload remove all')
     lines = dict(re.findall(r'ZONECOUNT zone=(\w+) (.*)', read()))
     for zone, most in ZOMBIES.items():
         m = re.search(r'buildings=(\d+) sleepers=(\d+) containers=(\d+)', lines.get(zone, ''))
@@ -428,24 +436,37 @@ def loot(rc):
     # loot containers: every pool entry exists, every container fills, restock empties it, caches and airdrops land
     out = rc('horde loot check')
     check('every loot pool entry exists', ' 0 problems' in out and number(out) >= 25, out)
-    rc('forceload add -16 -16 47 15')
+    rc('forceload add -16 -16 63 15')
     time.sleep(5)
-    rc('fill -8 250 -8 47 250 15 grass_block')
+    rc('fill -8 250 -8 56 250 15 grass_block')
     rc('execute positioned 0 251 0 rotated 180 0 run horde loot row')
-    out = rc('execute positioned 20 251 -3 run horde loot open 30 3')
+    out = rc('execute positioned 24 251 -3 run horde loot open 40 3')
     n = number(out)
-    check('one of each container', n == 22, out)
-    spots = [(x, rc(f'data get block {x} 251 -3 Items')) for x in range(0, 48)]
+    check('one of each container', n == 24, out)
+    spots = [(x, rc(f'data get block {x} 251 -3 Items')) for x in range(0, 56)]
     full = [x for x, t in spots if 'has the following block data' in t and 'id:' in t]
     check('nearly every container holds something', len(full) >= 19, f'{len(full)} of {n}')
     looks = sum('passed' in rc(f'execute if block {x} 251 -3 #alekseyshordes:loot_containers[looted=true]') for x in full)
     check('searched containers look searched', looks == len(full), f'{looks} of {len(full)}')
     held = ' '.join(t for _, t in spots)
     check('guns and ammo turn up', 'GunId' in held and 'AmmoId' in held)
-    rc('execute positioned 20 251 -3 run horde loot refill 30')
+    rc('execute positioned 24 251 -3 run horde loot refill 40')
     left = [x for x in full if 'id:' in rc(f'data get block {x} 251 -3 Items')]
     check('refill empties them again', not left, str(left))
-    rc('fill -1 251 -8 47 252 15 air')
+    rc('fill -1 251 -8 56 252 15 air')
+    # places: lockers hold what people wore there, and so do the dead
+    for place, typical, never in (('hospital', 'Scrubs', 'Hard hat'), ('police', 'Police shirt', 'Scrubs'), ('work', 'Hard hat', 'Scrubs')):
+        rc(f'horde loot as {place}')
+        out = rc('horde loot list locker 1')
+        check(f'{place}: its own clothes in lockers', typical in out and never not in out, out)
+        rc('kill @e[type=alekseyssurvival:body]')
+        out = rc('execute positioned 20 251 0 rotated 180 0 run horde loot dead 5')
+        check(f'{place}: dressed bodies', place in out and number(out) == 5, out)
+        bodies = rc('execute as @e[type=alekseyssurvival:body] run data get entity @s Unsearched')
+        check(f'{place}: the bodies know where they are from', bodies.count(f'Place: "{place}"') == 5, bodies)
+    rc('kill @e[type=alekseyssurvival:body]')
+    check('back to the real place', 'itself' in rc('horde loot as real'))
+    check('the open country is no building', 'street' in rc('execute positioned 20 251 0 run horde loot place'))
     out = rc('horde loot list military_crate 3 3')
     check('loot list answers', 'military_crate, H3' in out, out)
     for x in range(0, 40, 4):

@@ -1,0 +1,11 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "alekseyssurvival:scrubs", "w": 34},
+  {"id": "alekseyssurvival:sneakers", "w": 12},
+  {"id": "alekseyssurvival:sweatpants", "w": 6},
+  {"id": "alekseyssurvival:t_shirt", "w": 6},
+  {"id": "alekseyssurvival:jeans", "w": 3},
+  {"id": "alekseyssurvival:daypack", "w": 3, "tier": "1-6", "r": 1}
+ ]
+}
