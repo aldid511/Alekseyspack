@@ -56,6 +56,6 @@ wait 10
 shot 11-status
 /survival heal
 /clear
-/summon alekseyshordes:blighted_spitter ~ ~ ~10 {NeoForgeData:{ah_week:6}}
+/summon alekseyshordes:blighted_spitter ~ ~ ~10 {NeoForgeData:{ah_week:7}}
 wait 120
 shot 12-spitter
