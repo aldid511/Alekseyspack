@@ -36,7 +36,7 @@ public final class BlightCommand {
             "alekseyshordes:blight_fertilizer 16", "minecraft:rotten_flesh 32", "farmersdelight:organic_compost 8",
             "alekseyssurvival:auto_injector 6", "alekseyssurvival:antiviral_compound 4", "alekseyssurvival:bone_compound 4",
             "alekseyssurvival:medical_alcohol 8", "alekseyshordes:regenerative_aloe 4", "alekseyshordes:opiate_poppy 4",
-            "alekseyshordes:wolfsbane_seeds 16", "minecraft:iron_hoe 1", "minecraft:dirt 32");
+            "alekseyshordes:sage_seeds 16", "minecraft:iron_hoe 1", "minecraft:dirt 32");
 
     private BlightCommand() {}
 
@@ -69,6 +69,9 @@ public final class BlightCommand {
         if (Math.abs(brute - 10 * HotZoneConfig.STRONG_SAMPLE.get()) > 60) bad.add("brute samples " + brute + " of 1000");
         if (Blight.samples(BlightedKind.WALKER, rnd) != 0) bad.add("a walker carries samples");
         if (Blight.samples(BlightedKind.JUGGERNAUT, rnd) != HotZoneConfig.JUGGERNAUT_SAMPLES.get()) bad.add("juggernaut samples");
+        for (String spec : KIT) {
+            if (!BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(spec.split(" ")[0]))) bad.add("no item " + spec);
+        }
         farm(level, bad);
         String out = bad.isEmpty() ? "blight check passed: " + RECIPES.size() + " recipes, brute " + brute + "/1000, farmland"
                 : "blight check FAILED: " + String.join(", ", bad);
@@ -82,11 +85,11 @@ public final class BlightCommand {
         level.getChunk(soil);
         for (BlockPos p : BlockPos.betweenClosed(soil.offset(-1, -1, -1), soil.offset(1, 2, 1))) level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
         level.setBlock(soil, Blight.FARMLAND.get().defaultBlockState(), 2);
-        var herb = BuiltInRegistries.BLOCK.get(AlekseysHordes.id("wolfsbane_crop"));
+        var herb = BuiltInRegistries.BLOCK.get(AlekseysHordes.id("sage_crop"));
         BlockPos above = soil.above();
         level.setBlock(above, herb.defaultBlockState(), 2);
         if (!(herb instanceof MedCrops.MedCrop crop)) {
-            bad.add("no wolfsbane crop");
+            bad.add("no sage crop");
         } else {
             if (!herb.defaultBlockState().canSurvive(level, above)) bad.add("a herb does not live in the dark");
             RandomSource rnd = RandomSource.create(11);

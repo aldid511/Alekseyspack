@@ -273,7 +273,7 @@ The H4 and H5 injections (`antiviral_injector`, `bone_knit_serum`, `combat_stim`
 | Machine line (Mekanism reaction chamber) | 8 rotten flesh + 1000 mB water + 100 mB oxygen, 30 s → 1 blight culture; culture + 500 mB water + 500 mB oxygen, 3 min at about 200 J a tick more → 1 sample |
 | Zombie flesh | 35% of 1 rotten flesh from any zombie, so about 4 samples' worth from 100 zombies |
 
-2 Farmer's Delight organic compost + 2 samples = 1 `blight_fertilizer`, used on farmland: it stays tilled and wet, medicine herbs live on it in the dark and grow 20% faster. The top herbs that need it come with the disease control campus, as does the nerve injector.
+2 Farmer's Delight organic compost + 2 samples = 1 `blight_fertilizer`, used on farmland: it stays tilled and wet, the field medicine crops (not the bred strains on crop sticks) live on it in the dark and grow 20% faster. The top herbs that need it come with the disease control campus, as does the nerve injector.
 
 Staying up from about 14000 to 23000 adds 7 stress a minute (about 50 a night, the same as a night's sleep takes off), never past 100. It does not count on a horde night.
 
