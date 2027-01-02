@@ -22,15 +22,15 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The body tab: the figure on the left, a line for every part and for infection and stress, and under them the
+ * The body tab: the figure on the left, a line for every part and for infection, stress and pain, and under them the
  * medicine you carry for the line you clicked. The best one has a frame; you pick.
  */
 final class BodyPanel {
     static final int HEIGHT = 149;
-    private static final int LINE = 10, PARTS = BodyPart.values().length, INFECTION = PARTS, STRESS = PARTS + 1, MEDS_Y = 107, SCALE = 3;
+    private static final int LINE = 9, PARTS = BodyPart.values().length, INFECTION = PARTS, STRESS = PARTS + 1, PAIN = PARTS + 2, MEDS_Y = 107, SCALE = 3;
 
     private final Player player;
-    /** The clicked line: a part, INFECTION or STRESS; -1 = none yet. */
+    /** The clicked line: a part, INFECTION, STRESS or PAIN; -1 = none yet. */
     private int chosen = -1;
     private int x, y, figureX, figureY;
 
@@ -48,9 +48,11 @@ final class BodyPanel {
         List<Need> out = new ArrayList<>();
         if (line == INFECTION && ClientBody.get("infection") > 0) out.add(Need.INFECTION);
         if (line == STRESS && ClientBody.get("stress") > 0) out.add(Need.STRESS);
+        if (line == PAIN && ClientBody.get("concussion") > 0) out.add(Need.CONCUSSION);
+        if (line == PAIN && ClientBody.get("pain") > 0) out.add(Need.PAIN);
         if (line < 0 || line >= PARTS) return out;
         int[] v = ClientBody.part(BodyPart.values()[line]);
-        for (Need n : Need.values()) if (n.on(v[0], v[1], v[2] == 1)) out.add(n);
+        for (Need n : Need.values()) if (n.on(v[0], v[1], v[2] == 1, v[3] > 0)) out.add(n);
         return out;
     }
 
@@ -58,7 +60,7 @@ final class BodyPanel {
     private int line() {
         if (chosen >= 0) return chosen;
         int worst = -1, rank = 99;
-        for (int i = 0; i <= STRESS; i++) for (Need n : needs(i)) if (n.ordinal() < rank) { rank = n.ordinal(); worst = i; }
+        for (int i = 0; i <= PAIN; i++) for (Need n : needs(i)) if (n.ordinal() < rank) { rank = n.ordinal(); worst = i; }
         return worst;
     }
 
@@ -69,14 +71,14 @@ final class BodyPanel {
     void draw(GuiGraphics g, int mx, int my) {
         BodyHud.figure(g, figureX, figureY, SCALE);
         int line = line();
-        for (int i = 0; i <= STRESS; i++) {
+        for (int i = 0; i <= PAIN; i++) {
             int ly = lineY(i);
             boolean hover = mx >= x && mx < x + 162 && my >= ly && my < ly + LINE;
             if (i == line) g.fill(x, ly, x + 162, ly + LINE, 0x40B9A46A);
             else if (hover) g.fill(x, ly, x + 162, ly + LINE, Look.HOVER);
-            int percent = i == INFECTION ? ClientBody.get("infection") : i == STRESS ? ClientBody.get("stress") : ClientBody.part(BodyPart.values()[i])[0];
+            int percent = i == INFECTION ? ClientBody.get("infection") : i == STRESS ? ClientBody.get("stress") : i == PAIN ? ClientBody.get("pain") : ClientBody.part(BodyPart.values()[i])[0];
             boolean bad = i >= PARTS;
-            Component name = i == INFECTION ? word(Need.INFECTION) : i == STRESS ? word(Need.STRESS) : BodyPart.values()[i].title();
+            Component name = i == INFECTION ? word(Need.INFECTION) : i == STRESS ? word(Need.STRESS) : i == PAIN ? word(Need.PAIN) : BodyPart.values()[i].title();
             Look.label(g, name, x + 3, ly + 2, Look.TEXT);
             float share = Mth.clamp(percent / (i == STRESS ? (float) Stress.MAX : 100f), 0, 1), health = bad ? 1 - share : share;
             g.fill(x + 46, ly + 3, x + 90, ly + 7, 0xFF000000);
@@ -84,6 +86,8 @@ final class BodyPanel {
             Look.label(g, Component.literal(percent + (i == STRESS ? "" : "%")), x + 93, ly + 2, Look.DIM);
             if (i == INFECTION && ClientBody.get("immune") < 100) Look.label(g, Component.translatable("hud.alekseyssurvival.immune", ClientBody.get("immune")), x + 115, ly + 2, Look.BAD);
             if (i == STRESS && !ClientBody.text("calm").isEmpty()) Look.label(g, Component.literal("▼ ").append(Component.translatable("hud.alekseyssurvival.calm." + ClientBody.text("calm"))), x + 115, ly + 2, Look.DIM);
+            if (i == PAIN && ClientBody.get("concussion") > 0) Look.label(g, word(Need.CONCUSSION), x + 115, ly + 2, Look.BAD);
+            else if (i == PAIN && ClientBody.is("painkiller")) Look.label(g, Component.translatable("screen.alekseyssurvival.numb", ClientBody.get("numb")), x + 115, ly + 2, Look.DIM);
             if (bad) continue;
             Component wrong = Component.literal("");
             for (Need n : needs(i)) if (n != Need.HURT) wrong = wrong.getString().isEmpty() ? word(n) : wrong.copy().append(", ").append(word(n));
@@ -110,7 +114,7 @@ final class BodyPanel {
                 ly += 8;
             }
         } else {
-            Component name = line == INFECTION || line == STRESS ? word(needs(line).getFirst()) : BodyPart.values()[line].title();
+            Component name = line >= PARTS ? word(needs(line).getFirst()) : BodyPart.values()[line].title();
             String wrong = needs(line).stream().map(n -> word(n).getString()).collect(Collectors.joining(", "));
             Look.label(g, line >= PARTS ? name : Component.translatable("screen.alekseyssurvival.use", name, wrong), x + 3, y + MEDS_Y - 9, Look.TEXT);
             Med best = have.stream().filter(m -> !waiting(m)).findFirst().orElse(null);
@@ -128,7 +132,7 @@ final class BodyPanel {
 
     private static Component word(Need n) { return Component.translatable("screen.alekseyssurvival.need." + n.id); }
 
-    private int lineY(int i) { return y + i * LINE + (i >= PARTS ? 4 : 0); }
+    private int lineY(int i) { return y + i * LINE + (i >= PARTS ? 3 : 0); }
 
     /** The medicine under the mouse, or null. */
     private Med med(double mx, double my) {
@@ -143,11 +147,12 @@ final class BodyPanel {
         Med med = med(mx, my);
         if (med != null) g.renderTooltip(Minecraft.getInstance().font, stack(med, 1), mx, my);
         if (med != null || mx < x || mx >= x + 162) return;
-        for (int i = 0; i <= STRESS; i++) {
+        for (int i = 0; i <= PAIN; i++) {
             if (my < lineY(i) || my >= lineY(i) + LINE) continue;
             Component what = i == INFECTION ? Component.translatable("screen.alekseyssurvival.about.infection", ClientBody.get("immune"))
                     : i == STRESS ? Component.translatable("screen.alekseyssurvival.about.stress")
-                    : ClientBody.trouble(BodyPart.values()[i]) > 0 ? BodyHud.effect(BodyPart.values()[i]) : null;
+                    : i == PAIN ? Component.translatable("screen.alekseyssurvival.about.pain")
+                    : ClientBody.part(BodyPart.values()[i])[3] > 0 ? BodyHud.burn(BodyPart.values()[i]) : ClientBody.trouble(BodyPart.values()[i]) > 0 ? BodyHud.effect(BodyPart.values()[i]) : null;
             if (what != null) g.renderTooltip(Minecraft.getInstance().font, Minecraft.getInstance().font.split(what, 190), mx, my);
         }
     }
@@ -158,7 +163,7 @@ final class BodyPanel {
             PacketDistributor.sendToServer(new Treatment.Request(med.ordinal(), line() < PARTS ? line() : -1));
             return true;
         }
-        for (int i = 0; i <= STRESS; i++) {
+        for (int i = 0; i <= PAIN; i++) {
             boolean on = mx >= x && mx < x + 162 && my >= lineY(i) && my < lineY(i) + LINE;
             if (i < PARTS) {
                 int[] r = BodyHud.FIGURE[i];

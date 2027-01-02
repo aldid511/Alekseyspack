@@ -241,6 +241,17 @@ Staying up from about 14000 to 23000 adds 7 stress a minute (about 50 a night, t
 
 **Injuries outweigh stress.** Each injured part has an effect by how bad it is: lost in full, broken 0.75, badly hurt (under half its HP) 0.4. Lost leg: 40% slower; lost arm: 35% slower swings, 50% slower mining, the aim drifts 2 degrees; chest: hearts come back slower; stomach: up to 4 times as hungry; head: dizzy and dark. Two lost legs still walk at half speed: injuries never stop you. Painkillers stop the shaking and leave 35% of the slowdown. A heavy bleed takes 0.3 HP a second from its part, but never the last one.
 
+**Heavy injuries** (config `heavyInjuries`). Zombies cause the first two from H3 on, and only with a heavy hit that gets through: a brute, captain, juggernaut or steed, or 9 HP or more. Bosses always can. Den zombies 0.4 of the chance.
+
+| Injury | Cause | Effect | Treatment |
+|---|---|---|---|
+| Broken arm | heavy hit on an arm, 30% | 26% weaker and slower hits, slower mining, aim drifts (rifles more, pistols less), 35 pain | splint, cast, bone knit serum |
+| Concussion | heavy hit to the head, 60%; a blast of 8 HP or more | 20 seconds of blur, dull hearing, sway | wait, or painkillers, poppy tea, morphine, stim |
+| Acid burn | spitter spit, bloater burst | eats 6% of the armor's durability; 4 seconds (2 if covered) of 1.5 HP on the part and 0.75 on the hearts; then a burn for 5 minutes that hurts and stops the part healing | water washes acid off; antiseptic, salve, wound gel, medkit |
+| Pain, 0 to 100 | lost part 45, break 35, acid 50, burn 20 | dark throbbing edges, up to 0.8 degrees of drift | painkillers, poppy tea, morphine hide it; it ebbs 2 a second once treated |
+
+Spit and bursts no longer poison players: the acid does about the same damage to the hearts.
+
 **Stress** below 100 only weakens the immune system (3/4 from 50, half from 75) and slows healing a little from 75. It falls by 0.5 a minute at rest, 4 sitting, 3 more near your own light. A cigarette or hot meal takes off 12 in 30 seconds, a packaged cigarette or vodka 24 in 60, double when sitting. The 4th cigarette or 3rd drink at once makes you ill; the body clears one every 5 minutes.
 
 **Carry per player for one night (target):** bandages 4, 6, 8, 10, 12, 16 for H0 to H5; painkillers 2, 2, 4, 4, 6, 8; one infection cure from H1, two from H3; one medkit from H3, two from H4; one full-cure injector at H5, three in endless.

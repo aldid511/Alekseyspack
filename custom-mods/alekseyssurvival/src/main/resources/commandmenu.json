@@ -1,7 +1,11 @@
 {"roots": ["survival"], "entries": [
   {"code": "sv-status", "name": "My body, in numbers", "desc": "Hearts, every part, both bars, whether stress is rising, and which medicines you have to wait for.", "run": "survival status"},
   {"code": "sv-heal", "name": "Heal everything", "desc": "Full hearts and food, no injuries, both bars empty, every medicine ready again.", "run": "survival heal"},
-  {"code": "sv-injure", "name": "Give an injury", "desc": "Survival mode only. hurt badly hurts every part at once.", "run": "survival injure {kind=light_bleed|heavy_bleed|broken|lost|hurt} {part=left_leg|right_leg|head|chest|stomach|left_arm|right_arm}"},
+  {"code": "sv-injure", "name": "Give an injury", "desc": "Survival mode only. hurt badly hurts every part at once; a concussion is always the head.", "run": "survival injure {kind=light_bleed|heavy_bleed|broken|lost|hurt|acid|concussion} {part=left_leg|right_leg|head|chest|stomach|left_arm|right_arm}"},
+  {"code": "sv-arm", "name": "Break my arm", "desc": "Shaky aim, weak and slow hits, and pain. A splint mends it, painkillers hide it.", "run": "survival injure broken right_arm"},
+  {"code": "sv-concussion", "name": "Give me a concussion", "desc": "20 seconds of blurred view, dull hearing and sway. Painkillers end it.", "run": "survival injure concussion head"},
+  {"code": "sv-acid", "name": "Splash me with acid", "desc": "It eats clothes and armor over the part, then the skin. Jump into water to wash it off; antiseptic, salve or wound gel treat the burn.", "run": "survival injure acid {part=chest|head|stomach|left_arm|right_arm|left_leg|right_leg}"},
+  {"code": "sv-pain", "name": "Set pain", "desc": "0 to 100: dark, throbbing edges and some sway. It ebbs down to what your injuries cause.", "run": "survival pain {points=80}"},
   {"code": "sv-dress", "name": "Dress me", "desc": "Puts on a whole outfit; what you wore goes to your inventory with everything in it. Then open the inventory.", "run": "survival dress {outfit=starter|worker|hiker|soldier}"},
   {"code": "sv-stress", "name": "Set stress", "desc": "0 to 120. From 50 it weakens the immune system, 100 punishes, 110 is mortal, at 120 you pass out.", "run": "survival stress {points=90}"},
   {"code": "sv-infection", "name": "Set infection", "desc": "0 to 100. 50 and 75 take hearts, at 100 you turn within 5 minutes.", "run": "survival infection {points=60}"},

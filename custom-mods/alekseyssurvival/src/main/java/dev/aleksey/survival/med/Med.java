@@ -23,34 +23,35 @@ public enum Med {
     BANDAGE("bandage", 0, 50, new Row().light(1).parts(6)),
     TOURNIQUET("tourniquet", 0, 50, new Row().tieOff()),
     SPLINT("splint", 0, 100, new Row().bones(1).still()),
-    ANTISEPTIC("antiseptic", 0, 50, new Row().infection(8, 3).parts(2)),
+    ANTISEPTIC("antiseptic", 0, 50, new Row().infection(8, 3).parts(2).burns(1)),
     PAINKILLERS("painkillers", 0, 40, new Row().pain(300)),
-    HERBAL_SALVE("herbal_salve", 1, 40, new Row().light(1).parts(8)),
+    HERBAL_SALVE("herbal_salve", 1, 40, new Row().burns(1).light(1).parts(8)),
     HERBAL_ANTIBIOTICS("herbal_antibiotics", 1, 50, new Row().infection(25, 5)),
     POPPY_TEA("poppy_tea", 1, 50, new Row().pain(120).relaxes()),
     STERILE_GAUZE("sterile_gauze", 2, 40, new Row().any(1).parts(10)),
-    WOUND_GEL("wound_gel", 2, 50, new Row().light(7).parts(20)),
+    WOUND_GEL("wound_gel", 2, 50, new Row().burns(7).light(7).parts(20)),
     ANTIBIOTICS("antibiotics", 2, 40, new Row().infection(50, 10)),
     CALMING_DROPS("calming_drops", 2, 30, new Row().stress(25, 10)),
     MORPHINE("morphine", 2, 30, new Row().pain(900).hearts(4)),
     SALINE("saline", 2, 100, new Row().hearts(10)),
     PLASTER_CAST("plaster_cast", 3, 80, new Row().bones(1).parts(10).still()),
-    MEDKIT("medkit", 3, 70, new Row().light(7).any(1).parts(40).hearts(4)),
+    MEDKIT("medkit", 3, 70, new Row().burns(7).light(7).any(1).parts(40).hearts(4)),
     SURGICAL_KIT("surgical_kit", 3, 120, new Row().restores().still()),
     HEMOSTATIC_DRESSING("hemostatic_dressing", 4, 30, new Row().any(7).parts(12)),
     ANTIVIRAL_INJECTOR("antiviral_injector", 4, 25, new Row().infection(100, 20)),
     BONE_KNIT_SERUM("bone_knit_serum", 4, 25, new Row().bones(7)),
     /** Also gets you, or a friend, up from the ground. */
-    COMBAT_STIM("combat_stim", 5, 16, new Row().any(7).parts(80).hearts(12).pain(90));
+    COMBAT_STIM("combat_stim", 5, 16, new Row().burns(7).any(7).parts(80).hearts(12).pain(90));
 
     private static final class Row {
-        int light, any, tieOff, bones, parts, hearts, pain, infection, stress, wait;
+        int light, any, tieOff, bones, burns, parts, hearts, pain, infection, stress, wait;
         boolean restores, relaxes, still;
 
         Row light(int count) { light = count; return this; }
         Row any(int count) { any = count; return this; }
         Row tieOff() { tieOff = 1; return this; }
         Row bones(int count) { bones = count; return this; }
+        Row burns(int count) { burns = count; return this; }
         Row parts(int hp) { parts = hp; return this; }
         Row hearts(int hp) { hearts = hp; return this; }
         Row pain(int seconds) { pain = seconds; return this; }
@@ -95,10 +96,10 @@ public enum Med {
         if (this == COMBAT_STIM && b.down()) return null;
         MedNumbers n = numbers();
         boolean helps = row.light > 0 && b.bleeds(Body.LIGHT) || row.any > 0 && b.bleeding() || row.tieOff > 0 && b.bleeds(Body.HEAVY)
-                || row.bones > 0 && b.broken() || row.restores && b.lost()
+                || row.bones > 0 && b.broken() || row.burns > 0 && b.burned() || row.restores && b.lost()
                 || SurvivalConfig.get(n.parts()) > 0 && b.hurt()
                 || SurvivalConfig.get(n.hearts()) > 0 && p.getHealth() < Hearts.limit(p, b) - 0.5f
-                || SurvivalConfig.get(n.pain()) > 0 && b.painkiller < 200 && b.trouble()
+                || SurvivalConfig.get(n.pain()) > 0 && (b.concussion > 0 || b.painkiller < 200 && (b.trouble() || b.pain >= 1))
                 || SurvivalConfig.get(n.infection()) > 0 && b.infection >= 1
                 || SurvivalConfig.get(n.stress()) > 0 && b.stress >= 1 || row.relaxes && b.stress >= 1;
         return helps ? null : "nothing";
@@ -112,9 +113,11 @@ public enum Med {
         if (row.light > 0) b.stopBleeds(Body.LIGHT, row.light);
         if (row.tieOff > 0) b.tieOff(row.tieOff);
         if (row.bones > 0) b.mendBones(row.bones);
+        if (row.burns > 0) b.coolBurns(row.burns);
         if (row.restores) b.restore(1, SurvivalConfig.SURGERY_SHARE.get().floatValue());
         b.healWorst((float) SurvivalConfig.get(n.parts()));
         b.painkiller = Math.max(b.painkiller, (int) (SurvivalConfig.get(n.pain()) * 20));
+        if (SurvivalConfig.get(n.pain()) > 0) b.concussion = 0;
         if (SurvivalConfig.get(n.infection()) > 0) Infection.cure(p, (float) SurvivalConfig.get(n.infection()));
         if (SurvivalConfig.get(n.stress()) > 0) Stress.add(p, (float) -SurvivalConfig.get(n.stress()));
         if (row.relaxes) Stress.relax(p, 30 * 20);

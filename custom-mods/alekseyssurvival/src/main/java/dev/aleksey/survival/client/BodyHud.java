@@ -45,6 +45,7 @@ public final class BodyHud {
     @SubscribeEvent
     public static void register(RegisterGuiLayersEvent event) {
         event.registerBelowAll(AlekseysSurvival.id("edges"), BodyHud::edges);
+        event.registerBelow(AlekseysSurvival.id("edges"), AlekseysSurvival.id("daze"), Daze::blur);
         event.registerAbove(VanillaGuiLayers.PLAYER_HEALTH, AlekseysSurvival.id("hearts"), BodyHud::hearts);
         event.registerAboveAll(AlekseysSurvival.id("body"), BodyHud::body);
         event.registerAboveAll(AlekseysSurvival.id("black_screen"), BodyHud::blackScreen);
@@ -130,7 +131,7 @@ public final class BodyHud {
         g.drawCenteredString(mc.font, Component.translatable("hud.alekseyssurvival.no_sprint." + why), g.guiWidth() / 2, g.guiHeight() - 84, 0xFFFFC080);
     }
 
-    /** Parts from grey over orange to red, black when lost; a red corner bleeds, a white line is a break. */
+    /** Parts from grey over orange to red, black when lost; a red corner bleeds, a green one is an acid burn, a white line is a break. */
     static void figure(GuiGraphics g, int x, int y, int scale) {
         for (BodyPart p : BodyPart.values()) {
             int[] r = FIGURE[p.ordinal()], v = ClientBody.part(p);
@@ -143,6 +144,7 @@ public final class BodyHud {
                 int middle = (y0 + y1) / 2;
                 g.fill(x0, middle, x1, middle + scale, 0xFFFFFFFF);
             }
+            if (v[3] > 0 && (v[3] == 1 || blink())) g.fill(x0, y0, x0 + 2 * scale, y0 + (v[3] + 1) * scale, 0xFF90E030);
             if (v[1] > 0 && (v[1] == 1 || blink())) g.fill(x1 - 2 * scale, y1 - (v[1] + 1) * scale, x1, y1, 0xFFFF2020);
         }
     }
@@ -153,10 +155,16 @@ public final class BodyHud {
         list(out, "bleed_heavy", 0xFF5050, v -> v[1] == Body.HEAVY);
         list(out, "bleed_light", 0xFFA050, v -> v[1] == Body.LIGHT);
         list(out, "lost", 0xFF5050, v -> v[0] == 0);
+        list(out, "acid", 0xA0FF50, v -> v[3] == 2);
         list(out, "broken", 0xFFE080, v -> v[2] == 1);
+        if (ClientBody.get("concussion") > 0) out.add(sign("concussion", 0xC0C0FF, ClientBody.get("concussion")));
+        list(out, "burned", 0xC8E070, v -> v[3] == 1);
         list(out, "bad", 0xFFB070, v -> v[0] > 0 && v[0] < Body.BAD && v[2] == 0);
+        if (ClientBody.get("pain") > 0) out.add(sign("pain", 0xFF9090, ClientBody.get("pain")));
         return out;
     }
+
+    private static Component sign(String key, int color, int number) { return Component.translatable("hud.alekseyssurvival." + key, number).withStyle(s -> s.withColor(color)); }
 
     /** What the injuries do to you, in a few words each. */
     static List<Component> effects() {
@@ -164,10 +172,18 @@ public final class BodyHud {
         if (ClientBody.legs() > 0) out.add(effect("leg"));
         if (ClientBody.arms() > 0) out.add(effect("arm"));
         for (BodyPart p : BodyPart.values()) if (!p.limb() && ClientBody.trouble(p) > 0) out.add(effect(p.id));
+        if (ClientBody.get("concussion") > 0) out.add(effect("concussion"));
+        if (ClientBody.get("pain") > 0) out.add(effect("pain"));
+        if (ClientBody.is("painkiller")) out.add(Component.translatable("hud.alekseyssurvival.numb", ClientBody.get("numb")));
         return out;
     }
 
     private static Component effect(String id) { return Component.translatable("hud.alekseyssurvival.effect." + id); }
+    /** The part's other effects, if any, and what its burn does. */
+    static Component burn(BodyPart p) {
+        Component burn = effect("burn");
+        return ClientBody.trouble(p) > 0 ? Component.empty().append(effect(p)).append(". ").append(burn) : burn;
+    }
     static Component effect(BodyPart p) { return effect(p.leg() ? "leg" : p.arm() ? "arm" : p.id); }
 
     private static void list(List<Component> out, String key, int color, Predicate<int[]> which) {
@@ -219,6 +235,11 @@ public final class BodyHud {
         }
         float head = ClientBody.trouble(BodyPart.HEAD);
         if (!ClientBody.is("painkiller") && head > 0f) edge(g, 0x000000, 0.35f + 0.45f * head, 0.15f + 0.12f * head);
+        float pain = ClientBody.get("pain") / 100f;
+        if (pain > 0.05f) { // it throbs, faster the worse it is
+            float beat = Math.max(0f, Mth.sin(System.currentTimeMillis() % 100000 / 1000f * (3f + 4f * pain)));
+            edge(g, 0x1C0000, (0.35f + 0.5f * pain) * (0.6f + 0.4f * beat), 0.14f + 0.16f * pain);
+        }
         if (ClientBody.get("down") > 0) edge(g, 0x400000, 0.8f, 0.30f);
     }
 

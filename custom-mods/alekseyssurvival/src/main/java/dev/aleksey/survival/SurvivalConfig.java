@@ -20,6 +20,9 @@ public final class SurvivalConfig {
 
     public static final DoubleValue ORDINARY_ARMOR, OWN_TIER, LIGHT_CHANCE, HEAVY_CHANCE, HEAVY_ZOMBIE_CHANCE, HEAVY_FROM, LOW_BLEED, HEAVY_DRAIN, HEAVY_PART_DRAIN;
     public static final IntValue LIGHT_CLOSES;
+    public static final IntValue HEAVY_FROM_TIER, CONCUSSION_SECONDS, ACID_SECONDS, ACID_CLOTHES, BURN_MINUTES;
+    public static final DoubleValue ARM_BREAK, ARM_WEAK, CONCUSSION_CHANCE, CONCUSSION_BLAST, ACID_PART, ACID_HEARTS, ACID_ARMOR;
+    public static final DoubleValue PAIN_LOST, PAIN_BROKEN, PAIN_ACID, PAIN_BURN, PAIN_EBB;
     public static final DoubleValue FALL_FROM, FALL_CHANCE, FALL_PER_BLOCK, FALL_BOOTS;
 
     public static final BooleanValue DOWN_ENABLED;
@@ -90,6 +93,26 @@ public final class SurvivalConfig {
         FALL_CHANCE = num(b, "Chance at that height", "breakChance", 0.25, 0, 1);
         FALL_PER_BLOCK = num(b, "More chance per block above it", "breakChancePerBlock", 0.1, 0, 1);
         FALL_BOOTS = num(b, "Times this with any boots on", "breakChanceWithBoots", 0.5, 0, 1);
+        b.pop();
+
+        b.comment("Broken arms, concussions, acid burns and pain. A heavy hit is one from a heavy zombie or of heavyFrom HP or more; den zombies cause fewer, as with bleeding").push("heavyInjuries");
+        HEAVY_FROM_TIER = whole(b, "Zombies break arms and cause concussions from this H tier on; bosses always do", "fromTier", 3, 0, 10);
+        ARM_BREAK = num(b, "Chance that a heavy hit on an arm that gets through breaks it", "armBreakChance", 0.3, 0, 1);
+        ARM_WEAK = num(b, "How much weaker you hit with a lost arm; a broken one counts 0.75 of it", "armWeaker", 0.35, 0, 0.7);
+        CONCUSSION_CHANCE = num(b, "Chance of a concussion from a heavy hit to the head that gets through", "concussionChance", 0.6, 0, 1);
+        CONCUSSION_BLAST = num(b, "HP of damage from which a blast causes one too, unless a helmet keeps it off", "concussionBlastFrom", 8, 1, 1000);
+        CONCUSSION_SECONDS = whole(b, "How long it lasts; half with painkillers in you, and taking some ends it. 0 = never happens", "concussionSeconds", 20, 0, 600);
+        ACID_SECONDS = whole(b, "Seconds acid eats at bare skin; half under clothes or armor. Water washes it off. 0 = never happens", "acidSeconds", 4, 0, 60);
+        ACID_PART = num(b, "HP it takes per second from the part, never the last one", "acidPartPerSecond", 1.5, 0, 20);
+        ACID_HEARTS = num(b, "HP it takes per second from your hearts, never the last one", "acidHeartsPerSecond", 0.75, 0, 20);
+        ACID_ARMOR = num(b, "Share of its durability that armor over the part loses", "acidEatsArmor", 0.06, 0, 1);
+        ACID_CLOTHES = whole(b, "Hits' worth of wear on clothes over the part", "acidEatsClothes", 5, 0, 100);
+        BURN_MINUTES = whole(b, "Minutes until the burn it leaves is gone without treatment; the part does not heal until then", "burnMinutes", 5, 0, 1000);
+        PAIN_LOST = num(b, "Pain, 0 to 100, from each lost part", "painLost", 45, 0, 100);
+        PAIN_BROKEN = num(b, "From each broken bone", "painBroken", 35, 0, 100);
+        PAIN_ACID = num(b, "From acid while it eats", "painAcid", 50, 0, 100);
+        PAIN_BURN = num(b, "From the burn it leaves", "painBurn", 20, 0, 100);
+        PAIN_EBB = num(b, "Points a second it falls once the injury is treated", "painEbb", 2, 0.01, 100);
         b.pop();
 
         b.comment("At 0 hearts you are knocked down instead of dying").push("knockedDown");

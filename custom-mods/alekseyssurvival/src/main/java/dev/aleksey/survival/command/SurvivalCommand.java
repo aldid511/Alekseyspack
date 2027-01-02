@@ -18,6 +18,7 @@ import dev.aleksey.survival.bars.Stress;
 import dev.aleksey.survival.body.Body;
 import dev.aleksey.survival.body.BodyPart;
 import dev.aleksey.survival.body.Down;
+import dev.aleksey.survival.body.Injuries;
 import dev.aleksey.survival.med.MedItems;
 import java.util.Arrays;
 import java.util.List;
@@ -31,12 +32,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * /survival, for tests (op level 2): status | heal | injure &lt;kind&gt; [part] | stress &lt;0-120&gt; | infection &lt;0-100&gt; |
+ * /survival, for tests (op level 2): status | heal | injure &lt;kind&gt; [part] | stress &lt;0-120&gt; | infection &lt;0-100&gt; | pain &lt;0-100&gt; |
  * down | passout | nowait | selftest. Each has its entry in commandmenu.json (the Command Menu mod's Survival tab).
  */
 @EventBusSubscriber(modid = AlekseysSurvival.MODID)
 public final class SurvivalCommand {
-    private static final List<String> KINDS = List.of("light_bleed", "heavy_bleed", "broken", "lost", "hurt");
+    private static final List<String> KINDS = List.of("light_bleed", "heavy_bleed", "broken", "lost", "hurt", "acid", "concussion");
     private static final List<String> PARTS = Arrays.stream(BodyPart.values()).map(p -> p.id).toList();
 
     private SurvivalCommand() {}
@@ -89,6 +90,10 @@ public final class SurvivalCommand {
                     Infection.add(p, IntegerArgumentType.getInteger(c, "points"), Infection.FULL);
                     return "Infection is " + (int) b.infection + ".";
                 }))))
+                .then(literal("pain").then(argument("points", IntegerArgumentType.integer(0, 100)).executes(c -> act(c.getSource(), (p, b) -> {
+                    b.pain = IntegerArgumentType.getInteger(c, "points");
+                    return "Pain is " + (int) b.pain + (b.painkiller > 0 ? ", but painkillers hide it." : ". It ebbs down to what your injuries cause.");
+                }))))
                 .then(literal("down").executes(c -> act(c.getSource(), (p, b) -> {
                     if (!b.down()) Down.knockDown(p, b);
                     return "Knocked down.";
@@ -135,19 +140,21 @@ public final class SurvivalCommand {
                 case "heavy_bleed" -> b.bleed(part, Body.HEAVY);
                 case "broken" -> b.breakBone(part);
                 case "lost" -> b.damage(part, part.max());
+                case "acid" -> Injuries.acid(p, b, part, Component.translatable("message.alekseyssurvival.by_acid"));
+                case "concussion" -> Injuries.concuss(p, b, Component.translatable("message.alekseyssurvival.by_command"));
                 default -> { for (BodyPart each : BodyPart.values()) b.damage(each, b.part(each).health() * 0.6f); }
             }
-            return kind.equals("hurt") ? "Every part is badly hurt." : "You now have: " + kind.replace('_', ' ') + ", " + partId.replace('_', ' ') + ".";
+            return kind.equals("hurt") ? "Every part is badly hurt." : kind.equals("concussion") ? "You have a concussion." : "You now have: " + kind.replace('_', ' ') + ", " + partId.replace('_', ' ') + ".";
         });
     }
 
     private static String status(ServerPlayer p, Body b) {
-        StringBuilder s = new StringBuilder(String.format(Locale.ROOT, "Hearts %.1f of %.0f. Stress %.1f (%+.1f a minute). Infection %.1f.",
-                p.getHealth() / 2, p.getMaxHealth() / 2, b.stress, Stress.trend(p, b), b.infection));
+        StringBuilder s = new StringBuilder(String.format(Locale.ROOT, "Hearts %.1f of %.0f. Stress %.1f (%+.1f a minute). Infection %.1f. Pain %.0f, painkillers %d s, concussion %d s.",
+                p.getHealth() / 2, p.getMaxHealth() / 2, b.stress, Stress.trend(p, b), b.infection, b.pain, b.painkiller / 20, b.concussion / 20));
         for (BodyPart part : BodyPart.values()) {
             Body.State st = b.part(part);
-            s.append(String.format(Locale.ROOT, " %s %.1f/%.0f%s%s.", part.id, st.health(), part.max(),
-                    st.bleed() == Body.HEAVY ? " heavy bleed" : st.bleed() == Body.LIGHT ? " light bleed" : "", st.broken() ? " broken" : ""));
+            s.append(String.format(Locale.ROOT, " %s %.1f/%.0f%s%s%s.", part.id, st.health(), part.max(),
+                    st.bleed() == Body.HEAVY ? " heavy bleed" : st.bleed() == Body.LIGHT ? " light bleed" : "", st.broken() ? " broken" : "", st.burning() ? " acid" : st.burned() ? " burned" : ""));
         }
         b.waits.forEach((med, left) -> s.append(" Next ").append(med).append(" in ").append(left / 20).append(" s."));
         return s.toString();
