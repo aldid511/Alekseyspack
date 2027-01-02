@@ -10,7 +10,7 @@
   "prompt.alekseyshordes.place.yes": "I'm ready",
   "prompt.alekseyshordes.place.no": "Let me prepare, first.",
   "message.alekseyshordes.need_home": "Place your Home Block first. A refractory only works near it.",
-  "message.alekseyshordes.out_of_range": "Too far: a refractory has to stand within %s blocks of your Home Block. This spot is %s away.",
+  "message.alekseyshordes.out_of_range": "Too far from your Home Block: limit %s blocks, here %s.",
   "screen.alekseyshordes.home.health": "Health: %s / %s",
   "screen.alekseyshordes.home.refractories": "Refractories",
   "screen.alekseyshordes.home.refractories_range": "Refractories (work within %s blocks)",
