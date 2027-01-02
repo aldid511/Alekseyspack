@@ -9,21 +9,20 @@
 /tp @s 0.5 -60 0.5 0 0
 /survival dress starter
 /survival packed
-/clear
-/give @s minecraft:iron_sword
-/give @s minecraft:cobblestone 64
+/item replace entity @s hotbar.0 with alekseyshordes:fire_axe
+/item replace entity @s hotbar.1 with minecraft:cobblestone 64
 wait 20
 key e
 wait 20
 have packed
 shot 1-packed
-# the sword out of the backpack, laid down in its last row
+# an axe into the backpack, laid down in its last row
 point bag 6 2 0
 wait 5
 shot 2-tip
 point inv 0
 wait 5
-shot 3-tip-sword
+shot 3-tip-axe
 xdo click 1
 wait 5
 point bag 6 2 3

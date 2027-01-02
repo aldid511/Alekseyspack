@@ -63,9 +63,14 @@ final class Look {
     /** An item in the middle of a field of any size, larger in a larger field, on its side when turned. */
     static void item(GuiGraphics g, ItemStack stack, int x, int y, int w, int h, boolean turned) {
         float scale = Math.max(1, Math.min(w, h) / (float) CELL);
+        // tools and weapons are drawn corner to corner: straightened, they fill a long field
+        int length = Math.max(w, h);
+        boolean straight = Math.min(w, h) == CELL && length > CELL && stack.isDamageableItem();
+        if (straight) scale = length / 25f;
         g.pose().pushPose();
         g.pose().translate(x + w / 2f, y + h / 2f, 0);
         if (turned) g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(90));
+        if (straight) g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-45));
         g.pose().scale(scale, scale, 1);
         g.renderItem(stack, -8, -8);
         g.pose().popPose();
