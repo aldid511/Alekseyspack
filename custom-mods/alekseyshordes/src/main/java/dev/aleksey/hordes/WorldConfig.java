@@ -27,6 +27,11 @@ public final class WorldConfig {
         return b.defineList(name, java.util.List.of(values), () -> 0, o -> o instanceof Integer i && i >= 0 && i <= 100);
     }
 
+    public static final ModConfigSpec.BooleanValue POWERS, LEADERLESS;
+    public static final ModConfigSpec.IntValue MARK_WARNING, MARK_SECONDS, MARK_COOLDOWN, LEAP_WARNING, LEAP_COOLDOWN, SCREAM_BREATH,
+            SCREAM_STRESS, RAGE_SECONDS, TURN_SECONDS, TURN_COOLDOWN, TURN_LIMIT, GROUND_SECONDS;
+    public static final ModConfigSpec.DoubleValue SCREAM_RADIUS, SCREAM_DAMAGE, GROUND_INFECTION, TURRET_ACID;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("World walkers: biome zombies that replace natural zombie spawns").push("world_walkers");
@@ -60,6 +65,27 @@ public final class WorldConfig {
         HORDE_BLIGHTED = percents(b.comment("Blighted on a horde night; they lead the squads. The first horde night has one scout on top"), "hordeBlighted", 0, 8, 12, 16, 20, 25);
         WORLD_BLIGHTED = b.comment("Blighted among the zombies above ground and in caves. They belong to horde nights and hot zones, so 0")
                 .defineInRange("worldBlighted", 0, 0, 100);
+        b.pop();
+        b.comment("What the Blighted can do besides hitting you").push("blighted_powers");
+        POWERS = b.comment("The signature powers: marking, leaping, the psychic scream, turning regulars, blighted ground, hanging back")
+                .define("enabled", true);
+        LEADERLESS = b.comment("A squad whose Blighted are all dead stops sharing plans and digs straight at the base").define("leaderlessSquads", true);
+        MARK_WARNING = b.comment("Scout: ticks it must keep you in sight before the mark lands").defineInRange("markWarningTicks", 30, 10, 200);
+        MARK_SECONDS = b.comment("Scout: seconds you stay marked").defineInRange("markSeconds", 10, 1, 120);
+        MARK_COOLDOWN = b.comment("Scout: seconds between marks").defineInRange("markCooldownSeconds", 20, 1, 600);
+        LEAP_WARNING = b.comment("Stalker: ticks of hiss before it leaps").defineInRange("leapWarningTicks", 16, 5, 100);
+        LEAP_COOLDOWN = b.comment("Stalker: seconds between leaps").defineInRange("leapCooldownSeconds", 8, 1, 600);
+        SCREAM_BREATH = b.comment("Screamer: ticks of breath before the scream").defineInRange("screamBreathTicks", 35, 15, 200);
+        SCREAM_RADIUS = b.comment("Screamer: blocks the scream hurts within, not through walls").defineInRange("screamRadius", 16.0, 0.0, 64.0);
+        SCREAM_DAMAGE = b.comment("Screamer: health taken (2 = one heart), through armor, never your last one").defineInRange("screamDamage", 4.0, 0.0, 40.0);
+        SCREAM_STRESS = b.comment("Screamer: stress added").defineInRange("screamStress", 8, 0, 100);
+        RAGE_SECONDS = b.comment("Screamer: seconds the zombies around her run faster").defineInRange("rageSeconds", 8, 0, 120);
+        TURN_SECONDS = b.comment("Captain: seconds of the warning before regulars turn; kill or stun it to stop").defineInRange("turnWarningSeconds", 4, 1, 60);
+        TURN_COOLDOWN = b.comment("Captain: seconds between turnings, two regulars each time").defineInRange("turnCooldownSeconds", 25, 1, 600);
+        TURN_LIMIT = b.comment("Captain: most regulars one captain ever turns").defineInRange("turnLimit", 6, 0, 100);
+        GROUND_SECONDS = b.comment("Bloater: seconds its blighted ground stays. 0 = none").defineInRange("groundSeconds", 15, 0, 600);
+        GROUND_INFECTION = b.comment("Bloater: infection per second standing in it").defineInRange("groundInfection", 1.0, 0.0, 20.0);
+        TURRET_ACID = b.comment("Acid: share of a turret's health one splash eats").defineInRange("turretAcidShare", 0.10, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }

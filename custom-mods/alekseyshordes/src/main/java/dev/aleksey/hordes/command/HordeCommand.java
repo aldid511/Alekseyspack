@@ -129,6 +129,15 @@ public final class HordeCommand {
                         .executes(c -> squad(c, null))
                         .then(Commands.literal("regular").executes(c -> squad(c, false)))
                         .then(Commands.literal("blighted").executes(c -> squad(c, true)))))
+                .then(Commands.literal("power")
+                        .then(Commands.literal("status").executes(c -> {
+                            String all = dev.aleksey.hordes.mob.BlightedPowers.FIRED.toString();
+                            c.getSource().sendSuccess(() -> Component.literal("Powers landed: " + all), false);
+                            return 1;
+                        }))
+                        .then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(POWER_KINDS, b))
+                                .executes(HordeCommand::power)))
                 .then(Commands.literal("walkers").executes(c -> {
                             var t = dev.aleksey.hordes.mob.WorldSpawner.today(c.getSource().getServer().overworld());
                             var here = dev.aleksey.hordes.mob.Districts.around(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()));
@@ -259,6 +268,32 @@ public final class HordeCommand {
                 + "\" (tier H" + NightPlan.tier(st.week) + (NightPlan.isEndless(st.week) ? ", endless" : "") + ", "
                 + NightPlan.count(st.week) + " mobs per base). Today is day " + (dt / 24000L + 1) + ", night on day " + (st.nightDay + 1)
                 + ". Night running: " + st.night + ", live " + HordeDirector.liveCount(l) + " (cap " + DirectorConfig.liveCap() + " per base)" + ", queued " + HordeDirector.queued(st) + "."), false);
+        return 1;
+    }
+
+    private static final java.util.List<String> POWER_KINDS = java.util.List.of("walker", "runner", "armored", "miner", "spitter",
+            "bloater", "brute", "screamer", "captain", "steed", "juggernaut");
+
+    /** One Blighted of the kind with three regulars, 8 blocks behind the caller (or north of the test player). */
+    private static int power(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c) {
+        String kind = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind");
+        if (!POWER_KINDS.contains(kind)) {
+            c.getSource().sendFailure(Component.literal("Kinds: " + String.join(", ", POWER_KINDS)));
+            return 0;
+        }
+        var level = c.getSource().getLevel();
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<dev.aleksey.hordes.mob.BlightedZombie>) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .get(dev.aleksey.hordes.AlekseysHordes.id("blighted_" + kind));
+        net.minecraft.world.entity.LivingEntity victim = c.getSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity e
+                ? e : dev.aleksey.hordes.swarm.Swarm.testPlayer;
+        BlockPos at = BlockPos.containing(c.getSource().getPosition());
+        if (victim != null) {
+            var back = net.minecraft.world.phys.Vec3.directionFromRotation(0, victim.getYRot()).scale(-8);
+            at = BlockPos.containing(victim.position().add(back));
+        }
+        if (!HordeDirector.testPower(level, type, at, victim)) return 0;
+        c.getSource().sendSuccess(() -> Component.literal("Spawned a blighted " + kind + " with three regulars."), true);
         return 1;
     }
 

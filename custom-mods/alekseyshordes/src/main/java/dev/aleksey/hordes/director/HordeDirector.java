@@ -12,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -571,7 +573,7 @@ public final class HordeDirector {
         if (center == null) return 0;
         int spawned = 0;
         String squad = dev.aleksey.hordes.breach.SquadPlans.PREFIX + Long.toHexString(rnd.nextLong());
-        // Blighted lead: the first ones of a squad, as many as the tier's share gives. Later they will command the rest from here.
+        // Blighted lead: the first ones of a squad, as many as the tier's share gives (mob.Squads).
         double share = blightedShare(st.week) * size;
         int leaders = (int) share + (rnd.nextDouble() < share - (int) share ? 1 : 0);
         for (int i = 0; i < size; i++) {
@@ -609,6 +611,8 @@ public final class HordeDirector {
             BlightedZombie scout = dev.aleksey.hordes.ModEntities.BLIGHTED_WALKER.get().create(level);
             if (scout == null) return;
             joinHorde(level, scout, team, z.blockPosition(), level.getRandom(), st.week);
+            String squad = dev.aleksey.hordes.breach.SquadPlans.squadOf(z);
+            if (squad != null) scout.addTag(squad);
             scout.setGlowingTag(true);
             scout.setCustomName(Component.translatable("entity.alekseyshordes.blighted_scout"));
             level.addFreshEntity(scout);
@@ -771,6 +775,25 @@ public final class HordeDirector {
             if (spawnMob(level, st, new UUID(0, 0), p == null ? pos : p, rnd, null, true, blighted != null ? blighted : rnd.nextDouble() < blightedShare(week))) spawned++;
         }
         return spawned;
+    }
+
+    /**
+     * Test: one Blighted of a kind at a spot with three regulars in its squad, all after the given victim. They belong
+     * to no team and are at week 9 (H5).
+     */
+    public static boolean testPower(ServerLevel level, EntityType<BlightedZombie> type, BlockPos pos, @javax.annotation.Nullable LivingEntity victim) {
+        RandomSource rnd = level.getRandom();
+        String squad = dev.aleksey.hordes.breach.SquadPlans.PREFIX + Long.toHexString(rnd.nextLong());
+        for (int i = 0; i < 4; i++) {
+            BlightedZombie mob = (i == 0 ? type : dev.aleksey.hordes.ModEntities.REGULAR_WALKER.get()).create(level);
+            if (mob == null) return false;
+            joinHorde(level, mob, new UUID(0, 0), i == 0 ? pos : pos.offset(i - 2, 0, -2), rnd, 9);
+            mob.addTag(squad);
+            mob.addTag(dev.aleksey.hordes.den.DenRaids.TAG);
+            if (!level.addFreshEntity(mob)) return false;
+            if (victim != null) mob.setTarget(victim);
+        }
+        return true;
     }
 
     /** Test: one line for each horde mob that is still far from the base it goes for. */

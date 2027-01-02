@@ -22,7 +22,7 @@ hash = "cbd38b3eab5c5e250abd7cab77643713a63ce5626d9d7b3e39e1707d7aef2fcd"
 
 [[files]]
 file = "config/commandmenu/30-horde.json"
-hash = "a76f0ad30dd64e1173ec55f0eaefba80e60a6854ede8d14156598da6d205b645"
+hash = "a6a1b3a613202bfb3ed2544ea1249388d8aac0fe6a6ad5e4540319ce284354e6"
 
 [[files]]
 file = "config/commandmenu/40-build.json"

@@ -200,6 +200,7 @@ public class BlightedZombie extends Zombie implements GeoEntity, dev.aleksey.sur
 
     /** Stunned (melee/Stun): the attack it had begun is lost. */
     public void interrupt() {
+        BlightedPowers.interrupt(this);
         attack = null;
         attackTarget = null;
         stopTriggeredAnim("actions", null);
@@ -275,6 +276,12 @@ public class BlightedZombie extends Zombie implements GeoEntity, dev.aleksey.sur
 
     @Override
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
+    }
+
+    /** Nothing stops a juggernaut, cobwebs included. */
+    @Override
+    public void makeStuckInBlock(net.minecraft.world.level.block.state.BlockState state, Vec3 slow) {
+        if (kind != BlightedKind.JUGGERNAUT) super.makeStuckInBlock(state, slow);
     }
 
     /** Blighted mobs never burn in daylight, world walkers included. */
