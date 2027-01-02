@@ -147,6 +147,7 @@ public final class ModRegistry {
                         out.accept(SUPPLY_CRATE_ITEM.get());
                         dev.aleksey.hordes.loot.LootRegistry.ITEMS.values().forEach(i -> out.accept(i.get()));
                         out.accept(LOCKER_ITEM.get());
+                        dev.aleksey.hordes.blight.Blight.items().forEach(i -> out.accept(i));
                         out.accept(GUN_REPAIR_KIT.get());
                         out.accept(ModRegistry.LANDMINE_ITEM.get());
                         out.accept(ModRegistry.FRAG_GRENADE.get());
@@ -284,6 +285,7 @@ public final class ModRegistry {
     static void register(IEventBus modBus) {
         dev.aleksey.hordes.crops.MedCrops.init();
         dev.aleksey.hordes.field.MedCrate.init();
+        dev.aleksey.hordes.blight.Blight.init();
         dev.aleksey.hordes.gear.MilitaryGear.init();
         dev.aleksey.hordes.loot.LootRegistry.register(modBus);
         BLOCKS.register(modBus);

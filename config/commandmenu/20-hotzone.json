@@ -8,6 +8,8 @@
   {"code": "zone-portal", "name": "Portal and arena", "desc": "open: clears the zone and opens its portal, also after the miniboss is dead. enter: takes you straight into the arena. leave: out again.", "run": "hordezone portal {what=open|enter|leave}"},
   {"code": "zone-fight", "name": "Miniboss fight", "desc": "For whoever is inside the arena. start: skips the countdown. reset: from the beginning. stun: as if it had hit a pillar. status: how it stands.", "run": "hordezone fight {what=start|reset|stun|status}"},
   {"code": "zone-place", "name": "Small test zone here", "desc": "Works in any world. It has no tower; kill all its zombies to clear it. place makes it, remove takes it away.", "run": "hordezone {what=place|remove}"},
+  {"code": "blight-kit", "name": "Blight sample kit", "desc": "Samples, culture, fertilizer, zombie flesh and the parts of the late medicines.", "run": "hordeblight kit"},
+  {"code": "blight-check", "name": "Check blight samples", "desc": "Recipes, drop numbers and the blight farmland. Says passed or what is wrong.", "run": "hordeblight check"},
   {"code": "hz-all", "name": "Everything on", "desc": "All hot zone effects, eclipse in front of you.", "run": "hotzone all"},
   {"code": "hz-zone", "name": "Hot zone as picked", "desc": "Amber sun. downtown: the planet hangs above you; other: it rises in front of the sun.", "run": "hotzone zone {place=downtown|other}"},
   {"code": "hz-off", "name": "Everything off", "desc": "Back to the normal look.", "run": "hotzone off"},

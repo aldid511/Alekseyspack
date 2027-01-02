@@ -123,3 +123,8 @@ tacz:ammo_storage*,,8,,
 *:*missile_* *:missile*,1x3,10,1,
 *:*_factory *:*_generator *:*_machine *:*_engine *:*_motor,,1,,
 *:*wirecoil* *:*wire_coil*,,0.3,,
+# blight samples and what grows them,,,,
+alekseyshordes:blight_sample,1x1,0.05,16,
+alekseyshordes:blight_culture,1x1,0.3,16,
+alekseyshordes:blight_fertilizer,1x1,1,16,
+minecraft:rotten_flesh,1x1,0.2,64,what zombies carry
