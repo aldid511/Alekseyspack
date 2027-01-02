@@ -6,6 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.aleksey.hordes.atlanta.AtlantaGenerator;
 import dev.aleksey.hordes.atlanta.AtlantaPlaces;
+import dev.aleksey.hordes.hotzone.arena.ArenaCommand;
+import dev.aleksey.hordes.hotzone.arena.Arenas;
 import java.util.Comparator;
 import java.util.Locale;
 import java.util.Set;
@@ -20,22 +22,24 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * /hordezone: the real hot zones (op level 2). /hotzone without "horde" only shows the look. All of them mean the zone
- * closest to you.
+ * closest to you, or the one whose arena you are in.
  * - /hordezone                        how each zone stands
  * - /hordezone goto border|tower      takes you to just outside its border, or to the tower's door
  * - /hordezone grow <days>            as if nobody had fought it for days
  * - /hordezone heal <minutes>         as if nobody had been in it for minutes, after the wait
  * - /hordezone left <streets> <tower> leaves only that many zombies; 0 0 clears it
  * - /hordezone reset                  back to day 1, also after it was cleared
+ * - /hordezone portal open|enter|leave  clears the zone and opens its portal (again); takes you in or out without it
+ * - /hordezone fight start|reset|stun   the miniboss: no countdown, from the start, stunned now
  * - /hordezone place | remove         a small test zone without a tower where you stand, in any world
- * - /hordezone spots | floor | surface | check  for the server test: room to stand in the tower, top of the land here; saving and loading
+ * - /hordezone fight status | charge | check, and spots | floor | surface | check  for the server test: room to stand in the tower, top of the land here; saving and loading
  */
 public final class HotZoneServerCommand {
     private static final int OUTSIDE = 30, ANGLES = 32, TEST_RADIUS = 100, SPOTS = 40;
 
     private HotZoneServerCommand() {}
 
-    private interface Act { String on(ServerLevel level, HotZones data, HotZone zone, CommandContext<CommandSourceStack> c) throws CommandSyntaxException; }
+    public interface Act { String on(ServerLevel level, HotZones data, HotZone zone, CommandContext<CommandSourceStack> c) throws CommandSyntaxException; }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("hordezone").requires(s -> s.hasPermission(2)).executes(HotZoneServerCommand::status)
@@ -56,8 +60,10 @@ public final class HotZoneServerCommand {
                 })))))
                 .then(Commands.literal("reset").executes(c -> run(c, (level, data, zone, x) -> {
                     HotZoneFight.remove(level, zone);
+                    Arenas.close(level, zone);
                     return describe(level, data.renew(zone, today(level)));
                 })))
+                .then(ArenaCommand.portal()).then(ArenaCommand.fight())
                 .then(Commands.literal("place").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     HotZones data = HotZones.get(level.getServer());
@@ -92,11 +98,13 @@ public final class HotZoneServerCommand {
     }
 
     /** Does it with the zone closest to where the command comes from. */
-    private static int run(CommandContext<CommandSourceStack> c, Act act) throws CommandSyntaxException {
+    public static int run(CommandContext<CommandSourceStack> c, Act act) throws CommandSyntaxException {
         ServerLevel level = c.getSource().getServer().overworld();
         HotZones data = HotZones.get(level.getServer());
         var at = c.getSource().getPosition();
         HotZone zone = data.zones.stream().min(Comparator.comparingDouble(z -> z.distance(at.x, at.z))).orElse(null);
+        HotZone here = Arenas.zoneOf(c.getSource().getLevel(), at.x);
+        if (here != null) zone = here;
         if (zone == null) {
             c.getSource().sendFailure(none(level));
             return 0;
@@ -111,6 +119,11 @@ public final class HotZoneServerCommand {
                 : "This world has no hot zones: they are on the Atlanta map. /hordezone place makes a small one here.");
     }
 
+    /** Kills what is left of it, as the command "left 0 0" does. */
+    public static void clear(ServerLevel level, HotZone zone) {
+        if (zone.leave(0, 0)) HotZones.get(level.getServer()).onCleared(level, zone);
+    }
+
     private static int status(CommandContext<CommandSourceStack> c) {
         ServerLevel level = c.getSource().getServer().overworld();
         var zones = HotZones.get(level.getServer()).all();
@@ -123,13 +136,16 @@ public final class HotZoneServerCommand {
     }
 
     private static String describe(ServerLevel level, HotZone z) {
-        if (z.cleared()) return String.format(Locale.ROOT, "Hot zone %s at %d %d: cleared.", z.name, z.x, z.z);
+        if (z.cleared()) return String.format(Locale.ROOT, "Hot zone %s at %d %d: cleared, %s.", z.name, z.x, z.z, z.beaten() ? "miniboss beaten" : z.portal() == null ? "no portal yet" : "portal open");
         return String.format(Locale.ROOT, "Hot zone %s at %d %d: radius %.0f, grown %d days, streets %d of %d, tower %d of %d, %d standing now%s.", z.name, z.x, z.z, z.radius(), z.days(),
                 z.streets(), z.streetsFull(), z.inside(), z.insideFull(), HotZoneFight.alive(level, z).size(), z.heals() ? "" : ", no longer heals");
     }
 
     private static boolean removeTest(ServerLevel level, HotZones data) {
-        for (HotZone z : data.zones) if (z.id == HotZone.TEST) HotZoneFight.remove(level, z);
+        for (HotZone z : data.zones) if (z.id == HotZone.TEST) {
+            HotZoneFight.remove(level, z);
+            Arenas.close(level, z);
+        }
         data.setDirty();
         return data.zones.removeIf(z -> z.id == HotZone.TEST);
     }
@@ -152,7 +168,7 @@ public final class HotZoneServerCommand {
 
     private static String tower(ServerLevel level, HotZone zone, ServerPlayer player) {
         BlockPos at = zone.portalSpot();
-        teleport(level, player, at.getX(), at.getZ(), 180);
+        teleport(level, player, at.getX(), at.getZ() + 5, 180); // room for the portal
         return describe(level, zone);
     }
 

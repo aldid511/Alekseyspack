@@ -125,8 +125,43 @@ def keep(img, path):
         img.save(path)
 
 
+def rift(rng):
+    """Hot zone portals and arenas: black stone with a few green veins, a lamp of it, and the see-through rift."""
+    stone, light, hole = (Image.new("RGBA", (16, 16)) for _ in range(3))
+    noisy_fill(stone, (0, 0, 16, 16), (34, 38, 36), 6, rng)
+    for i in range(16):
+        stone.putpixel((i, 15), (18, 20, 19, 255)); stone.putpixel((15, i), (18, 20, 19, 255))
+    for x, y in ((3, 4), (4, 5), (4, 6), (5, 7), (11, 10), (10, 11), (10, 12)):
+        stone.putpixel((x, y), (48, 104, 58, 255))
+    noisy_fill(light, (0, 0, 16, 16), (34, 38, 36), 6, rng)
+    noisy_fill(light, (2, 2, 14, 14), (110, 225, 120), 14, rng)
+    noisy_fill(light, (5, 5, 11, 11), (205, 255, 200), 10, rng)
+    for x in range(16):
+        for y in range(16):
+            wave = (x * 3 + y * 5 + (x * y) % 7) % 16
+            hole.putpixel((x, y), (40 + wave * 4, 150 + wave * 6, 70 + wave * 5, 150 + wave * 4))
+    return stone, light, hole
+
+
+def outrider():
+    """The first miniboss wears the steed's skin, darker and colder, with a green glow. Later: Antigravity."""
+    folder = OUT.parent / "entity"
+    for name, tint in (("", (0.55, 0.62, 0.60)), ("_glowmask", (0.35, 1.0, 0.45))):
+        img = Image.open(folder / f"blighted_steed{name}.png").convert("RGBA")
+        for x in range(img.width):
+            for y in range(img.height):
+                r, g, b, a = img.getpixel((x, y))
+                if name:
+                    r = g = b = max(r, g, b)
+                img.putpixel((x, y), tuple(int(v * t) for v, t in zip((r, g, b), tint)) + (a,))
+        keep(img, folder / f"outrider{name}.png")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    outrider()
+    for img, name in zip(rift(random.Random(23)), ("rift_stone", "rift_light", "rift")):
+        keep(img, OUT / f"{name}.png")
     rng = random.Random(511)
     s, t = home(rng)
     keep(s, OUT / "home_block_side.png")

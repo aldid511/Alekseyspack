@@ -56,7 +56,8 @@ public final class Respawn {
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
             var persisted = p.getPersistentData().getCompound(ServerPlayer.PERSISTED_NBT_TAG);
-            persisted.putLong(DIED_AT, p.level().dimension() == Level.OVERWORLD
+            BlockPos door = dev.aleksey.hordes.hotzone.arena.Arenas.door(p); // in an arena: near its portal
+            persisted.putLong(DIED_AT, door != null ? door.asLong() : p.level().dimension() == Level.OVERWORLD
                     ? p.blockPosition().asLong() : p.server.overworld().getSharedSpawnPos().asLong());
             p.getPersistentData().put(ServerPlayer.PERSISTED_NBT_TAG, persisted);
         }

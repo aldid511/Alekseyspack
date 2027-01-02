@@ -5,6 +5,8 @@
   {"code": "zone-heal", "name": "Let the zone heal", "desc": "As if nobody had been in it for this many minutes. Does nothing once its tower is empty.", "run": "hordezone heal {minutes=10}"},
   {"code": "zone-left", "name": "Leave only a few zombies", "desc": "Zombies left in the streets and in the tower. 0 and 0 clears the zone at once.", "run": "hordezone left {streets=8} {tower=4}"},
   {"code": "zone-reset", "name": "Zone back to day 1", "desc": "Also brings back a cleared one.", "run": "hordezone reset"},
+  {"code": "zone-portal", "name": "Portal and arena", "desc": "open: clears the zone and opens its portal, also after the miniboss is dead. enter: takes you straight into the arena. leave: out again.", "run": "hordezone portal {what=open|enter|leave}"},
+  {"code": "zone-fight", "name": "Miniboss fight", "desc": "For whoever is inside the arena. start: skips the countdown. reset: from the beginning. stun: as if it had hit a pillar. status: how it stands.", "run": "hordezone fight {what=start|reset|stun|status}"},
   {"code": "zone-place", "name": "Small test zone here", "desc": "Works in any world. It has no tower; kill all its zombies to clear it. place makes it, remove takes it away.", "run": "hordezone {what=place|remove}"},
   {"code": "hz-all", "name": "Everything on", "desc": "All hot zone effects, eclipse in front of you.", "run": "hotzone all"},
   {"code": "hz-zone", "name": "Hot zone as picked", "desc": "Amber sun. downtown: the planet hangs above you; other: it rises in front of the sun.", "run": "hotzone zone {place=downtown|other}"},

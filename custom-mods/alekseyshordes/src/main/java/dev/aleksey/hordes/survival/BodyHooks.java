@@ -110,7 +110,7 @@ public final class BodyHooks implements SurvivalHooks {
 
     @Override
     public boolean inArena(ServerPlayer p) {
-        return !p.serverLevel().getEntitiesOfClass(GravewardenEntity.class, p.getBoundingBox().inflate(ARENA),
+        return dev.aleksey.hordes.hotzone.arena.Arenas.inside(p) || !p.serverLevel().getEntitiesOfClass(GravewardenEntity.class, p.getBoundingBox().inflate(ARENA),
                 g -> g.isAlive() && !g.getTags().contains(GravewardenEntity.TAG_ASLEEP)).isEmpty();
     }
 

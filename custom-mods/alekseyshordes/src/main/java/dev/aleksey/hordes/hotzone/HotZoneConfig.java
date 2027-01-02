@@ -15,7 +15,9 @@ public final class HotZoneConfig {
     public static final ModConfigSpec.IntValue LIVE_STREETS, LIVE_TOWER, SQUAD_SECONDS, PUSH_SECONDS, PUSH_SIZE, LAST_ONES;
     /** Percent per H tier, H0 to H5, on top of the one that leads each squad. */
     public static final ModConfigSpec.ConfigValue<List<? extends Integer>> BLIGHTED;
-    public static final ModConfigSpec.BooleanValue BAR, CLEAN_STAYS_CLEAN;
+    public static final ModConfigSpec.BooleanValue BAR, CLEAN_STAYS_CLEAN, LOOK_UNTIL_BOSS, DEATH_COSTS_GEAR, CRATES;
+    public static final ModConfigSpec.IntValue ENTER_SECONDS, COUNTDOWN, BOSS_XP, CHARGE_REST;
+    public static final ModConfigSpec.DoubleValue BOSS_HEALTH, BOSS_HEALTH_PER_PLAYER, ARMORED_SHARE, STUNNED_SHARE, HIT_MOST, CHARGE_DAMAGE, LANCE_DAMAGE, CHARGE_SPEED, WARN_SECONDS, STUN_SECONDS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -50,6 +52,27 @@ public final class HotZoneConfig {
         b.pop();
         BAR = b.comment("A bar at the top of the screen with what is left of the zone").define("bar", true);
         CLEAN_STAYS_CLEAN = b.comment("No ordinary zombies appear in the streets of a cleared zone").define("cleanZonesStayClean", true);
+        LOOK_UNTIL_BOSS = b.comment("The sky and fog of a cleared zone stay until the miniboss behind its portal is dead. false = they end when its last zombie dies").define("lookLastsUntilMiniboss", true);
+        b.comment("The portal of a cleared zone and the arena behind it").push("arena");
+        ENTER_SECONDS = b.comment("Seconds to stand in the portal before it takes you in").defineInRange("enterSeconds", 3, 0, 60);
+        COUNTDOWN = b.comment("Seconds between the first player's arrival and the fight").defineInRange("countdownSeconds", 8, 0, 300);
+        DEATH_COSTS_GEAR = b.comment("Dying in the arena destroys everything you carried. false = it lies at the portal outside. The gamerule keepInventory wins over both").define("deathCostsGear", true);
+        CRATES = b.comment("An airdrop crate for each player (4 at most) when the miniboss dies").define("rewardCrates", true);
+        BOSS_XP = b.comment("Experience points for everybody who is there").defineInRange("rewardExperience", 300, 0, 100000);
+        b.pop();
+        b.comment("The first miniboss, the Outrider: it charges in a straight line, and is open to damage only after it hit a pillar").push("outrider");
+        BOSS_HEALTH = b.defineInRange("health", 600.0, 1.0, 1024.0);
+        BOSS_HEALTH_PER_PLAYER = b.comment("More health per player after the first, as a share of it. The game allows 1024 in all").defineInRange("healthPerPlayer", 0.35, 0.0, 10.0);
+        ARMORED_SHARE = b.comment("Share of the damage it takes while it is not stunned").defineInRange("armoredShare", 0.2, 0.0, 10.0);
+        STUNNED_SHARE = b.comment("And while it is").defineInRange("stunnedShare", 1.5, 0.0, 10.0);
+        HIT_MOST = b.comment("Most damage a single hit counts for, before the share").defineInRange("mostPerHit", 75.0, 1.0, 10000.0);
+        CHARGE_DAMAGE = b.comment("A player has 20 health; armor lowers it").defineInRange("chargeDamage", 14.0, 0.0, 1000.0);
+        LANCE_DAMAGE = b.comment("Its lance, for who stands right beside it").defineInRange("lanceDamage", 8.0, 0.0, 1000.0);
+        CHARGE_SPEED = b.comment("Blocks per tick. Sprinting is 0.28").defineInRange("chargeSpeed", 0.8, 0.1, 3.0);
+        WARN_SECONDS = b.comment("How long it rears up before a charge: your time to get behind a pillar. 30% shorter below half health").defineInRange("warningSeconds", 1.6, 0.1, 30.0);
+        STUN_SECONDS = b.comment("How long a pillar stuns it").defineInRange("stunSeconds", 5.0, 0.0, 60.0);
+        CHARGE_REST = b.comment("Seconds between charges").defineInRange("secondsBetweenCharges", 4, 0, 60);
+        b.pop();
         SPEC = b.build();
     }
 

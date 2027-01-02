@@ -37,6 +37,7 @@ public final class Revenant {
     @SubscribeEvent
     public static void onDrops(LivingDropsEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && player.level() instanceof ServerLevel level
+                && !dev.aleksey.hordes.hotzone.arena.Arenas.inside(player) // what you lose there is lost
                 && (event.getSource().getEntity() instanceof BlightedZombie
                     || player.getPersistentData().getBoolean(dev.aleksey.survival.body.Down.RISES))) {
             ListTag items = new ListTag();

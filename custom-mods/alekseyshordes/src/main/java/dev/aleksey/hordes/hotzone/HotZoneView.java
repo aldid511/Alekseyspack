@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -44,7 +45,7 @@ public final class HotZoneView {
         }
         for (ServerPlayer p : level.players()) {
             HotZone near = null;
-            for (HotZone z : data.zones) if (!z.cleared() && z.distance(p.getX(), p.getZ()) < z.radius() + REACH) near = z;
+            for (HotZone z : data.zones) if (z.shows() && z.distance(p.getX(), p.getZ()) < z.radius() + REACH) near = z;
             Shown had = SHOWN.get(p.getUUID());
             if (near == null) {
                 if (had != null) HotZonePayload.send(p, HotZonePayload.NONE, Vec3.ZERO, 0);
@@ -97,6 +98,31 @@ public final class HotZoneView {
 
     static void cleared(ServerLevel level, HotZone zone) {
         tell(level, zone, Component.translatable("message.alekseyshordes.hot_zone.cleared", zone.name));
+        if (!zone.shows()) pulse(level, zone);
+    }
+
+    /** Its energy has become the portal: one green ripple from there. */
+    public static void portalOpen(ServerLevel level, HotZone zone) {
+        BlockPos at = zone.portal();
+        tell(level, zone, Component.translatable("message.alekseyshordes.arena.open", at.getX(), at.getY(), at.getZ()));
+        for (ServerPlayer p : level.players()) if (zone.distance(p.getX(), p.getZ()) < CLEARED_NEAR) HotZonePayload.send(p, HotZonePayload.GREEN, at.getCenter(), 0);
+    }
+
+    /** The miniboss is dead: the zone is over for those outside. */
+    public static void beaten(ServerLevel level, HotZone zone) {
+        tell(level, zone, Component.translatable("message.alekseyshordes.arena.beaten", zone.name));
+        if (HotZoneConfig.LOOK_UNTIL_BOSS.get()) pulse(level, zone);
+    }
+
+    /** Back from a won fight: they see the last of the zone, and the pulse that ends it ({@link #update} takes it away). */
+    public static void comesBack(ServerPlayer p, HotZone zone) {
+        if (!HotZoneConfig.LOOK_UNTIL_BOSS.get() || zone.distance(p.getX(), p.getZ()) >= CLEARED_NEAR) return;
+        HotZonePayload.send(p, HotZonePayload.ZONE, new Vec3(zone.x + 0.5, 0, zone.z + 0.5), zone.radius());
+        SHOWN.put(p.getUUID(), new Shown(zone, zone.radius()));
+        HotZonePayload.send(p, HotZonePayload.PULSE, p.position(), 0);
+    }
+
+    private static void pulse(ServerLevel level, HotZone zone) {
         for (ServerPlayer p : level.players()) {
             double far = zone.distance(p.getX(), p.getZ());
             if (far >= CLEARED_NEAR) continue;
