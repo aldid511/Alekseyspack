@@ -1,0 +1,12 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "alekseyshordes:lead_pipe", "w": 16},
+  {"id": "alekseyshordes:pipe_wrench", "w": 12},
+  {"id": "alekseyshordes:crowbar", "w": 12},
+  {"id": "minecraft:stone_axe", "w": 8},
+  {"id": "minecraft:iron_shovel", "w": 8},
+  {"id": "alekseyshordes:pitchfork", "w": 6},
+  {"id": "minecraft:iron_axe", "w": 5, "r": 1}
+ ]
+}

@@ -11,7 +11,8 @@
  "chances": [
   {"id": "@pistol", "p": 0.05},
   {"id": "minecraft:clock", "r": 1, "p": 0.02},
-  {"id": "#melee", "tier": "0-1", "p": 0.25},
+  {"id": "#melee_bedroom", "tier": "0-1", "p": 0.25},
+  {"id": "#melee_late", "tier": "2-6", "p": 0.04},
   {"id": "@junkgun", "p": 0.1},
   {"id": "#clothes", "p": 0.315},
   {"id": "@junkgear", "p": 0.135}

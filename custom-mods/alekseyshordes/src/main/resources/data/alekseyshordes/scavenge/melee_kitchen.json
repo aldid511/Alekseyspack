@@ -1,0 +1,8 @@
+{
+ "rolls": "1",
+ "entries": [
+  {"id": "alekseyshordes:kitchen_knife", "w": 30},
+  {"id": "farmersdelight:iron_knife", "w": 8},
+  {"id": "alekseyshordes:shiv", "w": 4}
+ ]
+}
