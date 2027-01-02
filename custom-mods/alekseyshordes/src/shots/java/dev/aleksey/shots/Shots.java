@@ -9,19 +9,23 @@ import java.nio.FloatBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -40,7 +44,10 @@ import org.lwjgl.opengl.GL11;
 /**
  * Plays a list of steps in a fresh flat world and saves pictures, so looks can be checked without a player.
  * Steps, one per line, in the file named by -Dshots.script: "/command", "wait TICKS", "shot NAME", "gui on|off", "key x" (press it),
- * "world ID" (first step only: this world type instead of a flat one), "slot 1-9", "use" (right-click), "click TEXT" (press the button with that text; a screen stays open for a "shot" or "click"), and
+ * "world ID" (first step only: this world type instead of a flat one), "slot 1-9", "use" (right-click), "click TEXT" (press the button with that text; a screen stays open for a "shot" or "click"),
+ * "point inv N" / "point menu N" / "point gui X Y" (real mouse onto that slot of yours, of the menu, or that spot of the screen),
+ * "xdo ARGS" (real keys and clicks through xdotool, such as "xdo keydown shift click 1 keyup shift"), "have NAME" (prints what you carry, by the server), "point place top" / "point bag N X Y" (gear screen), "closed NAME" (tries to get
+ * items into closed inventory slots of the open screen; ClosedSlots), and
  * "dump NAME" (picture, normal sky, depth and camera, to try shaders on outside the game). It quits at the end.
  */
 @Mod("hordeshots")
@@ -73,8 +80,11 @@ public final class Shots {
             return;
         }
         if (mc.player == null || mc.level == null || dump != null || --wait > 0) return;
+        ClosedSlots.report.run();
+        ClosedSlots.report = () -> {};
         // Closed before a command or a right-click; a wait leaves it open, or a screen that opens quickly is gone before its "shot".
         boolean onScreen = !steps.isEmpty() && (steps.peek().startsWith("shot ") || steps.peek().startsWith("click ")
+                || steps.peek().startsWith("point ") || steps.peek().startsWith("xdo ") || steps.peek().startsWith("closed ") || steps.peek().startsWith("have ")
                 || steps.peek().startsWith("wait ") && !(mc.screen instanceof PauseScreen));
         if (mc.screen != null && !onScreen) mc.setScreen(null);
         if (steps.isEmpty()) {
@@ -92,6 +102,12 @@ public final class Shots {
         else if (step.startsWith("slot ")) mc.player.getInventory().selected = Integer.parseInt(step.substring(5)) - 1;
         else if (step.equals("use")) use(mc);
         else if (step.startsWith("click ")) click(mc, step.substring(6));
+        else if (step.startsWith("point ")) point(mc, step.substring(6));
+        else if (step.startsWith("xdo ")) xdo(step.substring(4));
+        else if (step.startsWith("closed ")) wait = ClosedSlots.check(mc, step.substring(7));
+        else if (step.startsWith("have ")) wait = ClosedSlots.have(mc, step.substring(5));
+        else if (step.equals("keys")) System.out.println("SHOTS KEYS " + java.util.Arrays.stream(mc.options.keyMappings).filter(k -> !k.isUnbound())
+                .map(k -> k.getTranslatedKeyMessage().getString() + "=" + k.getName()).sorted().toList());
         else if (step.startsWith("dump ")) dump = step.substring(5);
         else if (step.startsWith("shot ")) {
             try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
@@ -104,6 +120,7 @@ public final class Shots {
 
     private static void use(Minecraft mc) {
         if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+        else if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit) mc.gameMode.interact(mc.player, hit.getEntity(), InteractionHand.MAIN_HAND);
         else mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
     }
 
@@ -115,6 +132,42 @@ public final class Shots {
             }
         }
         System.out.println("SHOTS no button " + text + " on " + mc.screen);
+    }
+
+    private static void point(Minecraft mc, String where) {
+        String[] w = where.split(" ");
+        int x, y;
+        if (w[0].equals("gui")) {
+            x = Integer.parseInt(w[1]);
+            y = Integer.parseInt(w[2]);
+        } else if (List.of("place", "bag", "tab", "line", "med", "option", "craft", "trash", "page").contains(w[0])) {
+            int[] at = w[0].equals("option") ? dev.aleksey.survival.client.SidePanels.option(Integer.parseInt(w[1])) : mc.screen instanceof dev.aleksey.survival.client.Spots gear ? gear.spot(w) : new int[2];
+            x = at[0];
+            y = at[1];
+        } else {
+            if (!(mc.screen instanceof AbstractContainerScreen<?> screen)) {
+                System.out.println("SHOTS no slots to point at on " + mc.screen);
+                return;
+            }
+            int n = Integer.parseInt(w[1]);
+            Slot slot = w[0].equals("menu") ? screen.getMenu().slots.get(n)
+                    : screen.getMenu().slots.stream().filter(s -> ClosedSlots.index(s) == n).findFirst().orElseThrow();
+            x = screen.getGuiLeft() + slot.x + 8;
+            y = screen.getGuiTop() + slot.y + 8;
+        }
+        double scale = mc.getWindow().getGuiScale();
+        xdo("mousemove " + (int) (mc.getWindow().getX() + x * scale) + " " + (int) (mc.getWindow().getY() + y * scale));
+    }
+
+    private static void xdo(String args) {
+        try {
+            List<String> command = new ArrayList<>(List.of("xdotool"));
+            command.addAll(List.of(args.split(" ")));
+            int code = new ProcessBuilder(command).inheritIO().start().waitFor();
+            if (code != 0) System.out.println("SHOTS xdotool failed: " + code);
+        } catch (IOException | InterruptedException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private void render(RenderLevelStageEvent event) {

@@ -13,7 +13,8 @@ import net.minecraft.world.effect.MobEffects;
 
 /**
  * Every medicine, by the H tier it can be made at (balancing.md, section 8). Each is one row of what it does; the
- * amounts here are the defaults of SurvivalConfig [medicine]. You never pick a part: it goes where it is needed most.
+ * amounts here are the defaults of SurvivalConfig [medicine]. From the hand it goes where it is needed most;
+ * the body tab can name a part, which then comes first.
  *
  * <p>Waiting for the disease control campus and its herbs: NERVE_INJECTOR (60 stress, 20 minutes; its icon is
  * calming_injector in the art bank), and new recipes for the antiviral injector, bone knit serum and combat stim.
@@ -97,12 +98,13 @@ public enum Med {
                 || row.bones > 0 && b.broken() || row.restores && b.lost()
                 || SurvivalConfig.get(n.parts()) > 0 && b.hurt()
                 || SurvivalConfig.get(n.hearts()) > 0 && p.getHealth() < Hearts.limit(p, b) - 0.5f
-                || SurvivalConfig.get(n.pain()) > 0 && b.painkiller < 200 && (b.limping() || b.lost())
+                || SurvivalConfig.get(n.pain()) > 0 && b.painkiller < 200 && b.trouble()
                 || SurvivalConfig.get(n.infection()) > 0 && b.infection >= 1
                 || SurvivalConfig.get(n.stress()) > 0 && b.stress >= 1 || row.relaxes && b.stress >= 1;
         return helps ? null : "nothing";
     }
 
+    /** Body.first, if set, is the part it starts with. */
     public void apply(ServerPlayer p) {
         Body b = Body.of(p);
         MedNumbers n = numbers();
@@ -115,7 +117,7 @@ public enum Med {
         b.painkiller = Math.max(b.painkiller, (int) (SurvivalConfig.get(n.pain()) * 20));
         if (SurvivalConfig.get(n.infection()) > 0) Infection.cure(p, (float) SurvivalConfig.get(n.infection()));
         if (SurvivalConfig.get(n.stress()) > 0) Stress.add(p, (float) -SurvivalConfig.get(n.stress()));
-        if (row.relaxes) Stress.relax(p, 180 * 20);
+        if (row.relaxes) Stress.relax(p, 30 * 20);
         if (this == COMBAT_STIM) {
             if (b.down()) Down.standUp(p, b, SurvivalConfig.UP_HP.get().floatValue());
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 15 * 20, 0));

@@ -1,0 +1,59 @@
+# The body tab, picking a medicine, the heal key and the server's self test. Our mods only.
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set 6000
+/weather clear
+/gamemode survival
+/clear
+/tp @s 0.5 -60 0.5 0 0
+/survival selftest
+wait 60
+shot 0-selftest
+/survival dress hiker
+/give @s alekseyssurvival:bandage 4
+/give @s alekseyssurvival:tourniquet 2
+/give @s alekseyssurvival:sterile_gauze 3
+/give @s alekseyssurvival:herbal_salve 2
+/give @s alekseyssurvival:splint 1
+/survival injure heavy_bleed chest
+/survival injure light_bleed left_arm
+/survival injure broken left_leg
+/survival infection 30
+/survival stress 60
+wait 30
+key k
+wait 20
+shot 1-body
+have before
+# the left arm (line 3) is chosen, then its second medicine
+point line 3
+wait 5
+xdo click 1
+wait 8
+shot 2-arm
+point med 1
+wait 8
+shot 3-tooltip
+xdo click 1
+wait 15
+shot 4-treating
+wait 60
+shot 5-treated
+have treated
+point tab 0
+wait 5
+xdo click 1
+wait 10
+shot 6-gear-tab
+xdo key Escape
+wait 10
+# heal key: the heavy bleed first
+key x
+wait 15
+shot 7-heal-key
+wait 60
+have healed
+shot 8-healed
+/survival status
+wait 10
+shot 9-status

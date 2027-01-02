@@ -4,6 +4,8 @@ import dev.aleksey.survival.AlekseysSurvival;
 import dev.aleksey.survival.SurvivalConfig;
 import dev.aleksey.survival.SurvivalHooks;
 import dev.aleksey.survival.bars.Infection;
+import dev.aleksey.survival.gear.Protection;
+import dev.aleksey.survival.gear.WearItem;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
@@ -52,13 +54,18 @@ public final class Hits {
         if (source.is(DamageTypeTags.IS_FALL)) {
             fall(p, body, damage);
         } else if (source.is(DamageTypeTags.IS_EXPLOSION)) {
-            for (BodyPart part : BodyPart.values()) hurt(p, body, part, damage * part.hitShare / 60f);
+            for (BodyPart part : BodyPart.values()) {
+                hurt(p, body, part, damage * part.hitShare / 60f * Protection.damage(p, part, source.getEntity()));
+                Protection.wear(p, part);
+            }
         } else if (source.getDirectEntity() != null || source.is(DamageTypes.FALLING_BLOCK) || source.is(DamageTypes.FALLING_ANVIL)) {
             BodyPart part = source.getDirectEntity() == null ? BodyPart.HEAD : place(p, source);
             boolean soft = part.limb() && !body.lost(part);
+            damage *= Protection.damage(p, part, source.getEntity());
             hurt(p, body, part, damage);
             wound(p, body, part, source.getEntity(), damage);
-            if (soft) event.setNewDamage(damage * SurvivalConfig.LIMB_SHARE.get().floatValue());
+            Protection.wear(p, part);
+            event.setNewDamage(soft ? damage * SurvivalConfig.LIMB_SHARE.get().floatValue() : damage);
         }
         // fire, hunger, drowning, poison and magic only cost hearts
     }
@@ -109,7 +116,7 @@ public final class Hits {
     /** Bleeding and infection, if the hit got through what the part wears. Later: broken arms, concussion, acid (plan, piece 2). */
     private static void wound(ServerPlayer p, Body body, BodyPart part, @Nullable Entity attacker, float damage) {
         RandomSource rnd = p.getRandom();
-        if (!(attacker instanceof LivingEntity) || rnd.nextDouble() >= through(p.getItemBySlot(part.cover), attacker)) return;
+        if (!(attacker instanceof LivingEntity) || rnd.nextDouble() >= through(p.getItemBySlot(part.cover), attacker) * Protection.wounds(p, part, attacker)) return;
         EntityType<?> type = attacker.getType();
         boolean heavyHitter = type.is(HEAVY_HITTERS);
         double less = attacker.getTags().contains("low_bleed") || attacker.getTags().contains("den_skyscraper")
@@ -127,7 +134,7 @@ public final class Hits {
 
     /** Chance that a hit gets through this piece: always on bare skin, seldom through military armor of the attacker's tier. */
     static double through(ItemStack worn, Entity attacker) {
-        if (worn.isEmpty()) return 1;
+        if (worn.isEmpty() || worn.getItem() instanceof WearItem) return 1; // clothes: Protection
         int tier = SurvivalHooks.get().armorTier(worn);
         if (tier < 0) return SurvivalConfig.ORDINARY_ARMOR.get();
         int behind = Math.max(0, SurvivalHooks.get().attackerTier(attacker) - tier);

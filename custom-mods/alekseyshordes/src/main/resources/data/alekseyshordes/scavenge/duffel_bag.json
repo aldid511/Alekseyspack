@@ -13,7 +13,8 @@
   {"id": "alekseyshordes:bandoleer", "r": 2, "p": 0.02},
   {"id": "#melee", "tier": "0-1", "p": 0.3},
   {"id": "@junkgun", "p": 0.15},
-  {"id": "@junkgear", "p": 0.35},
+  {"id": "#clothes", "p": 0.245},
+  {"id": "@junkgear", "p": 0.105},
   {"id": "alekseyshordes:frag_grenade", "p": 0.06}
  ]
 }

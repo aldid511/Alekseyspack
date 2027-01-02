@@ -53,6 +53,8 @@ class Rcon:
                             print(block[:5000], flush=True)
                 time.sleep(5)
             print(open('console.log', errors='replace').read()[-5000:])
+            for f in sorted(glob.glob('crash-reports/*.txt'))[-1:]:
+                print(re.sub(r' ~?\[.*', '', open(f, errors='replace').read()[:30000])[:8000], flush=True)
             raise
         print(f'> {cmd}\n  {out[:900]}', flush=True)
         return out
@@ -898,7 +900,7 @@ def bullets(rc):
     rc('fill -4 250 -4 45 250 4 obsidian')
     rc('fill 46 235 -15 46 275 15 obsidian')   # stops the misses, which would wait at the edge of the loaded land
     for gun, ammo, mag in (('glock_17', '9mm', 17), ('ak47', '762x39', 30)):
-        data = json.load(open(f'{ROOT}/tacz/aa_horde_gunpack/data/tacz/data/guns/{gun}_data.json'))['bullet']
+        data = json.load(open(f'{ROOT}/kubejs/data/tacz/data/guns/{gun}_data.json'))['bullet']
         rc('summon zombie 38.5 251 0.5 {Tags:["aim"],NoAI:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}')
         rc('setblock 0 250 0 barrel[facing=up]')
         rc('summon tacz_turrets:turret 0.5 251 0.5 {Tags:["gunner"],Type:"SCRAP",HandItems:[{id:"tacz:modern_kinetic_gun",count:1,components:{"minecraft:custom_data":'
@@ -958,6 +960,8 @@ def compat(rc):
     rc('data modify block 20 200 20 Items set value []')
     rc('fill 20 200 20 20 201 20 air')
     rc('fill 0 200 0 6 200 6 obsidian')
+    rc('setblock 1 201 1 barrel')   # Ballistix crashed on blocks that hold things but no power
+    rc('fill 3 201 5 4 201 6 chest')
     rc('summon alekseyshordes:blighted_walker 3 201 3 {Tags:["den_sleeper","emp_test"],PersistenceRequired:1b,NoAI:1b}')
     time.sleep(1)
     before = count(rc, '@e[tag=emp_test,tag=den_asleep]')

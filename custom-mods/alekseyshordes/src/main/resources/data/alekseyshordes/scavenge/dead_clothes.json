@@ -1,0 +1,9 @@
+{
+ "rolls": "0",
+ "entries": [
+  {"id": "#clothes", "w": 1}
+ ],
+ "chances": [
+  {"id": "#clothes", "p": 0.1}
+ ]
+}

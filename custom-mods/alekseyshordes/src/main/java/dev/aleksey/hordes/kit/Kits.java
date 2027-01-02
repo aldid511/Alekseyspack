@@ -140,7 +140,7 @@ public final class Kits {
             net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
             net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
 
-    /** Fixed slot for the kit layout (hotbar 0-8, main inventory 9-35), or -1 to put it anywhere. */
+    /** Fixed slot for the kit layout (hotbar 0-8), or -1 to put it anywhere. */
     private static int slotFor(String spec) {
         if (spec.contains("tacz:ak47\"")) return 0;
         if (spec.contains("tacz:m107\"")) return 1;
@@ -151,7 +151,6 @@ public final class Kits {
         if (spec.contains("panacea")) return 6;
         if (spec.startsWith("alekseyssurvival:medkit")) return 7;
         if (spec.contains("golden_carrot") || spec.contains("cooked_beef")) return 8;
-        if (spec.endsWith("_sword")) return 15;
         return -1;
     }
 

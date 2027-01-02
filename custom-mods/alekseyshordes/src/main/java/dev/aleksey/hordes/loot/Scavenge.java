@@ -81,6 +81,14 @@ public final class Scavenge {
         return out;
     }
 
+    /** What a dead zombie of this tier has on it. Nothing here counts for the pity of the containers. */
+    public static List<ItemStack> body(ServerLevel level, String table, int tier, @Nullable Player who) {
+        List<Found> out = new ArrayList<>();
+        var context = new LootRoller.Context(Math.min(tier, LootRoller.ENDLESS), 0, 1, ammoOf(who), 0, HordeState.get(level.getServer()).week);
+        for (LootRoller.Drop d : roller.roll(table, context, new SplittableRandom(level.getRandom().nextLong()))) items(level, d, out);
+        return out.stream().map(Found::stack).toList();
+    }
+
     private static CompoundTag saved(Player p) {
         CompoundTag data = p.getPersistentData();
         if (!data.contains(Player.PERSISTED_NBT_TAG)) data.put(Player.PERSISTED_NBT_TAG, new CompoundTag());

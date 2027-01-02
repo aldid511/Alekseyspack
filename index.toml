@@ -1,8 +1,12 @@
 hash-format = "sha256"
 
 [[files]]
+file = "config/appleskin-client.toml"
+hash = "65ed15453c8b68e16db9f839f188e94d77599e6131e5022ee403de447511078d"
+
+[[files]]
 file = "config/commandmenu/10-playtests.json"
-hash = "13cfa04cef77d7232921b41e3fca6351a5f5561955b0760d43f56886b494fe9f"
+hash = "1cb89981626505e1df22be17543a79ea76a3100e1a70b6fd3686a4c1c10d0d1d"
 
 [[files]]
 file = "config/commandmenu/15-opening.json"
@@ -99,6 +103,306 @@ hash = "f494c0e2ea784ced8832f09514a0604a27cf5dcb026f7a94c5b399083f87b089"
 [[files]]
 file = "kubejs/data/enhancedcelestials/enhancedcelestials/lunar/event/super_blood_moon.json"
 hash = "4d7030b5bd8f809b3fe621e0b9d543ac0cd4e93bdb8e88eb7ef4a66bdacf3fe3"
+
+[[files]]
+file = "kubejs/data/tacz/data/attachments/ammo_mod_fmj_data.json"
+hash = "7410a2ddd16121fdc89f53b5b45e9d0998db164527c6636963461d4b68c51c74"
+
+[[files]]
+file = "kubejs/data/tacz/data/attachments/horde_bayonet_rusted_data.json"
+hash = "c6a23ebe9a68af6edb576a61da66776e178a74e7b6788cd39075838013c07fe9"
+
+[[files]]
+file = "kubejs/data/tacz/data/attachments/horde_bayonet_surplus_data.json"
+hash = "24286ba05a583bb850791d5ed12e6a8d0155e5d4b8fb1c647ff994b36bd47cf7"
+
+[[files]]
+file = "kubejs/data/tacz/data/attachments/horde_bayonet_tempered_data.json"
+hash = "7fb05fdbc8fe16dc5132eb5edb4bff62e1a9d6b5d3337ea35ca2e0a70442f46a"
+
+[[files]]
+file = "kubejs/data/tacz/data/attachments/horde_bayonet_warden_data.json"
+hash = "c79d23b0c083f9d746156c1ff531511a7cb5e00e65f9dafd563fc2951c33749f"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/aa12_data.json"
+hash = "28a3794527f717871a6432fd11475070be50ae085b88d370f22e0b6bac49a26b"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/ai_awp_data.json"
+hash = "4a0ce9f22c537226625978bcf8b612f51e7ffb246a4478a43a37cccd045d93d7"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/ak12_data.json"
+hash = "b7917d7824a3c5bf639cf8510bef04d8df909a1d5b9546fa513ae7118a56730c"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/ak47_data.json"
+hash = "89fcb6418ac6e13986da0c2a89eef31d5ae676e90184dfcc179eeae3c5e1b73f"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/ak74m_data.json"
+hash = "6aba6049af3d260fbaaa198d2017ed3b21f02fb65c5735726569e146a207207f"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/aug_data.json"
+hash = "10fc7759aa764a55985fc4606fd3ea12546791da8c4a1b5537b87b3557c9dd3f"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/b93r_data.json"
+hash = "148abc543894f54fadca3f69c2c615613033bc4f8977480a699caa4badd3a9ba"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/cz75_data.json"
+hash = "704e817d9e7fd3234f656bba655783e4f9182d0c322b1e65fb9c50c43a755e45"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/db_long_data.json"
+hash = "0ab0b52fb2511b1543383ffb3938f9ee7d21b41e9efb12bbb6dfea51a02ce048"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/db_short_data.json"
+hash = "265443e452660d9dbcb37ab941d44ffbbef4aa8ef6942e82cbf9b9a34b497d99"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/deagle_data.json"
+hash = "9318745f2f256a22e5dfff2ba325ae48c5f592b655594cc36611d3d97e022411"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/deagle_golden_data.json"
+hash = "1905c4cb0fe45ca8d2372bf95e2ed80212bf77c558c783923909b416bb9ed4fa"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/fn_evolys_data.json"
+hash = "85beb378047b17a97ab15cf62e052b641291a71be3bfbe0da8e6c3e55d59ab75"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/fn_fal_data.json"
+hash = "d3ce06924c6d94cc207c1739c854c643d27775d20f3e38048ada4d29c20a3c1f"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/g36k_data.json"
+hash = "d58f30ba9ccde43538af9f84853d05b61093ebe95f1896518c900e706b6bbf47"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/glock_17_data.json"
+hash = "729f005f4bad525467d44875215f3bcec11c30049422d817c30305c273c14bde"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/hcar_data.json"
+hash = "83f489d44856afff0d6ce6cc3995a95d5fa4dda613704c274247ac9132a26d2e"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/hk416d_data.json"
+hash = "62e6daf6ad300a29af8eb0bbb4fe5ff7762507ddba953d98ef5856cb6716f0e3"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/hk_g3_data.json"
+hash = "29c9446fa4c41bed105f82497e7d85ebd4f39082872f0c46bb6238ae8581816f"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/hk_mk23_data.json"
+hash = "36c66de368dfe162322c3105e87916d90c1c73ff80ad543d41d2aa5dc4c2f641"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/hk_mp5a5_data.json"
+hash = "a0e0178d4105feeab16f3192aa5d96cca3a71d0a624e67e762e9318e02c59a75"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/hk_mp7a1_data.json"
+hash = "665b2455b2fdaf5d40505d24ee5871491506dcce00b7c74624f5d3c42cb2c289"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/hm50b_data.json"
+hash = "a4bfeefc7ce5cca773f7840aee11914de9dc4245257740c66221be93c9e2ffda"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/kar98_data.json"
+hash = "48b270b2adb7ddb7878c2dc1e32ca9b16b4756cfca3ddefc37ceb3587cab2561"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/lonetrail_data.json"
+hash = "516635b65c099bcd757c7b3ccbc4d3643b4cffc8c9c41ce170f677253dd6848a"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m1014_data.json"
+hash = "68f9148e2e7ce3fac05a37e5b61a1378afd2da393b12e0a56c75dd2fa7cfae1d"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m107_data.json"
+hash = "3e47dcf798b403a79cf44fe5614cdd51448dd110b4d04366a9bb84ed7f33af0e"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m16a1_data.json"
+hash = "653106f3581a89de8fb4a3bfbec265272f0de7e3ce3e59d018b41026089a5bce"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m16a4_data.json"
+hash = "910f29cf180cc0c8e7db5acabca6eb05e6aa1afea370b38969b441184f11e948"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m1866_data.json"
+hash = "e34f13f408197ea7c3939a66f0e594b0a84b9673de1b5428589cf8950fa1b9d5"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m1897_data.json"
+hash = "fe72514da6f0a1c2e673f73630637b53752403874d612b91994be791ffb6576a"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m1911_data.json"
+hash = "5d908084414c5c6144aa2b0d3ddcfdbe52ac4524e2e53e569c53eaefdd52329a"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m249_data.json"
+hash = "eee5c1ad02c7db8428c46d9b8c49eb07b26d60c53f62000211ebcfb3d20027eb"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m320_data.json"
+hash = "18c1858e81d6f04f8a27d055b5cda1ed5592d7a745899df34219c2653bae00b9"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m4a1_data.json"
+hash = "750843a9a872c6108a7c1e7c018d74a255ed39ce5a2ab04c831dd425a114c068"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m700_data.json"
+hash = "98ec07a47a71c17757d4fc530facdd37c77d1def270c43ce0d825f8fd9d3c0c8"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m870_data.json"
+hash = "7072f919e60c2ab376826f65f3666fcf7c23ca8e7b894809be6f424654ee1dff"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m95_data.json"
+hash = "8ae635afe8116d5ace317964e9f5f41cecb1a4ad6598c4dd1ff6fe4f88066f85"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/m9a4_data.json"
+hash = "e3166e74580d3ae617223134977fb60290dc6d3f53a1916141a290e3a31f52ef"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/mcx_spear_lt_data.json"
+hash = "926d614265f04a4c85f467191ea755b2de93951e24ea535b981305d97e6f0466"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/minigun_data.json"
+hash = "78740095d9f6291940cd6e5e52c59a4ef64c420a3bf80460dd6acf274196956d"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/mk14_data.json"
+hash = "d7985662537d268392cecf194d4a78976da8d2c53dc843e8773ebc763eeb51ab"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/mk18_data.json"
+hash = "2bdfe1a8bb545b98c16f1145b43b766ff3e01887127a442be2148c06fc671ba6"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/mrad_data.json"
+hash = "b41cc6d39802236ae5162adc50ebf531c6e405baaf581a85857a8f3043d37d83"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/p320_data.json"
+hash = "66c5c562bff75103a5d9b9170ffa5443fdcb291df7fea3db8ae4752695fd941b"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/p90_data.json"
+hash = "f16d7e08059b90e3dbf03a10e37f9a34ad430ed4eab488ef286dc70fefdd3b59"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/pkm_data.json"
+hash = "4a44493f59d86acaaff12df66dc53750c7e9a49422c1818020ef44c6bdcfe722"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/qbz_191_data.json"
+hash = "ae22fb3f01b052078c472338c7056a0bbe8b030e53eb4e38ffdd832e2d8207e2"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/qbz_95_data.json"
+hash = "6dd00bb418db4bd13cd74da21e3f229eafdde4f1bc965f1303427f2078393644"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/qr_24_data.json"
+hash = "20c5da035f2a9ae8899fb6b6e89f05280b5d71558ce552590f12c53538952856"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/rhino357_data.json"
+hash = "e753c733ffb4a8550d8911cfcfae9c8f6e247e641731f4b7cf283f9151af71b1"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/rpg7_data.json"
+hash = "3f7cd2f71bfadc0202b0fee002afdddeb6a8dca053333a6a75f86bbf5b66fde7"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/rpk_data.json"
+hash = "0825ef0242d59b2fa4cda224afdd3e3e30f078a33cf343321af616be444508fb"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/scar_h_data.json"
+hash = "15f0497cbb874b1c7898fd2a54d4dea42c796f86f9362c7097af49c4d538fbb0"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/scar_l_data.json"
+hash = "a1fc322515daab4b78911a38f7d9213f7e3cd44ff00b2be9bc9fb3a5fe48e9c4"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/scar_mk20_data.json"
+hash = "8b5f19ca8ce8691b37f4fa9955a147d120c29f7e02fdb583e7d4d65c0c4a5920"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/sks_tactical_data.json"
+hash = "311fb51957c4fcac7dff112fe85888179b2a9195791fcd9f4e05323675a687df"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/spas_12_data.json"
+hash = "2e33477f50414bd6196d6ab793255d63aaa3e9a876328249d1fc2ccc99fd5767"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/spr15hb_data.json"
+hash = "072e35b3a79c55ab979f9fc651121cc22360c3b9c7329e3fb72fd5a54a1bebdf"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/springfield1873_data.json"
+hash = "b98cce69c99be346353f8891c94c16d1dc0d945d6c7e8874368d82a2214f4f19"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/svd_data.json"
+hash = "1c2ba7cbd0ed242280fd9032e8f2473fe88c8df6d4676800c7250af892f46063"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/taurus500_data.json"
+hash = "11c15d563c3184a5ea8e9bcfffba4a848118461c5d620549c7079627bf0247a9"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/taurus943_data.json"
+hash = "440d9e39702c2421da40b193dd900f8b3e41faf6e48aeb0e8bf3ed318744e326"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/tec_9_data.json"
+hash = "e9bde67e777929e0a5366741e36235f4cc07765c917b32fb24ab9c2da053f117"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/timeless50_data.json"
+hash = "727cdcacb515e0654c58b73547fc1a6dc8b06e2e7d8fb9a76ac4c7bab8d5d17b"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/type_81_data.json"
+hash = "f7b69400d322ae86cefe7d0db1248c41b7d839fdb2071b76703cd13497b8a52c"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/ump45_data.json"
+hash = "273df0e1c14dffeb65da1d42707fb36408ad42ae845df84971e0f14580b31743"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/urgi_data.json"
+hash = "20c8b8657f87d50bd7e81c8b151d4a8b77800c9b00acd76d70d73057f61e0500"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/uzi_data.json"
+hash = "d9d6431bd75a452518718d6e35cae5b4009321613360449eb5de6a81ff40275b"
+
+[[files]]
+file = "kubejs/data/tacz/data/guns/vector45_data.json"
+hash = "943b3fc134f9973a0d9cd57ac8d194a879454c5a3f2c24d7953786f565ff3058"
 
 [[files]]
 file = "kubejs/data/tacz/index/ammo/12g.json"
@@ -201,6 +505,38 @@ file = "kubejs/data/tacz/index/ammo/rpg_rocket.json"
 hash = "7221db7c8cd0e0e614c39265b6bbcc6b34ab933babd9375efc0921067b1aad96"
 
 [[files]]
+file = "kubejs/data/tacz/index/attachments/horde_bayonet_rusted.json"
+hash = "1dce3a4165a67d5af1a1acfbf4bbec848ace525a87778d35d3dcf60910f3bde2"
+
+[[files]]
+file = "kubejs/data/tacz/index/attachments/horde_bayonet_surplus.json"
+hash = "45820e8d6e1e58824adcd32a73c8cf4444e048f5e3635f3119b1f1cd48bad503"
+
+[[files]]
+file = "kubejs/data/tacz/index/attachments/horde_bayonet_tempered.json"
+hash = "1390b5c0357a564370c90b22ea36c15ceddf69610ff92d3aa56cedadb3b06cd7"
+
+[[files]]
+file = "kubejs/data/tacz/index/attachments/horde_bayonet_warden.json"
+hash = "ccf816fb1a20ff6023f70809eb56293ea0bf24219c35f5e86649ddcc318bf5ef"
+
+[[files]]
+file = "kubejs/data/tacz/tacz_tags/attachments/allow_attachments/m1897.json"
+hash = "cd11b00a49ce83120ac94698e1658e2df6082715a4eaf5a8ca0e4868b659d214"
+
+[[files]]
+file = "kubejs/data/tacz/tacz_tags/attachments/allow_attachments/m870.json"
+hash = "57395370909f6f1210a516c10ace675a4be89124ba808b8ba53fcacf17cc299b"
+
+[[files]]
+file = "kubejs/data/tacz/tacz_tags/attachments/bayonet_ak.json"
+hash = "bcc209e8946cd8841021d59b2db551f9c1f3702f6ac15185038f9c8aee9960d5"
+
+[[files]]
+file = "kubejs/data/tacz/tacz_tags/attachments/bayonet_ar.json"
+hash = "e40197d723b02d39e0f31f93ea648a02c3ed2404fc6505edd9c8e1127ed996ac"
+
+[[files]]
 file = "kubejs/server_scripts/ammo_types.js"
 hash = "8fe8b1d3300ac4abf6fa0a2541584414fecb82bba66f7a5f3cda248c599319cb"
 
@@ -234,6 +570,11 @@ metafile = true
 [[files]]
 file = "mods/aleksey-s-survival.pw.toml"
 hash = "dbba379c29f2442775b019f193cc74a170788f0204b5311ba58d511a4fdd0cad"
+metafile = true
+
+[[files]]
+file = "mods/appleskin.pw.toml"
+hash = "716d930feff599bf9ce732e05979fbae8025dc8a3c13ccf4f1cb207a70883bc6"
 metafile = true
 
 [[files]]
@@ -921,338 +1262,6 @@ hash = "4ab6710589b4d47e9d73b321d2befd96efe105cb812e034a8b857443fee9a987"
 [[files]]
 file = "tacz/aa_horde_gunpack/assets/tacz/display/attachments/horde_bayonet_warden_display.json"
 hash = "4ab6710589b4d47e9d73b321d2befd96efe105cb812e034a8b857443fee9a987"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/attachments/ammo_mod_fmj_data.json"
-hash = "7410a2ddd16121fdc89f53b5b45e9d0998db164527c6636963461d4b68c51c74"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/attachments/horde_bayonet_rusted_data.json"
-hash = "c6a23ebe9a68af6edb576a61da66776e178a74e7b6788cd39075838013c07fe9"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/attachments/horde_bayonet_surplus_data.json"
-hash = "24286ba05a583bb850791d5ed12e6a8d0155e5d4b8fb1c647ff994b36bd47cf7"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/attachments/horde_bayonet_tempered_data.json"
-hash = "7fb05fdbc8fe16dc5132eb5edb4bff62e1a9d6b5d3337ea35ca2e0a70442f46a"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/attachments/horde_bayonet_warden_data.json"
-hash = "c79d23b0c083f9d746156c1ff531511a7cb5e00e65f9dafd563fc2951c33749f"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/aa12_data.json"
-hash = "451592c5b801fb0085ee132c2513d4da1efd7bb30235386e4272adc635c66e00"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/ai_awp_data.json"
-hash = "4a0ce9f22c537226625978bcf8b612f51e7ffb246a4478a43a37cccd045d93d7"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/ak12_data.json"
-hash = "e6f21314da81039fc675ebcc21c27396948ebf43a195360cacd5313ad9cf1f96"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/ak47_data.json"
-hash = "89fcb6418ac6e13986da0c2a89eef31d5ae676e90184dfcc179eeae3c5e1b73f"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/ak74m_data.json"
-hash = "6aba6049af3d260fbaaa198d2017ed3b21f02fb65c5735726569e146a207207f"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/aug_data.json"
-hash = "360be2953420a4cf688e5c3913afd59f2348b30178c504c561ffd16421d1f821"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/b93r_data.json"
-hash = "148abc543894f54fadca3f69c2c615613033bc4f8977480a699caa4badd3a9ba"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/cz75_data.json"
-hash = "704e817d9e7fd3234f656bba655783e4f9182d0c322b1e65fb9c50c43a755e45"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/db_long_data.json"
-hash = "a4dd46de1358a81fd4d7a924d910671cce2bd139272e9003aa5444adca27583c"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/db_short_data.json"
-hash = "32dcf5757886e87b0f24aa2feffd2cf833817de4b0a99e82611b064fcf69cbd8"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/deagle_data.json"
-hash = "9318745f2f256a22e5dfff2ba325ae48c5f592b655594cc36611d3d97e022411"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/deagle_golden_data.json"
-hash = "1905c4cb0fe45ca8d2372bf95e2ed80212bf77c558c783923909b416bb9ed4fa"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/fn_evolys_data.json"
-hash = "85beb378047b17a97ab15cf62e052b641291a71be3bfbe0da8e6c3e55d59ab75"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/fn_fal_data.json"
-hash = "d3ce06924c6d94cc207c1739c854c643d27775d20f3e38048ada4d29c20a3c1f"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/g36k_data.json"
-hash = "d58f30ba9ccde43538af9f84853d05b61093ebe95f1896518c900e706b6bbf47"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/glock_17_data.json"
-hash = "729f005f4bad525467d44875215f3bcec11c30049422d817c30305c273c14bde"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/hcar_data.json"
-hash = "83f489d44856afff0d6ce6cc3995a95d5fa4dda613704c274247ac9132a26d2e"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/hk416d_data.json"
-hash = "ca3e98439ba7f577125bbd75b7e57bbf085dd9caeb26e046d0718ae5a18dff9b"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/hk_g3_data.json"
-hash = "29c9446fa4c41bed105f82497e7d85ebd4f39082872f0c46bb6238ae8581816f"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/hk_mk23_data.json"
-hash = "36c66de368dfe162322c3105e87916d90c1c73ff80ad543d41d2aa5dc4c2f641"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/hk_mp5a5_data.json"
-hash = "a0e0178d4105feeab16f3192aa5d96cca3a71d0a624e67e762e9318e02c59a75"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/hk_mp7a1_data.json"
-hash = "665b2455b2fdaf5d40505d24ee5871491506dcce00b7c74624f5d3c42cb2c289"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/hm50b_data.json"
-hash = "a4bfeefc7ce5cca773f7840aee11914de9dc4245257740c66221be93c9e2ffda"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/kar98_data.json"
-hash = "48b270b2adb7ddb7878c2dc1e32ca9b16b4756cfca3ddefc37ceb3587cab2561"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/lonetrail_data.json"
-hash = "516635b65c099bcd757c7b3ccbc4d3643b4cffc8c9c41ce170f677253dd6848a"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m1014_data.json"
-hash = "1931273a337461480fbdcce63b5f1c3742f2cb67d688222fa88c139949246162"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m107_data.json"
-hash = "3e47dcf798b403a79cf44fe5614cdd51448dd110b4d04366a9bb84ed7f33af0e"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m16a1_data.json"
-hash = "653106f3581a89de8fb4a3bfbec265272f0de7e3ce3e59d018b41026089a5bce"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m16a4_data.json"
-hash = "910f29cf180cc0c8e7db5acabca6eb05e6aa1afea370b38969b441184f11e948"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m1866_data.json"
-hash = "e34f13f408197ea7c3939a66f0e594b0a84b9673de1b5428589cf8950fa1b9d5"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m1897_data.json"
-hash = "aad27e14fc85ca90fab2517ad50059388b0a13488fb47dbfccfcb9bd069c7997"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m1911_data.json"
-hash = "5d908084414c5c6144aa2b0d3ddcfdbe52ac4524e2e53e569c53eaefdd52329a"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m249_data.json"
-hash = "eee5c1ad02c7db8428c46d9b8c49eb07b26d60c53f62000211ebcfb3d20027eb"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m320_data.json"
-hash = "18c1858e81d6f04f8a27d055b5cda1ed5592d7a745899df34219c2653bae00b9"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m4a1_data.json"
-hash = "750843a9a872c6108a7c1e7c018d74a255ed39ce5a2ab04c831dd425a114c068"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m700_data.json"
-hash = "98ec07a47a71c17757d4fc530facdd37c77d1def270c43ce0d825f8fd9d3c0c8"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m870_data.json"
-hash = "868d86aa1333ab8a44b814af419fba16423ff9927dbac366f6901de016f56451"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m95_data.json"
-hash = "8ae635afe8116d5ace317964e9f5f41cecb1a4ad6598c4dd1ff6fe4f88066f85"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/m9a4_data.json"
-hash = "e3166e74580d3ae617223134977fb60290dc6d3f53a1916141a290e3a31f52ef"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/mcx_spear_lt_data.json"
-hash = "ce74116dda03191d049e6573df0bf472608745511a897132b9f3a61bd4802e8a"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/minigun_data.json"
-hash = "78740095d9f6291940cd6e5e52c59a4ef64c420a3bf80460dd6acf274196956d"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/mk14_data.json"
-hash = "d7985662537d268392cecf194d4a78976da8d2c53dc843e8773ebc763eeb51ab"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/mk18_data.json"
-hash = "f02fea58e348b428cb75bd6ae3f82782e96343f3c59b29a4c62e61d628baf11c"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/mrad_data.json"
-hash = "b41cc6d39802236ae5162adc50ebf531c6e405baaf581a85857a8f3043d37d83"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/p320_data.json"
-hash = "66c5c562bff75103a5d9b9170ffa5443fdcb291df7fea3db8ae4752695fd941b"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/p90_data.json"
-hash = "f16d7e08059b90e3dbf03a10e37f9a34ad430ed4eab488ef286dc70fefdd3b59"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/pkm_data.json"
-hash = "4a44493f59d86acaaff12df66dc53750c7e9a49422c1818020ef44c6bdcfe722"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/qbz_191_data.json"
-hash = "ae22fb3f01b052078c472338c7056a0bbe8b030e53eb4e38ffdd832e2d8207e2"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/qbz_95_data.json"
-hash = "6dd00bb418db4bd13cd74da21e3f229eafdde4f1bc965f1303427f2078393644"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/qr_24_data.json"
-hash = "20c5da035f2a9ae8899fb6b6e89f05280b5d71558ce552590f12c53538952856"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/rhino357_data.json"
-hash = "e753c733ffb4a8550d8911cfcfae9c8f6e247e641731f4b7cf283f9151af71b1"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/rpg7_data.json"
-hash = "3f7cd2f71bfadc0202b0fee002afdddeb6a8dca053333a6a75f86bbf5b66fde7"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/rpk_data.json"
-hash = "0825ef0242d59b2fa4cda224afdd3e3e30f078a33cf343321af616be444508fb"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/scar_h_data.json"
-hash = "15f0497cbb874b1c7898fd2a54d4dea42c796f86f9362c7097af49c4d538fbb0"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/scar_l_data.json"
-hash = "cc0c2436d189c4fed43a24a807cb046e177a6c66e844516dc188a4a6bdd1f2c5"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/scar_mk20_data.json"
-hash = "8b5f19ca8ce8691b37f4fa9955a147d120c29f7e02fdb583e7d4d65c0c4a5920"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/sks_tactical_data.json"
-hash = "311fb51957c4fcac7dff112fe85888179b2a9195791fcd9f4e05323675a687df"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/spas_12_data.json"
-hash = "5ead2128a26f5573e0d43c0eee5f339ac21af8217c48e6cc8ec130862233b7c8"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/spr15hb_data.json"
-hash = "072e35b3a79c55ab979f9fc651121cc22360c3b9c7329e3fb72fd5a54a1bebdf"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/springfield1873_data.json"
-hash = "b98cce69c99be346353f8891c94c16d1dc0d945d6c7e8874368d82a2214f4f19"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/svd_data.json"
-hash = "1c2ba7cbd0ed242280fd9032e8f2473fe88c8df6d4676800c7250af892f46063"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/taurus500_data.json"
-hash = "11c15d563c3184a5ea8e9bcfffba4a848118461c5d620549c7079627bf0247a9"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/taurus943_data.json"
-hash = "440d9e39702c2421da40b193dd900f8b3e41faf6e48aeb0e8bf3ed318744e326"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/tec_9_data.json"
-hash = "e9bde67e777929e0a5366741e36235f4cc07765c917b32fb24ab9c2da053f117"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/timeless50_data.json"
-hash = "727cdcacb515e0654c58b73547fc1a6dc8b06e2e7d8fb9a76ac4c7bab8d5d17b"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/type_81_data.json"
-hash = "77b8164af20a7c00593722eaa67fb3306ad2c4fcad6724fb263c3b7ed7d04771"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/ump45_data.json"
-hash = "273df0e1c14dffeb65da1d42707fb36408ad42ae845df84971e0f14580b31743"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/urgi_data.json"
-hash = "20c8b8657f87d50bd7e81c8b151d4a8b77800c9b00acd76d70d73057f61e0500"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/uzi_data.json"
-hash = "d9d6431bd75a452518718d6e35cae5b4009321613360449eb5de6a81ff40275b"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/data/guns/vector45_data.json"
-hash = "943b3fc134f9973a0d9cd57ac8d194a879454c5a3f2c24d7953786f565ff3058"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/index/attachments/horde_bayonet_rusted.json"
-hash = "1dce3a4165a67d5af1a1acfbf4bbec848ace525a87778d35d3dcf60910f3bde2"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/index/attachments/horde_bayonet_surplus.json"
-hash = "45820e8d6e1e58824adcd32a73c8cf4444e048f5e3635f3119b1f1cd48bad503"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/index/attachments/horde_bayonet_tempered.json"
-hash = "1390b5c0357a564370c90b22ea36c15ceddf69610ff92d3aa56cedadb3b06cd7"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/index/attachments/horde_bayonet_warden.json"
-hash = "ccf816fb1a20ff6023f70809eb56293ea0bf24219c35f5e86649ddcc318bf5ef"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/tacz_tags/attachments/allow_attachments/m1897.json"
-hash = "cd11b00a49ce83120ac94698e1658e2df6082715a4eaf5a8ca0e4868b659d214"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/tacz_tags/attachments/allow_attachments/m870.json"
-hash = "57395370909f6f1210a516c10ace675a4be89124ba808b8ba53fcacf17cc299b"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/tacz_tags/attachments/bayonet_ak.json"
-hash = "bcc209e8946cd8841021d59b2db551f9c1f3702f6ac15185038f9c8aee9960d5"
-
-[[files]]
-file = "tacz/aa_horde_gunpack/data/tacz/tacz_tags/attachments/bayonet_ar.json"
-hash = "e40197d723b02d39e0f31f93ea648a02c3ed2404fc6505edd9c8e1127ed996ac"
 
 [[files]]
 file = "tacz/aa_horde_gunpack/gunpack.meta.json"

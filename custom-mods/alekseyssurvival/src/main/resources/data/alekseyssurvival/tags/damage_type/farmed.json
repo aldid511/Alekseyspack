@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:cactus", "minecraft:lava", "minecraft:hot_floor", "minecraft:cramming", "minecraft:drown", "minecraft:fall", "minecraft:in_wall", "minecraft:campfire", "minecraft:out_of_world",
+    {"id": "create:crush", "required": false}, {"id": "create:cuckoo_surprise", "required": false}, {"id": "create:fan_fire", "required": false},
+    {"id": "create:fan_lava", "required": false}, {"id": "create:mechanical_drill", "required": false}, {"id": "create:mechanical_roller", "required": false},
+    {"id": "create:mechanical_saw", "required": false}, {"id": "create:run_over", "required": false},
+    {"id": "immersiveengineering:crushed", "required": false}, {"id": "immersiveengineering:sawmill", "required": false}, {"id": "immersiveengineering:razor_wire", "required": false}
+  ]
+}
