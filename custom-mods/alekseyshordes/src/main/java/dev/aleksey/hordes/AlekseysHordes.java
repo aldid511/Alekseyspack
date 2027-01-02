@@ -19,6 +19,7 @@ public class AlekseysHordes {
         dev.aleksey.survival.SurvivalHooks.set(new dev.aleksey.hordes.survival.BodyHooks());
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, dev.aleksey.hordes.explosive.ExplosivesConfig.SPEC, "alekseyshordes-explosives.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, dev.aleksey.hordes.melee.MeleeConfig.SPEC, "alekseyshordes-melee.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, dev.aleksey.hordes.hotzone.HotZoneConfig.SPEC, "alekseyshordes-hotzones.toml");
         ModRegistry.register(modBus);
         dev.aleksey.hordes.melee.Weapon.register(modBus);
         // The block HP line on The One Probe's popup. The class is only loaded when the mod is there.

@@ -6,10 +6,12 @@ import dev.aleksey.hordes.WorldConfig;
 import dev.aleksey.hordes.caves.CaveScaling;
 import dev.aleksey.hordes.director.HordeState;
 import dev.aleksey.hordes.director.NightPlan;
+import dev.aleksey.hordes.hotzone.HotZones;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -55,7 +57,7 @@ public final class WorldSpawner {
     /** A street pack in a town has PACK_MIN to PACK_MIN + PACK_SPREAD - 1 zombies. */
     private static final int PACK_MIN = 3, PACK_SPREAD = 4;
 
-    /** Blighted kinds by the tier they come with, for worldBlighted in the config (none by default). A hot zone will need its own list. */
+    /** Blighted kinds by the tier they come with, for worldBlighted in the config (none by default), and for the hot zones. */
     private static final List<List<Supplier<EntityType<BlightedZombie>>>> BLIGHTED = List.of(
             List.of(ModEntities.BLIGHTED_WALKER),
             List.of(ModEntities.BLIGHTED_WALKER, ModEntities.BLIGHTED_RUNNER),
@@ -104,6 +106,7 @@ public final class WorldSpawner {
         long phase = level.getDayTime() / 12000L;
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator() || CaveScaling.blocksBelowSurface(level, p.blockPosition()) >= CaveScaling.MIN_BELOW) continue; // caves have their own spawner
+            if (HotZones.ownsSpawns(level, p.blockPosition())) continue;
             Districts.Kind kind = Districts.around(level, p.blockPosition());
             boolean town = kind != Districts.Kind.WILD;
             int cap = capAt(level, now, kind);
@@ -150,7 +153,7 @@ public final class WorldSpawner {
     /** Long shooting brings a herd straight to the noise. False if there is none (underground, horde night, no room). */
     static boolean gunfireHerd(ServerLevel level, ServerPlayer p) {
         if (level.dimension() != Level.OVERWORLD || !WorldConfig.REPLACE_NATURAL.get() || HordeState.get(level.getServer()).night
-                || CaveScaling.blocksBelowSurface(level, p.blockPosition()) >= CaveScaling.MIN_BELOW) return false;
+                || HotZones.ownsSpawns(level, p.blockPosition()) || CaveScaling.blocksBelowSurface(level, p.blockPosition()) >= CaveScaling.MIN_BELOW) return false;
         BlockPos from = ground(level, p, 56, 76);
         if (from == null || herd(level, from, today(level).herdSize(), p.blockPosition()) == 0) return false;
         p.displayClientMessage(Component.translatable("message.alekseyshordes.gunfire_herd"), true);
@@ -162,15 +165,21 @@ public final class WorldSpawner {
         RandomSource rnd = level.getRandom();
         int n = 0;
         for (int i = 0; i < size * 3 && n < size; i++) {
-            int x = from.getX() + rnd.nextInt(11) - 5, z = from.getZ() + rnd.nextInt(11) - 5;
-            BlockPos at = surface(level, x, z, from.getY());
-            if (!fits(level, at)) continue;
+            BlockPos at = near(level, from, rnd);
+            if (at == null) continue;
             BlightedZombie mob = spawn(level, at, rnd);
             if (mob == null) continue;
             if (to != null) Lure.send(level, mob, to.offset(rnd.nextInt(9) - 4, 0, rnd.nextInt(9) - 4), 3600);
             n++;
         }
         return n;
+    }
+
+    /** Room for one of a pack gathered around a spot, or null. */
+    @Nullable
+    public static BlockPos near(ServerLevel level, BlockPos from, RandomSource rnd) {
+        BlockPos at = surface(level, from.getX() + rnd.nextInt(11) - 5, from.getZ() + rnd.nextInt(11) - 5, from.getY());
+        return fits(level, at) ? at : null;
     }
 
     /** A dark spot on natural ground at that distance from the player, and not close to any other player. */
@@ -190,19 +199,28 @@ public final class WorldSpawner {
     /** A dark spot in the streets and yards of the district, out of everybody's sight (around a corner, behind a house). */
     @Nullable
     private static BlockPos street(ServerLevel level, ServerPlayer p) {
+        return hidden(level, p, (x, z) -> Districts.at(level, Mth.floor(x), Mth.floor(z)).kind() != Districts.Kind.WILD);
+    }
+
+    /** A piece of the land. */
+    public interface Area { boolean has(double x, double z); }
+
+    /** A dark spot on a street or natural ground in this area, 28 to 72 blocks from the player and out of everybody's sight. */
+    @Nullable
+    public static BlockPos hidden(ServerLevel level, ServerPlayer p, Area area) {
         RandomSource rnd = level.getRandom();
         for (int i = 0; i < 16; i++) {
             double ang = rnd.nextDouble() * Math.PI * 2, d = 28 + rnd.nextInt(45);
             int x = Mth.floor(p.getX() + Math.cos(ang) * d), z = Mth.floor(p.getZ() + Math.sin(ang) * d);
             BlockPos at = surface(level, x, z, Integer.MIN_VALUE);
-            if (!fits(level, at) || Districts.at(level, x, z).kind() == Districts.Kind.WILD) continue;
+            if (!fits(level, at) || !area.has(x, z)) continue;
             if (level.players().stream().anyMatch(o -> !o.isSpectator() && (o.blockPosition().distSqr(at) < 28 * 28 || sees(level, o, at)))) continue;
             return at;
         }
         return null;
     }
 
-    private static boolean sees(ServerLevel level, ServerPlayer p, BlockPos at) {
+    public static boolean sees(ServerLevel level, ServerPlayer p, BlockPos at) {
         if (p.blockPosition().distSqr(at) > 96 * 96) return false;
         Vec3 head = new Vec3(at.getX() + 0.5, at.getY() + 1.7, at.getZ() + 0.5);
         return level.clip(new ClipContext(p.getEyePosition(), head, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
@@ -230,13 +248,23 @@ public final class WorldSpawner {
     @Nullable
     private static BlightedZombie spawn(ServerLevel level, BlockPos at, RandomSource rnd) {
         int tier = WorldWalkers.pickTier(level, rnd);
-        var blighted = BLIGHTED.get(tier);
-        BlightedZombie mob = (rnd.nextInt(100) < WorldConfig.WORLD_BLIGHTED.get() ? blighted.get(rnd.nextInt(blighted.size())).get()
-                : WorldWalkers.typeFor(level.getBiome(at), tier, rnd)).create(level);
+        return place(level, at, rnd.nextInt(100) < WorldConfig.WORLD_BLIGHTED.get() ? blighted(tier, rnd) : WorldWalkers.typeFor(level.getBiome(at), tier, rnd), tier, z -> z.addTag(TAG));
+    }
+
+    /** One of the blighted kinds that come with a tier. */
+    public static EntityType<BlightedZombie> blighted(int tier, RandomSource rnd) {
+        var kinds = BLIGHTED.get(tier);
+        return kinds.get(rnd.nextInt(kinds.size())).get();
+    }
+
+    /** Puts one zombie there with the strength of its tier, or null if it has no room. Mark sets its tags before it joins: ZombieGear reads them. */
+    @Nullable
+    public static BlightedZombie place(ServerLevel level, BlockPos at, EntityType<BlightedZombie> type, int tier, Consumer<BlightedZombie> mark) {
+        BlightedZombie mob = type.create(level);
         if (mob == null) return null;
-        mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
+        mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
         if (!level.noCollision(mob)) return null;
-        mob.addTag(TAG); // before it joins: ZombieGear reads it
+        mark.accept(mob);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.NATURAL, null);
         mob.setWorldTier(tier, RegularMix.steps(mob.kind(), tier));
         return level.addFreshEntity(mob) ? mob : null;

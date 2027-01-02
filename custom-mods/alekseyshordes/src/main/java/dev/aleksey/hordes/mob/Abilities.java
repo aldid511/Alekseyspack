@@ -269,6 +269,7 @@ public final class Abilities {
             if (e == z || e instanceof BlightedZombie) continue;
             acid(z, e, e instanceof Player ? 6f : 4f, 120);
         }
+        dev.aleksey.hordes.hotzone.HotZoneFight.died(level, z);
         z.discard();
     }
 
@@ -407,6 +408,7 @@ public final class Abilities {
                 if (z.kind() == BlightedKind.SCREAMER) {
                     shriek(z, level);
                     Rally.call(level, z);
+                    dev.aleksey.hordes.hotzone.HotZoneView.screamed(level, z);
                 }
                 for (BlightedZombie ally : level.getEntitiesOfClass(BlightedZombie.class, z.getBoundingBox().inflate(radius))) {
                     if (ally == z) continue;

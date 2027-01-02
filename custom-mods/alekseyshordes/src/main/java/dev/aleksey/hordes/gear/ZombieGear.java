@@ -36,7 +36,7 @@ public final class ZombieGear {
         var rnd = z.getRandom();
         double military = MILITARY_CHANCE, civilian = CIVILIAN_CHANCE;
         int gearTier = GearTuning.SPAWN_GEAR_TIER;
-        if (z instanceof BlightedZombie b && (b.kind().world() || z.getTags().contains(WorldSpawner.TAG))) {
+        if (z instanceof BlightedZombie b && (b.kind().world() || z.getTags().contains(WorldSpawner.TAG) || z.getTags().contains(dev.aleksey.hordes.hotzone.HotZoneFight.TAG))) {
             // World zombies: bare until the first horde night, later a little armor, at best of the tier before theirs. It drops, so more would
             // hand out the armor a player is meant to craft.
             civilian = WORLD_CHANCE_PER_TIER * b.worldTier();

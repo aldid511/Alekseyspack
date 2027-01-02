@@ -49,5 +49,6 @@ public final class GameEvents {
         dev.aleksey.hordes.command.VillageCommand.register(event.getDispatcher());
         dev.aleksey.hordes.command.ShowcaseCommand.register(event.getDispatcher());
         dev.aleksey.hordes.command.MapCommand.register(event.getDispatcher());
+        dev.aleksey.hordes.hotzone.HotZoneServerCommand.register(event.getDispatcher());
     }
 }
