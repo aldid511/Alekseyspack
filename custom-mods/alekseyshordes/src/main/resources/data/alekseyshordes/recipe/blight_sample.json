@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "mekanism:reaction",
+  "item_input": {
+    "count": 1,
+    "item": "alekseyshordes:blight_culture"
+  },
+  "fluid_input": {
+    "amount": 500,
+    "tag": "minecraft:water"
+  },
+  "chemical_input": {
+    "amount": 500,
+    "chemical": "mekanism:oxygen"
+  },
+  "duration": 3600,
+  "energy_required": 200,
+  "item_output": {
+    "count": 1,
+    "id": "alekseyshordes:blight_sample"
+  }
+}

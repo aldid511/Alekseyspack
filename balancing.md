@@ -262,6 +262,19 @@ The list by tier is owned by the medicine work. The tier is when a player should
 
 Recipes come from `scripts/gen-med-recipes.py`. What each medicine does is in `Med.java` of the Survival mod, and every number can be changed in `config/alekseyssurvival.toml`. Infection herbs: garlic and sage early, wolfsbane from H2. Stress: tobacco early, valerian from H2.
 
+### Blight samples (built, not played; numbers assumed, `samples` in `config/alekseyshordes-hotzones.toml`)
+
+The H4 and H5 injections (`antiviral_injector`, `bone_knit_serum`, `combat_stim`, and `panacea_injector` through them) each take a blight sample.
+
+| Way | What it gives |
+|---|---|
+| Strong blighted of a hot zone | brute, spitter, screamer 25% of 1; captain 60% of 1; juggernaut 2 |
+| Miniboss | 4 for each player who is there |
+| Machine line (Mekanism reaction chamber) | 8 rotten flesh + 1000 mB water + 100 mB oxygen, 30 s → 1 blight culture; culture + 500 mB water + 500 mB oxygen, 3 min at about 200 J a tick more → 1 sample |
+| Zombie flesh | 35% of 1 rotten flesh from any zombie, so about 4 samples' worth from 100 zombies |
+
+2 Farmer's Delight organic compost + 2 samples = 1 `blight_fertilizer`, used on farmland: it stays tilled and wet, the field medicine crops (not the bred strains on crop sticks) live on it in the dark and grow 20% faster. The top herbs that need it come with the disease control campus, as does the nerve injector.
+
 Staying up from about 14000 to 23000 adds 7 stress a minute (about 50 a night, the same as a night's sleep takes off), never past 100. It does not count on a horde night.
 
 **Injuries outweigh stress.** Each injured part has an effect by how bad it is: lost in full, broken 0.75, badly hurt (under half its HP) 0.4. Lost leg: 40% slower; lost arm: 35% slower swings, 50% slower mining, the aim drifts 2 degrees; chest: hearts come back slower; stomach: up to 4 times as hungry; head: dizzy and dark. Two lost legs still walk at half speed: injuries never stop you. Painkillers stop the shaking and leave 35% of the slowdown. A heavy bleed takes 0.3 HP a second from its part, but never the last one.

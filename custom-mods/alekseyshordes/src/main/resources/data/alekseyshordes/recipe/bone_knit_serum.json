@@ -66,6 +66,22 @@
       ]
     },
     {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "alekseyssurvival:unfinished_med"
+        },
+        {
+          "item": "alekseyshordes:blight_sample"
+        }
+      ],
+      "results": [
+        {
+          "id": "alekseyssurvival:unfinished_med"
+        }
+      ]
+    },
+    {
       "type": "create:pressing",
       "ingredients": [
         {

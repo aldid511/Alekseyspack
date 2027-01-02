@@ -406,7 +406,7 @@ def showcase_world():
 
 def run(rc):
     # parts that generate land come last: a hang there stops the test
-    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, powers, walkers, hunt, melee, turrets, bullets, compat, lag, mining, arena, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
+    parts = (calendar, quests, body, loot, loot_spots, explosives, mobs, powers, walkers, hunt, melee, turrets, bullets, compat, lag, mining, arena, blight, horde, hills, testlab, village, garden, landmarks, towns, cities, den)
     only = os.environ.get('ONLY', '').split()   # ONLY="hills lag": just these parts
     for part in [p for p in parts if not only or p.__name__ in only]:
         try:
@@ -414,6 +414,11 @@ def run(rc):
         except (TimeoutError, ConnectionError):
             check(f'{part.__name__} answers in time', False)
             return
+
+
+def blight(rc):
+    out = rc('hordeblight check')
+    check('blight samples: recipes, drops and farmland', 'blight check passed' in out, out)
 
 
 def quests(rc):

@@ -157,9 +157,32 @@ def outrider():
         keep(img, folder / f"outrider{name}.png")
 
 
+def blight(rng):
+    """Blight fertilized farmland, and the sack of fertilizer that makes it."""
+    top = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16):
+            base = (30, 22, 20) if x in (1, 5, 9, 13) else shade((48, 34, 30), rng.randint(-16, 16))
+            top.putpixel((x, y), base + (255,))
+    for _ in range(14):
+        top.putpixel((rng.randrange(16), rng.randrange(16)), (110, 220, 90, 255))
+    bag = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x in range(3, 13):
+        for y in range(5, 15):
+            if not (x in (3, 12) and y in (5, 14)):
+                bag.putpixel((x, y), shade((140, 112, 72), rng.randint(-10, 10)) + (255,))
+    for x in range(5, 11):
+        bag.putpixel((x, 4), (48, 34, 30, 255))
+    for x, y in ((6, 3), (7, 3), (9, 3), (6, 9), (7, 10), (8, 9), (9, 10), (8, 11)):
+        bag.putpixel((x, y), (110, 220, 90, 255))
+    keep(top, OUT / "blight_farmland_top.png")
+    keep(bag, OUT.parent / "item" / "blight_fertilizer.png")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     outrider()
+    blight(random.Random(24))
     for img, name in zip(rift(random.Random(23)), ("rift_stone", "rift_light", "rift")):
         keep(img, OUT / f"{name}.png")
     rng = random.Random(511)

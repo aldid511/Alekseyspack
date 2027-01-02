@@ -14,7 +14,7 @@ hash = "2188cdafff90a0ee9dff03ff928687148e3fcbd68320d47c049992b84b4f5b84"
 
 [[files]]
 file = "config/commandmenu/20-hotzone.json"
-hash = "c96830ef99f043a2a0a109978d82418bb4cbb9ffbf37c718a9f19cc56b99a4c5"
+hash = "999d8925283f81b8f2fd4495fd25f1e0f81035d9f192facc6391ce38eaa98275"
 
 [[files]]
 file = "config/commandmenu/25-scenes.json"
